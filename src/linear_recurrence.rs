@@ -335,8 +335,15 @@ mod tests {
         assert_eq!([work[2], work[3]], [1, 1]);
         mul_reduce_at(&mut work, &[1, 1], 1000, 2, 2, 2).unwrap();
         assert_eq!([work[2], work[3]], [2, 3]);
+        // (2 + 3x)^2 = 13 + 21x = x^8, and 13 + 21x ≡ 1 + x (mod 2).
         mul_reduce_at(&mut work, &[1, 1], 2, 2, 2, 2).unwrap();
-        assert_eq!([work[2], work[3]], [0, 1]);
+        assert_eq!([work[2], work[3]], [1, 1]);
+        // (1 + x)^2 = 1 + x^2 ≡ x (mod 2): the two 1s cancel.
+        let mut wrapped = [0_u64; 8];
+        wrapped[2] = 1;
+        wrapped[3] = 1;
+        mul_reduce_at(&mut wrapped, &[1, 1], 2, 2, 2, 2).unwrap();
+        assert_eq!([wrapped[2], wrapped[3]], [0, 1]);
         let mut one = [0_u64; 4];
         one[1] = 5;
         mul_reduce_at(&mut one, &[5], 7, 1, 1, 1).unwrap();
