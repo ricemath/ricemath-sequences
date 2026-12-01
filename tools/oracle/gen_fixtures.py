@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import heapq
 import importlib
+import itertools
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 import sympy
 from sympy.functions.combinatorial.numbers import partition, stirling
@@ -350,6 +352,108 @@ def rows_recurrences() -> list[tuple[str, list]]:
     return rows
 
 
+def dense_grid(values: list[int], density: int) -> list[int]:
+    """Split the widest integer gaps, retaining all original points up to saturation."""
+    points = set(values)
+    ordered = sorted(points)
+    gaps = [(a - b, a, b) for a, b in itertools.pairwise(ordered) if b - a > 1]
+    heapq.heapify(gaps)
+    target = len(points) * density
+    while gaps and len(points) < target:
+        _, a, b = heapq.heappop(gaps)
+        mid = (a + b) // 2
+        points.add(mid)
+        for lo, hi in ((a, mid), (mid, b)):
+            if hi - lo > 1:
+                heapq.heappush(gaps, (lo - hi, lo, hi))
+    return sorted(points)
+
+
+def dense_sample(name: str, sample: int) -> list:
+    """Return a deterministic sequence sample with matching buffer sizes."""
+    length = 2 + sample % 29
+    seq = lcg(sample + 1, length, -5, 5)
+    constant = [sample + 1] * length
+    # Constant nonzero sequences have order one and pass the original BM admission
+    # check, 2*order <= length. Their integer recurrence is also exact.
+    samples = {
+        "binomial_transform": [seq, length],
+        "inverse_binomial_transform": [seq, length],
+        "mobius_transform": [seq, length],
+        "inverse_mobius_transform": [seq, length],
+        "euler_transform": [seq, length, length],
+        "inverse_euler_transform": [seq, length, length],
+        "berlekamp_massey": [constant, 10**9 + 7, length, 2 * length + 2],
+        "guess_linear_recurrence": [constant, length, 5 * length + 2],
+        "linear_recurrence_nth": [[1, 1], [0, 1], sample, 2],
+        "linear_recurrence_nth_mod": [[1, 1], [0, 1], sample, 10**9 + 7, 8],
+    }
+    return samples[name]
+
+
+def dense_candidates(name: str, base: list[list], density: int) -> Iterator[list]:
+    """Supply integer grids or deterministic sequence samples for one fixture family."""
+    count = len(base) * density
+    if all(len(args) == 1 and isinstance(args[0], int) for args in base):
+        return ([n] for n in dense_grid([args[0] for args in base], density))
+    if name in {"binomial", "stirling1", "stirling2"}:
+        # Fill the triangular integer grid before the isolated large boundary cases.
+        # Staying below 200 avoids the oracle's restricted large-n closed forms.
+        small = ([n, k] for n in range(201) for k in range(n + 2))
+        # Continue sampling the large-n edge for densities beyond the small grid.
+        edge = ([n, k] for n in range(201, 201 + count) for k in range(3))
+        return itertools.chain(small, edge)
+    if name in {"polygonal", "pyramidal", "polygonal_index"}:
+        ss = dense_grid(sorted({args[0] for args in base}), density)
+        ns = dense_grid(sorted({args[1] for args in base}), density)
+        return ([sides, n] for n in ns for sides in ss)
+    if name == "divisor_sigma":
+        # Dense small integers exercise factorization without sampling hard u64 factors.
+        return ([k, n] for n in range(count + 1) for k in (0, 1, 2, 3, 10))
+    return (dense_sample(name, sample) for sample in range(count * 2))
+
+
+def densify(rows: list[tuple[str, list]], density: int) -> list[tuple[str, list]]:
+    """Keep the original rows, adding unique inputs to each family's target count."""
+    if density == 1:
+        return rows
+    families: dict[str, list[list]] = {}
+    for name, args in rows:
+        families.setdefault(name, []).append(args)
+    out = rows.copy()
+    for name, base in families.items():
+        seen = {repr(args) for args in base}
+        target = len(base) * density
+        for args in dense_candidates(name, base, density):
+            if len(seen) >= target:
+                break
+            key = repr(args)
+            if key not in seen:
+                seen.add(key)
+                out.append((name, args))
+    return out
+
+
+def output_folder(parser: argparse.ArgumentParser, density: int,
+                  out: pathlib.Path | None) -> pathlib.Path:
+    """Reject invalid density and any alternate output overlapping the shipped fixtures."""
+    if density < 1:
+        parser.error("--density must be a positive integer")
+    if density > 1 and out is None:
+        parser.error("--out is required when --density > 1")
+    if out is None:
+        return FIX
+    resolved = out.resolve()
+    fixture = FIX.resolve()
+    if resolved == fixture or fixture in resolved.parents or resolved in fixture.parents:
+        parser.error("--out must be separate from tests/fixtures/")
+    for filename in ("values.tsv", "MANIFEST"):
+        target = (resolved / filename).resolve()
+        if target == fixture or fixture in target.parents:
+            parser.error("--out contains a file linked into tests/fixtures/")
+    return resolved
+
+
 def fmt(v: object) -> str:
     """Format an argument or output: int, bool, None (none) or a list of ints."""
     if v is None:
@@ -401,9 +505,14 @@ def main() -> None:
     """Write the fixture file and the MANIFEST."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+    parser.add_argument("--density", type=int, default=1)
+    parser.add_argument("--out", type=pathlib.Path)
+    options = parser.parse_args()
+    date = options.date
+    destination = output_folder(parser, options.density, options.out)
     rows = (rows_seed() + rows_combinatorial() + rows_elementary() + rows_partitions()
             + rows_primes() + rows_arithmetic() + rows_transforms() + rows_recurrences())
+    rows = densify(rows, options.density)
     head = [
         (f"# generator: tools/oracle/gen_fixtures.py version {VERSION}, date {date}, "
          f"python {platform.python_version()}, sympy {sympy.__version__}"),
@@ -419,20 +528,25 @@ def main() -> None:
          "above u64::MAX (tests/common/mod.rs)."),
         "function\targs\terror\to\tx",
     ]
+    if options.density > 1:
+        head.insert(1, f"# density: {options.density}")
     body = []
     for name, args in rows:
         error, o, x = evaluate(name, args)
         body.append(f"{name}\t{';'.join(fmt(a) for a in args)}\t{error}\t{o}\t{x}")
-    FIX.mkdir(parents=True, exist_ok=True)
-    values = FIX / "values.tsv"
+    destination.mkdir(parents=True, exist_ok=True)
+    values = destination / "values.tsv"
     values.write_text("\n".join(head + body) + "\n", encoding="utf-8")
     sources = ["tests/fixtures/values.tsv", "tools/oracle/formulas.py",
                "tools/oracle/gen_fixtures.py"]
     manifest = ["# sha256  data-rows  path (tools/check_fixtures.py checks this file)"]
     for rel in sources:
         n = len(body) if rel.endswith(".tsv") else 0
-        manifest.append(f"{sha256(ROOT / rel)}  {n}  {rel}")
-    (FIX / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
+        path = values if rel.endswith(".tsv") else ROOT / rel
+        # Alternate manifests identify the actual output, not the shipped fixture.
+        label = str(values) if rel.endswith(".tsv") and destination != FIX else rel
+        manifest.append(f"{sha256(path)}  {n}  {label}")
+    (destination / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     counts: dict[str, int] = {}
     for name, _ in rows:
         counts[name] = counts.get(name, 0) + 1
