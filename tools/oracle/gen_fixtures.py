@@ -399,7 +399,10 @@ def dense_candidates(name: str, base: list[list], density: int) -> Iterator[list
     if name in {"binomial", "stirling1", "stirling2"}:
         # Fill the triangular integer grid before the isolated large boundary cases.
         # Staying below 200 avoids the oracle's restricted large-n closed forms.
-        return ([n, k] for n in range(201) for k in range(n + 2))
+        small = ([n, k] for n in range(201) for k in range(n + 2))
+        # Continue sampling the large-n edge for densities beyond the small grid.
+        edge = ([n, k] for n in range(201, 201 + count) for k in range(3))
+        return itertools.chain(small, edge)
     if name in {"polygonal", "pyramidal", "polygonal_index"}:
         ss = dense_grid(sorted({args[0] for args in base}), density)
         ns = dense_grid(sorted({args[1] for args in base}), density)
