@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: primes
 module: primes
-status: planned
+status: implemented
 row: PRIMES
 functions: [is_prime, next_prime, prev_prime, primes_into, nth_prime]
 signatures: |
