@@ -49,9 +49,11 @@ fn given_missing_sections_when_checked_then_all_are_reported() {
         let source = DOCS.replace(&format!("/// # {section}\n"), "");
         let output = check(&format!("{source}pub fn incomplete() -> bool {{}}\n"));
         assert_eq!(output.status.code(), Some(1));
-        assert!(String::from_utf8(output.stdout)
-            .unwrap()
-            .contains(&format!("missing # {section}")));
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains(&format!("missing # {section}"))
+        );
     }
 }
 
@@ -60,9 +62,11 @@ fn given_result_signature_when_multiline_then_errors_are_required() {
     let signature = "#[must_use]\npub fn sample<T>(\n x: T,\n) -> core::result::Result<T, Error>\nwhere T: Copy\n{}\n";
     let output = check(&format!("{DOCS}{signature}"));
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout)
-        .unwrap()
-        .ends_with("missing # Errors\n"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .ends_with("missing # Errors\n")
+    );
     let output = check(&format!("{DOCS}/// # Errors\n{signature}"));
     assert!(output.status.success(), "{output:?}");
 }
@@ -72,9 +76,11 @@ fn given_headings_in_example_when_checked_then_they_do_not_count() {
     let source = "/// # Usage\n/// ```text\n/// # Examples\n/// # See also\n/// # Errors\n/// ```\npub fn sample() -> Result<(), Error> {}\n";
     let output = check(source);
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8(output.stdout)
-        .unwrap()
-        .ends_with("missing # Examples, # See also, # Errors\n"));
+    assert!(
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .ends_with("missing # Examples, # See also, # Errors\n")
+    );
 }
 
 #[test]
