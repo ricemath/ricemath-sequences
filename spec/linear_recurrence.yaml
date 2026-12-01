@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: linear_recurrence
 module: linear_recurrence
-status: planned
+status: implemented
 row: LINEAR-RECURRENCE-TERMS
 functions: [linear_recurrence_nth, linear_recurrence_nth_mod]
 signatures: |
