@@ -4,11 +4,7 @@ mod common;
 use ricemath_sequences::fibonacci::fibonacci;
 use std::process::Command;
 
-#[test]
-fn density_grids_preserve_points_and_scale_until_saturated() {
-    common::replay("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
-    // Given integer grids, when density grows, then points stay unique and include the base.
-    let script = r#"
+const SCRIPT: &str = r"
 import ast
 import argparse
 import heapq
@@ -74,6 +70,15 @@ with tempfile.TemporaryDirectory() as temp:
             raise AssertionError((density, out))
     assert ns['output_folder'](parser, 1, None) == ns['FIX']
     assert ns['output_folder'](parser, 10, root / 'dense') == root / 'dense'
+    linked = root / 'linked'
+    linked.mkdir()
+    (linked / 'values.tsv').symlink_to(ns['FIX'] / 'values.tsv')
+    try:
+        ns['output_folder'](parser, 10, linked)
+    except SystemExit as error:
+        assert error.code == 2
+    else:
+        raise AssertionError('linked fixture output accepted')
 # Given reference rows, when the unchanged default writer serializes them, then
 # fixture bytes match; dense writing sends every added row to the evaluator.
 reference = Path('tests/fixtures/values.tsv').read_text()
@@ -116,9 +121,15 @@ with tempfile.TemporaryDirectory() as temp:
     assert (ns['FIX'] / 'MANIFEST').read_text().splitlines() == manifest
 readme = Path('tools/oracle/README.md').read_text()
 assert '--density' in readme and '--out' in readme
-"#;
+";
+
+#[test]
+fn density_grids_preserve_points_and_scale_until_saturated() {
+    common::replay("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
+    // Given integer grids, when density grows, then points stay unique and include the base.
+
     let output = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", SCRIPT])
         .output()
         .expect("run grid regression");
     assert!(

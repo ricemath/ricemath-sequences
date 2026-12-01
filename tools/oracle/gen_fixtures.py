@@ -448,6 +448,10 @@ def output_folder(parser: argparse.ArgumentParser, density: int,
     fixture = FIX.resolve()
     if resolved == fixture or fixture in resolved.parents or resolved in fixture.parents:
         parser.error("--out must be separate from tests/fixtures/")
+    for filename in ("values.tsv", "MANIFEST"):
+        target = (resolved / filename).resolve()
+        if target == fixture or fixture in target.parents:
+            parser.error("--out contains a file linked into tests/fixtures/")
     return resolved
 
 
@@ -540,7 +544,9 @@ def main() -> None:
     for rel in sources:
         n = len(body) if rel.endswith(".tsv") else 0
         path = values if rel.endswith(".tsv") else ROOT / rel
-        manifest.append(f"{sha256(path)}  {n}  {rel}")
+        # Alternate manifests identify the actual output, not the shipped fixture.
+        label = str(values) if rel.endswith(".tsv") and destination != FIX else rel
+        manifest.append(f"{sha256(path)}  {n}  {label}")
     (destination / "MANIFEST").write_text("\n".join(manifest) + "\n", encoding="utf-8")
     counts: dict[str, int] = {}
     for name, _ in rows:
