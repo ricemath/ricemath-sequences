@@ -1,0 +1,8 @@
+SEQ-DOCS-HOW-TO-GUIDES-PART-2-AND-INDEX: guide pages part 2 and index
+
+Add three guide pages (totient/Moebius/divisors, transforms, linear
+recurrences), docs/guide/index.md with a "Which function do I need?" map,
+a README intro fix, and doc example and link-resolution tests.
+No pages remain to write.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
