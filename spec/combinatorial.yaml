@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: combinatorial
 module: combinatorial
-status: planned
+status: implemented
 row: COMBINATORIAL-NUMBERS
 functions: [binomial, catalan, bell, stirling2, stirling1]
 signatures: |
