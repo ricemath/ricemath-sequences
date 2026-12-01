@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import heapq
 import importlib
+import itertools
 import pathlib
 import platform
 import sys
@@ -355,7 +356,7 @@ def dense_grid(values: list[int], density: int) -> list[int]:
     """Split the widest integer gaps, retaining all original points up to saturation."""
     points = set(values)
     ordered = sorted(points)
-    gaps = [(a - b, a, b) for a, b in zip(ordered, ordered[1:], strict=False) if b - a > 1]
+    gaps = [(a - b, a, b) for a, b in itertools.pairwise(ordered) if b - a > 1]
     heapq.heapify(gaps)
     target = len(points) * density
     while gaps and len(points) < target:
@@ -368,50 +369,45 @@ def dense_grid(values: list[int], density: int) -> list[int]:
     return sorted(points)
 
 
+def dense_sample(name: str, sample: int) -> list:
+    """Return a deterministic sequence sample with matching buffer sizes."""
+    length = 2 + sample % 29
+    seq = lcg(sample + 1, length, -5, 5)
+    constant = [sample + 1] * length
+    # Constant nonzero sequences have order one and pass the original BM admission
+    # check, 2*order <= length. Their integer recurrence is also exact.
+    samples = {
+        "binomial_transform": [seq, length],
+        "inverse_binomial_transform": [seq, length],
+        "mobius_transform": [seq, length],
+        "inverse_mobius_transform": [seq, length],
+        "euler_transform": [seq, length, length],
+        "inverse_euler_transform": [seq, length, length],
+        "berlekamp_massey": [constant, 10**9 + 7, length, 2 * length + 2],
+        "guess_linear_recurrence": [constant, length, 5 * length + 2],
+        "linear_recurrence_nth": [[1, 1], [0, 1], sample, 2],
+        "linear_recurrence_nth_mod": [[1, 1], [0, 1], sample, 10**9 + 7, 8],
+    }
+    return samples[name]
+
+
 def dense_candidates(name: str, base: list[list], density: int) -> Iterator[list]:
     """Supply integer grids or deterministic sequence samples for one fixture family."""
     count = len(base) * density
     if all(len(args) == 1 and isinstance(args[0], int) for args in base):
-        yield from ([n] for n in dense_grid([args[0] for args in base], density))
-    elif name in {"binomial", "stirling1", "stirling2"}:
+        return ([n] for n in dense_grid([args[0] for args in base], density))
+    if name in {"binomial", "stirling1", "stirling2"}:
         # Fill the triangular integer grid before the isolated large boundary cases.
         # Staying below 200 avoids the oracle's restricted large-n closed forms.
-        for n in range(201):
-            for k in range(n + 2):
-                yield [n, k]
-    elif name in {"polygonal", "pyramidal", "polygonal_index"}:
+        return ([n, k] for n in range(201) for k in range(n + 2))
+    if name in {"polygonal", "pyramidal", "polygonal_index"}:
         ss = dense_grid(sorted({args[0] for args in base}), density)
         ns = dense_grid(sorted({args[1] for args in base}), density)
-        for n in ns:
-            for sides in ss:
-                yield [sides, n]
-    elif name == "divisor_sigma":
+        return ([sides, n] for n in ns for sides in ss)
+    if name == "divisor_sigma":
         # Dense small integers exercise factorization without sampling hard u64 factors.
-        for n in range(count + 1):
-            for k in (0, 1, 2, 3, 10):
-                yield [k, n]
-    else:
-        for sample in range(count * 2):
-            length = 2 + sample % 29
-            seq = lcg(sample + 1, length, -5, 5)
-            if name in {"binomial_transform", "inverse_binomial_transform",
-                        "mobius_transform", "inverse_mobius_transform"}:
-                yield [seq, length]
-            elif name in {"euler_transform", "inverse_euler_transform"}:
-                yield [seq, length, length]
-            elif name == "berlekamp_massey":
-                # A constant nonzero sequence has order one, so it passes the same
-                # 2*order <= length admission check as the original sampled rows.
-                yield [[sample + 1] * length, 10**9 + 7, length, 2 * length + 2]
-            elif name == "guess_linear_recurrence":
-                yield [[sample + 1] * length, length, 5 * length + 2]
-            elif name == "linear_recurrence_nth":
-                yield [[1, 1], [0, 1], sample, 2]
-            elif name == "linear_recurrence_nth_mod":
-                yield [[1, 1], [0, 1], sample, 10**9 + 7, 8]
-            else:
-                msg = f"no density grid for {name}"
-                raise ValueError(msg)
+        return ([k, n] for n in range(count + 1) for k in (0, 1, 2, 3, 10))
+    return (dense_sample(name, sample) for sample in range(count * 2))
 
 
 def densify(rows: list[tuple[str, list]], density: int) -> list[tuple[str, list]]:
