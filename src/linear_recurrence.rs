@@ -172,6 +172,14 @@ fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
 /// `a_i = init[i]` for `i < L` and `L = coeffs.len()`. No OEIS A-number: the module doc
 /// names none.
 ///
+/// # Usage
+///
+/// Use it for the exact (signed) term; use [`linear_recurrence_nth_mod`] for a large `n`.
+/// `coeffs[0]` multiplies `a_(i-1)`; `init` is `a_0 .. a_(L-1)`, the same length `L >= 1`.
+/// `n` is the index from 0; `work` is scratch of at least `L` values.
+/// It takes `n` steps: `n = 10^6` is fast, `n = 10^12` is not.
+/// Common mistakes: listing `coeffs` in reverse order; a `work` shorter than `L`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `coeffs` is empty (name `coeffs`), when `init.len() != L`
@@ -183,12 +191,20 @@ fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
 /// # Examples
 ///
 /// ```
-/// let mut work = [0_i128; 2];
-/// assert_eq!(
-///     ricemath_sequences::linear_recurrence::linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work),
-///     Ok(55),
-/// );
+/// use ricemath_sequences::linear_recurrence_nth;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut work = [0_i128; 2];
+///     assert_eq!(linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work)?, 55);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`linear_recurrence_nth_mod`]: the term mod `p`, in about `log n` polynomial steps.
+/// - [`guess_linear_recurrence`](crate::guess_linear_recurrence): finds integer coefficients from terms.
+/// - [`fibonacci`](crate::fibonacci()): the Fibonacci case, unsigned.
 pub fn linear_recurrence_nth(
     coeffs: &[i128],
     init: &[i128],
