@@ -1,0 +1,116 @@
+# AGENTS.md: rules for every agent and person working in this repository
+
+`CLAUDE.md` points here. Read `PLAN.md` first (scope, design points C1 to C9, rows).
+
+## 1. Sources (provenance)
+
+1. Read only the sources in `PROVENANCE.md` (today: sympy for route X, called for values only; no
+   text source was read for the algorithms). To add a source: check its licence, then add a row to
+   `PROVENANCE.md` first.
+2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code
+   or text), GSL, PARI/GP, FLINT, GMP and any other GPL or LGPL code. Papers and books may be read.
+3. **OEIS data.** The OEIS is under CC BY-SA 4.0. Do not copy b-files, sequence data, comments,
+   formulas or programs of the OEIS into this repository, and do not use them as test data. An
+   A-number may be named as a reference. Every value in the tests is computed from the definition by
+   the generator (`tools/oracle/`).
+4. No upstream code is ported. Write the Rust code new from the definitions and the method in the
+   stub doc. The plan row names `math-prime-util` as a base: this crate does not depend on it and
+   does not copy it; it has its own small primality test and factorization (`src/arith.rs`).
+5. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
+   without the owner's approval.
+6. Code and comments name no build box, no person other than the copyright holder and the authors of
+   cited sources, and no development branch.
+
+## 2. Fixture rule
+
+1. The fixture `tests/fixtures/values.tsv` is made by `tools/oracle/gen_fixtures.py` from the
+   definitions in `tools/oracle/formulas.py`. Never type a fixture value.
+2. Rows may not change `tests/fixtures/`, `tools/` or `tests/common/`. If a fixture row looks wrong,
+   report it in the commit message as `PLAN.md` ("Fixture rule for the rows") says. Do not "fix" the
+   fixture to make a test pass.
+3. `tests/fixtures/MANIFEST` holds the sha256 of the fixture and of the generator sources.
+   `tools/check_fixtures.py` (standard library, in the gate) finds a hand edit.
+4. A validation route must not call the code under test. Route O (the definition in exact Python
+   integers), route S (a second exact route) and route X (sympy) share no code with the crate. Route P
+   is in the test file of each function.
+5. Every value is an exact integer: there is no tolerance. The header of the fixture names the
+   generator, its version, the Python and sympy versions and the date.
+6. The generator needs sympy (system Python). The gate does not run it and needs none of it.
+
+## 3. One file set per row
+
+1. A function row edits only its own module file (`src/<module>.rs`), creates its own test file
+   (`tests/<module>.rs`) and edits its own spec file (`spec/<module>.yaml`). It adds nothing to
+   `src/lib.rs`, `src/error.rs`, `src/uint.rs`, `src/arith.rs`, `src/fibonacci.rs`, `tests/common/`,
+   `tools/`, `README.md`, `PLAN.md` or `Cargo.toml`. It may call the crate-internal helpers of those
+   files and the functions of the modules that its row depends on.
+2. The stub module doc gives the signatures, the input rules, the overflow rule and the method. Keep
+   them exactly: the fixture rows were made for them.
+3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py`
+   checks this.
+4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+   `todo!()`, no `unimplemented!()`, no allocation in `src/`.
+5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file
+   in the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by
+   the row that makes it.
+7. Start with the failing test. A new test must fail without the code of its row.
+8. Every test file starts with a `//!` line, then `mod common;`, and calls `common::replay`:
+   `tests/common/` is used by `replay`, so there is no dead code and no lint exception.
+9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
+
+## 4. Lint standard v1
+
+This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no row weakens
+`tools/lint/` or the lint tables of `Cargo.toml`.
+
+1. The lint tables of the root `Cargo.toml` are fixed; the package has `[lints] workspace = true`.
+2. An exception is `#[expect(<lint>, reason = "...")]` only, never `#[allow(...)]`. The seed has none
+   (`tools/lint/baseline.txt` holds only its header). A row does not add one: it writes code that
+   passes, because `tools/lint/` is not in the file set of a row.
+3. The baseline only shrinks. `tools/lint/check_lints.py` (in the gate) checks all of this.
+4. No slice indexing in `src/` (`indexing_slicing`): use iterators, `get`, `get_mut`,
+   `split_at_mut`, `chunks_exact`.
+5. Integer casts: no `as` that can lose a value (`cast_possible_truncation` and the other pedantic
+   cast lints): use `From`, `try_from` and the checked operations.
+
+## 5. Citation rule
+
+1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it),
+   `via` (taken from another source, named in `via`) or `none` (no source text was read).
+2. Never write an equation number, page, section, table, DOI or locator that you did not read. A
+   missing locator is written `missing`. In the seed every citation is `read: none`. The OEIS
+   A-numbers in the docs and specs are named from memory and were not checked against the OEIS (no
+   network in the seed session).
+
+## 6. Quality rules
+
+1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
+2. The crate is `no_std` without the default feature `std`. It allocates nothing: a function that
+   makes a sequence fills a slice of the caller. It has no dependency.
+3. Every result is exact. A result that does not fit is `Error::Overflow`, never a wrapped or
+   saturated value. Use the checked operations (`checked_add`, `checked_mul`, ...) on every step that
+   the overflow rule of the stub doc names.
+4. Every public function has a spec in `spec/` with the routes O and P (and X where sympy has the
+   function), all tested through `tests/common/` and the test file of the spec.
+5. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo
+   `--offline --locked` and needs only cargo and python3 (standard library); ruff, gcc and node
+   steps print SKIPPED where the tool is missing.
+6. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other
+   project's tests.
+7. Do not publish, push, or create remote repositories. The owner does the first publish.
+
+## 7. Where things are
+
+| Path | Content |
+|---|---|
+| `PLAN.md` | Scope, design points, routes, rows, later work |
+| `src/error.rs`, `src/uint.rs`, `src/arith.rs` | The shared API: the error type and input helpers, the output trait `Uint`, the crate-internal integer helpers (`gcd`, `isqrt`, `mul_mod`, `pow_mod`, `checked_mul_div`, `is_prime`, `factor`) (seed; rows do not edit) |
+| `src/fibonacci.rs` | The complete seed module (Fibonacci and Lucas numbers): the model of a row |
+| `src/<module>.rs` | One module per row; the stub doc names its row, signatures, rules and method |
+| `tests/common/` | Fixture reader and replay helper (seed; rows do not edit) |
+| `tests/fixtures/` | Generated reference values and their MANIFEST |
+| `tools/oracle/` | The oracle formulas (exact Python, sympy) and the fixture generator |
+| `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
+| `spec/` | One spec per function module |
+| `docs/` | Generated reports (made by rows) |

@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: euler_transform
+module: euler_transform
+status: planned
+row: EULER-TRANSFORM
+functions: [euler_transform, inverse_euler_transform]
+signatures: |
+  pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+  pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+summary: "the Euler transform of an i128 sequence and its inverse"
+fixture: values.tsv
+oeis: []
+formula: "1 + sum b_n x^n = product over k of (1 - x^k)^(-a_k); c_k = sum over d | k of d a_d; n b_n = c_n + sum c_k b_(n-k); overflow rule and order in the module doc of src/euler_transform.rs"
+range_note: "indexes from 1; out and work at least as long as the input (else InvalidInput out, work); Overflow by the stated rule"
+x_note: "none: no independent package route; route S of the generator (the power series product with generalized binomial coefficients) checks route O"
+citations:
+  - source: "The definition of the Euler transform and its recurrence through c_k; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/euler_transform.rs
+  - route: P
+    what: "the inverse undoes the transform; the transform of all ones is the partition numbers (row PARTITION-NUMBERS is not needed: compare with the fixture prefix values)"
+    test: tests/euler_transform.rs
+types: [i128]

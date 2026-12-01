@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: combinatorial
+module: combinatorial
+status: planned
+row: COMBINATORIAL-NUMBERS
+functions: [binomial, catalan, bell, stirling2, stirling1]
+signatures: |
+  pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error>
+  pub fn catalan<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn bell<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error>
+  pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error>
+summary: "binomial coefficients C(n, k), Catalan numbers, Bell numbers, Stirling numbers of the second kind and unsigned Stirling numbers of the first kind"
+fixture: values.tsv
+oeis: [A007318, A000108, A000110, A008277, A008275]
+formula: "C(n, k) = n! / (k! (n - k)!); Catalan C(n) = C(2n, n) / (n + 1); Bell(n) = sum over k of S2(n, k); S2(n, k) = k S2(n - 1, k) + S2(n - 1, k - 1); c(n, k) = (n - 1) c(n - 1, k) + c(n - 1, k - 1); methods in the module doc of src/combinatorial.rs"
+range_note: "binomial n, k: u64; catalan, bell n: u32; stirling n <= 65535 (else InvalidInput n); results above the type are Overflow"
+citations:
+  - source: "The definitions and recurrences of the binomial, Catalan, Bell and Stirling numbers; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/combinatorial.rs
+  - route: X
+    what: "sympy binomial, catalan, bell, stirling (n <= 300); the x column"
+    test: tests/combinatorial.rs
+  - route: P
+    what: "Pascal's rule C(n, k) = C(n - 1, k - 1) + C(n - 1, k); symmetry C(n, k) = C(n, n - k); sum over k of C(n, k) = 2^n; Bell(n) = sum over k of S2(n, k); sum over k of c(n, k) = n!; u64 and u128 agree"
+    test: tests/combinatorial.rs
+types: [u64, u128]

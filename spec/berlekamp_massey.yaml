@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: berlekamp_massey
+module: berlekamp_massey
+status: planned
+row: BERLEKAMP-MASSEY
+functions: [berlekamp_massey]
+signatures: |
+  pub fn berlekamp_massey(seq: &[u64], p: u64, out: &mut [u64], work: &mut [u64]) -> Result<usize, Error>
+summary: "the shortest linear recurrence of a finite sequence over GF(p), by the Berlekamp-Massey algorithm"
+fixture: values.tsv
+oeis: []
+formula: "Massey's algorithm on the connection polynomial (module doc of src/berlekamp_massey.rs)"
+range_note: "p prime (else InvalidInput p); elements below p (else InvalidInput seq); out.len() >= len, work.len() >= 2 len + 2; fixture rows have 2 L <= len (unique coefficients)"
+x_note: "none: sympy lfsr_connection_polynomial was tried and stalls on some rows; route S of the generator (the smallest L with a solvable linear system over GF(p), by Gauss) checks route O"
+citations:
+  - source: "Massey, J. L. (1969), Shift-register synthesis and BCH decoding, IEEE Transactions on Information Theory"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/berlekamp_massey.rs
+  - route: P
+    what: "the coefficients reproduce every term from L on; the Fibonacci numbers mod p give L = 2 and [1, 1]; a shorter recurrence does not exist (route S)"
+    test: tests/berlekamp_massey.rs
+types: [u64]

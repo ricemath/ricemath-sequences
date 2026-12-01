@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: arithmetic
+module: arithmetic
+status: planned
+row: MULTIPLICATIVE-FUNCTIONS
+functions: [totient, mobius, divisor_count, divisor_sigma, omega, big_omega]
+signatures: |
+  pub fn totient(n: u64) -> Result<u64, Error>
+  pub fn mobius(n: u64) -> Result<i8, Error>
+  pub fn divisor_count(n: u64) -> Result<u64, Error>
+  pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error>
+  pub fn omega(n: u64) -> Result<u32, Error>
+  pub fn big_omega(n: u64) -> Result<u32, Error>
+summary: "Euler's totient, the Moebius function, the number of divisors, the divisor sums sigma_k, and the number of prime factors without and with multiplicity"
+fixture: values.tsv
+oeis: [A000010, A008683, A000005, A000203, A001221, A001222]
+formula: "from the factorization n = product p^e: phi = product p^(e-1) (p - 1); mu = (-1)^r or 0; d = product (e + 1); sigma_k = product of (1 + p^k + ... + p^(ek)); omega = r; Omega = sum e (module doc of src/arithmetic.rs)"
+range_note: "n: u64, n >= 1 (else InvalidInput n); divisor_sigma k: u32, Overflow above the type"
+citations:
+  - source: "The definitions of the multiplicative functions from the prime factorization; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/arithmetic.rs
+  - route: X
+    what: "sympy totient, mobius, divisor_count, divisor_sigma; the x column"
+    test: tests/arithmetic.rs
+  - route: P
+    what: "sum over d | n of phi(d) = n; sum over d | n of mu(d) = [n = 1]; multiplicativity f(m n) = f(m) f(n) for coprime m, n; divisor_sigma(0, n) = divisor_count(n); omega <= big_omega"
+    test: tests/arithmetic.rs
+types: [u64, u128]

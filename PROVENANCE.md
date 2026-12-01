@@ -1,0 +1,26 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| sympy | 1.14.0 | BSD-3-Clause | documentation | route X values (and route S for the primes and the factorizations), called by `tools/oracle/`; source not read |
+| Python standard library (`math`, `fractions`) | 3.14.4 | PSF | documentation | routes O and S of the generator |
+| OEIS (The On-Line Encyclopedia of Integer Sequences) | - | CC BY-SA 4.0 | A-numbers only | A-numbers named as references, from memory (not checked: no network); no data, b-file, text, formula or program read or copied (owner rule for this crate, stricter than plan row R4-8) |
+| Massey, J. L. (1969), Shift-register synthesis and BCH decoding | as published | - | text | the Berlekamp-Massey algorithm; not read for the seed (`read: none`) |
+| Fiduccia, C. M. (1985), An efficient formula for linear recurrences | as published | - | text | the n-th term mod p; not read for the seed (`read: none`) |
+| `math-prime-util` (ricemath Rust port) | 1.2.0 | see its repository | not read | named by the plan row DISC-1 as a base; not a dependency, no code read or copied |
+| oracle venv packages (fluids, ht, gsw, acoustics, miepython, scipy, mpmath, numpy) | - | - | not used | no route of this crate uses them |
+
+The Rust code is written new from the mathematical definitions: the recurrences and generating
+functions of the sequences, the coin-change products for the partition numbers, the strong
+probable-prime test with the 12 prime bases 2 to 37, Brent's form of Pollard's rho method, Massey's
+algorithm, Fiduccia's method and the Chinese remainder lift. No upstream code is ported.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL,
+PARI/GP, FLINT, GMP and any other GPL or LGPL code. Their existence may be named; their text and code
+may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
+of Numerical Recipes, of sympy or of `math-prime-util` while writing this repository, and did not
+read or copy OEIS data. Nothing was downloaded.

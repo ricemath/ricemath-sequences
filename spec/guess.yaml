@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: guess
+module: guess
+status: planned
+row: GUESS-LINEAR-RECURRENCE
+functions: [guess_linear_recurrence]
+signatures: |
+  pub fn guess_linear_recurrence(seq: &[i128], out: &mut [i128], work: &mut [u64]) -> Result<Option<usize>, Error>
+summary: "a guess of an integer linear recurrence from the first terms of a sequence"
+fixture: values.tsv
+oeis: []
+formula: "Berlekamp-Massey mod 2^61 - 1 and 2^31 - 1, a CRT lift to symmetric integers, and an exact check in i128 (module doc of src/guess.rs)"
+range_note: "out.len() >= len, work.len() >= 5 len + 2; None when no integer recurrence with 2 L <= len is found; Overflow by the stated rule"
+citations:
+  - source: "Massey, J. L. (1969), Shift-register synthesis and BCH decoding, IEEE Transactions on Information Theory"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/guess.rs
+  - route: X
+    what: "sympy find_linear_recurrence (sequences of at most 20 terms); the x column"
+    test: tests/guess.rs
+  - route: P
+    what: "the found coefficients reproduce the sequence; a sequence made by a known recurrence gives it back; a scaled sequence gives the same coefficients"
+    test: tests/guess.rs
+types: [i128]
