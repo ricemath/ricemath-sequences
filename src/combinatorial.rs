@@ -78,8 +78,7 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
     let k = k.min(n - k);
     let mut r = 1;
     for i in 1..=k {
-        r = checked_mul_div(r, u128::from(n - k + i), u128::from(i))
-            .ok_or(overflow(REASON))?;
+        r = checked_mul_div(r, u128::from(n - k + i), u128::from(i)).ok_or(overflow(REASON))?;
     }
     fit(r, REASON)
 }
@@ -120,16 +119,22 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
         return Err(overflow(REASON));
     }
     let mut row = [0_u128; 64];
-    if let Some(slot) = row.first_mut() { *slot = 1; }
+    if let Some(slot) = row.first_mut() {
+        *slot = 1;
+    }
     let mut last = 1;
     for m in 0..n.saturating_sub(1) {
         let mut left = last;
-        for slot in row.iter_mut().take(usize::try_from(m + 1).map_err(|_| overflow(REASON))?) {
+        for slot in row
+            .iter_mut()
+            .take(usize::try_from(m + 1).map_err(|_| overflow(REASON))?)
+        {
             let above = *slot;
             *slot = left;
             left = left.checked_add(above).ok_or(overflow(REASON))?;
         }
-        let end = row.get_mut(usize::try_from(m + 1).map_err(|_| overflow(REASON))?)
+        let end = row
+            .get_mut(usize::try_from(m + 1).map_err(|_| overflow(REASON))?)
             .ok_or(overflow(REASON))?;
         *end = left;
         last = left;
@@ -191,12 +196,35 @@ fn stirling_band(n: u32, k: u32, first: bool) -> Result<u128, Error> {
     for j in 1..=k {
         let mut previous = 1;
         for (d, slot) in (1_u128..).zip(work.iter_mut().take(width)) {
-            let coefficient = if first { u128::from(j) + d - 1 } else { u128::from(j) };
-            *slot = coefficient.checked_mul(previous)
-                .and_then(|v| slot.checked_add(v)).ok_or(overflow(REASON))?;
+            let coefficient = if first {
+                u128::from(j) + d - 1
+            } else {
+                u128::from(j)
+            };
+            *slot = coefficient
+                .checked_mul(previous)
+                .and_then(|v| slot.checked_add(v))
+                .ok_or(overflow(REASON))?;
             previous = *slot;
         }
         result = previous;
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn band_checks_domain_before_special_cases() {
+        assert!(matches!(
+            stirling_band(65_536, 0, false),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
+        assert_eq!(stirling_band(65_535, 65_535, true), Ok(1));
+        assert_eq!(stirling_band(65_535, 1, false), Ok(1));
+        assert!(stirling_band(37, 2, true).is_err());
+        assert!(stirling_band(130, 2, false).is_err());
+    }
 }
