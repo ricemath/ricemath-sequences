@@ -6,3 +6,4 @@ Write `tests/linear_recurrence.rs` first (replay plus route P), then the functio
 
 Model: `src/fibonacci.rs` and `tests/fibonacci.rs` for checks, overflow, docs, and the `report` helper.
 - 2026-12-01T09:21:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-eeed4bc5499a497f8ed003e8cb022dfd.md.
+- 2026-12-01T09:22:55Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-eeed4bc5499a497f8ed003e8cb022dfd.md.
