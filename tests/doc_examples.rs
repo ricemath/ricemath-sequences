@@ -40,3 +40,41 @@ fn documentation_examples_replay_the_definition() {
         ricemath_sequences::fibonacci::<u64>(case.arg(0))
     });
 }
+
+#[test]
+fn readme_quick_start_block_1() -> Result<(), ricemath_sequences::Error> {
+    use ricemath_sequences::{Error, fibonacci, fibonacci_into};
+
+    let mut terms = [0_u64; 12];
+    fibonacci_into(&mut terms)?;
+    for (n, term) in (0_u32..).zip(terms) {
+        assert_eq!(fibonacci::<u64>(n)?, term);
+    }
+    assert!(matches!(fibonacci::<u64>(94), Err(Error::Overflow { .. })));
+    assert!(fibonacci::<u128>(94).is_ok());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
+    let tests = include_str!("doc_examples.rs");
+    let readme = include_str!("../README.md");
+    let mut count = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap();
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(tests.contains(&indented));
+        count += 1;
+    }
+    assert_eq!(count, 1);
+}
