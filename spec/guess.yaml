@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: guess
 module: guess
-status: planned
+status: implemented
 row: GUESS-LINEAR-RECURRENCE
 functions: [guess_linear_recurrence]
 signatures: |

@@ -11,13 +11,21 @@ const fn report(
     type_overflow_rows: usize,
     x_rows: usize,
 ) -> Report {
-    Report { rows, error_rows, type_overflow_rows, x_rows }
+    Report {
+        rows,
+        error_rows,
+        type_overflow_rows,
+        x_rows,
+    }
 }
 
 fn reproduces(seq: &[i128], coefficients: &[i128]) {
     for n in coefficients.len()..seq.len() {
-        let sum: i128 = coefficients.iter().enumerate()
-            .map(|(j, c)| c * seq[n - j - 1]).sum();
+        let sum: i128 = coefficients
+            .iter()
+            .enumerate()
+            .map(|(j, c)| c * seq[n - j - 1])
+            .sum();
         assert_eq!(sum, seq[n]);
     }
 }
@@ -28,10 +36,12 @@ fn replay_and_fixture_reproduction() {
         let seq: Vec<i128> = c.list(0);
         let mut out = vec![0_i128; c.arg(1)];
         let mut work = vec![0_u64; c.arg(2)];
-        guess_linear_recurrence(&seq, &mut out, &mut work).map(|g| g.map(|l| {
-            reproduces(&seq, &out[..l]);
-            (l, out[..l].to_vec())
-        }))
+        guess_linear_recurrence(&seq, &mut out, &mut work).map(|g| {
+            g.map(|l| {
+                reproduces(&seq, &out[..l]);
+                (l, out[..l].to_vec())
+            })
+        })
     });
     assert_eq!(r, report(17, 3, 0, 12));
 }
@@ -39,11 +49,13 @@ fn replay_and_fixture_reproduction() {
 fn solve(seq: &[i128]) -> Option<Vec<i128>> {
     let mut out = vec![0; seq.len()];
     let mut work = vec![0; 5 * seq.len() + 2];
-    guess_linear_recurrence(seq, &mut out, &mut work).unwrap().map(|l| {
-        out.truncate(l);
-        reproduces(seq, &out);
-        out
-    })
+    guess_linear_recurrence(seq, &mut out, &mut work)
+        .unwrap()
+        .map(|l| {
+            out.truncate(l);
+            reproduces(seq, &out);
+            out
+        })
 }
 
 #[test]
@@ -53,8 +65,13 @@ fn known_orders_scaling_and_short_prefixes() {
         let mut seq = vec![0; order];
         seq[order - 1] = 1;
         for n in order..20 {
-            seq.push(coefficients.iter().enumerate()
-                .map(|(j, c)| c * seq[n - j - 1]).sum());
+            seq.push(
+                coefficients
+                    .iter()
+                    .enumerate()
+                    .map(|(j, c)| c * seq[n - j - 1])
+                    .sum(),
+            );
         }
         assert_eq!(solve(&seq).as_deref(), Some(coefficients));
         let scaled: Vec<_> = seq.iter().map(|v| 3 * v).collect();
@@ -93,8 +110,13 @@ fn input_order_and_buffer_boundaries() {
             Err(Error::InvalidInput { name: found, .. }) if found == name
         ));
     }
-    assert_eq!(guess_linear_recurrence(&[1; 4], &mut out, &mut work), Ok(Some(1)));
+    assert_eq!(
+        guess_linear_recurrence(&[1; 4], &mut out, &mut work),
+        Ok(Some(1))
+    );
     assert_eq!(out[0], 1);
-    assert!(matches!(guess_linear_recurrence(&[], &mut [], &mut [0]),
-        Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        guess_linear_recurrence(&[], &mut [], &mut [0]),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
 }
