@@ -92,13 +92,19 @@ fn mod_form_shifts_with_the_start() {
     }
 }
 
+fn fibonacci_mod_2(n: u64) -> u64 {
+    let mut work = [0_u64; 8];
+    linear_recurrence_nth_mod(&[1, 1], &[0, 1], n, 2, &mut work).unwrap()
+}
+
 /// Route P: the Fibonacci recurrence mod 2 has period 3 (`0, 1, 1`).
 #[test]
 fn fibonacci_mod_2_has_period_3() {
-    let mut work = [0_u64; 8];
-    let term = |n: u64| linear_recurrence_nth_mod(&[1, 1], &[0, 1], n, 2, &mut work).unwrap();
-    assert_eq!([term(0), term(1), term(2)], [0, 1, 1]);
+    assert_eq!(
+        [fibonacci_mod_2(0), fibonacci_mod_2(1), fibonacci_mod_2(2)],
+        [0, 1, 1]
+    );
     for n in 0..24_u64 {
-        assert_eq!(term(n), term(n % 3), "n={n}");
+        assert_eq!(fibonacci_mod_2(n), fibonacci_mod_2(n % 3), "n={n}");
     }
 }
