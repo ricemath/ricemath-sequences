@@ -46,9 +46,9 @@
 //! let mut b = [0_i128; 3];
 //! euler_transform(&[1, 1, 1], &mut b, &mut [0; 3]).unwrap();
 //! assert_eq!(b, [1, 2, 3]);
-//! let mut coeffs = [0_u64; 2];
+//! let mut coeffs = [0_u64; 6];
 //! assert_eq!(berlekamp_massey(&[0, 1, 1, 2, 3, 5], 101, &mut coeffs, &mut [0; 14]), Ok(2));
-//! assert_eq!(coeffs, [1, 1]);
+//! assert_eq!(coeffs.first_chunk::<2>(), Some(&[1, 1]));
 //! assert_eq!(linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut [0; 2]), Ok(55));
 //! let mut g = [0_i128; 8];
 //! assert_eq!(guess_linear_recurrence(&[0, 1, 1, 2, 3, 5, 8, 13], &mut g, &mut [0; 42]), Ok(Some(2)));
