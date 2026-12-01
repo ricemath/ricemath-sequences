@@ -68,19 +68,40 @@ fn at(values: &[i128], n: usize) -> Result<i128, Error> {
 /// Euler transform defined by `1 + sum b_n x^n = product (1-x^k)^(-a_k)`.
 /// For all-one input this gives the partition numbers (OEIS A000041).
 ///
+/// # Usage
+///
+/// Use it to get `b` from the exponents `a` of the product; use [`inverse_euler_transform`]
+/// to go from `b` back to `a`.
+/// `a` holds integers, indexed from 1 (`a[0]` is `a_1`); `out` gets `b_1` at `out[0]`.
+/// `out` and `work` must each be at least as long as `a`; entries of `out` past that stay.
+/// Common mistakes: putting a term of index 0 in `a[0]` or expecting `b_0 = 1` in `out`;
+/// passing a `work` shorter than the input.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for short `out`, then short `work`.
-/// Returns [`Error::Overflow`] at the first checked intermediate that exceeds i128.
+/// Returns [`Error::InvalidInput`] for short `out` (name `out`), then short `work`
+/// (name `work`).
+/// Returns [`Error::Overflow`] at the first checked intermediate that exceeds `i128`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::euler_transform::euler_transform;
-/// let mut out = [0; 4];
-/// euler_transform(&[1; 4], &mut out, &mut [0; 4]).unwrap();
-/// assert_eq!(out, [1, 2, 3, 5]);
+/// use ricemath_sequences::euler_transform;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0; 4];
+///     euler_transform(&[1; 4], &mut out, &mut [0; 4])?;
+///     assert_eq!(out, [1, 2, 3, 5]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`inverse_euler_transform`]: the inverse, from `b` to `a`.
+/// - [`partitions_into`](crate::partitions_into): `p(n)` directly, the all-ones case with `p(0)`.
+/// - [`binomial_transform`](crate::binomial_transform): a transform with binomial weights.
+/// - [`mobius_transform`](crate::mobius_transform): a transform over the divisors.
 pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error> {
     check_len("out", out.len(), a.len())?;
     check_len("work", work.len(), a.len())?;
