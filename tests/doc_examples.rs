@@ -1,0 +1,147 @@
+//! README examples and documentation acceptance checks.
+mod common;
+
+#[test]
+fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
+    let readme = include_str!("../README.md");
+    let mut remaining = readme;
+    for heading in [
+        "## What you can compute",
+        "## Install",
+        "## Function index",
+        "## Errors and input rules",
+        "## Accuracy and validation",
+        "## Citations",
+    ] {
+        let (_, rest) = remaining.split_once(heading).unwrap();
+        remaining = rest;
+    }
+    let root = include_str!("../src/lib.rs");
+    for export in root.split("pub use ").skip(1) {
+        let declaration = export.split(';').next().unwrap();
+        if declaration.starts_with("error::") || declaration.starts_with("uint::") {
+            continue;
+        }
+        let names = declaration.split_once("::{").map_or_else(
+            || declaration.rsplit("::").next().unwrap(),
+            |(_, names)| names.trim_end_matches('}'),
+        );
+        for name in names.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+            assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+        }
+    }
+    assert!(readme.contains("dimensionless"));
+    assert!(readme.contains("read: none"));
+}
+
+#[test]
+fn documentation_examples_replay_the_definition() {
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u64>(case.arg(0))
+    });
+}
+
+#[test]
+fn readme_quick_start_block_1() -> Result<(), ricemath_sequences::Error> {
+    use ricemath_sequences::{Error, fibonacci, fibonacci_into};
+
+    let mut terms = [0_u64; 12];
+    fibonacci_into(&mut terms)?;
+    for (n, term) in (0_u32..).zip(terms) {
+        assert_eq!(fibonacci::<u64>(n)?, term);
+    }
+    assert!(matches!(fibonacci::<u64>(94), Err(Error::Overflow { .. })));
+    assert!(fibonacci::<u128>(94).is_ok());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
+    let tests = include_str!("doc_examples.rs");
+    let readme = include_str!("../README.md");
+    let mut count = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap();
+        let indented = body
+            .lines()
+            .map(|line| {
+                if line.is_empty() {
+                    String::new()
+                } else {
+                    format!("    {line}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(tests.contains(&indented));
+        count += 1;
+    }
+    assert_eq!(count, 1);
+}
+
+fn quoted_field<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
+    let value = document
+        .lines()
+        .find(|line| line.starts_with(&format!("{key} = ")))
+        .unwrap();
+    value.split('"').skip(1).step_by(2).collect()
+}
+
+#[test]
+fn given_metadata_when_checked_then_search_fields_meet_package_limits() {
+    let package = include_str!("../Cargo.toml");
+    let description = env!("CARGO_PKG_DESCRIPTION");
+    assert_ne!(description, "");
+    assert!(description.chars().count() <= 200);
+    let keywords = quoted_field(package, "keywords");
+    assert!((1..=5).contains(&keywords.len()));
+    for keyword in keywords {
+        assert!(keyword.len() <= 20);
+        assert!(keyword.bytes().all(|c| c.is_ascii_lowercase() || c == b'-'));
+    }
+    for category in quoted_field(package, "categories") {
+        assert!(["science", "no-std", "algorithms"].contains(&category));
+    }
+    let metadata = include_str!("../docs/metadata.toml");
+    let descriptions = quoted_field(metadata, "description");
+    let description = descriptions.first().copied().unwrap();
+    assert_ne!(description, "");
+    assert!(description.chars().count() <= 350);
+    let topics = quoted_field(metadata, "topics");
+    assert!((1..=20).contains(&topics.len()));
+    for topic in topics {
+        assert!(topic.bytes().all(|c| c.is_ascii_lowercase() || c == b'-'));
+    }
+    let (_, phrases) = metadata.split_once("search_phrases = [").unwrap();
+    let phrases = phrases.split(']').next().unwrap();
+    let phrases: Vec<_> = phrases.split('"').skip(1).step_by(2).collect();
+    assert!((10..=20).contains(&phrases.len()));
+    assert!(phrases.iter().all(|phrase| !phrase.trim().is_empty()));
+}
+
+#[test]
+fn given_validation_report_when_summed_then_readme_counts_match() {
+    let report = include_str!("../docs/validation-report.json");
+    let readme = include_str!("../README.md");
+    for (field, label) in [
+        ("rows", "fixture replays"),
+        ("error_rows", "explicit error rows"),
+        ("type_overflow_rows", "additional u64 type-overflow rows"),
+        ("x_rows", "successful sympy comparisons"),
+    ] {
+        let key = format!("\"{field}\":");
+        let total: usize = report
+            .split(&key)
+            .skip(1)
+            .map(|value| {
+                value
+                    .split(|c: char| !c.is_ascii_digit())
+                    .next()
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap()
+            })
+            .sum();
+        assert!(readme.contains(&format!("{total} {label}")));
+    }
+}
