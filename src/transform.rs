@@ -79,8 +79,8 @@ const fn mu(m: u128) -> i8 {
 
 /// `C(n, k + 1) = C(n, k) * (n - k) / (k + 1)`, exact in `u128`.
 fn next_binomial(coeff: u128, n: usize, k: usize) -> Result<u128, Error> {
-    let numer = u128::from(n - k);
-    let denom = u128::from(k + 1);
+    let numer = u128::try_from(n - k).map_err(|_| overflow(TERM))?;
+    let denom = u128::try_from(k + 1).map_err(|_| overflow(TERM))?;
     checked_mul_div(coeff, numer, denom).ok_or(overflow(TERM))
 }
 
@@ -209,7 +209,8 @@ pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Er
 /// ```
 pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_over_divisors(a, out, |sum, quot, value| {
-        add_mu_term(sum, value, mu(u128::from(quot)))
+        let quot = u128::try_from(quot).map_err(|_| overflow(TERM))?;
+        add_mu_term(sum, value, mu(quot))
     })
 }
 
