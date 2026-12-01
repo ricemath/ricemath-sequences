@@ -155,6 +155,9 @@ fn given_guides_when_read_then_sections_and_executable_blocks_match() {
         "factorials-and-figurate-numbers",
         "integer-partition-numbers",
         "test-primality-and-find-primes",
+        "totient-mobius-and-divisor-functions",
+        "binomial-mobius-and-euler-transforms",
+        "find-and-evaluate-linear-recurrences",
     ] {
         let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
         assert!(guide.lines().count() <= 70);
@@ -282,7 +285,9 @@ fn test_primality_and_find_primes_block_1() -> Result<(), Box<dyn core::error::E
 
 #[test]
 fn totient_mobius_and_divisor_functions_block_1() -> Result<(), Box<dyn core::error::Error>> {
-    use ricemath_sequences::{Error, big_omega, divisor_count, divisor_sigma, mobius, omega, totient};
+    use ricemath_sequences::{
+        Error, big_omega, divisor_count, divisor_sigma, mobius, omega, totient,
+    };
     use std::io::{Write, stdout};
 
     let n = 12_u64; // Dimensionless positive integer.
@@ -335,7 +340,10 @@ fn find_and_evaluate_linear_recurrences_block_1() -> Result<(), Box<dyn core::er
     let term = linear_recurrence_nth(&coeffs, &init, 10, &mut work)?;
     assert_eq!(term, 55);
     let mut work_mod = [0_u64; 8];
-    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 7, &mut work_mod)?, 6);
+    assert_eq!(
+        linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 7, &mut work_mod)?,
+        6
+    );
     let mut out = [0_u64; 8];
     let mut scratch = [0_u64; 18];
     let order = berlekamp_massey(&[0, 1, 1, 2, 3, 5, 1, 6], 7, &mut out, &mut scratch)?;
@@ -343,11 +351,35 @@ fn find_and_evaluate_linear_recurrences_block_1() -> Result<(), Box<dyn core::er
     let mut found = [0_i128; 8];
     let mut guess_work = [0_u64; 42];
     let seq = [0_i128, 1, 1, 2, 3, 5, 8, 13];
-    assert_eq!(guess_linear_recurrence(&seq, &mut found, &mut guess_work)?, Some(2));
+    assert_eq!(
+        guess_linear_recurrence(&seq, &mut found, &mut guess_work)?,
+        Some(2)
+    );
     assert!(matches!(
         linear_recurrence_nth(&[], &[], 3, &mut []),
         Err(Error::InvalidInput { .. })
     ));
     writeln!(stdout(), "a(10)={term}; order={order}")?;
     Ok(())
+}
+
+#[test]
+fn given_readme_and_guides_when_links_followed_then_every_file_exists() {
+    let mut pages = vec![("README.md".to_string(), String::from("."))];
+    for entry in std::fs::read_dir("docs/guide").unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        pages.push((format!("docs/guide/{name}"), String::from("docs/guide")));
+    }
+    for (page, base) in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for piece in text.split("](").skip(1) {
+            let target = piece.split(')').next().unwrap();
+            let path = target.split('#').next().unwrap();
+            if path.is_empty() || path.starts_with("http") {
+                continue;
+            }
+            let full = std::path::Path::new(&base).join(path);
+            assert!(full.exists(), "{page}: broken link {target}");
+        }
+    }
 }

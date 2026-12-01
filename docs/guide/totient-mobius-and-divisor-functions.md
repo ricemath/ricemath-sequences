@@ -7,7 +7,9 @@ Compute Euler's totient phi(n), the Moebius (Möbius) function mu(n), the number
 Use the [README setup](../../README.md#install). This block returns `Result<(), Box<dyn core::error::Error>>`.
 
 ```rust
-use ricemath_sequences::{Error, big_omega, divisor_count, divisor_sigma, mobius, omega, totient};
+use ricemath_sequences::{
+    Error, big_omega, divisor_count, divisor_sigma, mobius, omega, totient,
+};
 use std::io::{Write, stdout};
 
 let n = 12_u64; // Dimensionless positive integer.
