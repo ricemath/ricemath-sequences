@@ -3,10 +3,10 @@
 mod common;
 
 use common::Report;
+use ricemath_sequences::Error;
 use ricemath_sequences::transform::{
     binomial_transform, inverse_binomial_transform, inverse_mobius_transform, mobius_transform,
 };
-use ricemath_sequences::Error;
 
 const fn report(
     rows: usize,
