@@ -63,14 +63,26 @@ const REASON: &str = "the number does not fit the output type";
 
 /// The binomial coefficient `n! / (k! (n-k)!)` (OEIS A007318), zero for `k > n`.
 ///
+/// # Usage
+///
+/// Count ways to choose `k` elements from `n` without order. Both are integer
+/// counts in `0..=u64::MAX`; choose `T` as `u64` or `u128`. Use
+/// [`stirling2`] for partitions into nonempty subsets instead. Choosing zero
+/// elements gives one; `k > n` gives zero rather than an input error.
+///
 /// # Errors
 /// Returns [`Error::Overflow`] if the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// use ricemath_sequences::combinatorial::binomial;
+/// use ricemath_sequences::binomial;
 /// assert_eq!(binomial::<u64>(5, 2), Ok(10));
 /// ```
+///
+/// # See also
+///
+/// [`stirling2`] counts set partitions; [`catalan`] counts a different combinatorial family.
+/// [`factorial`](crate::factorial) counts permutations of all elements.
 pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
     if k > n {
         return fit(0, REASON);
@@ -85,14 +97,25 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
 
 /// The Catalan number `C(2n,n)/(n+1)` (OEIS A000108).
 ///
+/// # Usage
+///
+/// Compute the Catalan term at the integer index `0 <= n <= u32::MAX`,
+/// with an exact `u64` or `u128` result. Use [`binomial`] for an ordinary
+/// subset count instead. Index zero gives one. Large indices can overflow
+/// even though they are valid inputs.
+///
 /// # Errors
 /// Returns [`Error::Overflow`] if the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// use ricemath_sequences::combinatorial::catalan;
+/// use ricemath_sequences::catalan;
 /// assert_eq!(catalan::<u64>(3), Ok(5));
 /// ```
+///
+/// # See also
+///
+/// [`binomial`] computes the coefficient in the Catalan formula; [`bell`] counts set partitions.
 pub fn catalan<T: Uint>(n: u32) -> Result<T, Error> {
     if n > 1000 {
         return Err(overflow(REASON));
@@ -106,14 +129,27 @@ pub fn catalan<T: Uint>(n: u32) -> Result<T, Error> {
 
 /// The number of partitions of an `n` element set (OEIS A000110).
 ///
+/// # Usage
+///
+/// Count partitions of a set of `n` elements, where `0 <= n <= u32::MAX`.
+/// Choose `T` as `u64` or `u128`; use [`stirling2`] to fix the number of
+/// nonempty subsets. The empty set has one partition. These are set
+/// partitions, not the integer partitions produced by
+/// [`partitions_into`](crate::partitions_into).
+///
 /// # Errors
 /// Returns [`Error::Overflow`] if the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// use ricemath_sequences::combinatorial::bell;
+/// use ricemath_sequences::bell;
 /// assert_eq!(bell::<u64>(3), Ok(5));
 /// ```
+///
+/// # See also
+///
+/// [`stirling2`] fixes the number of subsets;
+/// [`partitions_into`](crate::partitions_into) counts integer partitions.
 pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
     if n >= 64 {
         return Err(overflow(REASON));
@@ -144,30 +180,55 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
 
 /// The number of partitions into `k` nonempty subsets (OEIS A008277).
 ///
+/// # Usage
+///
+/// Count partitions of an `n` element set into `k` nonempty subsets.
+/// The integer counts satisfy `0 <= n <= 65_535` and `0 <= k <= u32::MAX`;
+/// choose `T` as `u64` or `u128`. Use [`bell`] to count all subset counts.
+/// For valid `n`, `k > n` gives zero; `k = 0` gives one only for `n = 0`.
+/// Do not confuse set partitions with the permutation cycles of [`stirling1`].
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `n > 65_535`, then [`Error::Overflow`]
 /// if the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// use ricemath_sequences::combinatorial::stirling2;
+/// use ricemath_sequences::stirling2;
 /// assert_eq!(stirling2::<u64>(3, 2), Ok(3));
 /// ```
+///
+/// # See also
+///
+/// [`bell`] sums over subset counts; [`stirling1`] counts permutations by cycles.
 pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
     fit(stirling_band(n, k, false)?, REASON)
 }
 
 /// The unsigned Stirling number: permutations with `k` cycles (OEIS A008275).
 ///
+/// # Usage
+///
+/// Count permutations of `n` elements with `k` cycles. The integer counts
+/// satisfy `0 <= n <= 65_535` and `0 <= k <= u32::MAX`; choose `T` as
+/// `u64` or `u128`. Use [`stirling2`] for partitions into subsets instead.
+/// The result is unsigned, not the signed first-kind convention. For valid
+/// `n`, `k > n` gives zero; `k = 0` gives one only for `n = 0`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `n > 65_535`, then [`Error::Overflow`]
 /// if the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// use ricemath_sequences::combinatorial::stirling1;
+/// use ricemath_sequences::stirling1;
 /// assert_eq!(stirling1::<u64>(3, 2), Ok(3));
 /// ```
+///
+/// # See also
+///
+/// [`stirling2`] counts set partitions;
+/// [`factorial`](crate::factorial) sums permutations over all cycle counts.
 pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
     fit(stirling_band(n, k, true)?, REASON)
 }

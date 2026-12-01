@@ -49,21 +49,37 @@ use crate::error::{check_len, invalid};
 /// The connection polynomial has implicit constant term one in `out`; `work`
 /// holds the previous polynomial and a copy, each including its constant term.
 ///
+/// # Usage
+///
+/// Infer a recurrence from residues `0 <= seq[i] < p`, for a prime
+/// `2 <= p <= u64::MAX`. Use [`guess_linear_recurrence`](crate::guess_linear_recurrence)
+/// for integer coefficients instead. For `N = seq.len()` terms, provide at
+/// least `N` output entries and `2 * N + 2` scratch entries, even for an
+/// empty sequence. Only the first `L` output entries are coefficients;
+/// they are unique when `2 * L <= N`. Empty or all-zero input gives `L = 0`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] if `p` is not prime, a sequence element is
 /// at least `p`, `out` has fewer than `seq.len()` entries, or `work` has fewer
-/// than `2 * seq.len() + 2` entries, checked in that order.
+/// than `2 * seq.len() + 2` entries (or that length cannot fit `usize`),
+/// checked in that order.
 ///
 /// # Examples
 /// ```
+/// use ricemath_sequences::berlekamp_massey;
 /// let mut out = [0; 6];
 /// let mut work = [0; 14];
-/// let l = ricemath_sequences::berlekamp_massey::berlekamp_massey(
+/// let l = berlekamp_massey(
 ///     &[0, 1, 1, 2, 3, 5], 101, &mut out, &mut work,
 /// ).unwrap();
 /// assert_eq!(l, 2);
 /// assert_eq!(&out[..l], &[1, 1]);
 /// ```
+///
+/// # See also
+///
+/// [`guess_linear_recurrence`](crate::guess_linear_recurrence) seeks integer coefficients.
+/// [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod) evaluates a known recurrence modulo a prime.
 pub fn berlekamp_massey(
     seq: &[u64],
     p: u64,
