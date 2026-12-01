@@ -1,8 +1,7 @@
 //! Binomial coefficients, Catalan numbers, Bell numbers and the Stirling numbers of both kinds.
 //!
-//! Status: planned. Row `COMBINATORIAL-NUMBERS` writes this module and its test file `tests/combinatorial.rs`,
+//! Status: implemented. Row `COMBINATORIAL-NUMBERS` writes this module and its test file `tests/combinatorial.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A007318 (Pascal's triangle), A000108 (Catalan), A000110 (Bell), A008277 (Stirling numbers of the second kind), A008275 (Stirling numbers of the first kind, signed; this crate gives the absolute values).
 //!
@@ -55,3 +54,149 @@
 //!                  n - k >= 35: Overflow (c(n, k) >= (n - k)! > u128::MAX).
 //!                  Same band, w[d] = c(j + d, j): w[d] = w[d] + (j + d - 1) * w[d - 1].
 //! ```
+
+use crate::arith::checked_mul_div;
+use crate::error::{Error, invalid, overflow};
+use crate::uint::{Uint, fit};
+
+const REASON: &str = "the number does not fit the output type";
+
+/// The binomial coefficient `n! / (k! (n-k)!)` (OEIS A007318), zero for `k > n`.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::binomial;
+/// assert_eq!(binomial::<u64>(5, 2), Ok(10));
+/// ```
+pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
+    if k > n {
+        return fit(0, REASON);
+    }
+    let k = k.min(n - k);
+    let mut r = 1;
+    for i in 1..=k {
+        r = checked_mul_div(r, u128::from(n - k + i), u128::from(i))
+            .ok_or(overflow(REASON))?;
+    }
+    fit(r, REASON)
+}
+
+/// The Catalan number `C(2n,n)/(n+1)` (OEIS A000108).
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::catalan;
+/// assert_eq!(catalan::<u64>(3), Ok(5));
+/// ```
+pub fn catalan<T: Uint>(n: u32) -> Result<T, Error> {
+    if n > 1000 {
+        return Err(overflow(REASON));
+    }
+    let mut c = 1;
+    for m in 1..=u128::from(n) {
+        c = checked_mul_div(c, 4 * m - 2, m + 1).ok_or(overflow(REASON))?;
+    }
+    fit(c, REASON)
+}
+
+/// The number of partitions of an `n` element set (OEIS A000110).
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::bell;
+/// assert_eq!(bell::<u64>(3), Ok(5));
+/// ```
+pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
+    if n >= 64 {
+        return Err(overflow(REASON));
+    }
+    let mut row = [0_u128; 64];
+    if let Some(slot) = row.first_mut() { *slot = 1; }
+    let mut last = 1;
+    for m in 0..n.saturating_sub(1) {
+        let mut left = last;
+        for slot in row.iter_mut().take(usize::try_from(m + 1).map_err(|_| overflow(REASON))?) {
+            let above = *slot;
+            *slot = left;
+            left = left.checked_add(above).ok_or(overflow(REASON))?;
+        }
+        let end = row.get_mut(usize::try_from(m + 1).map_err(|_| overflow(REASON))?)
+            .ok_or(overflow(REASON))?;
+        *end = left;
+        last = left;
+    }
+    fit(last, REASON)
+}
+
+/// The number of partitions into `k` nonempty subsets (OEIS A008277).
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `n > 65_535`, then [`Error::Overflow`]
+/// if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::stirling2;
+/// assert_eq!(stirling2::<u64>(3, 2), Ok(3));
+/// ```
+pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
+    fit(stirling_band(n, k, false)?, REASON)
+}
+
+/// The unsigned Stirling number: permutations with `k` cycles (OEIS A008275).
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `n > 65_535`, then [`Error::Overflow`]
+/// if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::stirling1;
+/// assert_eq!(stirling1::<u64>(3, 2), Ok(3));
+/// ```
+pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
+    fit(stirling_band(n, k, true)?, REASON)
+}
+
+/// Evaluate the diagonal band, keeping only entries that contribute to the result.
+fn stirling_band(n: u32, k: u32, first: bool) -> Result<u128, Error> {
+    if n > 65_535 {
+        return Err(invalid("n", "must be at most 65535"));
+    }
+    if k > n {
+        return Ok(0);
+    }
+    if k == 0 {
+        return Ok(u128::from(n == 0));
+    }
+    if !first && k == 1 {
+        return Ok(1);
+    }
+    let width = n - k;
+    if width >= if first { 35 } else { 128 } {
+        return Err(overflow(REASON));
+    }
+    let mut work = [0_u128; 128];
+    let width = usize::try_from(width).map_err(|_| overflow(REASON))?;
+    let mut result = 1;
+    for j in 1..=k {
+        let mut previous = 1;
+        for (d, slot) in (1_u128..).zip(work.iter_mut().take(width)) {
+            let coefficient = if first { u128::from(j) + d - 1 } else { u128::from(j) };
+            *slot = coefficient.checked_mul(previous)
+                .and_then(|v| slot.checked_add(v)).ok_or(overflow(REASON))?;
+            previous = *slot;
+        }
+        result = previous;
+    }
+    Ok(result)
+}
