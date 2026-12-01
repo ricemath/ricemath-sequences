@@ -1,13 +1,15 @@
 //! Writes the validation report (JSON) to the path of the first argument.
-#![expect(
-    clippy::print_stderr,
-    reason = "the example reports a usage error on stderr"
+#[expect(
+    clippy::expect_used,
+    clippy::panic,
+    clippy::indexing_slicing,
+    reason = "shared test helper reused by the validation report example"
 )]
-
 #[path = "../tests/common/mod.rs"]
 mod common;
 
 use common::Report;
+use ricemath_sequences::Error;
 use ricemath_sequences::arithmetic::{
     big_omega, divisor_count, divisor_sigma, mobius, omega, totient,
 };
@@ -25,7 +27,6 @@ use ricemath_sequences::primes::{is_prime, next_prime, nth_prime, prev_prime, pr
 use ricemath_sequences::transform::{
     binomial_transform, inverse_binomial_transform, inverse_mobius_transform, mobius_transform,
 };
-use ricemath_sequences::Error;
 
 type Transform = fn(&[i128], &mut [i128]) -> Result<(), Error>;
 
@@ -39,14 +40,14 @@ fn line(name: &str, ty: &str, r: Report) -> String {
 /// A generic function: the same closure for `u64` and `u128` (`T` names the type).
 macro_rules! both {
     ($l:expr, $n:literal, $c:ident => $e:expr) => {{
-        type T = u64;
-        $l.push(line($n, "u64", common::replay($n, |$c| $e)));
-        type U = u128;
-        $l.push(line($n, "u128", common::replay($n, |$c| {
-            #[allow(unused)]
-            type T = U;
-            $e
-        })));
+        {
+            type T = u64;
+            $l.push(line($n, "u64", common::replay($n, |$c| $e)));
+        }
+        {
+            type T = u128;
+            $l.push(line($n, "u128", common::replay($n, |$c| $e)));
+        }
     }};
 }
 
@@ -68,12 +69,18 @@ fn transform(name: &str, f: Transform) -> Report {
     })
 }
 
-fn main() {
+fn main() -> std::io::Result<()> {
     let Some(path) = std::env::args().nth(1) else {
-        eprintln!("usage: validation_report <output path>");
         std::process::exit(2);
     };
     let mut l: Vec<String> = Vec::new();
+    first_half(&mut l);
+    second_half(&mut l);
+    let text = format!("[\n{}\n]\n", l.join(",\n"));
+    std::fs::write(&path, text)
+}
+
+fn first_half(l: &mut Vec<String>) {
     once!(l, "totient", "u64", c => totient(c.arg(0)));
     once!(l, "mobius", "i8", c => mobius(c.arg(0)));
     once!(l, "divisor_count", "u64", c => divisor_count(c.arg(0)));
@@ -84,7 +91,7 @@ fn main() {
         let seq: Vec<u64> = c.list(0);
         let mut out = vec![0; c.arg(2)];
         let mut work = vec![0; c.arg(3)];
-        berlekamp_massey(&seq, c.arg(1), &mut out, &mut work).map(|n| (n, out[..n].to_vec()))
+        berlekamp_massey(&seq, c.arg(1), &mut out, &mut work).map(|n| (n, out.iter().take(n).copied().collect::<Vec<_>>()))
     });
     both!(l, "binomial", c => binomial::<T>(c.arg(0), c.arg(1)));
     both!(l, "catalan", c => catalan::<T>(c.arg(0)));
@@ -97,12 +104,19 @@ fn main() {
     both!(l, "polygonal", c => polygonal::<T>(c.arg(0), c.arg(1)));
     both!(l, "pyramidal", c => pyramidal::<T>(c.arg(0), c.arg(1)));
     once!(l, "polygonal_index", "u64", c => polygonal_index(c.arg(0), c.arg(1)));
-    for (name, kind) in [("euler_transform", true), ("inverse_euler_transform", false)] {
+    for (name, kind) in [
+        ("euler_transform", true),
+        ("inverse_euler_transform", false),
+    ] {
         let r = common::replay(name, |c| {
             let a: Vec<i128> = c.list(0);
             let mut out = vec![0; c.arg(1)];
             let mut work = vec![0; c.arg(2)];
-            let f = if kind { euler_transform } else { inverse_euler_transform };
+            let f = if kind {
+                euler_transform
+            } else {
+                inverse_euler_transform
+            };
             f(&a, &mut out, &mut work).map(|()| {
                 out.truncate(a.len());
                 out
@@ -110,6 +124,9 @@ fn main() {
         });
         l.push(line(name, "i128", r));
     }
+}
+
+fn second_half(l: &mut Vec<String>) {
     both!(l, "fibonacci", c => fibonacci::<T>(c.arg(0)));
     both!(l, "lucas", c => lucas::<T>(c.arg(0)));
     both!(l, "fibonacci_into", c => {
@@ -122,7 +139,7 @@ fn main() {
         let mut out = vec![0_i128; c.arg(1)];
         let mut work = vec![0_u64; c.arg(2)];
         guess_linear_recurrence(&seq, &mut out, &mut work)
-            .map(|g| g.map(|n| (n, out[..n].to_vec())))
+            .map(|g| g.map(|n| (n, out.iter().take(n).copied().collect::<Vec<_>>())))
     });
     once!(l, "linear_recurrence_nth", "i128", c => {
         let mut work = vec![0_i128; c.arg(3)];
@@ -149,14 +166,13 @@ fn main() {
         Ok(out)
     });
     once!(l, "nth_prime", "u64", c => nth_prime(c.arg(0)));
-    for (name, f) in [
-        ("binomial_transform", binomial_transform as Transform),
+    let transforms: [(&str, Transform); 4] = [
+        ("binomial_transform", binomial_transform),
         ("inverse_binomial_transform", inverse_binomial_transform),
         ("mobius_transform", mobius_transform),
         ("inverse_mobius_transform", inverse_mobius_transform),
-    ] {
+    ];
+    for (name, f) in transforms {
         l.push(line(name, "i128", transform(name, f)));
     }
-    let text = format!("[\n{}\n]\n", l.join(",\n"));
-    std::fs::write(&path, text).expect("write the report");
 }
