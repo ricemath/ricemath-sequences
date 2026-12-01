@@ -8,6 +8,7 @@ const SCRIPT: &str = r"
 import ast
 import argparse
 import heapq
+import itertools
 import hashlib
 import sys
 from types import SimpleNamespace
@@ -18,9 +19,9 @@ from pathlib import Path
 source = Path('tools/oracle/gen_fixtures.py').read_text()
 tree = ast.parse(source)
 names = {'dense_grid', 'dense_candidates', 'densify', 'lcg', 'output_folder',
-         'main', 'fmt', 'sha256'}
+         'main', 'fmt', 'sha256', 'dense_sample'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
-ns = dict(heapq=heapq, argparse=argparse, pathlib=pathlib, Iterator=object,
+ns = dict(itertools=itertools, heapq=heapq, argparse=argparse, pathlib=pathlib, Iterator=object,
           hashlib=hashlib, sys=sys)
 module = ast.Module(body=[ast.ImportFrom(module='__future__', names=[ast.alias(name='annotations')], level=0), *nodes], type_ignores=[])
 exec(compile(ast.fix_missing_locations(module), '<density>', 'exec'), ns)
