@@ -256,7 +256,7 @@ mod tests {
                 }
                 d += 1;
             }
-            let want = if n == 1 { 1 } else { 0 };
+            let want = i8::from(n == 1);
             assert_eq!(sum, want);
         }
     }

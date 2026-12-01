@@ -71,7 +71,7 @@ fn round_trip(forward: Transform, backward: Transform, a: &[i128]) {
 #[test]
 fn inverses_undo_the_transforms() {
     let sequences = [
-        (0..40).map(|i| i).collect::<Vec<i128>>(),
+        (0..40).collect::<Vec<i128>>(),
         (0..40)
             .map(|i| if i % 2 == 0 { i } else { -i })
             .collect::<Vec<i128>>(),
