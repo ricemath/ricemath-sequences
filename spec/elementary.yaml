@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: elementary
 module: elementary
-status: planned
+status: implemented
 row: FACTORIALS-AND-FIGURATE-NUMBERS
 functions: [factorial, double_factorial, subfactorial, polygonal, pyramidal, polygonal_index]
 signatures: |
