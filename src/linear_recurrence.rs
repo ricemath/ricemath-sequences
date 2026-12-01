@@ -1,8 +1,7 @@
 //! Terms of linear recurrences with constant coefficients: exact in i128, and mod m for a large index.
 //!
-//! Status: planned. Row `LINEAR-RECURRENCE-TERMS` writes this module and its test file `tests/linear_recurrence.rs`,
+//! Status: implemented. Row `LINEAR-RECURRENCE-TERMS` writes this module and its test file `tests/linear_recurrence.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none.
 //!
@@ -45,3 +44,302 @@
 //!                            and [c_1] for L = 1 (x = c_1 mod x - c_1).
 //!                            All products through crate::arith::mul_mod.
 //! ```
+
+use crate::arith::mul_mod;
+use crate::error::{Error, check_len, invalid, overflow};
+
+const STEP: &str = "a product or a partial sum does not fit i128";
+const SHORT: &str = "buffer too short";
+
+/// `(a + b) mod p` with `a < p`, `b < p` and `p >= 2`.
+fn add_mod(a: u64, b: u64, p: u64) -> u64 {
+    let reduced = (u128::from(a) + u128::from(b)) % u128::from(p);
+    u64::try_from(reduced).unwrap_or(0)
+}
+
+fn take(work: &[u64], index: usize) -> Result<u64, Error> {
+    work.get(index).copied().ok_or(invalid("work", SHORT))
+}
+
+fn put(work: &mut [u64], index: usize, value: u64) -> Result<(), Error> {
+    *work.get_mut(index).ok_or(invalid("work", SHORT))? = value;
+    Ok(())
+}
+
+/// One step, `j` ascending: each product and each partial sum is a checked `i128`.
+/// `start` is the slot of the oldest of the `coeffs.len()` terms in `window`.
+fn checked_step(coeffs: &[i128], window: &[i128], start: usize) -> Result<i128, Error> {
+    let order = coeffs.len();
+    if order == 0 {
+        return Err(invalid("coeffs", "empty"));
+    }
+    let mut total = 0_i128;
+    for (j, coeff) in coeffs.iter().enumerate() {
+        let back = j + 1;
+        let index = start
+            .checked_add(order - back)
+            .ok_or(overflow(STEP))?
+            .rem_euclid(order);
+        let term = window.get(index).copied().ok_or(overflow(STEP))?;
+        let product = coeff.checked_mul(term).ok_or(overflow(STEP))?;
+        total = total.checked_add(product).ok_or(overflow(STEP))?;
+    }
+    Ok(total)
+}
+
+fn reduce_high(
+    work: &mut [u64],
+    coeffs: &[u64],
+    p: u64,
+    prod_at: usize,
+    high: usize,
+) -> Result<(), Error> {
+    let order = coeffs.len();
+    let mut degree = high;
+    loop {
+        let t = take(work, prod_at + degree)?;
+        if t != 0 {
+            for (j, coeff) in coeffs.iter().copied().enumerate() {
+                let index = prod_at + degree - (j + 1);
+                let current = take(work, index)?;
+                put(work, index, add_mod(current, mul_mod(t, coeff, p), p))?;
+            }
+        }
+        if degree == order {
+            break;
+        }
+        degree -= 1;
+    }
+    Ok(())
+}
+
+/// `left * right` mod the characteristic polynomial, written at `dest_at`.
+/// `work` is result (L), base (L), product (2 L).
+fn mul_reduce_at(
+    work: &mut [u64],
+    coeffs: &[u64],
+    p: u64,
+    left_at: usize,
+    right_at: usize,
+    dest_at: usize,
+) -> Result<(), Error> {
+    let order = coeffs.len();
+    let twice = order.checked_mul(2).ok_or(invalid("work", SHORT))?;
+    let prod_at = twice;
+    for offset in 0..twice {
+        put(work, prod_at + offset, 0)?;
+    }
+    for i in 0..order {
+        let x = take(work, left_at + i)?;
+        for j in 0..order {
+            let y = take(work, right_at + j)?;
+            let index = prod_at + i + j;
+            let current = take(work, index)?;
+            put(work, index, add_mod(current, mul_mod(x, y, p), p))?;
+        }
+    }
+    if order > 1 {
+        reduce_high(work, coeffs, p, prod_at, twice - 2)?;
+    }
+    for offset in 0..order {
+        let value = take(work, prod_at + offset)?;
+        put(work, dest_at + offset, value)?;
+    }
+    Ok(())
+}
+
+/// Result `x^0 = 1`, base `x` (`[c_1]` when `L = 1`).
+fn prepare(work: &mut [u64], coeffs: &[u64]) -> Result<(), Error> {
+    let order = coeffs.len();
+    let twice = order.checked_mul(2).ok_or(invalid("work", SHORT))?;
+    for index in 0..twice {
+        put(work, index, 0)?;
+    }
+    put(work, 0, 1)?;
+    if order == 1 {
+        let coeff = coeffs.first().copied().ok_or(invalid("coeffs", "empty"))?;
+        put(work, order, coeff)?;
+    } else {
+        put(work, order + 1, 1)?;
+    }
+    Ok(())
+}
+
+fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
+    let mut total = 0_u64;
+    for (coeff, value) in state.iter().zip(init.iter()) {
+        total = add_mod(total, mul_mod(*coeff, *value, p), p);
+    }
+    total
+}
+
+/// The term `a_n` of `a_i = sum_{j=1}^{L} coeffs[j - 1] * a_(i-j)`, exact in `i128`.
+///
+/// `a_i = init[i]` for `i < L` and `L = coeffs.len()`. No OEIS A-number: the module doc
+/// names none.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `coeffs` is empty (name `coeffs`), when `init.len() != L`
+/// (name `init`), or when `work.len() < L` (name `work`), in that order.
+///
+/// [`Error::Overflow`] when a product or a partial sum (`j` ascending) does not fit
+/// `i128`, also when `a_n` itself would fit.
+///
+/// # Examples
+///
+/// ```
+/// let mut work = [0_i128; 2];
+/// assert_eq!(
+///     ricemath_sequences::linear_recurrence::linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work),
+///     Ok(55),
+/// );
+/// let mut one = [0_i128; 1];
+/// assert_eq!(
+///     ricemath_sequences::linear_recurrence::linear_recurrence_nth(&[-1], &[5], 7, &mut one),
+///     Ok(-5),
+/// );
+/// ```
+pub fn linear_recurrence_nth(
+    coeffs: &[i128],
+    init: &[i128],
+    n: u64,
+    work: &mut [i128],
+) -> Result<i128, Error> {
+    if coeffs.is_empty() {
+        return Err(invalid("coeffs", "empty"));
+    }
+    let order = coeffs.len();
+    if init.len() != order {
+        return Err(invalid("init", "length differs from the coefficients"));
+    }
+    check_len("work", work.len(), order)?;
+    let order_u = u64::try_from(order).map_err(|_| overflow(STEP))?;
+    if n < order_u {
+        let index = usize::try_from(n).map_err(|_| overflow(STEP))?;
+        return init.get(index).copied().ok_or(overflow(STEP));
+    }
+    for (slot, value) in work.iter_mut().zip(init.iter()) {
+        *slot = *value;
+    }
+    // `start` is the slot of the oldest term. The new term overwrites it.
+    let mut start = 0_usize;
+    for _ in order_u..=n {
+        let next = checked_step(coeffs, work, start)?;
+        *work.get_mut(start).ok_or(overflow(STEP))? = next;
+        start += 1;
+        if start == order {
+            start = 0;
+        }
+    }
+    let newest = if start == 0 { order - 1 } else { start - 1 };
+    work.get(newest).copied().ok_or(overflow(STEP))
+}
+
+/// The term `a_n mod p` by Fiduccia's method: `x^n` mod the characteristic polynomial.
+///
+/// `a_i = init[i]` for `i < L`, and `a_i = sum_{j=1}^{L} coeffs[j - 1] * a_(i-j) mod p`
+/// after that. No OEIS A-number: the module doc names none. `p` need not be prime.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `p < 2` (name `p`), when `coeffs` is empty or an element
+/// is `>= p` (name `coeffs`), when `init.len() != L` or an element is `>= p` (name
+/// `init`), or when `work.len() < 4 L` (name `work`), in that order.
+///
+/// # Examples
+///
+/// ```
+/// let mut work = [0_u64; 8];
+/// assert_eq!(
+///     ricemath_sequences::linear_recurrence::linear_recurrence_nth_mod(
+///         &[1, 1],
+///         &[0, 1],
+///         10,
+///         1_000_000_007,
+///         &mut work,
+///     ),
+///     Ok(55),
+/// );
+/// let mut one = [0_u64; 4];
+/// assert_eq!(
+///     ricemath_sequences::linear_recurrence::linear_recurrence_nth_mod(&[2], &[1], 10, 1000, &mut one),
+///     Ok(24),
+/// );
+/// ```
+pub fn linear_recurrence_nth_mod(
+    coeffs: &[u64],
+    init: &[u64],
+    n: u64,
+    p: u64,
+    work: &mut [u64],
+) -> Result<u64, Error> {
+    if p < 2 {
+        return Err(invalid("p", "below 2"));
+    }
+    if coeffs.is_empty() || coeffs.iter().any(|&coeff| coeff >= p) {
+        return Err(invalid("coeffs", "empty or not below the modulus"));
+    }
+    let order = coeffs.len();
+    if init.len() != order || init.iter().any(|&value| value >= p) {
+        return Err(invalid(
+            "init",
+            "length differs from the coefficients or not below the modulus",
+        ));
+    }
+    let need = order.checked_mul(4).ok_or(invalid("work", SHORT))?;
+    check_len("work", work.len(), need)?;
+    prepare(work, coeffs)?;
+    let mut exponent = n;
+    while exponent > 0 {
+        if exponent & 1 == 1 {
+            mul_reduce_at(work, coeffs, p, 0, order, 0)?;
+        }
+        mul_reduce_at(work, coeffs, p, order, order, order)?;
+        exponent >>= 1;
+    }
+    Ok(dot_mod(work, init, p))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{add_mod, checked_step, mul_reduce_at, overflow, STEP};
+
+    #[test]
+    fn checked_step_sums_in_ascending_j_and_stops() {
+        assert_eq!(checked_step(&[1, 1], &[0, 1], 0), Ok(1));
+        assert_eq!(checked_step(&[1, 1], &[3, 5], 1), Ok(8));
+        // The first partial sum is i128::MAX + 1. The wide total would fit.
+        let coeffs = [i128::MAX, 1, -1];
+        assert_eq!(checked_step(&coeffs, &[1, 1, 1], 0), Err(overflow(STEP)));
+        // 2 * (2^126 + 1) does not fit, although 2 a_1 - a_0 would.
+        let newest = (1_i128 << 126) + 1;
+        let window = [1_i128 << 126, newest];
+        assert_eq!(checked_step(&[2, -1], &window, 0), Err(overflow(STEP)));
+    }
+
+    #[test]
+    fn add_mod_reduces_a_sum_past_the_modulus() {
+        assert_eq!(add_mod(5, 6, 7), 4);
+        let p = u64::MAX;
+        assert_eq!(add_mod(p - 1, p - 1, p), p - 2);
+        assert_eq!(add_mod(p - 1, 1, p), 0);
+    }
+
+    #[test]
+    fn mul_reduce_reduces_from_the_high_degree() {
+        let mut work = [0_u64; 8];
+        work[2] = 0;
+        work[3] = 1;
+        mul_reduce_at(&mut work, &[1, 1], 1000, 2, 2, 2).unwrap();
+        assert_eq!([work[2], work[3]], [1, 1]);
+        mul_reduce_at(&mut work, &[1, 1], 1000, 2, 2, 2).unwrap();
+        assert_eq!([work[2], work[3]], [2, 3]);
+        mul_reduce_at(&mut work, &[1, 1], 2, 2, 2, 2).unwrap();
+        assert_eq!([work[2], work[3]], [0, 1]);
+        let mut one = [0_u64; 4];
+        one[1] = 5;
+        mul_reduce_at(&mut one, &[5], 7, 1, 1, 1).unwrap();
+        assert_eq!(one[1], 4);
+    }
+}
