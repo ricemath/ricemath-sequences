@@ -6,7 +6,7 @@ Methods include counting recurrences, Miller-Rabin primality testing, and Fiducc
 
 ## What you can compute
 
-The following guide paths are reserved for companion pages; these pages are not present yet.
+Each task has a guide page. See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
 
 - [Compute Fibonacci and Lucas numbers, prefixes, and membership](docs/guide/fibonacci-and-lucas-numbers.md).
 - [Count combinations, Catalan objects, set partitions, and permutations with Stirling numbers](docs/guide/binomial-catalan-bell-and-stirling-numbers.md).

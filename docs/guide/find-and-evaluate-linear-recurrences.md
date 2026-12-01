@@ -17,7 +17,10 @@ let mut work = [0_i128; 2];
 let term = linear_recurrence_nth(&coeffs, &init, 10, &mut work)?;
 assert_eq!(term, 55);
 let mut work_mod = [0_u64; 8];
-assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 7, &mut work_mod)?, 6);
+assert_eq!(
+    linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 7, &mut work_mod)?,
+    6
+);
 let mut out = [0_u64; 8];
 let mut scratch = [0_u64; 18];
 let order = berlekamp_massey(&[0, 1, 1, 2, 3, 5, 1, 6], 7, &mut out, &mut scratch)?;
@@ -25,7 +28,10 @@ assert_eq!(order, 2);
 let mut found = [0_i128; 8];
 let mut guess_work = [0_u64; 42];
 let seq = [0_i128, 1, 1, 2, 3, 5, 8, 13];
-assert_eq!(guess_linear_recurrence(&seq, &mut found, &mut guess_work)?, Some(2));
+assert_eq!(
+    guess_linear_recurrence(&seq, &mut found, &mut guess_work)?,
+    Some(2)
+);
 assert!(matches!(
     linear_recurrence_nth(&[], &[], 3, &mut []),
     Err(Error::InvalidInput { .. })
