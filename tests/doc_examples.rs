@@ -78,3 +78,70 @@ fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
     }
     assert_eq!(count, 1);
 }
+
+fn quoted_field<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
+    let value = document
+        .lines()
+        .find(|line| line.starts_with(&format!("{key} = ")))
+        .unwrap();
+    value.split('"').skip(1).step_by(2).collect()
+}
+
+#[test]
+fn given_metadata_when_checked_then_search_fields_meet_package_limits() {
+    let package = include_str!("../Cargo.toml");
+    let description = env!("CARGO_PKG_DESCRIPTION");
+    assert_ne!(description, "");
+    assert!(description.chars().count() <= 200);
+    let keywords = quoted_field(package, "keywords");
+    assert!((1..=5).contains(&keywords.len()));
+    for keyword in keywords {
+        assert!(keyword.len() <= 20);
+        assert!(keyword.bytes().all(|c| c.is_ascii_lowercase() || c == b'-'));
+    }
+    for category in quoted_field(package, "categories") {
+        assert!(["science", "no-std", "algorithms"].contains(&category));
+    }
+    let metadata = include_str!("../docs/metadata.toml");
+    let descriptions = quoted_field(metadata, "description");
+    let description = descriptions.first().copied().unwrap();
+    assert_ne!(description, "");
+    assert!(description.chars().count() <= 350);
+    let topics = quoted_field(metadata, "topics");
+    assert!((1..=20).contains(&topics.len()));
+    for topic in topics {
+        assert!(topic.bytes().all(|c| c.is_ascii_lowercase() || c == b'-'));
+    }
+    let (_, phrases) = metadata.split_once("search_phrases = [").unwrap();
+    let phrases = phrases.split(']').next().unwrap();
+    let phrases: Vec<_> = phrases.split('"').skip(1).step_by(2).collect();
+    assert!((10..=20).contains(&phrases.len()));
+    assert!(phrases.iter().all(|phrase| !phrase.trim().is_empty()));
+}
+
+#[test]
+fn given_validation_report_when_summed_then_readme_counts_match() {
+    let report = include_str!("../docs/validation-report.json");
+    let readme = include_str!("../README.md");
+    for (field, label) in [
+        ("rows", "fixture replays"),
+        ("error_rows", "explicit error rows"),
+        ("type_overflow_rows", "additional u64 type-overflow rows"),
+        ("x_rows", "successful sympy comparisons"),
+    ] {
+        let key = format!("\"{field}\":");
+        let total: usize = report
+            .split(&key)
+            .skip(1)
+            .map(|value| {
+                value
+                    .split(|c: char| !c.is_ascii_digit())
+                    .next()
+                    .unwrap()
+                    .parse::<usize>()
+                    .unwrap()
+            })
+            .sum();
+        assert!(readme.contains(&format!("{total} {label}")));
+    }
+}
