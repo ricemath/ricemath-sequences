@@ -145,3 +145,30 @@ fn given_validation_report_when_summed_then_readme_counts_match() {
         assert!(readme.contains(&format!("{total} {label}")));
     }
 }
+
+#[test]
+fn given_guides_when_read_then_sections_and_executable_blocks_match() {
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "fibonacci-and-lucas-numbers",
+        "binomial-catalan-bell-and-stirling-numbers",
+        "factorials-and-figurate-numbers",
+        "integer-partition-numbers",
+        "test-primality-and-find-primes",
+    ] {
+        let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
+        assert!(guide.lines().count() <= 70);
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(guide.contains(section), "{page}: {section}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        for block in blocks {
+            let body = block.split("```").next().unwrap();
+            let indented = body.lines().map(|line| {
+                if line.is_empty() { String::new() } else { format!("    {line}") }
+            }).collect::<Vec<_>>().join("\n");
+            assert!(tests.contains(&indented), "{page}: missing executable copy");
+        }
+    }
+}
