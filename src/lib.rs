@@ -45,7 +45,7 @@
 //! assert_eq!(out, [1, 2, 4]);
 //! let mut b = [0_i128; 3];
 //! euler_transform(&[1, 1, 1], &mut b, &mut [0; 3]).unwrap();
-//! assert_eq!(b, [1, 2, 4]);
+//! assert_eq!(b, [1, 2, 3]);
 //! let mut coeffs = [0_u64; 2];
 //! assert_eq!(berlekamp_massey(&[0, 1, 1, 2, 3, 5], 101, &mut coeffs, &mut [0; 14]), Ok(2));
 //! assert_eq!(coeffs, [1, 1]);
