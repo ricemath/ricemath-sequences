@@ -46,7 +46,8 @@ use crate::error::{Error, invalid, no_value, overflow};
 ///
 /// Use it to test one number; use [`primes_into`] to list the first primes.
 /// `n` is any `u64`; integers below 2 are not prime.
-/// Common mistakes: treating 1 as a prime; the answer is exact, not "probably prime".
+/// The answer is exact for every `u64`, not "probably prime".
+/// Common mistakes: treating 1 as a prime.
 ///
 /// # Examples
 ///
