@@ -57,13 +57,26 @@ const REASON: &str = "the term does not fit the output type";
 
 /// The factorial `n! = 1 * 2 * ... * n`, with `0! = 1` (OEIS A000142).
 ///
+/// # Usage
+///
+/// Count permutations of `n` elements, an integer count in `0..=u32::MAX`.
+/// Choose `T` as `u64` or `u128`; `20!` is the last fitting `u64` term,
+/// and `34!` the last fitting `u128` term. Use [`double_factorial`] for
+/// products with step two. The empty product `0!` is one.
+///
 /// # Errors
 /// Returns [`Error::Overflow`] when the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::factorial::<u64>(5), Ok(120));
+/// use ricemath_sequences::factorial;
+/// assert_eq!(factorial::<u64>(5), Ok(120));
 /// ```
+///
+/// # See also
+///
+/// [`double_factorial`] multiplies every other factor; [`subfactorial`] counts derangements.
+/// [`binomial`](crate::binomial) counts choices without order.
 pub fn factorial<T: Uint>(n: u32) -> Result<T, Error> {
     let mut value = 1_u128;
     for k in 2..=n {
@@ -74,13 +87,25 @@ pub fn factorial<T: Uint>(n: u32) -> Result<T, Error> {
 
 /// The product `n (n - 2) ...`, with `0!! = 1` (OEIS A006882).
 ///
+/// # Usage
+///
+/// Multiply every other integer down from `n`, with `0 <= n <= u32::MAX`.
+/// Choose `T` as `u64` or `u128`. Use [`factorial`] to include every factor.
+/// The double factorial is not the factorial applied twice; `0!!` and `1!!`
+/// are both one. Negative arguments are outside this unsigned API.
+///
 /// # Errors
 /// Returns [`Error::Overflow`] when the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::double_factorial::<u64>(6), Ok(48));
+/// use ricemath_sequences::double_factorial;
+/// assert_eq!(double_factorial::<u64>(6), Ok(48));
 /// ```
+///
+/// # See also
+///
+/// [`factorial`] includes every positive factor; [`subfactorial`] counts derangements.
 pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error> {
     let mut value = 1_u128;
     for k in ((2 - n % 2)..=n).step_by(2) {
@@ -91,13 +116,26 @@ pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error> {
 
 /// The derangement count `!n = n !(n - 1) + (-1)^n`, `!0 = 1` (OEIS A000166).
 ///
+/// # Usage
+///
+/// Count permutations of `n` elements with no fixed points, for the integer
+/// count `0 <= n <= u32::MAX`. Choose `T` as `u64` or `u128`; use
+/// [`factorial`] to include permutations with fixed points. The empty set
+/// has one derangement; a one-element set has none.
+///
 /// # Errors
 /// Returns [`Error::Overflow`] when the result does not fit `T`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::subfactorial::<u64>(4), Ok(9));
+/// use ricemath_sequences::subfactorial;
+/// assert_eq!(subfactorial::<u64>(4), Ok(9));
 /// ```
+///
+/// # See also
+///
+/// [`factorial`] counts all permutations;
+/// [`stirling1`](crate::stirling1) counts permutations by number of cycles.
 pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error> {
     let mut value = 1_u128;
     for k in 1..=n {
@@ -146,13 +184,26 @@ fn triples(n: u128) -> Option<u128> {
 /// The polygonal number `P(s, n) = n + (s - 2) n (n - 1) / 2`.
 /// This family has no single OEIS A-number.
 ///
+/// # Usage
+///
+/// Compute the term at integer index `0 <= n <= u64::MAX` for a polygon
+/// with `3 <= s <= u32::MAX` sides. Choose `T` as `u64` or `u128`.
+/// Use [`pyramidal`] to sum layers, or [`polygonal_index`] to find an index.
+/// Index zero gives zero; three sides gives triangular numbers and four
+/// gives squares. The side count is required even when `n = 0`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `s < 3`, then [`Error::Overflow`] if the result exceeds `T`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::polygonal::<u64>(4, 5), Ok(25));
+/// use ricemath_sequences::polygonal;
+/// assert_eq!(polygonal::<u64>(4, 5), Ok(25));
 /// ```
+///
+/// # See also
+///
+/// [`polygonal_index`] tests membership and finds the index; [`pyramidal`] sums polygonal layers.
 pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
     check_sides(s)?;
     let n = u128::from(n);
@@ -166,13 +217,26 @@ pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// The pyramidal number `sum(P(s, i), i = 0..=n)`.
 /// This family has no single OEIS A-number.
 ///
+/// # Usage
+///
+/// Sum polygonal layers through integer index `0 <= n <= u64::MAX`,
+/// with `3 <= s <= u32::MAX` sides per layer. Choose `T` as `u64` or
+/// `u128`; use [`polygonal`] for a single layer. Index zero gives zero.
+/// The side count is required even for an empty pyramid; `n` is the final
+/// layer index, not the number of sides.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for `s < 3`, then [`Error::Overflow`] if the result exceeds `T`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::pyramidal::<u64>(4, 3), Ok(14));
+/// use ricemath_sequences::pyramidal;
+/// assert_eq!(pyramidal::<u64>(4, 3), Ok(14));
 /// ```
+///
+/// # See also
+///
+/// [`polygonal`] computes one layer; [`polygonal_index`] finds a polygonal term's index.
 pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
     check_sides(s)?;
     let n = u128::from(n);
@@ -187,14 +251,27 @@ pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// Returns the index of `x` in the polygonal family, or `None` for a nonmember.
 /// Zero has index zero. This family has no single OEIS A-number.
 ///
+/// # Usage
+///
+/// Test whether the integer value `0 <= x <= u64::MAX` is polygonal for
+/// `3 <= s <= u32::MAX` sides and recover its index. Use [`polygonal`]
+/// to compute a value from an index instead. Zero has index zero. A
+/// nonmember gives `Ok(None)`, not an error; invalid sides remain an error
+/// even when `x = 0`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] when `s < 3`.
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_sequences::elementary::polygonal_index(3, 10), Ok(Some(4)));
-/// assert_eq!(ricemath_sequences::elementary::polygonal_index(3, 11), Ok(None));
+/// use ricemath_sequences::polygonal_index;
+/// assert_eq!(polygonal_index(3, 10), Ok(Some(4)));
+/// assert_eq!(polygonal_index(3, 11), Ok(None));
 /// ```
+///
+/// # See also
+///
+/// [`polygonal`] computes a term from its index; [`pyramidal`] sums polygonal layers.
 pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error> {
     check_sides(s)?;
     if x == 0 {

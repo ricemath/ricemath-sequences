@@ -58,6 +58,12 @@ fn factors(n: u64) -> Result<Factors, Error> {
 
 /// Euler's totient, the count of integers in `1..=n` coprime to `n` (OEIS A000010).
 ///
+/// # Usage
+///
+/// Count integers coprime to a positive `u64` integer `n`. Use [`mobius`]
+/// for the square-free parity sign instead. Inputs are integer counts, with
+/// `1 <= n <= u64::MAX`; zero is invalid, and `totient(1)` is one.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -65,9 +71,13 @@ fn factors(n: u64) -> Result<Factors, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::totient;
+/// use ricemath_sequences::totient;
 /// assert_eq!(totient(12), Ok(4));
 /// ```
+///
+/// # See also
+///
+/// [`mobius`] gives the square-free parity sign; [`divisor_count`] counts divisors.
 pub fn totient(n: u64) -> Result<u64, Error> {
     let mut result = 1_u64;
     for (p, e) in factors(n)?.into_iter().filter(|&(_, e)| e != 0) {
@@ -79,6 +89,12 @@ pub fn totient(n: u64) -> Result<u64, Error> {
 
 /// The Moebius function: zero for a square factor, otherwise the parity sign (OEIS A008683).
 ///
+/// # Usage
+///
+/// Use the Moebius sign in divisor-sum identities for `1 <= n <= u64::MAX`.
+/// Use [`omega`] to count distinct prime factors instead. A repeated prime
+/// factor makes the result zero; `mobius(1)` is one, and zero is invalid.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -86,9 +102,14 @@ pub fn totient(n: u64) -> Result<u64, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::mobius;
+/// use ricemath_sequences::mobius;
 /// assert_eq!(mobius(6), Ok(1));
 /// ```
+///
+/// # See also
+///
+/// [`omega`] counts distinct prime factors; [`totient`] counts coprime integers.
+/// [`mobius_transform`](crate::mobius_transform) applies a divisor-sum transform.
 pub fn mobius(n: u64) -> Result<i8, Error> {
     let mut result = 1;
     for (_, e) in factors(n)?.into_iter().filter(|&(_, e)| e != 0) {
@@ -102,6 +123,12 @@ pub fn mobius(n: u64) -> Result<i8, Error> {
 
 /// The number of positive divisors of `n` (OEIS A000005).
 ///
+/// # Usage
+///
+/// Count positive divisors of an integer `n`, with `1 <= n <= u64::MAX`.
+/// Use [`divisor_sigma`] to sum powers of divisors instead. Both one and `n`
+/// are included; `divisor_count(1)` is one, and zero is invalid.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -109,9 +136,13 @@ pub fn mobius(n: u64) -> Result<i8, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::divisor_count;
+/// use ricemath_sequences::divisor_count;
 /// assert_eq!(divisor_count(12), Ok(6));
 /// ```
+///
+/// # See also
+///
+/// [`divisor_sigma`] sums divisor powers; [`omega`] counts distinct prime factors.
 pub fn divisor_count(n: u64) -> Result<u64, Error> {
     let mut result = 1;
     for (_, e) in factors(n)?.into_iter().filter(|&(_, e)| e != 0) {
@@ -122,6 +153,14 @@ pub fn divisor_count(n: u64) -> Result<u64, Error> {
 
 /// The sum of the k-th powers of positive divisors (OEIS A000203 for `k = 1`).
 ///
+/// # Usage
+///
+/// Sum divisor powers for `1 <= n <= u64::MAX` and `0 <= k <= u32::MAX`.
+/// Here `k` is an integer exponent and `n` is the integer to factor. Use
+/// [`divisor_count`] for `k = 0`; `k = 1` sums the divisors themselves.
+/// Choose `T` as `u64` or `u128` for the exact result. Zero `n` is invalid;
+/// `n = 1` gives one for every exponent.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -130,9 +169,13 @@ pub fn divisor_count(n: u64) -> Result<u64, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::divisor_sigma;
+/// use ricemath_sequences::divisor_sigma;
 /// assert_eq!(divisor_sigma::<u64>(1, 12), Ok(28));
 /// ```
+///
+/// # See also
+///
+/// [`divisor_count`] counts divisors without powers; [`totient`] counts coprime integers.
 pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error> {
     let mut result = 1_u128;
     for (p, e) in factors(n)?.into_iter().filter(|&(_, e)| e != 0) {
@@ -149,6 +192,13 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error> {
 
 /// The number of distinct prime factors of `n` (OEIS A001221).
 ///
+/// # Usage
+///
+/// Count distinct prime factors of `n`, with `1 <= n <= u64::MAX`.
+/// Use [`big_omega`] when repeated factors should count separately.
+/// The input is an integer, not a factor list; `omega(1)` is zero, and zero
+/// is invalid.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -156,9 +206,13 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::omega;
+/// use ricemath_sequences::omega;
 /// assert_eq!(omega(12), Ok(2));
 /// ```
+///
+/// # See also
+///
+/// [`big_omega`] counts prime factors with multiplicity; [`mobius`] detects square factors.
 pub fn omega(n: u64) -> Result<u32, Error> {
     Ok(factors(n)?
         .into_iter()
@@ -168,6 +222,12 @@ pub fn omega(n: u64) -> Result<u32, Error> {
 
 /// The number of prime factors of `n`, counted with multiplicity (OEIS A001222).
 ///
+/// # Usage
+///
+/// Count prime factors with multiplicity for `1 <= n <= u64::MAX`.
+/// Use [`omega`] to count each prime only once. The input is an integer,
+/// not a factor list; `big_omega(1)` is zero, and zero is invalid.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `n` for zero.
@@ -175,9 +235,13 @@ pub fn omega(n: u64) -> Result<u32, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::arithmetic::big_omega;
+/// use ricemath_sequences::big_omega;
 /// assert_eq!(big_omega(12), Ok(3));
 /// ```
+///
+/// # See also
+///
+/// [`omega`] counts distinct prime factors; [`divisor_count`] counts all positive divisors.
 pub fn big_omega(n: u64) -> Result<u32, Error> {
     Ok(factors(n)?.into_iter().map(|(_, e)| e).sum())
 }
