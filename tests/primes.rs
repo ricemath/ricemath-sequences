@@ -78,5 +78,8 @@ fn boundaries_are_exact() {
     for n in [0, 1, 2] {
         assert!(matches!(prev_prime(n), Err(Error::NoValue { .. })));
     }
-    assert!(matches!(nth_prime(0), Err(Error::InvalidInput { name: "n", .. })));
+    assert!(matches!(
+        nth_prime(0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
 }
