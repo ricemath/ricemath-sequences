@@ -2,11 +2,21 @@
 mod common;
 
 use common::Report;
-use ricemath_sequences::berlekamp_massey::berlekamp_massey;
 use ricemath_sequences::Error;
+use ricemath_sequences::berlekamp_massey::berlekamp_massey;
 
-const fn report(rows: usize, error_rows: usize, type_overflow_rows: usize, x_rows: usize) -> Report {
-    Report { rows, error_rows, type_overflow_rows, x_rows }
+const fn report(
+    rows: usize,
+    error_rows: usize,
+    type_overflow_rows: usize,
+    x_rows: usize,
+) -> Report {
+    Report {
+        rows,
+        error_rows,
+        type_overflow_rows,
+        x_rows,
+    }
 }
 
 fn reproduces(seq: &[u64], p: u64, coefficients: &[u64]) {
@@ -45,13 +55,26 @@ fn solve(seq: &[u64], p: u64) -> Vec<u64> {
 #[test]
 fn known_recurrences_and_lcg() {
     let mut fib = vec![0_u64, 1];
-    for n in 2..30 { fib.push((fib[n - 1] + fib[n - 2]) % 1_000_000_007); }
+    for n in 2..30 {
+        fib.push((fib[n - 1] + fib[n - 2]) % 1_000_000_007);
+    }
     assert_eq!(solve(&fib, 1_000_000_007), [1, 1]);
-    let powers: Vec<_> = (0..20).scan(1_u64, |x, _| { let v = *x; *x = *x * 2 % 101; Some(v) }).collect();
+    let powers: Vec<_> = (0..20)
+        .scan(1_u64, |x, _| {
+            let v = *x;
+            *x = *x * 2 % 101;
+            Some(v)
+        })
+        .collect();
     assert_eq!(solve(&powers, 101), [2]);
-    assert!(solve(&[0; 20], 2).is_empty());
-    assert!(solve(&[], 2).is_empty());
-    let random: Vec<_> = (0..20).scan(7_u64, |x, _| { *x = (*x * 17 + 13) % 97; Some(*x) }).collect();
+    assert_eq!(solve(&[0; 20], 2), Vec::<u64>::new());
+    assert_eq!(solve(&[], 2), Vec::<u64>::new());
+    let random: Vec<_> = (0..20)
+        .scan(7_u64, |x, _| {
+            *x = (*x * 17 + 13) % 97;
+            Some(*x)
+        })
+        .collect();
     assert!(solve(&random, 97).len() <= 10);
     // Exercise modular addition and subtraction near the u64 boundary.
     let p = 18_446_744_073_709_551_557;
@@ -70,7 +93,9 @@ fn input_check_order_and_buffers() {
         (&[1, 0][..], 2, 2, 5, "work"),
         (&[][..], 2, 0, 1, "work"),
     ] {
-        assert!(matches!(berlekamp_massey(seq, p, &mut out[..out_len], &mut work[..work_len]),
-            Err(Error::InvalidInput { name: found, .. }) if found == name));
+        assert!(
+            matches!(berlekamp_massey(seq, p, &mut out[..out_len], &mut work[..work_len]),
+            Err(Error::InvalidInput { name: found, .. }) if found == name)
+        );
     }
 }
