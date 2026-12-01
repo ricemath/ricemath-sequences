@@ -1,8 +1,8 @@
 //! The partition numbers p(n) and the numbers q(n) of partitions into distinct parts, as prefixes.
 //!
-//! Status: planned. Row `PARTITION-NUMBERS` writes this module and its test file `tests/partitions.rs`,
+//! Status: implemented. Row `PARTITION-NUMBERS` writes this module and its test file `tests/partitions.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
+//! The functions below fill caller-owned buffers without allocation.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A000041 (partition numbers), A000009 (partitions into distinct parts).
 //!
@@ -39,3 +39,107 @@
 //! u128, then fit). Use iterators or `get`/`get_mut` (the lint `indexing_slicing` forbids
 //! `out[i]` in src/). O(len^2) additions: about 2 million for len = 1459.
 //! ```
+
+use crate::error::overflow;
+use crate::uint::fit;
+use crate::{Error, Uint};
+
+/// Fills `out` with p(n), the number of partitions of n (OEIS A000041).
+///
+/// The empty partition contributes p(0) = 1. An empty buffer succeeds.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] when a term does not fit `T`.
+/// The buffer contents on error are unspecified.
+///
+/// # Examples
+/// ```
+/// let mut out = [0_u64; 4];
+/// ricemath_sequences::partitions::partitions_into(&mut out).unwrap();
+/// assert_eq!(out, [1, 1, 2, 3]);
+/// ```
+pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
+    initialize(out)?;
+    for k in 1..out.len() {
+        for i in k..out.len() {
+            add_term(out, i, k)?;
+        }
+    }
+    Ok(())
+}
+
+/// Fills `out` with q(n), partitions of n into distinct parts (OEIS A000009).
+///
+/// The empty partition contributes q(0) = 1. An empty buffer succeeds.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] when a term does not fit `T`.
+/// The buffer contents on error are unspecified.
+///
+/// # Examples
+/// ```
+/// let mut out = [0_u128; 4];
+/// ricemath_sequences::partitions::distinct_partitions_into(&mut out).unwrap();
+/// assert_eq!(out, [1, 1, 1, 2]);
+/// ```
+pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
+    initialize(out)?;
+    for k in 1..out.len() {
+        for i in (k..out.len()).rev() {
+            add_term(out, i, k)?;
+        }
+    }
+    Ok(())
+}
+
+fn initialize<T: Uint>(out: &mut [T]) -> Result<(), Error> {
+    out.fill(T::default());
+    if let Some(first) = out.first_mut() {
+        *first = fit(1, "partition seed")?;
+    }
+    Ok(())
+}
+
+// Callers supply k <= i < out.len(). Read before borrowing the destination.
+fn add_term<T: Uint>(out: &mut [T], i: usize, k: usize) -> Result<(), Error> {
+    if let Some(previous) = out.get(i - k).copied() {
+        if let Some(current) = out.get_mut(i) {
+            let sum = current
+                .to_u128()
+                .checked_add(previous.to_u128())
+                .ok_or(overflow("partition sum"))?;
+            *current = fit(sum, "partition term")?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn initialization_replaces_contents() {
+        let mut out = [9_u64; 3];
+        initialize(&mut out).unwrap();
+        assert_eq!(out, [1, 0, 0]);
+        initialize::<u128>(&mut []).unwrap();
+    }
+
+    #[test]
+    fn addition_checks_both_widths() {
+        let mut small = [1_u64, u64::MAX];
+        assert!(matches!(
+            add_term(&mut small, 1, 1),
+            Err(Error::Overflow { .. })
+        ));
+        let mut large = [1_u128, u128::MAX];
+        assert!(matches!(
+            add_term(&mut large, 1, 1),
+            Err(Error::Overflow { .. })
+        ));
+        let mut exact = [2_u128, 3];
+        add_term(&mut exact, 1, 1).unwrap();
+        assert_eq!(exact, [2, 5]);
+    }
+}
