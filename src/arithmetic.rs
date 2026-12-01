@@ -72,7 +72,7 @@ fn factors(n: u64) -> Result<Factors, Error> {
 ///
 /// ```
 /// use ricemath_sequences::totient;
-/// assert_eq!(totient(12), Ok(4));
+/// assert_eq!(totient(12).unwrap(), 4);
 /// ```
 ///
 /// # See also
@@ -103,7 +103,7 @@ pub fn totient(n: u64) -> Result<u64, Error> {
 ///
 /// ```
 /// use ricemath_sequences::mobius;
-/// assert_eq!(mobius(6), Ok(1));
+/// assert_eq!(mobius(6).unwrap(), 1);
 /// ```
 ///
 /// # See also
@@ -137,7 +137,7 @@ pub fn mobius(n: u64) -> Result<i8, Error> {
 ///
 /// ```
 /// use ricemath_sequences::divisor_count;
-/// assert_eq!(divisor_count(12), Ok(6));
+/// assert_eq!(divisor_count(12).unwrap(), 6);
 /// ```
 ///
 /// # See also
@@ -170,7 +170,7 @@ pub fn divisor_count(n: u64) -> Result<u64, Error> {
 ///
 /// ```
 /// use ricemath_sequences::divisor_sigma;
-/// assert_eq!(divisor_sigma::<u64>(1, 12), Ok(28));
+/// assert_eq!(divisor_sigma::<u64>(1, 12).unwrap(), 28);
 /// ```
 ///
 /// # See also
@@ -207,7 +207,7 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error> {
 ///
 /// ```
 /// use ricemath_sequences::omega;
-/// assert_eq!(omega(12), Ok(2));
+/// assert_eq!(omega(12).unwrap(), 2);
 /// ```
 ///
 /// # See also
@@ -236,7 +236,7 @@ pub fn omega(n: u64) -> Result<u32, Error> {
 ///
 /// ```
 /// use ricemath_sequences::big_omega;
-/// assert_eq!(big_omega(12), Ok(3));
+/// assert_eq!(big_omega(12).unwrap(), 3);
 /// ```
 ///
 /// # See also

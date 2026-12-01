@@ -76,7 +76,7 @@ const REASON: &str = "the number does not fit the output type";
 /// # Examples
 /// ```
 /// use ricemath_sequences::binomial;
-/// assert_eq!(binomial::<u64>(5, 2), Ok(10));
+/// assert_eq!(binomial::<u64>(5, 2).unwrap(), 10);
 /// ```
 ///
 /// # See also
@@ -110,7 +110,7 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::catalan;
-/// assert_eq!(catalan::<u64>(3), Ok(5));
+/// assert_eq!(catalan::<u64>(3).unwrap(), 5);
 /// ```
 ///
 /// # See also
@@ -143,7 +143,7 @@ pub fn catalan<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::bell;
-/// assert_eq!(bell::<u64>(3), Ok(5));
+/// assert_eq!(bell::<u64>(3).unwrap(), 5);
 /// ```
 ///
 /// # See also
@@ -195,7 +195,7 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::stirling2;
-/// assert_eq!(stirling2::<u64>(3, 2), Ok(3));
+/// assert_eq!(stirling2::<u64>(3, 2).unwrap(), 3);
 /// ```
 ///
 /// # See also
@@ -222,7 +222,7 @@ pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::stirling1;
-/// assert_eq!(stirling1::<u64>(3, 2), Ok(3));
+/// assert_eq!(stirling1::<u64>(3, 2).unwrap(), 3);
 /// ```
 ///
 /// # See also

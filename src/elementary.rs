@@ -70,7 +70,7 @@ const REASON: &str = "the term does not fit the output type";
 /// # Examples
 /// ```
 /// use ricemath_sequences::factorial;
-/// assert_eq!(factorial::<u64>(5), Ok(120));
+/// assert_eq!(factorial::<u64>(5).unwrap(), 120);
 /// ```
 ///
 /// # See also
@@ -100,7 +100,7 @@ pub fn factorial<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::double_factorial;
-/// assert_eq!(double_factorial::<u64>(6), Ok(48));
+/// assert_eq!(double_factorial::<u64>(6).unwrap(), 48);
 /// ```
 ///
 /// # See also
@@ -129,7 +129,7 @@ pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::subfactorial;
-/// assert_eq!(subfactorial::<u64>(4), Ok(9));
+/// assert_eq!(subfactorial::<u64>(4).unwrap(), 9);
 /// ```
 ///
 /// # See also
@@ -198,7 +198,7 @@ fn triples(n: u128) -> Option<u128> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::polygonal;
-/// assert_eq!(polygonal::<u64>(4, 5), Ok(25));
+/// assert_eq!(polygonal::<u64>(4, 5).unwrap(), 25);
 /// ```
 ///
 /// # See also
@@ -231,7 +231,7 @@ pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::pyramidal;
-/// assert_eq!(pyramidal::<u64>(4, 3), Ok(14));
+/// assert_eq!(pyramidal::<u64>(4, 3).unwrap(), 14);
 /// ```
 ///
 /// # See also
@@ -265,8 +265,8 @@ pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_sequences::polygonal_index;
-/// assert_eq!(polygonal_index(3, 10), Ok(Some(4)));
-/// assert_eq!(polygonal_index(3, 11), Ok(None));
+/// assert_eq!(polygonal_index(3, 10).unwrap(), Some(4));
+/// assert_eq!(polygonal_index(3, 11).unwrap(), None);
 /// ```
 ///
 /// # See also
