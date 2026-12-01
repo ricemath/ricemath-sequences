@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sequences"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Named integer sequences with OEIS A-numbers as references: nth terms, prefixes and membership in exact u64 and u128 with checked overflow, sequence transforms, the Berlekamp-Massey algorithm and linear recurrence guessing; no_std, no allocation, no dependency."

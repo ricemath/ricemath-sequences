@@ -1,11 +1,11 @@
 # PLAN: ricemath-sequences
 
-Status 2026-12-01: repository seeded (shared API, the crate-internal integer helpers, the Fibonacci
-and Lucas module with tests, the oracle and the fixture of every planned function, stubs and specs,
-gate with lint standard v1). The rows below are drafted for the SkyBuild project of this repository;
-a row key is written here by its tail (the service adds the project prefix `SEQ-`). Nothing is
-published. Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md row
-DISC-1; 04-licensing-and-provenance.md; 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
+Status 2026-12-01: all rows of release 0.1 are done; the owner publishes
+(`docs/release-checklist-0.1.md`). Nothing is published. The rows below were drafted for the SkyBuild
+project of this repository; a row key is written here by its tail (the service adds the project
+prefix `SEQ-`). Plan source: the owner's `ricemathplan` directory (domains/disc-discrete-esoteric.md
+row DISC-1; 04-licensing-and-provenance.md; 14-citations-and-validation.md;
+29-lint-standard-and-refactory.md).
 
 ## Scope of release 0.1: a first slice of plan row DISC-1
 
@@ -146,8 +146,64 @@ the nine rows without a dependency run in parallel without conflicts.
 
 ## Validation summary
 
-VALIDATION (the release row replaces this line with the table of `docs/validation-report.json`: per
-function the rows, the error rows, the type-overflow rows of `u64` and the route X rows)
+Counts of `docs/validation-report.json`, per function and output type.
+
+| Function | Type | Rows | Error rows | Type-overflow rows | Route X rows |
+|---|---|---|---|---|---|
+| `totient` | u64 | 114 | 1 | 0 | 113 |
+| `mobius` | i8 | 114 | 1 | 0 | 113 |
+| `divisor_count` | u64 | 114 | 1 | 0 | 113 |
+| `divisor_sigma` | u64 | 220 | 31 | 15 | 174 |
+| `divisor_sigma` | u128 | 220 | 31 | 0 | 189 |
+| `omega` | u32 | 114 | 1 | 0 | 0 |
+| `big_omega` | u32 | 114 | 1 | 0 | 0 |
+| `berlekamp_massey` | u64 | 13 | 4 | 0 | 0 |
+| `binomial` | u64 | 127 | 2 | 11 | 114 |
+| `binomial` | u128 | 127 | 2 | 0 | 125 |
+| `catalan` | u64 | 83 | 13 | 33 | 37 |
+| `catalan` | u128 | 83 | 13 | 0 | 70 |
+| `bell` | u64 | 63 | 20 | 17 | 26 |
+| `bell` | u128 | 63 | 20 | 0 | 43 |
+| `stirling2` | u64 | 128 | 6 | 5 | 112 |
+| `stirling2` | u128 | 128 | 6 | 0 | 117 |
+| `stirling1` | u64 | 128 | 12 | 4 | 108 |
+| `stirling1` | u128 | 128 | 12 | 0 | 112 |
+| `factorial` | u64 | 43 | 8 | 14 | 21 |
+| `factorial` | u128 | 43 | 8 | 0 | 35 |
+| `double_factorial` | u64 | 73 | 16 | 23 | 34 |
+| `double_factorial` | u128 | 73 | 16 | 0 | 57 |
+| `subfactorial` | u64 | 43 | 8 | 14 | 21 |
+| `subfactorial` | u128 | 43 | 8 | 0 | 35 |
+| `polygonal` | u64 | 110 | 38 | 29 | 0 |
+| `polygonal` | u128 | 110 | 38 | 0 | 0 |
+| `pyramidal` | u64 | 110 | 41 | 29 | 0 |
+| `pyramidal` | u128 | 110 | 41 | 0 | 0 |
+| `polygonal_index` | u64 | 141 | 12 | 0 | 0 |
+| `euler_transform` | i128 | 11 | 2 | 0 | 0 |
+| `inverse_euler_transform` | i128 | 10 | 4 | 0 | 0 |
+| `fibonacci` | u64 | 203 | 16 | 93 | 94 |
+| `fibonacci` | u128 | 203 | 16 | 0 | 187 |
+| `lucas` | u64 | 203 | 18 | 92 | 93 |
+| `lucas` | u128 | 203 | 18 | 0 | 185 |
+| `fibonacci_into` | u64 | 10 | 1 | 3 | 6 |
+| `fibonacci_into` | u128 | 10 | 1 | 0 | 9 |
+| `fibonacci_index` | u32 | 43 | 0 | 0 | 0 |
+| `guess_linear_recurrence` | i128 | 17 | 3 | 0 | 12 |
+| `linear_recurrence_nth` | i128 | 19 | 5 | 0 | 12 |
+| `linear_recurrence_nth_mod` | u64 | 13 | 4 | 0 | 0 |
+| `partitions_into` | u64 | 9 | 1 | 2 | 6 |
+| `partitions_into` | u128 | 9 | 1 | 0 | 8 |
+| `distinct_partitions_into` | u64 | 9 | 1 | 2 | 0 |
+| `distinct_partitions_into` | u128 | 9 | 1 | 0 | 0 |
+| `is_prime` | bool | 215 | 0 | 0 | 215 |
+| `next_prime` | u64 | 11 | 2 | 0 | 0 |
+| `prev_prime` | u64 | 9 | 3 | 0 | 0 |
+| `primes_into` | u64 | 4 | 0 | 0 | 0 |
+| `nth_prime` | u64 | 8 | 1 | 0 | 0 |
+| `binomial_transform` | i128 | 13 | 5 | 0 | 0 |
+| `inverse_binomial_transform` | i128 | 13 | 3 | 0 | 0 |
+| `mobius_transform` | i128 | 13 | 1 | 0 | 0 |
+| `inverse_mobius_transform` | i128 | 13 | 2 | 0 | 0 |
 
 ## Not measured or not done in the seed
 
