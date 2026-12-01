@@ -226,7 +226,7 @@ mod tests {
         assert_eq!(triples(0), Some(0));
         assert_eq!(triples(1), Some(0));
         let n = 1_u128 << 33;
-        assert_eq!(triples(n), Some((n / 2) * ((n - 1) / 3) * (n + 1)));
+        assert_eq!(triples(n), Some((n / 2) * (n - 1) * ((n + 1) / 3)));
         assert_eq!(triples(u128::MAX), None);
     }
 }
