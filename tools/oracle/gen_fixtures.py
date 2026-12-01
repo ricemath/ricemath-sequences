@@ -420,7 +420,7 @@ def densify(rows: list[tuple[str, list]], density: int) -> list[tuple[str, list]
     families: dict[str, list[list]] = {}
     for name, args in rows:
         families.setdefault(name, []).append(args)
-    out = list(rows)
+    out = rows.copy()
     for name, base in families.items():
         seen = {repr(args) for args in base}
         target = len(base) * density
