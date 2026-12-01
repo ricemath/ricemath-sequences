@@ -303,7 +303,7 @@ pub fn linear_recurrence_nth_mod(
 
 #[cfg(test)]
 mod tests {
-    use super::{add_mod, checked_step, mul_reduce_at, overflow, STEP};
+    use super::{STEP, add_mod, checked_step, mul_reduce_at, overflow};
 
     #[test]
     fn checked_step_sums_in_ascending_j_and_stops() {
