@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: berlekamp_massey
 module: berlekamp_massey
-status: planned
+status: implemented
 row: BERLEKAMP-MASSEY
 functions: [berlekamp_massey]
 signatures: |

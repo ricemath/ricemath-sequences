@@ -1,8 +1,7 @@
 //! The Berlekamp-Massey algorithm over the prime field GF(p): the shortest linear recurrence of a finite sequence.
 //!
-//! Status: planned. Row `BERLEKAMP-MASSEY` writes this module and its test file `tests/berlekamp_massey.rs`,
+//! Status: implemented. Row `BERLEKAMP-MASSEY` writes this module and its test file `tests/berlekamp_massey.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none.
 //!
@@ -38,3 +37,115 @@
 //!         if 2 L <= n: L = n + 1 - L, B = T, b = d, m = 1  else: m = m + 1
 //! Finally c_j = (p - C_j) mod p (the recurrence coefficients are the negated C_j).
 //! ```
+
+use crate::Error;
+use crate::arith::{is_prime, mul_mod, pow_mod};
+use crate::error::{check_len, invalid};
+
+/// Finds the shortest recurrence `a_n = sum c_j a_(n-j)` over GF(`p`).
+///
+/// Returns its length `L` and writes the coefficients to the first `L` entries of
+/// `out`. Empty and zero sequences have length zero. There is no OEIS reference.
+/// The connection polynomial has implicit constant term one in `out`; `work`
+/// holds the previous polynomial and a copy, each including its constant term.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] if `p` is not prime, a sequence element is
+/// at least `p`, `out` has fewer than `seq.len()` entries, or `work` has fewer
+/// than `2 * seq.len() + 2` entries, checked in that order.
+///
+/// # Examples
+/// ```
+/// let mut out = [0; 6];
+/// let mut work = [0; 14];
+/// let l = ricemath_sequences::berlekamp_massey::berlekamp_massey(
+///     &[0, 1, 1, 2, 3, 5], 101, &mut out, &mut work,
+/// ).unwrap();
+/// assert_eq!(l, 2);
+/// assert_eq!(&out[..l], &[1, 1]);
+/// ```
+pub fn berlekamp_massey(
+    seq: &[u64],
+    p: u64,
+    out: &mut [u64],
+    work: &mut [u64],
+) -> Result<usize, Error> {
+    if !is_prime(p) {
+        return Err(invalid("p", "must be prime"));
+    }
+    if seq.iter().any(|&v| v >= p) {
+        return Err(invalid("seq", "elements must be below p"));
+    }
+    let size = seq.len();
+    check_len("out", out.len(), size)?;
+    let need = size
+        .checked_add(1)
+        .and_then(|n| n.checked_mul(2))
+        .ok_or_else(|| invalid("work", "required length is too large"))?;
+    check_len("work", work.len(), need)?;
+    let (previous, copy) = work.split_at_mut(size + 1);
+    previous.fill(0);
+    if let Some(first) = previous.first_mut() {
+        *first = 1;
+    }
+    out.fill(0);
+    let (mut length, mut shift, mut last) = (0, 1, 1);
+    for (n, &value) in seq.iter().enumerate() {
+        let mut discrepancy = value;
+        for (j, &coefficient) in out.iter().take(length).enumerate() {
+            if let Some(&term) = seq.get(n - j - 1) {
+                discrepancy = sub_mod(discrepancy, sub_mod(0, mul_mod(coefficient, term, p), p), p);
+            }
+        }
+        if discrepancy == 0 {
+            shift += 1;
+            continue;
+        }
+        let factor = mul_mod(discrepancy, pow_mod(last, p - 2, p), p);
+        if let Some(first) = copy.first_mut() {
+            *first = 1;
+        }
+        for (saved, &coefficient) in copy.iter_mut().skip(1).zip(out.iter().take(size)) {
+            *saved = coefficient;
+        }
+        for (j, coefficient) in out.iter_mut().take(size).enumerate() {
+            if let Some(i) = (j + 1).checked_sub(shift) {
+                if let Some(&old) = previous.get(i) {
+                    *coefficient = sub_mod(*coefficient, mul_mod(factor, old, p), p);
+                }
+            }
+        }
+        if length <= n / 2 {
+            length = n + 1 - length;
+            for (old, &saved) in previous.iter_mut().zip(copy.iter()) {
+                *old = saved;
+            }
+            last = discrepancy;
+            shift = 1;
+        } else {
+            shift += 1;
+        }
+    }
+    for coefficient in out.iter_mut().take(length) {
+        *coefficient = sub_mod(0, *coefficient, p);
+    }
+    Ok(length)
+}
+
+// Both operands are residues; this form avoids overflowing even for large primes.
+const fn sub_mod(a: u64, b: u64, p: u64) -> u64 {
+    if a >= b { a - b } else { p - (b - a) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sub_mod;
+
+    #[test]
+    fn subtraction_at_boundaries() {
+        assert_eq!(sub_mod(0, 0, 2), 0);
+        assert_eq!(sub_mod(0, 1, 2), 1);
+        assert_eq!(sub_mod(u64::MAX - 2, u64::MAX - 3, u64::MAX), 1);
+        assert_eq!(sub_mod(1, u64::MAX - 1, u64::MAX), 2);
+    }
+}
