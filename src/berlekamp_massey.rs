@@ -79,7 +79,7 @@ use crate::error::{check_len, invalid};
 /// # See also
 ///
 /// [`guess_linear_recurrence`](crate::guess_linear_recurrence) seeks integer coefficients.
-/// [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod) evaluates a known recurrence modulo a prime.
+/// [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod) evaluates a known recurrence for a modulus of at least two.
 pub fn berlekamp_massey(
     seq: &[u64],
     p: u64,
