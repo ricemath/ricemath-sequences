@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-sequences"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Named integer sequences with exact u64 and u128 results and checked overflow: Fibonacci, binomial, Catalan, Bell, Stirling and partition numbers, primes, multiplicative functions, sequence transforms, Berlekamp-Massey and linear recurrence guessing."

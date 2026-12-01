@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fibonacci
+module: fibonacci
+status: implemented
+row: seed
+functions: [fibonacci, lucas, fibonacci_into, fibonacci_index]
+signatures: |
+  pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn lucas<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+  pub fn fibonacci_index(x: u128) -> Option<u32>
+summary: "the Fibonacci numbers F(n) and the Lucas numbers L(n), a prefix fill, and membership of F"
+fixture: values.tsv
+oeis: [A000045, A000032]
+formula: "F(0) = 0, F(1) = 1, L(0) = 2, L(1) = 1, a(n) = a(n - 1) + a(n - 2); method: the recurrence with checked u128 addition (module doc of src/fibonacci.rs)"
+range_note: "n: u32; F(n) fits u64 for n <= 93 and u128 for n <= 186, else Overflow; fibonacci_index(x) for every u128"
+citations:
+  - source: "The definitions of the Fibonacci and Lucas numbers (the recurrence); no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/fibonacci.rs
+  - route: X
+    what: "sympy fibonacci and lucas; the x column"
+    test: tests/fibonacci.rs
+  - route: P
+    what: "F(m + n) = F(m) F(n + 1) + F(m - 1) F(n); Cassini; L(n) = F(n - 1) + F(n + 1); gcd(F(m), F(n)) = F(gcd(m, n)); u64 and u128 agree; the prefix fill equals the terms; the index inverts the term"
+    test: tests/fibonacci.rs
+types: [u64, u128]

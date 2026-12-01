@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: partitions
+module: partitions
+status: planned
+row: PARTITION-NUMBERS
+functions: [partitions_into, distinct_partitions_into]
+signatures: |
+  pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+  pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+summary: "prefixes of the partition numbers p(n) and of the numbers q(n) of partitions into distinct parts"
+fixture: values.tsv
+oeis: [A000041, A000009]
+formula: "sum p(n) x^n = product over k >= 1 of 1 / (1 - x^k); sum q(n) x^n = product of (1 + x^k); method: the coin-change product in place (module doc of src/partitions.rs)"
+range_note: "out.len() terms; p fits u64 for n <= 416 and u128 for n <= 1458; q fits u64 for n <= 791 and u128 for n <= 2821; else Overflow"
+citations:
+  - source: "The generating functions of the partition numbers and Euler's pentagonal number theorem; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/partitions.rs
+  - route: X
+    what: "sympy partition (p only); the x column"
+    test: tests/partitions.rs
+  - route: P
+    what: "Euler: q(n) equals the number of partitions into odd parts; the pentagonal recurrence of p (route S of the generator); p(n) >= q(n); u64 and u128 agree"
+    test: tests/partitions.rs
+types: [u64, u128]

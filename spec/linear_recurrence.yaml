@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: linear_recurrence
+module: linear_recurrence
+status: planned
+row: LINEAR-RECURRENCE-TERMS
+functions: [linear_recurrence_nth, linear_recurrence_nth_mod]
+signatures: |
+  pub fn linear_recurrence_nth(coeffs: &[i128], init: &[i128], n: u64, work: &mut [i128]) -> Result<i128, Error>
+  pub fn linear_recurrence_nth_mod(coeffs: &[u64], init: &[u64], n: u64, p: u64, work: &mut [u64]) -> Result<u64, Error>
+summary: "the n-th term of a linear recurrence with constant coefficients, exact in i128 and mod p"
+fixture: values.tsv
+oeis: []
+formula: "a_i = sum c_j a_(i-j); exact: the steps; mod p: x^n mod the characteristic polynomial (Fiduccia) (module doc of src/linear_recurrence.rs)"
+range_note: "coeffs non-empty, init of the same length, work of L (exact) or 4 L (mod) terms; p >= 2; Overflow by the stated rule"
+citations:
+  - source: "Fiduccia, C. M. (1985), An efficient formula for linear recurrences, SIAM Journal on Computing"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/linear_recurrence.rs
+  - route: X
+    what: "sympy linrec (exact form, n <= 10^4); the x column"
+    test: tests/linear_recurrence.rs
+  - route: P
+    what: "the exact form mod p equals the mod form; a_(n) from the mod form at n = 10^18 equals the companion matrix power (route S); the Fibonacci recurrence gives fibonacci(n)"
+    test: tests/linear_recurrence.rs
+types: [i128, u64]

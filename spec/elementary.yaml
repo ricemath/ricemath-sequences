@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: elementary
+module: elementary
+status: planned
+row: FACTORIALS-AND-FIGURATE-NUMBERS
+functions: [factorial, double_factorial, subfactorial, polygonal, pyramidal, polygonal_index]
+signatures: |
+  pub fn factorial<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error>
+  pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
+  pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
+  pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error>
+summary: "factorials, double factorials, derangements (subfactorials), polygonal and pyramidal numbers, and membership of the polygonal numbers"
+fixture: values.tsv
+oeis: [A000142, A006882, A000166]
+formula: "n!; n!! = n (n - 2) (n - 4) ...; !n = n !(n - 1) + (-1)^n; P(s, n) = ((s - 2) n^2 - (s - 4) n) / 2; pyramidal = sum of P(s, i), i <= n; methods in the module doc of src/elementary.rs"
+range_note: "n: u32 (factorials), n: u64 (figurate); s >= 3 (else InvalidInput s); results above the type are Overflow; polygonal_index x: u64"
+citations:
+  - source: "The definitions of the factorial, the double factorial, the derangement numbers and the polygonal and pyramidal numbers; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/elementary.rs
+  - route: X
+    what: "sympy factorial, factorial2, subfactorial; the x column (no route X for the figurate numbers)"
+    test: tests/elementary.rs
+  - route: P
+    what: "n! = n (n - 1)!; (2n)!! (2n - 1)!! = (2n)!; !n = (n - 1)(!(n - 1) + !(n - 2)); P(s, n) - P(s, n - 1) = 1 + (s - 2)(n - 1); pyramidal(s, n) - pyramidal(s, n - 1) = P(s, n); polygonal_index inverts polygonal"
+    test: tests/elementary.rs
+types: [u64, u128]

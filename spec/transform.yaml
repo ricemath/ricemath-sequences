@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: transform
+module: transform
+status: planned
+row: BINOMIAL-AND-MOBIUS-TRANSFORMS
+functions: [binomial_transform, inverse_binomial_transform, mobius_transform, inverse_mobius_transform]
+signatures: |
+  pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+  pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+  pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+  pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+summary: "the binomial transform, its inverse, the Moebius transform and its inverse of an i128 sequence"
+fixture: values.tsv
+oeis: []
+formula: "b_n = sum C(n, k) a_k; a_n = sum (-1)^(n-k) C(n, k) b_k; b_n = sum over d | n of mu(n / d) a_d; a_n = sum over d | n of b_d; overflow rule and order in the module doc of src/transform.rs"
+range_note: "a: &[i128] (binomial: at most 128 terms, else InvalidInput a); out at least as long (else InvalidInput out); Overflow by the stated rule"
+x_note: "none: no independent package route; route S of the generator (the exponential generating function, the forward differences, the divisor sums) checks route O"
+citations:
+  - source: "The definitions of the binomial and Moebius transforms of a sequence; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/transform.rs
+  - route: P
+    what: "each inverse undoes its transform; the binomial transform of all ones is 2^n; the Moebius transform of all ones is [n = 1]"
+    test: tests/transform.rs
+types: [i128]

@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: primes
+module: primes
+status: planned
+row: PRIMES
+functions: [is_prime, next_prime, prev_prime, primes_into, nth_prime]
+signatures: |
+  pub fn is_prime(n: u64) -> bool
+  pub fn next_prime(n: u64) -> Result<u64, Error>
+  pub fn prev_prime(n: u64) -> Result<u64, Error>
+  pub fn primes_into(out: &mut [u64])
+  pub fn nth_prime(n: u32) -> Result<u64, Error>
+summary: "primality of a u64, the next and the previous prime, the first primes, and the n-th prime"
+fixture: values.tsv
+oeis: [A000040]
+formula: "the deterministic strong probable-prime test to the bases 2 to 37 (no strong pseudoprime to all of them below 2^64), as the seed helper crate::arith::is_prime; module doc of src/primes.rs"
+range_note: "n: u64; next_prime Overflow above the largest u64 prime; prev_prime NoValue for n <= 2; nth_prime n >= 1 (else InvalidInput n)"
+citations:
+  - source: "The strong probable-prime test (Miller, Rabin) and the deterministic base set for 64-bit integers; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0 (BSD-3-Clause), route X values only; source not read"
+    locator: "route X values only"
+    read: none
+validation:
+  - route: O
+    what: "the exact value of the definition (generator route O, checked equal to route S); values.tsv; the error rows and the type rule of tests/common/mod.rs"
+    test: tests/primes.rs
+  - route: X
+    what: "sympy isprime; the x column (is_prime)"
+    test: tests/primes.rs
+  - route: P
+    what: "next_prime(prev_prime(n)) >= n; every prime p > 2 is odd; primes_into(out) equals nth_prime(1..=len); is_prime(p q) is false for primes p, q; the count of primes below 10^4 is the length of the prefix below it"
+    test: tests/primes.rs
+types: [u64]
