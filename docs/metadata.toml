@@ -1,0 +1,20 @@
+description = "Exact integer sequences in Rust: Fibonacci and Lucas numbers, combinatorial and partition counts, primes, multiplicative functions, binomial, Moebius and Euler transforms, Berlekamp-Massey and linear recurrence guessing. Checked integer overflow, no_std, no allocation, no dependencies."
+topics = ["rust", "no-std", "integer-sequences", "fibonacci", "lucas-numbers", "combinatorics", "stirling-numbers", "partition-numbers", "prime-numbers", "number-theory", "euler-totient", "mobius-function", "binomial-transform", "mobius-transform", "euler-transform", "berlekamp-massey", "linear-recurrence", "recurrence-guessing", "checked-arithmetic", "allocation-free"]
+search_phrases = [
+    "rust exact integer sequences",
+    "rust fibonacci lucas numbers checked overflow",
+    "rust binomial catalan bell stirling numbers",
+    "rust factorial double factorial derangements",
+    "rust polygonal pyramidal number membership",
+    "rust integer partitions distinct parts",
+    "rust deterministic u64 primality test",
+    "rust next previous nth prime",
+    "rust euler totient mobius divisor sum",
+    "rust binomial transform inverse",
+    "rust mobius transform inverse",
+    "rust euler transform integer sequence",
+    "rust berlekamp massey finite field",
+    "rust fiduccia linear recurrence nth term modulo",
+    "rust guess integer linear recurrence",
+    "no_std integer sequences without allocation",
+]

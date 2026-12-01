@@ -52,6 +52,13 @@ const REASON: &str = "recurrence check product or partial sum does not fit i128"
 
 /// Guesses integer coefficients `c_j` with `a_i = sum c_j a_(i-j)`.
 ///
+/// # Usage
+///
+/// Use this to infer a recurrence from a prefix of exact integer terms. Supply
+/// `out` with at least `seq.len()` entries and `work` with at least
+/// `5 * seq.len() + 2` entries. Only `out[..L]` holds the inferred coefficients.
+/// A recurrence that matches the prefix need not predict subsequent terms.
+///
 /// Uses Berlekamp-Massey over two primes, a symmetric CRT lift, and an exact
 /// check in i128. Returns `Some(L)` and writes the first `L` entries of `out`
 /// when the check holds and `2 * L <= seq.len()`, or `None` otherwise.
@@ -73,6 +80,12 @@ const REASON: &str = "recurrence check product or partial sum does not fit i128"
 /// assert_eq!(length, Some(2));
 /// assert_eq!(&out[..2], &[1, 1]);
 /// ```
+///
+/// # See also
+///
+/// - [`berlekamp_massey`]: infer coefficients over a chosen prime field.
+/// - [`crate::linear_recurrence_nth`]: evaluate a known integer recurrence.
+/// - [`crate::linear_recurrence_nth_mod`]: evaluate a recurrence modulo a prime.
 pub fn guess_linear_recurrence(
     seq: &[i128],
     out: &mut [i128],
