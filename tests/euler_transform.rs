@@ -4,8 +4,18 @@ mod common;
 use common::Report;
 use ricemath_sequences::euler_transform::{euler_transform, inverse_euler_transform};
 
-const fn report(rows: usize, error_rows: usize, type_overflow_rows: usize, x_rows: usize) -> Report {
-    Report { rows, error_rows, type_overflow_rows, x_rows }
+const fn report(
+    rows: usize,
+    error_rows: usize,
+    type_overflow_rows: usize,
+    x_rows: usize,
+) -> Report {
+    Report {
+        rows,
+        error_rows,
+        type_overflow_rows,
+        x_rows,
+    }
 }
 
 #[test]
@@ -14,7 +24,10 @@ fn forward_replays() {
         let a: Vec<i128> = c.list(0);
         let mut out = vec![0; c.arg(1)];
         let mut work = vec![0; c.arg(2)];
-        euler_transform(&a, &mut out, &mut work).map(|()| { out.truncate(a.len()); out })
+        euler_transform(&a, &mut out, &mut work).map(|()| {
+            out.truncate(a.len());
+            out
+        })
     });
     assert_eq!(r, report(11, 2, 0, 0));
 }
@@ -25,7 +38,10 @@ fn inverse_replays() {
         let a: Vec<i128> = c.list(0);
         let mut out = vec![0; c.arg(1)];
         let mut work = vec![0; c.arg(2)];
-        inverse_euler_transform(&a, &mut out, &mut work).map(|()| { out.truncate(a.len()); out })
+        inverse_euler_transform(&a, &mut out, &mut work).map(|()| {
+            out.truncate(a.len());
+            out
+        })
     });
     assert_eq!(r, report(10, 4, 0, 0));
 }
@@ -50,7 +66,9 @@ fn transforms_match_partition_products() {
         let mut partitions = [0_i128; 51];
         partitions[0] = 1;
         for part in (step..=50).step_by(step) {
-            for n in part..=50 { partitions[n] += partitions[n - part]; }
+            for n in part..=50 {
+                partitions[n] += partitions[n - part];
+            }
         }
         let mut out = [0; 50];
         euler_transform(&a, &mut out, &mut [0; 50]).unwrap();
