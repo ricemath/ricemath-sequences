@@ -1,7 +1,6 @@
 # Test primality and find the next, previous, or nth prime
 
-Test primality and find neighboring primes or prime prefixes as exact dimensionless `u64` integers.
-Primality uses deterministic Miller-Rabin testing; searches walk candidate integers.
+Test primality and find neighboring primes or prime prefixes as exact dimensionless `u64` integers. Primality uses deterministic Miller-Rabin testing; searches walk candidate integers.
 
 ## Test a candidate and list the first primes
 
@@ -28,6 +27,7 @@ Ok(())
 ```
 
 ## Inputs
+
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|
 | Candidate/bound `n` | Dimensionless integer | Every `u64`; values below two are not prime | Rust rejects unrepresentable arguments |
@@ -35,21 +35,17 @@ Ok(())
 | `out` | Dimensionless primes | Caller-owned `u64` slice, including empty | No error return |
 
 ## Errors
-`next_prime` returns `Error::Overflow` when no greater prime fits (`n >= 18_446_744_073_709_551_557`).
-`prev_prime` returns `Error::NoValue` for `n <= 2`; handle this boundary before searching downward.
-`nth_prime(0)` gives `InvalidInput`. Correct the index; propagate search overflow with `?`.
-`primes_into` returns `()`. `is_prime` returns a bool without errors.
+
+`next_prime` returns `Error::Overflow` when no greater prime fits (`n >= 18_446_744_073_709_551_557`). `prev_prime` returns `Error::NoValue` for `n <= 2`; handle this boundary before searching downward. `nth_prime(0)` gives `InvalidInput`. Correct the index; propagate search overflow with `?`. `primes_into` returns `()`. `is_prime` returns a bool without errors.
 
 ## Accuracy
-Primality is deterministic for every `u64`; results have no rounding tolerance.
-The [report](../validation-report.json) has 215 primality rows, all with route X, plus 11 next-prime, 9 previous-prime, 4 prefix, and 8 nth-prime rows.
-Those counts describe fixtures; see the [spec](../../spec/primes.yaml) and [current rustdoc source](../../src/primes.rs) for contracts.
+
+Primality is deterministic for every `u64`; results have no rounding tolerance. The [report](../validation-report.json) has 215 primality rows, all with route X, plus 11 next-prime, 9 previous-prime, 4 prefix, and 8 nth-prime rows. Those counts describe fixtures; see the [spec](../../spec/primes.yaml) and [current rustdoc source](../../src/primes.rs) for contracts.
 
 ## Pitfalls
-Neighbors are strictly above or below the input, even if it is prime. One is not prime; indexing starts at one.
-`nth_prime` walks candidates; large-index prime counting is deferred in [PLAN](../../PLAN.md).
-There is no `f32` API; converting large integer candidates through floats can change them.
+
+Neighbors are strictly above or below the input, even if it is prime. One is not prime; indexing starts at one. `nth_prime` walks candidates; large-index prime counting is deferred in [PLAN](../../PLAN.md). There is no `f32` API; converting large integer candidates through floats can change them.
 
 ## Related
-Use the [function index](../../README.md#function-index) for `totient`, `mobius`, and divisor functions.
-Use [Fibonacci membership](fibonacci-and-lucas-numbers.md) for membership in another integer sequence.
+
+Use the [function index](../../README.md#function-index) for `totient`, `mobius`, and divisor functions. Use [Fibonacci membership](fibonacci-and-lucas-numbers.md) for membership in another integer sequence.

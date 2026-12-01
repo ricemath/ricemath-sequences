@@ -1,7 +1,6 @@
 # Count integer partitions and partitions into distinct parts
 
-Compute exact integer partition counts p(n) and distinct-part partition counts q(n) as dimensionless integer prefixes.
-The method expands the generating products in place, like a coin-change count.
+Compute exact integer partition counts p(n) and distinct-part partition counts q(n) as dimensionless integer prefixes. The method expands the generating products in place, like a coin-change count.
 
 ## Fill counts from zero through your target
 
@@ -22,6 +21,7 @@ Ok(())
 ```
 
 ## Inputs
+
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|
 | `out` for `partitions_into` | Dimensionless counts | Empty allowed; p indices through 416 (`u64`) or 1458 (`u128`) | Overflow beyond fitting terms |
@@ -29,21 +29,17 @@ Ok(())
 | Result type `T` | Dimensionless count | `u64` or `u128` | Other types rejected by Rust |
 
 ## Errors
-Both functions return `Error::Overflow` when a term does not fit. Buffer contents after an error are unspecified.
-Discard failed output, shorten the prefix, or retry in a `u128` buffer.
-Empty buffers succeed. No separate work buffer is needed.
+
+Both functions return `Error::Overflow` when a term does not fit. Buffer contents after an error are unspecified. Discard failed output, shorten the prefix, or retry in a `u128` buffer. Empty buffers succeed. No separate work buffer is needed.
 
 ## Accuracy
-Every successful term is exact; comparisons use integer equality, without a tolerance.
-The [report](../validation-report.json) records 9 rows for each function/type pair, including overflow cases.
-Route X checks p(n), not q(n); the [spec](../../spec/partitions.yaml) also names Euler's odd-parts identity and pentagonal recurrence checks.
+
+Every successful term is exact; comparisons use integer equality, without a tolerance. The [report](../validation-report.json) records 9 rows for each function/type pair, including overflow cases. Route X checks p(n), not q(n); the [spec](../../spec/partitions.yaml) also names Euler's odd-parts identity and pentagonal recurrence checks.
 
 ## Pitfalls
-A target index `n` needs a buffer of length `n + 1`. Both sequences start with one at index zero.
-Order of summands does not distinguish partitions; distinct parts cannot repeat.
-Integer partitions differ from Bell set partitions. There is no `f32` API or floating approximation.
+
+A target index `n` needs a buffer of length `n + 1`. Both sequences start with one at index zero. Order of summands does not distinguish partitions; distinct parts cannot repeat. Integer partitions differ from Bell set partitions. There is no `f32` API or floating approximation.
 
 ## Related
-Use [Bell and Stirling numbers](binomial-catalan-bell-and-stirling-numbers.md) for partitions of labelled sets.
-Use [Fibonacci prefixes](fibonacci-and-lucas-numbers.md) for the same caller-owned slice pattern.
-The [function index](../../README.md#function-index) also lists `euler_transform` for sequence transforms.
+
+Use [Bell and Stirling numbers](binomial-catalan-bell-and-stirling-numbers.md) for partitions of labelled sets. Use [Fibonacci prefixes](fibonacci-and-lucas-numbers.md) for the same caller-owned slice pattern. The [function index](../../README.md#function-index) also lists `euler_transform` for sequence transforms.
