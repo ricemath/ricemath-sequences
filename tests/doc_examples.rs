@@ -145,3 +145,137 @@ fn given_validation_report_when_summed_then_readme_counts_match() {
         assert!(readme.contains(&format!("{total} {label}")));
     }
 }
+
+#[test]
+fn given_guides_when_read_then_sections_and_executable_blocks_match() {
+    let tests = include_str!("doc_examples.rs");
+    for page in [
+        "fibonacci-and-lucas-numbers",
+        "binomial-catalan-bell-and-stirling-numbers",
+        "factorials-and-figurate-numbers",
+        "integer-partition-numbers",
+        "test-primality-and-find-primes",
+    ] {
+        let guide = std::fs::read_to_string(format!("docs/guide/{page}.md")).unwrap();
+        assert!(guide.lines().count() <= 70);
+        for section in [
+            "## Inputs",
+            "## Errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
+            assert!(guide.contains(section), "{page}: {section}");
+        }
+        let blocks: Vec<_> = guide.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1);
+        for block in blocks {
+            let body = block.split("```").next().unwrap();
+            let indented = body
+                .lines()
+                .map(|line| {
+                    if line.is_empty() {
+                        String::new()
+                    } else {
+                        format!("    {line}")
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(tests.contains(&indented), "{page}: missing executable copy");
+        }
+    }
+}
+
+#[test]
+fn fibonacci_and_lucas_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{Error, fibonacci, fibonacci_index, fibonacci_into, lucas};
+    use std::io::{Write, stdout};
+
+    let n = 10_u32; // Dimensionless, zero-based index.
+    let term = fibonacci::<u64>(n)?;
+    let companion = lucas::<u64>(n)?;
+    let mut prefix = [0_u64; 11];
+    fibonacci_into(&mut prefix)?;
+    assert_eq!(prefix.last(), Some(&term));
+    assert_eq!(fibonacci_index(u128::from(term)), Some(n));
+    assert!(matches!(fibonacci::<u64>(94), Err(Error::Overflow { .. })));
+    writeln!(stdout(), "F({n})={term}, L({n})={companion}; {prefix:?}")?;
+    Ok(())
+}
+
+#[test]
+fn binomial_catalan_bell_and_stirling_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{bell, binomial, catalan, stirling1, stirling2};
+    use std::io::{Write, stdout};
+
+    let n = 5_u32; // Dimensionless element count or Catalan index.
+    let k = 2_u32; // Dimensionless subset size, block count, or cycle count.
+    let choices = binomial::<u64>(u64::from(n), u64::from(k))?;
+    let catalan_term = catalan::<u64>(n)?;
+    let sets = bell::<u64>(n)?;
+    let blocks = stirling2::<u64>(n, k)?;
+    let cycles = stirling1::<u64>(n, k)?;
+    assert_eq!(binomial::<u64>(0, 1)?, 0);
+    writeln!(stdout(), "choices={choices}, Catalan={catalan_term}")?;
+    writeln!(stdout(), "Bell={sets}, S2={blocks}, unsigned S1={cycles}")?;
+    Ok(())
+}
+
+#[test]
+fn factorials_and_figurate_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{double_factorial, factorial, polygonal, polygonal_index};
+    use ricemath_sequences::{pyramidal, subfactorial};
+    use std::io::{Write, stdout};
+
+    let n = 5_u32; // Dimensionless count or index.
+    let sides = 3_u32; // Dimensionless number of polygon sides.
+    let permutations = factorial::<u64>(n)?;
+    let alternate = double_factorial::<u64>(n)?;
+    let derangements = subfactorial::<u64>(n)?;
+    let figurate = polygonal::<u64>(sides, u64::from(n))?;
+    let stacked = pyramidal::<u64>(sides, u64::from(n))?;
+    assert_eq!(polygonal_index(sides, figurate)?, Some(u64::from(n)));
+    writeln!(
+        stdout(),
+        "n!={permutations}, n!!={alternate}, !n={derangements}"
+    )?;
+    writeln!(stdout(), "polygonal={figurate}, pyramidal={stacked}")?;
+    Ok(())
+}
+
+#[test]
+fn integer_partition_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{distinct_partitions_into, partitions_into};
+    use std::io::{Write, stdout};
+
+    let mut all = [0_u64; 6]; // Dimensionless counts at indices 0 through 5.
+    let mut distinct = [0_u64; 6];
+    partitions_into(&mut all)?;
+    distinct_partitions_into(&mut distinct)?;
+    assert!(all.iter().zip(distinct).all(|(p, q)| *p >= q));
+    partitions_into(&mut [0_u64; 0])?;
+    writeln!(stdout(), "p(n)={all:?}; q(n)={distinct:?}")?;
+    Ok(())
+}
+
+#[test]
+fn test_primality_and_find_primes_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{Error, is_prime, next_prime, nth_prime, prev_prime, primes_into};
+    use std::io::{Write, stdout};
+
+    let n = 17_u64; // Dimensionless candidate, not a prime index.
+    let above = next_prime(n)?;
+    let below = prev_prime(n)?;
+    let mut prefix = [0_u64; 5];
+    primes_into(&mut prefix);
+    assert_eq!(prefix.last(), Some(&nth_prime(5)?));
+    assert!(matches!(prev_prime(2), Err(Error::NoValue { .. })));
+    writeln!(
+        stdout(),
+        "{n} prime: {}; below={below}, above={above}",
+        is_prime(n)
+    )?;
+    writeln!(stdout(), "first primes={prefix:?}")?;
+    Ok(())
+}
