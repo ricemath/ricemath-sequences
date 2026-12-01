@@ -1,8 +1,7 @@
 //! The binomial transform and its inverse, and the Moebius transform and its inverse, of an i128 sequence.
 //!
-//! Status: planned. Row `BINOMIAL-AND-MOBIUS-TRANSFORMS` writes this module and its test file `tests/transform.rs`,
+//! Status: implemented. Row `BINOMIAL-AND-MOBIUS-TRANSFORMS` writes this module and its test file `tests/transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none (transforms of sequences; the OEIS names them in its transform list).
 //!
