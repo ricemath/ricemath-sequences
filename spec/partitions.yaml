@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: partitions
 module: partitions
-status: planned
+status: implemented
 row: PARTITION-NUMBERS
 functions: [partitions_into, distinct_partitions_into]
 signatures: |
