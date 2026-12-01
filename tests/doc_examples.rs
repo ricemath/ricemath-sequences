@@ -279,3 +279,75 @@ fn test_primality_and_find_primes_block_1() -> Result<(), Box<dyn core::error::E
     writeln!(stdout(), "first primes={prefix:?}")?;
     Ok(())
 }
+
+#[test]
+fn totient_mobius_and_divisor_functions_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{Error, big_omega, divisor_count, divisor_sigma, mobius, omega, totient};
+    use std::io::{Write, stdout};
+
+    let n = 12_u64; // Dimensionless positive integer.
+    assert_eq!(totient(36)?, 12);
+    assert_eq!(mobius(30)?, -1);
+    let divisors = divisor_count(n)?;
+    let sum = divisor_sigma::<u64>(1, n)?;
+    assert_eq!((divisors, sum), (6, 28));
+    assert_eq!((omega(n)?, big_omega(n)?), (2, 3));
+    assert!(matches!(totient(0), Err(Error::InvalidInput { .. })));
+    writeln!(stdout(), "d({n})={divisors}, sigma_1({n})={sum}")?;
+    Ok(())
+}
+
+#[test]
+fn binomial_mobius_and_euler_transforms_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{binomial_transform, euler_transform, inverse_binomial_transform};
+    use ricemath_sequences::{inverse_mobius_transform, mobius_transform};
+    use std::io::{Write, stdout};
+
+    let ones = [1_i128; 4]; // Dimensionless terms.
+    let mut doubled = [0_i128; 4];
+    binomial_transform(&ones, &mut doubled)?;
+    assert_eq!(doubled, [1, 2, 4, 8]);
+    let mut back = [0_i128; 4];
+    inverse_binomial_transform(&doubled, &mut back)?;
+    assert_eq!(back, ones);
+    let mut unit = [0_i128; 4];
+    mobius_transform(&ones, &mut unit)?;
+    assert_eq!(unit, [1, 0, 0, 0]);
+    inverse_mobius_transform(&unit, &mut back)?;
+    assert_eq!(back, ones);
+    let mut counts = [0_i128; 5];
+    let mut work = [0_i128; 5];
+    euler_transform(&[1_i128; 5], &mut counts, &mut work)?;
+    assert_eq!(counts, [1, 2, 3, 5, 7]);
+    writeln!(stdout(), "binomial={doubled:?}; euler={counts:?}")?;
+    Ok(())
+}
+
+#[test]
+fn find_and_evaluate_linear_recurrences_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_sequences::{Error, berlekamp_massey, guess_linear_recurrence};
+    use ricemath_sequences::{linear_recurrence_nth, linear_recurrence_nth_mod};
+    use std::io::{Write, stdout};
+
+    let coeffs = [1_i128, 1]; // Dimensionless: a(n) = a(n-1) + a(n-2).
+    let init = [0_i128, 1];
+    let mut work = [0_i128; 2];
+    let term = linear_recurrence_nth(&coeffs, &init, 10, &mut work)?;
+    assert_eq!(term, 55);
+    let mut work_mod = [0_u64; 8];
+    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 7, &mut work_mod)?, 6);
+    let mut out = [0_u64; 8];
+    let mut scratch = [0_u64; 18];
+    let order = berlekamp_massey(&[0, 1, 1, 2, 3, 5, 1, 6], 7, &mut out, &mut scratch)?;
+    assert_eq!(order, 2);
+    let mut found = [0_i128; 8];
+    let mut guess_work = [0_u64; 42];
+    let seq = [0_i128, 1, 1, 2, 3, 5, 8, 13];
+    assert_eq!(guess_linear_recurrence(&seq, &mut found, &mut guess_work)?, Some(2));
+    assert!(matches!(
+        linear_recurrence_nth(&[], &[], 3, &mut []),
+        Err(Error::InvalidInput { .. })
+    ));
+    writeln!(stdout(), "a(10)={term}; order={order}")?;
+    Ok(())
+}
