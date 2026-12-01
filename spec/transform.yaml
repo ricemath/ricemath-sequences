@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: transform
 module: transform
-status: planned
+status: implemented
 row: BINOMIAL-AND-MOBIUS-TRANSFORMS
 functions: [binomial_transform, inverse_binomial_transform, mobius_transform, inverse_mobius_transform]
 signatures: |
