@@ -190,7 +190,7 @@ fn given_guides_when_read_then_sections_and_executable_blocks_match() {
 #[test]
 fn fibonacci_and_lucas_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sequences::{Error, fibonacci, fibonacci_index, fibonacci_into, lucas};
-    use std::io::Write;
+    use std::io::{Write, stdout};
 
     let n = 10_u32; // Dimensionless, zero-based index.
     let term = fibonacci::<u64>(n)?;
@@ -200,17 +200,14 @@ fn fibonacci_and_lucas_numbers_block_1() -> Result<(), Box<dyn core::error::Erro
     assert_eq!(prefix.last(), Some(&term));
     assert_eq!(fibonacci_index(u128::from(term)), Some(n));
     assert!(matches!(fibonacci::<u64>(94), Err(Error::Overflow { .. })));
-    writeln!(
-        std::io::stdout(),
-        "F({n})={term}, L({n})={companion}; {prefix:?}"
-    )?;
+    writeln!(stdout(), "F({n})={term}, L({n})={companion}; {prefix:?}")?;
     Ok(())
 }
 
 #[test]
 fn binomial_catalan_bell_and_stirling_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sequences::{bell, binomial, catalan, stirling1, stirling2};
-    use std::io::Write;
+    use std::io::{Write, stdout};
 
     let n = 5_u32; // Dimensionless element count or Catalan index.
     let k = 2_u32; // Dimensionless subset size, block count, or cycle count.
@@ -220,14 +217,8 @@ fn binomial_catalan_bell_and_stirling_numbers_block_1() -> Result<(), Box<dyn co
     let blocks = stirling2::<u64>(n, k)?;
     let cycles = stirling1::<u64>(n, k)?;
     assert_eq!(binomial::<u64>(0, 1)?, 0);
-    writeln!(
-        std::io::stdout(),
-        "choices={choices}, Catalan={catalan_term}"
-    )?;
-    writeln!(
-        std::io::stdout(),
-        "Bell={sets}, S2={blocks}, unsigned S1={cycles}"
-    )?;
+    writeln!(stdout(), "choices={choices}, Catalan={catalan_term}")?;
+    writeln!(stdout(), "Bell={sets}, S2={blocks}, unsigned S1={cycles}")?;
     Ok(())
 }
 
@@ -235,7 +226,7 @@ fn binomial_catalan_bell_and_stirling_numbers_block_1() -> Result<(), Box<dyn co
 fn factorials_and_figurate_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sequences::{double_factorial, factorial, polygonal, polygonal_index};
     use ricemath_sequences::{pyramidal, subfactorial};
-    use std::io::Write;
+    use std::io::{Write, stdout};
 
     let n = 5_u32; // Dimensionless count or index.
     let sides = 3_u32; // Dimensionless number of polygon sides.
@@ -246,20 +237,17 @@ fn factorials_and_figurate_numbers_block_1() -> Result<(), Box<dyn core::error::
     let stacked = pyramidal::<u64>(sides, u64::from(n))?;
     assert_eq!(polygonal_index(sides, figurate)?, Some(u64::from(n)));
     writeln!(
-        std::io::stdout(),
+        stdout(),
         "n!={permutations}, n!!={alternate}, !n={derangements}"
     )?;
-    writeln!(
-        std::io::stdout(),
-        "polygonal={figurate}, pyramidal={stacked}"
-    )?;
+    writeln!(stdout(), "polygonal={figurate}, pyramidal={stacked}")?;
     Ok(())
 }
 
 #[test]
 fn integer_partition_numbers_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sequences::{distinct_partitions_into, partitions_into};
-    use std::io::Write;
+    use std::io::{Write, stdout};
 
     let mut all = [0_u64; 6]; // Dimensionless counts at indices 0 through 5.
     let mut distinct = [0_u64; 6];
@@ -267,14 +255,14 @@ fn integer_partition_numbers_block_1() -> Result<(), Box<dyn core::error::Error>
     distinct_partitions_into(&mut distinct)?;
     assert!(all.iter().zip(distinct).all(|(p, q)| *p >= q));
     partitions_into(&mut [0_u64; 0])?;
-    writeln!(std::io::stdout(), "p(n)={all:?}; q(n)={distinct:?}")?;
+    writeln!(stdout(), "p(n)={all:?}; q(n)={distinct:?}")?;
     Ok(())
 }
 
 #[test]
 fn test_primality_and_find_primes_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_sequences::{Error, is_prime, next_prime, nth_prime, prev_prime, primes_into};
-    use std::io::Write;
+    use std::io::{Write, stdout};
 
     let n = 17_u64; // Dimensionless candidate, not a prime index.
     let above = next_prime(n)?;
@@ -284,10 +272,10 @@ fn test_primality_and_find_primes_block_1() -> Result<(), Box<dyn core::error::E
     assert_eq!(prefix.last(), Some(&nth_prime(5)?));
     assert!(matches!(prev_prime(2), Err(Error::NoValue { .. })));
     writeln!(
-        std::io::stdout(),
+        stdout(),
         "{n} prime: {}; below={below}, above={above}",
         is_prime(n)
     )?;
-    writeln!(std::io::stdout(), "first primes={prefix:?}")?;
+    writeln!(stdout(), "first primes={prefix:?}")?;
     Ok(())
 }
