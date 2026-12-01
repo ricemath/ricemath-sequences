@@ -48,16 +48,33 @@ use crate::{Error, Uint};
 ///
 /// The empty partition contributes p(0) = 1. An empty buffer succeeds.
 ///
+/// # Usage
+/// Use it for all partitions of each n; use [`distinct_partitions_into`] when no part may
+/// repeat. `out[n]` gets `p(n)`, so `out.len()` is the number of terms (largest n plus 1).
+/// `p(n)` fits `u64` for `n <= 416` and `u128` for `n <= 1458`.
+/// The cost is `O(len^2)` additions.
+/// Common mistakes: a buffer of length n to get `p(n)` (it needs `n + 1`).
+///
 /// # Errors
 /// Returns [`Error::Overflow`] when a term does not fit `T`.
 /// The buffer contents on error are unspecified.
 ///
 /// # Examples
 /// ```
-/// let mut out = [0_u64; 4];
-/// ricemath_sequences::partitions::partitions_into(&mut out).unwrap();
-/// assert_eq!(out, [1, 1, 2, 3]);
+/// use ricemath_sequences::partitions_into;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_u64; 6];
+///     partitions_into(&mut out)?;
+///     assert_eq!(out, [1, 1, 2, 3, 5, 7]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`distinct_partitions_into`]: counts only partitions into distinct parts.
+/// - [`euler_transform`](crate::euler_transform()): gives `p(1), p(2), ...` from all ones.
+/// - [`bell`](crate::bell): counts partitions of a set, not of an integer.
 pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     initialize(out)?;
     for k in 1..out.len() {
@@ -72,16 +89,32 @@ pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
 ///
 /// The empty partition contributes q(0) = 1. An empty buffer succeeds.
 ///
+/// # Usage
+/// Use it when no part may repeat; use [`partitions_into`] when parts may repeat.
+/// `out[n]` gets `q(n)`, so `out.len()` is the number of terms (largest n plus 1).
+/// `q(n)` fits `u64` for `n <= 791` and `u128` for `n <= 2821`.
+/// The cost is `O(len^2)` additions.
+/// Common mistakes: a buffer of length n to get `q(n)` (it needs `n + 1`).
+///
 /// # Errors
 /// Returns [`Error::Overflow`] when a term does not fit `T`.
 /// The buffer contents on error are unspecified.
 ///
 /// # Examples
 /// ```
-/// let mut out = [0_u128; 4];
-/// ricemath_sequences::partitions::distinct_partitions_into(&mut out).unwrap();
-/// assert_eq!(out, [1, 1, 1, 2]);
+/// use ricemath_sequences::distinct_partitions_into;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_u128; 6];
+///     distinct_partitions_into(&mut out)?;
+///     assert_eq!(out, [1, 1, 1, 2, 2, 3]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+/// - [`partitions_into`]: counts all partitions, with repeated parts.
+/// - [`euler_transform`](crate::euler_transform()): counts from a sequence of exponents.
 pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     initialize(out)?;
     for k in 1..out.len() {

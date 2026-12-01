@@ -42,17 +42,26 @@ use crate::error::{Error, invalid, no_value, overflow};
 
 /// Whether `n` is prime (OEIS A000040), deterministically for every `u64`.
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function has no errors; integers below 2 are not prime.
+/// Use it to test one number; use [`primes_into`] to list the first primes.
+/// `n` is any `u64`; integers below 2 are not prime.
+/// Common mistakes: treating 1 as a prime; the answer is exact, not "probably prime".
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::primes::is_prime;
+/// use ricemath_sequences::is_prime;
 /// assert!(is_prime(17));
 /// assert!(!is_prime(1));
+/// assert!(!is_prime(3_215_031_751)); // a strong pseudoprime to small bases
 /// ```
+///
+/// # See also
+///
+/// - [`next_prime`]: the first prime above a number.
+/// - [`prev_prime`]: the last prime below a number.
+/// - [`primes_into`]: the batch listing from 2.
 #[must_use]
 pub fn is_prime(n: u64) -> bool {
     crate::arith::is_prime(n)
@@ -60,16 +69,34 @@ pub fn is_prime(n: u64) -> bool {
 
 /// The smallest prime strictly greater than `n` (OEIS A000040).
 ///
+/// # Usage
+///
+/// Use it to search upward; use [`prev_prime`] to search downward.
+/// `n` is any `u64`; the result is above `n`, also when `n` is prime.
+/// The largest prime in `u64` is `18_446_744_073_709_551_557`.
+/// Common mistakes: expecting `n` back when `n` is prime.
+///
 /// # Errors
 ///
-/// Returns [`Error::Overflow`] when no greater prime fits `u64`.
+/// Returns [`Error::Overflow`] when no greater prime fits `u64`
+/// (`n >= 18_446_744_073_709_551_557`).
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::primes::next_prime;
-/// assert_eq!(next_prime(7), Ok(11));
+/// use ricemath_sequences::next_prime;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     assert_eq!(next_prime(7)?, 11);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prev_prime`]: the largest prime below `n`.
+/// - [`is_prime`]: tests `n` itself.
+/// - [`nth_prime`]: finds a prime by its position, not by size.
 pub fn next_prime(mut n: u64) -> Result<u64, Error> {
     loop {
         n = n
@@ -83,6 +110,12 @@ pub fn next_prime(mut n: u64) -> Result<u64, Error> {
 
 /// The largest prime strictly less than `n` (OEIS A000040).
 ///
+/// # Usage
+///
+/// Use it to search downward; use [`next_prime`] to search upward.
+/// `n` is a `u64` of at least 3; the result is below `n`, also when `n` is prime.
+/// Common mistakes: expecting `n` back when `n` is prime; calling it with `n = 2`.
+///
 /// # Errors
 ///
 /// Returns [`Error::NoValue`] for `n <= 2`.
@@ -90,9 +123,19 @@ pub fn next_prime(mut n: u64) -> Result<u64, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::primes::prev_prime;
-/// assert_eq!(prev_prime(7), Ok(5));
+/// use ricemath_sequences::prev_prime;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     assert_eq!(prev_prime(7)?, 5);
+///     assert!(prev_prime(2).is_err());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`next_prime`]: the smallest prime above `n`.
+/// - [`is_prime`]: tests `n` itself.
 pub fn prev_prime(mut n: u64) -> Result<u64, Error> {
     if n <= 2 {
         return Err(no_value("no prime below n"));
@@ -112,18 +155,27 @@ fn prime_walk() -> impl Iterator<Item = u64> {
 
 /// Fills `out` with the first `out.len()` primes (OEIS A000040).
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function has no errors; an empty slice is accepted.
+/// Use it for a list of primes from 2; use [`nth_prime`] for a single one by position.
+/// `out.len()` is the number of primes, not an upper limit on their value.
+/// An empty slice is accepted.
+/// Common mistakes: expecting all primes below `out.len()`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::primes::primes_into;
+/// use ricemath_sequences::primes_into;
 /// let mut out = [0; 4];
 /// primes_into(&mut out);
 /// assert_eq!(out, [2, 3, 5, 7]);
 /// ```
+///
+/// # See also
+///
+/// - [`nth_prime`]: one prime by its position.
+/// - [`next_prime`]: continues from any start value.
+/// - [`is_prime`]: tests one number.
 pub fn primes_into(out: &mut [u64]) {
     for (slot, p) in out.iter_mut().zip(prime_walk()) {
         *slot = p;
@@ -132,18 +184,35 @@ pub fn primes_into(out: &mut [u64]) {
 
 /// The one-based `n`-th prime (OEIS A000040).
 ///
+/// # Usage
+///
+/// Use it for one prime by position; use [`primes_into`] for all of the first primes.
+/// `n >= 1` is the position: `nth_prime(1) = 2`.
+/// It walks the candidates one by one: `n = 100_000` takes a few seconds in a debug build.
+/// Common mistakes: starting at `n = 0`; calling it in a loop to list primes.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for `n = 0`.
+/// Returns [`Error::InvalidInput`] for `n = 0` (name `n`).
 /// Returns [`Error::Overflow`] if the prime walk exhausts `u64`.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::primes::nth_prime;
-/// assert_eq!(nth_prime(1), Ok(2));
-/// assert_eq!(nth_prime(4), Ok(7));
+/// use ricemath_sequences::nth_prime;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     assert_eq!(nth_prime(1)?, 2);
+///     assert_eq!(nth_prime(4)?, 7);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`primes_into`]: the batch form, the first primes in one walk.
+/// - [`next_prime`]: the next prime after a value.
+/// - [`is_prime`]: tests one number.
 pub fn nth_prime(n: u32) -> Result<u64, Error> {
     if n == 0 {
         return Err(invalid("n", "prime indices start at 1"));
