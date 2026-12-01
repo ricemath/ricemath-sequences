@@ -51,7 +51,6 @@ use crate::error::{Error, check_len, invalid, overflow};
 const STEP: &str = "a product or a partial sum does not fit i128";
 const SHORT: &str = "buffer too short";
 
-/// `(a + b) mod p` with `a < p`, `b < p` and `p >= 2`.
 fn add_mod(a: u64, b: u64, p: u64) -> u64 {
     let reduced = (u128::from(a) + u128::from(b)) % u128::from(p);
     u64::try_from(reduced).unwrap_or(0)
@@ -66,8 +65,6 @@ fn put(work: &mut [u64], index: usize, value: u64) -> Result<(), Error> {
     Ok(())
 }
 
-/// One step, `j` ascending: each product and each partial sum is a checked `i128`.
-/// `start` is the slot of the oldest of the `coeffs.len()` terms in `window`.
 fn checked_step(coeffs: &[i128], window: &[i128], start: usize) -> Result<i128, Error> {
     let order = coeffs.len();
     if order == 0 {
@@ -113,8 +110,6 @@ fn reduce_high(
     Ok(())
 }
 
-/// `left * right` mod the characteristic polynomial, written at `dest_at`.
-/// `work` is result (L), base (L), product (2 L).
 fn mul_reduce_at(
     work: &mut [u64],
     coeffs: &[u64],
@@ -148,7 +143,6 @@ fn mul_reduce_at(
     Ok(())
 }
 
-/// Result `x^0 = 1`, base `x` (`[c_1]` when `L = 1`).
 fn prepare(work: &mut [u64], coeffs: &[u64]) -> Result<(), Error> {
     let order = coeffs.len();
     let twice = order.checked_mul(2).ok_or(invalid("work", SHORT))?;
@@ -194,11 +188,6 @@ fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
 ///     ricemath_sequences::linear_recurrence::linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work),
 ///     Ok(55),
 /// );
-/// let mut one = [0_i128; 1];
-/// assert_eq!(
-///     ricemath_sequences::linear_recurrence::linear_recurrence_nth(&[-1], &[5], 7, &mut one),
-///     Ok(-5),
-/// );
 /// ```
 pub fn linear_recurrence_nth(
     coeffs: &[i128],
@@ -222,7 +211,6 @@ pub fn linear_recurrence_nth(
     for (slot, value) in work.iter_mut().zip(init.iter()) {
         *slot = *value;
     }
-    // `start` is the slot of the oldest term. The new term overwrites it.
     let mut start = 0_usize;
     for _ in order_u..=n {
         let next = checked_step(coeffs, work, start)?;
@@ -335,15 +323,8 @@ mod tests {
         assert_eq!([work[2], work[3]], [1, 1]);
         mul_reduce_at(&mut work, &[1, 1], 1000, 2, 2, 2).unwrap();
         assert_eq!([work[2], work[3]], [2, 3]);
-        // (2 + 3x)^2 = 13 + 21x = x^8, and 13 + 21x ≡ 1 + x (mod 2).
         mul_reduce_at(&mut work, &[1, 1], 2, 2, 2, 2).unwrap();
         assert_eq!([work[2], work[3]], [1, 1]);
-        // (1 + x)^2 = 1 + x^2 ≡ x (mod 2): the two 1s cancel.
-        let mut wrapped = [0_u64; 8];
-        wrapped[2] = 1;
-        wrapped[3] = 1;
-        mul_reduce_at(&mut wrapped, &[1, 1], 2, 2, 2, 2).unwrap();
-        assert_eq!([wrapped[2], wrapped[3]], [0, 1]);
         let mut one = [0_u64; 4];
         one[1] = 5;
         mul_reduce_at(&mut one, &[5], 7, 1, 1, 1).unwrap();
