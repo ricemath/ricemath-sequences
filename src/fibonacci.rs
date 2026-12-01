@@ -31,6 +31,13 @@ fn term(a0: u128, a1: u128, n: u32) -> Option<u128> {
 
 /// The Fibonacci number `F(n)` (OEIS A000045).
 ///
+/// # Usage
+///
+/// Use it for one term; use [`fibonacci_into`] when you need all terms up to an index.
+/// `n` is the index (a `u32`), counted from `F(0) = 0`.
+/// The output type `T` is `u64` (`n <= 93`) or `u128` (`n <= 186`).
+/// Common mistakes: counting from 1 (`F(1) = F(2) = 1`); choosing `u64` for `n > 93`.
+///
 /// # Errors
 ///
 /// [`Error::Overflow`] when `F(n)` does not fit `T` (`n > 93` for `u64`, `n > 186` for
@@ -39,17 +46,35 @@ fn term(a0: u128, a1: u128, n: u32) -> Option<u128> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::fibonacci::fibonacci;
-/// assert_eq!(fibonacci::<u64>(10), Ok(55));
-/// assert_eq!(fibonacci::<u64>(93), Ok(12_200_160_415_121_876_738));
-/// assert!(fibonacci::<u64>(94).is_err());
-/// assert!(fibonacci::<u128>(94).is_ok());
+/// use ricemath_sequences::fibonacci;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     assert_eq!(fibonacci::<u64>(10)?, 55);
+///     assert_eq!(fibonacci::<u64>(93)?, 12_200_160_415_121_876_738);
+///     assert!(fibonacci::<u64>(94).is_err());
+///     assert!(fibonacci::<u128>(94).is_ok());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`fibonacci_into`]: fills a slice with the first terms.
+/// - [`fibonacci_index`]: the inverse, from a value to its index.
+/// - [`lucas`]: the same recurrence with start values 2 and 1.
+/// - [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod): a term mod `p` at a large index.
 pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error> {
     fit(term(0, 1, n).ok_or(overflow(REASON))?, REASON)
 }
 
 /// The Lucas number `L(n)` (OEIS A000032): `L(0) = 2`, `L(1) = 1`.
+///
+/// # Usage
+///
+/// Use it for one Lucas number; use [`fibonacci`] for the sequence that starts 0, 1.
+/// `n` is the index (a `u32`), counted from `L(0) = 2`; `T` is `u64` or `u128`.
+/// `L(n) >= F(n)`, so it leaves `T` no later than [`fibonacci`] does.
+/// Common mistakes: expecting `L(0) = 0` or 1; reusing the Fibonacci index limits.
 ///
 /// # Errors
 ///
@@ -58,15 +83,32 @@ pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::fibonacci::lucas;
-/// assert_eq!(lucas::<u64>(0), Ok(2));
-/// assert_eq!(lucas::<u128>(10), Ok(123));
+/// use ricemath_sequences::lucas;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     assert_eq!(lucas::<u64>(0)?, 2);
+///     assert_eq!(lucas::<u128>(10)?, 123);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`fibonacci`]: the same recurrence with start values 0 and 1.
+/// - [`linear_recurrence_nth`](crate::linear_recurrence_nth): any start values and coefficients, in `i128`.
 pub fn lucas<T: Uint>(n: u32) -> Result<T, Error> {
     fit(term(2, 1, n).ok_or(overflow(REASON))?, REASON)
 }
 
 /// Fills `out` with `F(0), F(1), ..., F(out.len() - 1)`.
+///
+/// # Usage
+///
+/// Use it for a whole prefix; use [`fibonacci`] for a single term.
+/// `out.len()` is the number of terms, not the last index; an empty slice succeeds.
+/// `u64` holds up to 94 terms (`F(93)`), `u128` up to 187 terms (`F(186)`).
+/// Common mistakes: passing a slice of length `n` and expecting `F(n)` in it (it needs
+/// length `n + 1`); reading `out` after an error.
 ///
 /// # Errors
 ///
@@ -76,11 +118,20 @@ pub fn lucas<T: Uint>(n: u32) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::fibonacci::fibonacci_into;
-/// let mut out = [0_u64; 8];
-/// fibonacci_into(&mut out).unwrap();
-/// assert_eq!(out, [0, 1, 1, 2, 3, 5, 8, 13]);
+/// use ricemath_sequences::fibonacci_into;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_u64; 8];
+///     fibonacci_into(&mut out)?;
+///     assert_eq!(out, [0, 1, 1, 2, 3, 5, 8, 13]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`fibonacci`]: one term by index.
+/// - [`fibonacci_index`]: finds the index of a value.
 pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     // a = F(i) and b = F(i + 1), each None once it does not fit u128
     let (mut a, mut b) = (Some(0_u128), Some(1_u128));
@@ -99,15 +150,27 @@ pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
 /// Membership: the index `n` with `F(n) = x`, or `None` when `x` is not a Fibonacci number.
 /// For `x = 1` the index is 1 (`F(1) = F(2) = 1`).
 ///
+/// # Usage
+///
+/// Use it to test whether a value is a Fibonacci number; use [`fibonacci`] for the
+/// opposite direction. `x` is any `u128` value; cast a `u64` with `u128::from`.
+/// Common mistakes: passing an index instead of a value; expecting index 2 for `x = 1`.
+///
 /// # Examples
 ///
 /// ```
-/// use ricemath_sequences::fibonacci::fibonacci_index;
+/// use ricemath_sequences::fibonacci_index;
 /// assert_eq!(fibonacci_index(0), Some(0));
 /// assert_eq!(fibonacci_index(1), Some(1));
 /// assert_eq!(fibonacci_index(144), Some(12));
 /// assert_eq!(fibonacci_index(145), None);
 /// ```
+///
+/// # See also
+///
+/// - [`fibonacci`]: the inverse, from an index to its term.
+/// - [`fibonacci_into`]: lists the terms themselves.
+/// - [`polygonal_index`](crate::polygonal_index): membership for the polygonal numbers.
 #[must_use]
 pub fn fibonacci_index(x: u128) -> Option<u32> {
     let (mut a, mut b, mut n) = (0_u128, 1_u128, 0_u32);
