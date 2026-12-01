@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: euler_transform
 module: euler_transform
-status: planned
+status: implemented
 row: EULER-TRANSFORM
 functions: [euler_transform, inverse_euler_transform]
 signatures: |

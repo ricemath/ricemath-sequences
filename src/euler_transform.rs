@@ -1,8 +1,8 @@
 //! The Euler transform of an i128 sequence and its inverse.
 //!
-//! Status: planned. Row `EULER-TRANSFORM` writes this module and its test file `tests/euler_transform.rs`,
+//! Status: implemented. Row `EULER-TRANSFORM` writes this module and its test file `tests/euler_transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
+//! The functions use only caller-provided storage.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none (a transform; `a_k = 1` for all `k` gives the partition numbers A000041).
 //!
@@ -38,3 +38,152 @@
 //!                          add it, checked)
 //! mu: a private helper by trial division.
 //! ```
+
+use crate::error::{Error, check_len, overflow};
+
+const REASON: &str = "Euler transform intermediate does not fit i128";
+
+/// The Moebius function by trial division, for positive integers.
+fn mu(mut n: usize) -> i128 {
+    let mut sign = 1;
+    let mut p = 2;
+    while p <= n / p {
+        if n % p == 0 {
+            n /= p;
+            sign = -sign;
+            if n % p == 0 {
+                return 0;
+            }
+        }
+        p += 1;
+    }
+    if n > 1 { -sign } else { sign }
+}
+
+/// Reads a term at its one-based index.
+fn at(values: &[i128], n: usize) -> Result<i128, Error> {
+    values.get(n - 1).copied().ok_or(overflow(REASON))
+}
+
+/// Euler transform defined by `1 + sum b_n x^n = product (1-x^k)^(-a_k)`.
+/// For all-one input this gives the partition numbers (OEIS A000041).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for short `out`, then short `work`.
+/// Returns [`Error::Overflow`] at the first checked intermediate that exceeds i128.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sequences::euler_transform::euler_transform;
+/// let mut out = [0; 4];
+/// euler_transform(&[1; 4], &mut out, &mut [0; 4]).unwrap();
+/// assert_eq!(out, [1, 2, 3, 5]);
+/// ```
+pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error> {
+    check_len("out", out.len(), a.len())?;
+    check_len("work", work.len(), a.len())?;
+    for (k, slot) in (1_usize..).zip(work.iter_mut().take(a.len())) {
+        let mut sum = 0_i128;
+        for (d, &value) in (1..=k).zip(a) {
+            if k % d == 0 {
+                let d = i128::try_from(d).map_err(|_| overflow(REASON))?;
+                let product = d.checked_mul(value).ok_or(overflow(REASON))?;
+                sum = sum.checked_add(product).ok_or(overflow(REASON))?;
+            }
+        }
+        *slot = sum;
+    }
+    for n in 1..=a.len() {
+        let mut sum = at(work, n)?;
+        for k in 1..n {
+            let product = at(work, k)?
+                .checked_mul(at(out, n - k)?)
+                .ok_or(overflow(REASON))?;
+            sum = sum.checked_add(product).ok_or(overflow(REASON))?;
+        }
+        let divisor = i128::try_from(n).map_err(|_| overflow(REASON))?;
+        if let Some(slot) = out.get_mut(n - 1) {
+            *slot = sum / divisor;
+        }
+    }
+    Ok(())
+}
+
+/// Inverts the Euler product transform to recover its integer exponents.
+/// The partition numbers (OEIS A000041) recover an all-one sequence.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for short `out`, then short `work`.
+/// Returns [`Error::Overflow`] at the first checked intermediate that exceeds i128.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_sequences::euler_transform::inverse_euler_transform;
+/// let mut out = [0; 4];
+/// inverse_euler_transform(&[1, 2, 3, 5], &mut out, &mut [0; 4]).unwrap();
+/// assert_eq!(out, [1; 4]);
+/// ```
+pub fn inverse_euler_transform(
+    b: &[i128],
+    out: &mut [i128],
+    work: &mut [i128],
+) -> Result<(), Error> {
+    check_len("out", out.len(), b.len())?;
+    check_len("work", work.len(), b.len())?;
+    for (n, &value) in (1_usize..).zip(b) {
+        let multiplier = i128::try_from(n).map_err(|_| overflow(REASON))?;
+        let mut sum = multiplier.checked_mul(value).ok_or(overflow(REASON))?;
+        for k in 1..n {
+            let product = at(work, k)?
+                .checked_mul(at(b, n - k)?)
+                .ok_or(overflow(REASON))?;
+            sum = sum.checked_sub(product).ok_or(overflow(REASON))?;
+        }
+        if let Some(slot) = work.get_mut(n - 1) {
+            *slot = sum;
+        }
+    }
+    for (n, slot) in (1_usize..).zip(out.iter_mut().take(b.len())) {
+        let mut sum = 0_i128;
+        for d in 1..=n {
+            if n % d == 0 {
+                let sign = mu(n / d);
+                if sign != 0 {
+                    let value = at(work, d)?;
+                    let term = if sign == -1 {
+                        value.checked_neg().ok_or(overflow(REASON))?
+                    } else {
+                        value
+                    };
+                    sum = sum.checked_add(term).ok_or(overflow(REASON))?;
+                }
+            }
+        }
+        *slot = sum / i128::try_from(n).map_err(|_| overflow(REASON))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::mu;
+
+    #[test]
+    fn moebius_detects_square_factors_and_parity() {
+        for (n, expected) in [
+            (1, 1),
+            (2, -1),
+            (4, 0),
+            (6, 1),
+            (30, -1),
+            (49, 0),
+            (101, -1),
+        ] {
+            assert_eq!(mu(n), expected);
+        }
+    }
+}
