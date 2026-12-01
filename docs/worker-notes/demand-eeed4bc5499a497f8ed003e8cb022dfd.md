@@ -5,3 +5,4 @@ Implement `linear_recurrence_nth` (exact i128, step the last L terms) and `linea
 Write `tests/linear_recurrence.rs` first (replay plus route P), then the functions, then set spec status to implemented. Edit no other file. Keep `tools/gate.sh` green.
 
 Model: `src/fibonacci.rs` and `tests/fibonacci.rs` for checks, overflow, docs, and the `report` helper.
+- 2026-12-01T09:21:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-eeed4bc5499a497f8ed003e8cb022dfd.md.
