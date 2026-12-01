@@ -245,6 +245,15 @@ pub fn linear_recurrence_nth(
 /// `a_i = init[i]` for `i < L`, and `a_i = sum_{j=1}^{L} coeffs[j - 1] * a_(i-j) mod p`
 /// after that. No OEIS A-number: the module doc names none. `p` need not be prime.
 ///
+/// # Usage
+///
+/// Use it for a large index; use [`linear_recurrence_nth`] for the exact signed term.
+/// `coeffs[0]` multiplies `a_(i-1)`; `init` is `a_0 .. a_(L-1)`, the same length `L >= 1`.
+/// `n` is the index from 0; `p >= 2` is the modulus; every element is in `0..p`.
+/// `work` is scratch of at least `4 L` values.
+/// Common mistakes: a `work` of only `L` values; a negative coefficient `-c` must be
+/// given as its residue (`p - c` for `0 < c < p`).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `p < 2` (name `p`), when `coeffs` is empty or an element
@@ -254,23 +263,23 @@ pub fn linear_recurrence_nth(
 /// # Examples
 ///
 /// ```
-/// let mut work = [0_u64; 8];
-/// assert_eq!(
-///     ricemath_sequences::linear_recurrence::linear_recurrence_nth_mod(
-///         &[1, 1],
-///         &[0, 1],
-///         10,
-///         1_000_000_007,
-///         &mut work,
-///     ),
-///     Ok(55),
-/// );
-/// let mut one = [0_u64; 4];
-/// assert_eq!(
-///     ricemath_sequences::linear_recurrence::linear_recurrence_nth_mod(&[2], &[1], 10, 1000, &mut one),
-///     Ok(24),
-/// );
+/// use ricemath_sequences::linear_recurrence_nth_mod;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut work = [0_u64; 8];
+///     let term = linear_recurrence_nth_mod(&[1, 1], &[0, 1], 10, 1_000_000_007, &mut work)?;
+///     assert_eq!(term, 55);
+///     let mut one = [0_u64; 4];
+///     assert_eq!(linear_recurrence_nth_mod(&[2], &[1], 10, 1000, &mut one)?, 24);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`linear_recurrence_nth`]: the exact term in `i128`, by single steps.
+/// - [`berlekamp_massey`](crate::berlekamp_massey()): finds a recurrence over a prime field.
+/// - [`guess_linear_recurrence`](crate::guess_linear_recurrence): finds an integer recurrence.
 pub fn linear_recurrence_nth_mod(
     coeffs: &[u64],
     init: &[u64],
