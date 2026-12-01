@@ -1,8 +1,7 @@
 //! Factorials, double factorials, derangements and the figurate (polygonal and pyramidal) numbers, with membership of the polygonal numbers.
 //!
-//! Status: planned. Row `FACTORIALS-AND-FIGURATE-NUMBERS` writes this module and its test file `tests/elementary.rs`,
+//! Status: implemented. Row `FACTORIALS-AND-FIGURATE-NUMBERS` writes this module and its test file `tests/elementary.rs`,
 //! and sets `status: implemented` in the spec file named below.
-//! Nothing else is in this file yet.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A000142 (factorials), A006882 (double factorials), A000166 (derangements); the polygonal numbers are a family (no one A-number).
 //!
@@ -49,3 +48,185 @@
 //!                      n = (r + s - 4) / (2 (s - 2)) when r * r = d and the division is
 //!                      exact, else None. For s = 3 the term s - 4 is -1: use signed i128.
 //! ```
+
+use crate::arith::{checked_mul_div, isqrt};
+use crate::error::{Error, invalid, overflow};
+use crate::uint::{Uint, fit};
+
+const REASON: &str = "the term does not fit the output type";
+
+/// The factorial `n! = 1 * 2 * ... * n`, with `0! = 1` (OEIS A000142).
+///
+/// # Errors
+/// Returns [`Error::Overflow`] when the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::factorial::<u64>(5), Ok(120));
+/// ```
+pub fn factorial<T: Uint>(n: u32) -> Result<T, Error> {
+    let mut value = 1_u128;
+    for k in 2..=n {
+        value = value.checked_mul(u128::from(k)).ok_or(overflow(REASON))?;
+    }
+    fit(value, REASON)
+}
+
+/// The product `n (n - 2) ...`, with `0!! = 1` (OEIS A006882).
+///
+/// # Errors
+/// Returns [`Error::Overflow`] when the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::double_factorial::<u64>(6), Ok(48));
+/// ```
+pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error> {
+    let mut value = 1_u128;
+    for k in ((2 - n % 2)..=n).step_by(2) {
+        value = value.checked_mul(u128::from(k)).ok_or(overflow(REASON))?;
+    }
+    fit(value, REASON)
+}
+
+/// The derangement count `!n = n !(n - 1) + (-1)^n`, `!0 = 1` (OEIS A000166).
+///
+/// # Errors
+/// Returns [`Error::Overflow`] when the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::subfactorial::<u64>(4), Ok(9));
+/// ```
+pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error> {
+    let mut value = 1_u128;
+    for k in 1..=n {
+        let product = value.checked_mul(u128::from(k)).ok_or(overflow(REASON))?;
+        value = if k % 2 == 0 {
+            product.checked_add(1)
+        } else {
+            product.checked_sub(1)
+        }
+        .ok_or(overflow(REASON))?;
+    }
+    fit(value, REASON)
+}
+
+/// Checks the number of sides before any arithmetic.
+fn check_sides(s: u32) -> Result<(), Error> {
+    if s < 3 {
+        Err(invalid("s", "must be at least 3"))
+    } else {
+        Ok(())
+    }
+}
+
+/// The exact binomial coefficient `C(n, 2)`, halving before multiplication.
+fn pairs(n: u128) -> Option<u128> {
+    if n == 0 {
+        return Some(0);
+    }
+    checked_mul_div(n, n - 1, 2)
+}
+
+/// The exact binomial coefficient `C(n + 1, 3)`, reducing before multiplication.
+fn triples(n: u128) -> Option<u128> {
+    if n == 0 {
+        return Some(0);
+    }
+    let mut factors = [n.checked_add(1)?, n, n - 1];
+    for divisor in [2, 3] {
+        if let Some(factor) = factors.iter_mut().find(|f| **f % divisor == 0) {
+            *factor /= divisor;
+        }
+    }
+    factors.into_iter().try_fold(1_u128, u128::checked_mul)
+}
+
+/// The polygonal number `P(s, n) = n + (s - 2) n (n - 1) / 2`.
+/// This family has no single OEIS A-number.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `s < 3`, then [`Error::Overflow`] if the result exceeds `T`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::polygonal::<u64>(4, 5), Ok(25));
+/// ```
+pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
+    check_sides(s)?;
+    let n = u128::from(n);
+    let value = pairs(n)
+        .and_then(|v| v.checked_mul(u128::from(s - 2)))
+        .and_then(|v| v.checked_add(n))
+        .ok_or(overflow(REASON))?;
+    fit(value, REASON)
+}
+
+/// The pyramidal number `sum(P(s, i), i = 0..=n)`.
+/// This family has no single OEIS A-number.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for `s < 3`, then [`Error::Overflow`] if the result exceeds `T`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::pyramidal::<u64>(4, 3), Ok(14));
+/// ```
+pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
+    check_sides(s)?;
+    let n = u128::from(n);
+    let base = pairs(n + 1).ok_or(overflow(REASON))?;
+    let value = triples(n)
+        .and_then(|v| v.checked_mul(u128::from(s - 2)))
+        .and_then(|v| v.checked_add(base))
+        .ok_or(overflow(REASON))?;
+    fit(value, REASON)
+}
+
+/// Returns the index of `x` in the polygonal family, or `None` for a nonmember.
+/// Zero has index zero. This family has no single OEIS A-number.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] when `s < 3`.
+///
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_sequences::elementary::polygonal_index(3, 10), Ok(Some(4)));
+/// assert_eq!(ricemath_sequences::elementary::polygonal_index(3, 11), Ok(None));
+/// ```
+pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error> {
+    check_sides(s)?;
+    if x == 0 {
+        return Ok(Some(0));
+    }
+    // For the input widths, d < 2^100 and its root fits i128.
+    let offset = i128::from(s) - 4;
+    let square = offset.unsigned_abs().pow(2);
+    let d = square + 8 * u128::from(s - 2) * u128::from(x);
+    let root = isqrt(d);
+    if root * root != d {
+        return Ok(None);
+    }
+    let numerator = i128::try_from(root).map_err(|_| overflow(REASON))? + offset;
+    let denominator = 2 * i128::from(s - 2);
+    if numerator % denominator != 0 {
+        return Ok(None);
+    }
+    Ok(u64::try_from(numerator / denominator).ok())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{pairs, triples};
+
+    #[test]
+    fn reduced_products_cover_zero_and_large_factors() {
+        assert_eq!(pairs(0), Some(0));
+        assert_eq!(triples(0), Some(0));
+        assert_eq!(triples(1), Some(0));
+        let n = 1_u128 << 33;
+        assert_eq!(triples(n), Some((n / 2) * (n - 1) * ((n + 1) / 3)));
+        assert_eq!(triples(u128::MAX), None);
+    }
+}
