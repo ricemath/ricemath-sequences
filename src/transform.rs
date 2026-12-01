@@ -151,19 +151,39 @@ fn write_over_divisors(
 ///
 /// The module doc names no OEIS A-number (the OEIS lists the transform, not one sequence).
 ///
+/// # Usage
+///
+/// Use it to get the binomial sums of a sequence. To recover `a` from those sums, use
+/// [`inverse_binomial_transform`]; for sums over divisors, use [`inverse_mobius_transform`].
+/// `a` holds plain `i128` integers (no units), `a[0] = a_0`, at most 128 terms.
+/// `out` is at least as long as `a`; only `out[..a.len()]` is written.
+/// Common mistakes: a slice that starts at `a_1` (every index shifts), and the assumption
+/// that 128 terms or fewer cannot overflow (large terms can).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `a` when `a` has more than 128 terms, then with name
-/// `out` when `out` is shorter than `a`. [`Error::Overflow`] when a product `C(n, k) * a_k`
-/// or a partial sum does not fit `i128`.
+/// - [`Error::InvalidInput`] with name `a` when `a` has more than 128 terms (checked first).
+/// - [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
+/// - [`Error::Overflow`] when a product `C(n, k) * a_k` or a partial sum does not fit `i128`.
 ///
 /// # Examples
 ///
 /// ```
-/// let mut out = [0_i128; 4];
-/// ricemath_sequences::transform::binomial_transform(&[1, 1, 1, 1], &mut out).unwrap();
-/// assert_eq!(out, [1, 2, 4, 8]);
+/// use ricemath_sequences::binomial_transform;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_i128; 4];
+///     binomial_transform(&[1, 1, 1, 1], &mut out)?;
+///     assert_eq!(out, [1, 2, 4, 8]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`inverse_binomial_transform`]: the inverse, with alternating signs.
+/// - [`binomial()`](crate::binomial()): one coefficient `C(n, k)`, not a transform.
+/// - [`euler_transform()`](crate::euler_transform()): another transform; it needs a work slice.
 pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_binomial(a, out, false)
 }
@@ -174,19 +194,39 @@ pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 /// The product `C(n, k) * b_k` is checked before the sign change, so a step can overflow
 /// when the exact result would fit.
 ///
+/// # Usage
+///
+/// Use it to recover `a` from its binomial sums `b`. For the forward direction, use
+/// [`binomial_transform`]; to invert divisor sums, use [`mobius_transform`].
+/// The input slice (named `a`) holds the `b_n` as plain `i128` integers, `a[0] = b_0`,
+/// at most 128 terms. `out` is at least as long; only `out[..a.len()]` is written.
+/// Common mistakes: a slice that starts at index 1, and the assumption that a small final
+/// result cannot overflow (each step is checked).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `a` when `a` has more than 128 terms, then with name
-/// `out` when `out` is shorter than `a`. [`Error::Overflow`] when a product, a `checked_neg`
-/// of that product, or a partial sum does not fit `i128`.
+/// - [`Error::InvalidInput`] with name `a` when `a` has more than 128 terms (checked first).
+/// - [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
+/// - [`Error::Overflow`] when a product, its negation, or a partial sum does not fit `i128`.
 ///
 /// # Examples
 ///
 /// ```
-/// let mut out = [0_i128; 4];
-/// ricemath_sequences::transform::inverse_binomial_transform(&[1, 2, 4, 8], &mut out).unwrap();
-/// assert_eq!(out, [1, 1, 1, 1]);
+/// use ricemath_sequences::inverse_binomial_transform;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_i128; 4];
+///     inverse_binomial_transform(&[1, 2, 4, 8], &mut out)?;
+///     assert_eq!(out, [1, 1, 1, 1]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`binomial_transform`]: the forward transform, with no sign changes.
+/// - [`mobius_transform`]: inverts sums over divisors, not binomial sums.
+/// - [`binomial()`](crate::binomial()): one coefficient `C(n, k)`.
 pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_binomial(a, out, true)
 }
@@ -195,18 +235,38 @@ pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Er
 ///
 /// The module doc names no OEIS A-number (the OEIS lists the transform, not one sequence).
 ///
+/// # Usage
+///
+/// Use it to recover `a` from its divisor sums. To make the divisor sums, use
+/// [`inverse_mobius_transform`]; to invert binomial sums, use [`inverse_binomial_transform`].
+/// `a` holds plain `i128` integers (no units), `a[0] = a_1`: indexes start at 1.
+/// `out` is at least as long as `a`; only `out[..a.len()]` is written.
+/// Common mistakes: a slice that starts at `a_0`, and a mix-up of the two directions (this
+/// function applies `mu`; the "inverse" one adds over divisors).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
-/// [`Error::Overflow`] when a negated term or a partial sum does not fit `i128`.
+/// - [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
+/// - [`Error::Overflow`] when a negated term or a partial sum does not fit `i128`.
 ///
 /// # Examples
 ///
 /// ```
-/// let mut out = [0_i128; 4];
-/// ricemath_sequences::transform::mobius_transform(&[1, 1, 1, 1], &mut out).unwrap();
-/// assert_eq!(out, [1, 0, 0, 0]);
+/// use ricemath_sequences::mobius_transform;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_i128; 6];
+///     mobius_transform(&[1, 3, 4, 7, 6, 12], &mut out)?;
+///     assert_eq!(out, [1, 2, 3, 4, 5, 6]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`inverse_mobius_transform`]: the inverse, plain sums over divisors.
+/// - [`inverse_binomial_transform`]: inverts binomial sums, not divisor sums.
+/// - [`inverse_euler_transform()`](crate::inverse_euler_transform()): inverts the Euler transform.
 pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_over_divisors(a, out, |sum, quot, value| {
         let quot = u128::try_from(quot).map_err(|_| overflow(TERM))?;
@@ -218,18 +278,38 @@ pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 ///
 /// The module doc names no OEIS A-number (the OEIS lists the transform, not one sequence).
 ///
+/// # Usage
+///
+/// Use it to sum a sequence over the divisors of each index. To undo these sums, use
+/// [`mobius_transform`]; for binomial sums, use [`binomial_transform`].
+/// `a` holds plain `i128` integers (no units), `a[0] = a_1`: indexes start at 1.
+/// `out` is at least as long as `a`; only `out[..a.len()]` is written.
+/// Common mistakes: a slice that starts at `a_0`, and the reading of "inverse" as the step
+/// that applies `mu` (that is [`mobius_transform`]).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
-/// [`Error::Overflow`] when a partial sum does not fit `i128`.
+/// - [`Error::InvalidInput`] with name `out` when `out` is shorter than `a`.
+/// - [`Error::Overflow`] when a partial sum does not fit `i128`.
 ///
 /// # Examples
 ///
 /// ```
-/// let mut out = [0_i128; 4];
-/// ricemath_sequences::transform::inverse_mobius_transform(&[1, 1, 1, 1], &mut out).unwrap();
-/// assert_eq!(out, [1, 2, 2, 3]);
+/// use ricemath_sequences::inverse_mobius_transform;
+///
+/// fn main() -> Result<(), ricemath_sequences::Error> {
+///     let mut out = [0_i128; 6];
+///     inverse_mobius_transform(&[1, 1, 1, 1, 1, 1], &mut out)?;
+///     assert_eq!(out, [1, 2, 2, 3, 2, 4]);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`mobius_transform`]: the inverse, with the Moebius function `mu`.
+/// - [`binomial_transform`]: binomial sums over all earlier terms, not divisor sums.
+/// - [`euler_transform()`](crate::euler_transform()): another transform; it needs a work slice.
 pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_over_divisors(a, out, |sum, _quot, value| {
         sum.checked_add(value).ok_or(overflow(TERM))
