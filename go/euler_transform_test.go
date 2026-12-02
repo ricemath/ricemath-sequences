@@ -103,3 +103,26 @@ func TestEulerTransformMoebiusAndChecks(t *testing.T) {
 		require(t, f(nil, nil, nil) == nil, "empty")
 	}
 }
+
+func TestEulerTransformCheckedSignedBoundaries(t *testing.T) {
+	minimum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
+	maximum := new(big.Int).Sub(new(big.Int).Neg(minimum), big.NewInt(1))
+	for _, c := range []struct {
+		n     *big.Int
+		valid bool
+	}{{minimum, true}, {maximum, true}, {new(big.Int).Sub(minimum, big.NewInt(1)), false}, {new(big.Int).Add(maximum, big.NewInt(1)), false}} {
+		require(t, (eulerCheck(c.n) == nil) == c.valid, "signed boundary %s", c.n)
+	}
+	for _, f := range []func([]big.Int, []big.Int, []big.Int) error{EulerTransform, InverseEulerTransform} {
+		a, out, work := signedList("[0,0]"), make([]big.Int, 2), make([]big.Int, 2)
+		a[1].Set(maximum)
+		require(t, errors.Is(f(a, out, work), ErrOverflow), "checked multiplication")
+		a = signedList("[0]")
+		a[0].Set(minimum)
+		require(t, f(a, out, work) == nil && out[0].Cmp(minimum) == 0, "negative endpoint")
+	}
+	// c1 is minimum; c2 is zero, so the inverse must reject negating c1 before adding.
+	b := make([]big.Int, 2)
+	b[0].Set(minimum)
+	require(t, errors.Is(InverseEulerTransform(b, make([]big.Int, 2), make([]big.Int, 2)), ErrOverflow), "inverse product before cancellation")
+}
