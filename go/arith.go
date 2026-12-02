@@ -25,45 +25,9 @@ func fromBig(v *big.Int) U128 {
 	return U128{Hi: new(big.Int).Rsh(new(big.Int).Set(v), 64).Uint64(), Lo: v.Uint64()}
 }
 
-func gcd64(a, b uint64) uint64 {
-	if a == 0 {
-		return b
-	}
-	if b == 0 {
-		return a
-	}
-	shift := bits.TrailingZeros64(a | b)
-	a >>= bits.TrailingZeros64(a)
-	for b != 0 {
-		b >>= bits.TrailingZeros64(b)
-		if a > b {
-			a, b = b, a
-		}
-		b -= a
-	}
-	return a << shift
-}
-
-func gcd(a, b U128) U128 {
-	x, y := toBig(a), toBig(b)
-	if x.Sign() == 0 {
-		return b
-	}
-	if y.Sign() == 0 {
-		return a
-	}
-	shift := min(x.TrailingZeroBits(), y.TrailingZeroBits())
-	x.Rsh(x, x.TrailingZeroBits())
-	for y.Sign() != 0 {
-		y.Rsh(y, y.TrailingZeroBits())
-		if x.Cmp(y) > 0 {
-			x, y = y, x
-		}
-		y.Sub(y, x)
-	}
-	return fromBig(x.Lsh(x, shift))
-}
-func isqrt(n U128) U128 { return fromBig(new(big.Int).Sqrt(toBig(n))) }
+func gcd64(a, b uint64) uint64 { return gcd(U128{Lo: a}, U128{Lo: b}).Lo }
+func gcd(a, b U128) U128       { return fromBig(new(big.Int).GCD(nil, nil, toBig(a), toBig(b))) }
+func isqrt(n U128) U128        { return fromBig(new(big.Int).Sqrt(toBig(n))) }
 func mulMod(a, b, m uint64) uint64 {
 	hi, lo := bits.Mul64(a, b)
 	_, r := bits.Div64(hi%m, lo, m)

@@ -13,47 +13,39 @@ func factors(n uint64) (factorBuffer, error) {
 	return f, nil
 }
 
-// Totient returns the dimensionless count product p^(e-1)*(p-1) for n; zero n gives ErrInvalidInput named n.
-func Totient(n uint64) (uint64, error) {
+// foldFactors validates n once and visits its nonzero prime powers in ascending order.
+func foldFactors[R any](n uint64, r R, step func(R, uint64, uint32) R) (R, error) {
 	f, err := factors(n)
-	r := uint64(1)
 	for _, v := range f {
 		if v.e != 0 {
-			term := v.p - 1
-			for j := uint32(1); j < v.e; j++ {
-				term *= v.p
-			}
-			r *= term
+			r = step(r, v.p, v.e)
 		}
 	}
 	return r, err
 }
 
-// Mobius returns the dimensionless square-free sign (-1)^omega, or zero; zero n gives ErrInvalidInput named n.
-func Mobius(n uint64) (int8, error) {
-	f, err := factors(n)
-	r := int8(1)
-	for _, v := range f {
-		if v.e > 1 {
-			return 0, nil
-		}
-		if v.e != 0 {
-			r = -r
-		}
+// Totient returns dimensionless product p^(e-1)*(p-1); zero n gives ErrInvalidInput named n.
+func Totient(n uint64) (uint64, error) { return foldFactors(n, uint64(1), totientTerm) }
+func totientTerm(r, p uint64, e uint32) uint64 {
+	term := p - 1
+	for j := uint32(1); j < e; j++ {
+		term *= p
 	}
-	return r, err
+	return r * term
 }
 
-// DivisorCount returns the dimensionless count product (e+1); zero n gives ErrInvalidInput named n.
+// Mobius returns dimensionless square-free sign (-1)^omega, or zero; zero n gives ErrInvalidInput named n.
+func Mobius(n uint64) (int8, error) { return foldFactors(n, int8(1), mobiusTerm) }
+func mobiusTerm(r int8, _ uint64, e uint32) int8 {
+	if e > 1 {
+		return 0
+	}
+	return -r
+}
+
+// DivisorCount returns dimensionless product (e+1); zero n gives ErrInvalidInput named n.
 func DivisorCount(n uint64) (uint64, error) {
-	f, err := factors(n)
-	r := uint64(1)
-	for _, v := range f {
-		if v.e != 0 {
-			r *= uint64(v.e) + 1
-		}
-	}
-	return r, err
+	return foldFactors(n, uint64(1), func(r, _ uint64, e uint32) uint64 { return r * (uint64(e) + 1) })
 }
 
 // DivisorSigma returns the dimensionless integer sum of d^k over positive divisors d of n.
@@ -109,24 +101,12 @@ func checkedPow(p uint64, k uint32) (*big.Int, bool) {
 	return r, true
 }
 
-// Omega returns the dimensionless number of distinct prime factors; zero n gives ErrInvalidInput named n.
+// Omega returns the dimensionless distinct prime count; zero n gives ErrInvalidInput named n.
 func Omega(n uint64) (uint32, error) {
-	f, err := factors(n)
-	r := uint32(0)
-	for _, v := range f {
-		if v.e != 0 {
-			r++
-		}
-	}
-	return r, err
+	return foldFactors(n, uint32(0), func(r uint32, _ uint64, _ uint32) uint32 { return r + 1 })
 }
 
 // BigOmega returns the dimensionless sum of prime exponents; zero n gives ErrInvalidInput named n.
 func BigOmega(n uint64) (uint32, error) {
-	f, err := factors(n)
-	r := uint32(0)
-	for _, v := range f {
-		r += v.e
-	}
-	return r, err
+	return foldFactors(n, uint32(0), func(r uint32, _ uint64, e uint32) uint32 { return r + e })
 }
