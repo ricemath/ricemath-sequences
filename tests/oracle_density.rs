@@ -83,6 +83,9 @@ with tempfile.TemporaryDirectory() as temp:
 # Given reference rows, when the unchanged default writer serializes them, then
 # fixture bytes match; dense writing sends every added row to the evaluator.
 reference = Path('tests/fixtures/values.tsv').read_text()
+# The default writer has no density metadata, even when the replay input does.
+reference = ''.join(line for line in reference.splitlines(keepends=True)
+                    if not line.startswith('# density:'))
 outputs = {}
 for line in reference.splitlines():
     if not line.startswith('#') and not line.startswith('function'):
@@ -109,7 +112,10 @@ with tempfile.TemporaryDirectory() as temp:
     before = (ns['FIX'] / 'values.tsv').read_bytes()
     manifest = (ns['FIX'] / 'MANIFEST').read_text().splitlines()
     original = Path('tests/fixtures/MANIFEST').read_text().splitlines()
-    assert manifest[:3] == original[:3]
+    assert manifest[0] == original[0]
+    digest = hashlib.sha256(reference.encode('utf-8')).hexdigest()
+    assert manifest[1] == f'{digest}  {len(rows)}  tests/fixtures/values.tsv'
+    assert manifest[2:] == original[2:]
     destination = Path(temp) / 'dense'
     sys.argv += ['--density', '10', '--out', str(destination)]
     called.clear()
