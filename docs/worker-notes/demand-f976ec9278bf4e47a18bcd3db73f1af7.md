@@ -11,3 +11,4 @@ Gate passed Rust checks but stopped on gofumpt formatting of arithmetic.go; appl
 Lint caught replay complexity 21; made expected error status explicit to restore the complexity limit. Redirecting lint cache to writable /tmp for the gate.
 Replay now tracks expected error status explicitly; this distinguishes error tokens from successful text values while reducing complexity. Awaiting the complete gate result.
 Redirected staticcheck cache as well; restored route-X counting and worst-error calculation for failed value rows after reviewing the consolidated replay path.
+Final verification: full gate ended GATE GREEN; latest replay changes also passed golangci-lint and all Go race tests. Perturbations 1e-6 and 2^-40 were rejected. Budget remains unmet: 704 physical / 642 nonblank Go lines versus 400; result is partial.
