@@ -7,40 +7,42 @@ import (
 	"testing"
 )
 
-func combinatorialFunctions[T Uint[T]]() []func(uint32, uint32) (T, error) {
-	return []func(uint32, uint32) (T, error){
-		func(n, k uint32) (T, error) { return Binomial[T](uint64(n), uint64(k)) },
-		func(n, _ uint32) (T, error) { return Catalan[T](n) },
-		func(n, _ uint32) (T, error) { return Bell[T](n) },
-		Stirling2[T], Stirling1[T],
+func combinatorialFunctions[T Uint[T]]() []func(uint64, uint64) (T, error) {
+	return []func(uint64, uint64) (T, error){
+		Binomial[T],
+		func(n, _ uint64) (T, error) { return Catalan[T](uint32(n)) },
+		func(n, _ uint64) (T, error) { return Bell[T](uint32(n)) },
+		func(n, k uint64) (T, error) { return Stirling2[T](uint32(n), uint32(k)) },
+		func(n, k uint64) (T, error) { return Stirling1[T](uint32(n), uint32(k)) },
 	}
 }
 
 func combinatorialReplays[T Uint[T]](t *testing.T, small bool) {
 	t.Helper()
-	for _, c := range []struct {
+	functions := combinatorialFunctions[T]()
+	for i, c := range []struct {
 		name                  string
 		rows, errs, narrow, x int
-		run                   func(replayCase) (T, error)
 	}{
-		{"binomial", 127, 2, 11, 125, func(c replayCase) (T, error) {
-			return Binomial[T](replayArg[uint64](t, c, 0), replayArg[uint64](t, c, 1))
-		}},
-		{"catalan", 83, 13, 33, 70, func(c replayCase) (T, error) { return Catalan[T](replayArg[uint32](t, c, 0)) }},
-		{"bell", 63, 20, 17, 43, func(c replayCase) (T, error) { return Bell[T](replayArg[uint32](t, c, 0)) }},
-		{"stirling2", 128, 6, 5, 117, func(c replayCase) (T, error) {
-			return Stirling2[T](replayArg[uint32](t, c, 0), replayArg[uint32](t, c, 1))
-		}},
-		{"stirling1", 128, 12, 4, 112, func(c replayCase) (T, error) {
-			return Stirling1[T](replayArg[uint32](t, c, 0), replayArg[uint32](t, c, 1))
-		}},
+		{"binomial", 127, 2, 11, 125},
+		{"catalan", 83, 13, 33, 70},
+		{"bell", 63, 20, 17, 43},
+		{"stirling2", 128, 6, 5, 117},
+		{"stirling1", 128, 12, 4, 112},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			narrow := 0
 			if small {
 				narrow = c.narrow
 			}
-			checkReplay(t, replay(t, c.name, outputLimit[T](), c.run), replayReport{Rows: c.rows, ErrorRows: c.errs, TypeOverflowRows: narrow, XRows: c.x - narrow})
+			r := replay(t, c.name, outputLimit[T](), func(row replayCase) (T, error) {
+				n, k := replayArg[uint64](t, row, 0), uint64(0)
+				if i == 0 || i >= 3 {
+					k = replayArg[uint64](t, row, 1)
+				}
+				return functions[i](n, k)
+			})
+			checkReplay(t, r, replayReport{Rows: c.rows, ErrorRows: c.errs, TypeOverflowRows: narrow, XRows: c.x - narrow})
 		})
 	}
 }
@@ -102,9 +104,9 @@ func TestCatalanConvolution(t *testing.T) {
 }
 
 func TestBinomialCatalanBellStirling1Stirling2OutputTypesAgree(t *testing.T) {
-	compare := func(small func(uint32, uint32) (U64, error), large func(uint32, uint32) (U128, error)) {
-		for n := uint32(0); n < 140; n++ {
-			for k := uint32(0); k <= n+1; k++ {
+	compare := func(small func(uint64, uint64) (U64, error), large func(uint64, uint64) (U128, error)) {
+		for n := uint64(0); n < 140; n++ {
+			for k := uint64(0); k <= n+1; k++ {
 				a, ae := small(n, k)
 				b, be := large(n, k)
 				if ae == nil {
@@ -119,7 +121,7 @@ func TestBinomialCatalanBellStirling1Stirling2OutputTypesAgree(t *testing.T) {
 }
 
 func TestStirling1Stirling2BandChecksDomainBeforeSpecialCases(t *testing.T) {
-	for _, f := range []func(uint32, uint32) (U128, error){Stirling1[U128], Stirling2[U128]} {
+	for _, f := range []func(uint64, uint64) (U128, error){Stirling1[U128], Stirling2[U128]} {
 		for _, k := range []uint32{0, 1, 65536, 65537} {
 			_, err := f(65536, k)
 			var invalid *InvalidInputError
