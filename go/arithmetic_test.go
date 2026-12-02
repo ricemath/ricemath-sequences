@@ -34,9 +34,7 @@ func TestDivisorSigmaReplays(t *testing.T) {
 func checkReplay(t *testing.T, got, want replayReport) {
 	t.Helper()
 	t.Logf("replay: %+v", got)
-	if got != want {
-		t.Fatalf("report = %+v, want %+v", got, want)
-	}
+	require(t, !(got != want), "report = %+v, want %+v", got, want)
 }
 
 func value[T comparable](v T, err error) T {
@@ -60,9 +58,7 @@ func TestDivisorIdentities(t *testing.T) {
 		if n == 1 {
 			want = 1
 		}
-		if phi != n || mu != want || uint64(value(DivisorSigma[U64](0, n))) != value(DivisorCount(n)) || value(Omega(n)) > value(BigOmega(n)) {
-			t.Fatalf("divisor identity at %d", n)
-		}
+		require(t, !(phi != n || mu != want || uint64(value(DivisorSigma[U64](0, n))) != value(DivisorCount(n)) || value(Omega(n)) > value(BigOmega(n))), "divisor identity at %d", n)
 	}
 }
 
@@ -72,13 +68,9 @@ func TestCoprimeMultiplicativity(t *testing.T) {
 			if gcd64(m, n) != 1 {
 				continue
 			}
-			if value(Totient(m*n)) != value(Totient(m))*value(Totient(n)) || value(Mobius(m*n)) != value(Mobius(m))*value(Mobius(n)) || value(DivisorCount(m*n)) != value(DivisorCount(m))*value(DivisorCount(n)) {
-				t.Fatalf("multiplicativity at %d,%d", m, n)
-			}
+			require(t, !(value(Totient(m*n)) != value(Totient(m))*value(Totient(n)) || value(Mobius(m*n)) != value(Mobius(m))*value(Mobius(n)) || value(DivisorCount(m*n)) != value(DivisorCount(m))*value(DivisorCount(n))), "multiplicativity at %d,%d", m, n)
 			a, b := value(DivisorSigma[U128](1, m)), value(DivisorSigma[U128](1, n))
-			if value(DivisorSigma[U128](1, m*n)) != fromBig(toBig(a).Mul(toBig(a), toBig(b))) {
-				t.Fatalf("sigma multiplicativity at %d,%d", m, n)
-			}
+			require(t, !(value(DivisorSigma[U128](1, m*n)) != fromBig(toBig(a).Mul(toBig(a), toBig(b)))), "sigma multiplicativity at %d,%d", m, n)
 		}
 	}
 }
@@ -93,21 +85,15 @@ func TestZeroIsInvalidN(t *testing.T) {
 	_, g := BigOmega(0)
 	for _, err := range []error{a, b, c, d, e, f, g} {
 		var invalid *InvalidInputError
-		if !errors.As(err, &invalid) || invalid.Name != "n" {
-			t.Fatalf("invalid n: %v", err)
-		}
+		require(t, !(!errors.As(err, &invalid) || invalid.Name != "n"), "invalid n: %v", err)
 	}
 }
 
 func TestFactorBufferHasEmptyIdentityAndSortedFactors(t *testing.T) {
-	if _, err := factors(0); err == nil {
-		t.Fatal("accepted zero")
-	}
-	if f, err := factors(1); err != nil || f != (factorBuffer{}) {
-		t.Fatalf("identity: %v %v", f, err)
-	}
-	f, err := factors(12)
-	if err != nil || f[0] != (primePower{2, 2}) || f[1] != (primePower{3, 1}) || f[2] != (primePower{}) {
-		t.Fatalf("sorted buffer: %v %v", f, err)
-	}
+	_, err := factors(0)
+	require(t, err != nil, "accepted zero")
+	f, err := factors(1)
+	require(t, err == nil && f == (factorBuffer{}), "identity: %v %v", f, err)
+	f, err = factors(12)
+	require(t, !(err != nil || f[0] != (primePower{2, 2}) || f[1] != (primePower{3, 1}) || f[2] != (primePower{})), "sorted buffer: %v %v", f, err)
 }
