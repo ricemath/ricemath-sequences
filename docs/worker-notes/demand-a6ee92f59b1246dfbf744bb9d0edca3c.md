@@ -1,0 +1,2 @@
+- Task: change AGENTS.md row cap 400 -> 800 (section 3 rule 4 / 3.4) only.
+- Plan: grep '400' in AGENTS.md and tools/ tests/ for the cap; edit; run tools/gate.sh.
