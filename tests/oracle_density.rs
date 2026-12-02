@@ -19,7 +19,7 @@ from pathlib import Path
 source = Path('tools/oracle/gen_fixtures.py').read_text()
 tree = ast.parse(source)
 names = {'dense_grid', 'dense_candidates', 'densify', 'lcg', 'output_folder',
-         'main', 'fmt', 'sha256', 'dense_sample'}
+         'main', 'fmt', 'sha256', 'dense_sample', 'fixture_text'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 ns = dict(itertools=itertools, heapq=heapq, argparse=argparse, pathlib=pathlib, Iterator=object,
           hashlib=hashlib, sys=sys)
@@ -83,6 +83,9 @@ with tempfile.TemporaryDirectory() as temp:
 # Given reference rows, when the unchanged default writer serializes them, then
 # fixture bytes match; dense writing sends every added row to the evaluator.
 reference = Path('tests/fixtures/values.tsv').read_text()
+# The default writer has no density metadata, even when the replay input does.
+reference = ''.join(line for line in reference.splitlines(keepends=True)
+                    if not line.startswith('# density:'))
 outputs = {}
 for line in reference.splitlines():
     if not line.startswith('#') and not line.startswith('function'):
@@ -100,16 +103,25 @@ for name in ('combinatorial', 'elementary', 'partitions', 'primes', 'arithmetic'
              'transforms', 'recurrences'):
     ns['rows_' + name] = lambda: []
 ns['rows_seed'] = lambda: rows
+# Given the same evaluated rows, when serialized at either density, then only
+# the explicit density metadata changes and every reference row stays exact.
+date = reference.split('date ')[1].split(',')[0]
+serialize = ns['fixture_text']
+assert serialize(rows, date, 1) == reference
+first, rest = reference.split('\n', 1)
+assert serialize(rows, date, 10) == first + '\n# density: 10\n' + rest
 with tempfile.TemporaryDirectory() as temp:
     ns['FIX'] = Path(temp) / 'fixtures'
-    date = reference.split('date ')[1].split(',')[0]
     sys.argv = ['gen_fixtures.py', '--date', date]
     ns['main']()
     assert (ns['FIX'] / 'values.tsv').read_text() == reference
     before = (ns['FIX'] / 'values.tsv').read_bytes()
     manifest = (ns['FIX'] / 'MANIFEST').read_text().splitlines()
     original = Path('tests/fixtures/MANIFEST').read_text().splitlines()
-    assert manifest[:3] == original[:3]
+    assert manifest[0] == original[0]
+    digest = hashlib.sha256(reference.encode('utf-8')).hexdigest()
+    assert manifest[1] == f'{digest}  {len(rows)}  tests/fixtures/values.tsv'
+    assert manifest[2:] == original[2:]
     destination = Path(temp) / 'dense'
     sys.argv += ['--density', '10', '--out', str(destination)]
     called.clear()
@@ -129,8 +141,30 @@ fn density_grids_preserve_points_and_scale_until_saturated() {
     common::replay("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
     // Given integer grids, when density grows, then points stay unique and include the base.
 
+    assert_density_script("");
+}
+
+#[test]
+fn default_writer_accepts_density_marked_reference() {
+    // Given a density header, when checking the default writer, then metadata is normalized.
+    assert_density_script(
+        r"
+from pathlib import Path
+read_text = Path.read_text
+def density_reference(path, *args, **kwargs):
+    text = read_text(path, *args, **kwargs)
+    if path == Path('tests/fixtures/values.tsv'):
+        first, rest = text.split('\n', 1)
+        return first + '\n# density: 10\n' + rest
+    return text
+Path.read_text = density_reference
+",
+    );
+}
+
+fn assert_density_script(prefix: &str) {
     let output = Command::new("python3")
-        .args(["-I", "-c", SCRIPT])
+        .args(["-I", "-c", &format!("{prefix}\n{SCRIPT}")])
         .output()
         .expect("run grid regression");
     assert!(
