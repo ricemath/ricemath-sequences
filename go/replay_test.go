@@ -101,20 +101,18 @@ func output(v any) string {
 			return "none"
 		}
 		return output(r.Elem().Interface())
-	case r.Kind() == reflect.Slice || r.Kind() == reflect.Array || r.Kind() == reflect.Struct:
-		count := r.Len
-		item := r.Index
-		sep, opening, closing := ",", "[", "]"
-		if r.Kind() == reflect.Struct {
-			count = r.NumField
-			item = r.Field
-			sep, opening, closing = ";", "", ""
-		}
-		parts := make([]string, count())
+	case r.Kind() == reflect.Struct:
+		parts := make([]string, r.NumField())
 		for i := range parts {
-			parts[i] = output(item(i).Interface())
+			parts[i] = output(r.Field(i).Interface())
 		}
-		return opening + strings.Join(parts, sep) + closing
+		return strings.Join(parts, ";")
+	case r.Kind() == reflect.Slice || r.Kind() == reflect.Array:
+		parts := make([]string, r.Len())
+		for i := range parts {
+			parts[i] = output(r.Index(i).Interface())
+		}
+		return "[" + strings.Join(parts, ",") + "]"
 	default:
 		return fmt.Sprint(v)
 	}
@@ -131,7 +129,7 @@ func typeLimit(t reflect.Type) U128 {
 	if t.Kind() == reflect.Struct && t != reflect.TypeFor[U128]() {
 		for i := 0; i < t.NumField(); i++ {
 			other := typeLimit(t.Field(i).Type)
-			if toBig(other).Cmp(toBig(limit)) < 0 {
+			if other.Hi < limit.Hi || other.Hi == limit.Hi && other.Lo < limit.Lo {
 				limit = other
 			}
 		}
@@ -139,12 +137,18 @@ func typeLimit(t reflect.Type) U128 {
 	return limit
 }
 
-func errorMatches(want string, err error) bool {
-	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
-		var e *InvalidInputError
-		return errors.As(err, &e) && e.Name == name
+func errorText(err error) string {
+	var e *InvalidInputError
+	switch {
+	case errors.As(err, &e):
+		return "InvalidInput:" + e.Name
+	case errors.Is(err, ErrOverflow):
+		return "Overflow"
+	case errors.Is(err, ErrNoValue):
+		return "NoValue"
+	default:
+		return err.Error()
 	}
-	return want == "Overflow" && errors.Is(err, ErrOverflow) || want == "NoValue" && errors.Is(err, ErrNoValue)
 }
 
 // replay accepts arbitrary argument shapes through a closure; wrappers pass function values.
@@ -153,56 +157,41 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 	t.Helper()
 	report := replayReport{}
 	failures := make([]string, 0)
-	worst := new(big.Rat)
-	check := func(ok bool, at, got, want string) {
-		if !ok {
-			failures = append(failures, at+": got "+got+", want "+want)
-			a, ok := new(big.Rat).SetString(got)
-			b, valid := new(big.Rat).SetString(want)
-			if ok && valid && a.Sub(a, b).Abs(a).Cmp(worst) > 0 {
-				worst.Set(a)
-			}
-		}
-	}
 	for _, c := range read(t) {
 		if c.Function != name {
 			continue
 		}
 		report.Rows++
 		got, err := f(c)
-		want := c.Error
-		if want != "-" {
+		want, actual := c.O, output(got)
+		if c.Error != "-" {
 			report.ErrorRows++
+			want = c.Error
 		} else if n := largest(c.O); n == nil || n.Cmp(toBig(limit)) > 0 {
 			report.TypeOverflowRows++
 			want = "Overflow"
 		}
-		at := name + "(" + strings.Join(c.Args, ";") + ")"
-		if len(at) > 160 {
-			at = at[:160]
+		if err != nil {
+			actual = errorText(err)
 		}
-		if want != "-" {
-			if !errorMatches(want, err) {
-				failures = append(failures, fmt.Sprintf("%s: want %s, got %v (%v)", at, want, got, err))
+		if actual == want && (err != nil || c.X == "-" || actual == c.X) {
+			if err == nil && c.X != "-" {
+				report.XRows++
 			}
 			continue
 		}
-		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: want %s, got %v", at, c.O, err))
-			continue
+		failures = append(failures, fmt.Sprintf("%s(%s): got %s, want %s (X=%s)", name, strings.Join(c.Args, ";"), actual, want, c.X))
+		a, ok := new(big.Rat).SetString(actual)
+		b, valid := new(big.Rat).SetString(want)
+		if ok && valid {
+			a.Sub(a, b).Abs(a)
+			if report.WorstError == nil || a.Cmp(report.WorstError) > 0 {
+				report.WorstError = a
+			}
 		}
-		y := output(got)
-		check(y == c.O, at+": route O", y, c.O)
-		if c.X != "-" {
-			report.XRows++
-			check(y == c.X, at+": route X", y, c.X)
-		}
-	}
-	if worst.Sign() != 0 {
-		report.WorstError = worst
 	}
 	if report.Rows == 0 {
-		failures = append(failures, "values.tsv: no rows of "+name)
+		failures = append(failures, "no rows of "+name)
 	}
 	if len(failures) > 0 {
 		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
