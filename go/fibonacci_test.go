@@ -55,8 +55,11 @@ func TestFibonacciIdentities(t *testing.T) {
 	}
 	for m := uint32(1); m < 100; m++ {
 		for n := uint32(1); n < 100; n++ {
-			g := new(big.Int).GCD(nil, nil, new(big.Int).SetUint64(uint64(m)), new(big.Int).SetUint64(uint64(n)))
-			require(t, new(big.Int).GCD(nil, nil, f(m), f(n)).Cmp(f(uint32(g.Uint64()))) == 0, "gcd")
+			g, remainder := m, n
+			for remainder != 0 {
+				g, remainder = remainder, g%remainder
+			}
+			require(t, new(big.Int).GCD(nil, nil, f(m), f(n)).Cmp(f(g)) == 0, "gcd")
 		}
 	}
 }
