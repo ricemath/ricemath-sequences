@@ -31,10 +31,11 @@ func signedOutput(a []big.Int) []string {
 
 func TestEulerTransformInverseEulerTransformReplays(t *testing.T) {
 	for _, c := range []struct {
-		name string
-		f    func([]big.Int, []big.Int, []big.Int) error
-	}{{"euler_transform", EulerTransform}, {"inverse_euler_transform", InverseEulerTransform}} {
-		t.Logf("%s: %+v", c.name, replay(t, c.name, outputLimit[U128](), func(r replayCase) ([]string, error) {
+		name       string
+		rows, errs int
+		f          func([]big.Int, []big.Int, []big.Int) error
+	}{{"euler_transform", 11, 2, EulerTransform}, {"inverse_euler_transform", 10, 4, InverseEulerTransform}} {
+		checkReplay(t, replay(t, c.name, outputLimit[U128](), func(r replayCase) ([]string, error) {
 			a := signedList(strings.Split(r[1], ";")[0])
 			out, work := make([]big.Int, replayArg[uint64](t, r, 1)), make([]big.Int, replayArg[uint64](t, r, 2))
 			err := c.f(a, out, work)
@@ -42,7 +43,7 @@ func TestEulerTransformInverseEulerTransformReplays(t *testing.T) {
 				return nil, err
 			}
 			return signedOutput(out[:len(a)]), nil
-		}))
+		}), replayReport{Rows: c.rows, ErrorRows: c.errs})
 	}
 }
 
