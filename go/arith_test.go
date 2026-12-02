@@ -5,10 +5,10 @@ import "testing"
 
 func TestGCDAndISqrt(t *testing.T) {
 	for _, c := range [][3]U128{{{}, {}, {}}, {{}, {Lo: 12}, {Lo: 12}}, {{Lo: 12}, {Lo: 18}, {Lo: 6}}, {{Hi: 1 << 36}, {Hi: 3 << 26}, {Hi: 1 << 26}}} {
-		require(t, !(gcd(c[0], c[1]) != c[2]), "gcd: %v", c)
+		require(t, gcd(c[0], c[1]) == c[2], "gcd: %v", c)
 	}
 	for _, c := range [][2]U128{{{Hi: ^uint64(0), Lo: ^uint64(0)}, {Lo: ^uint64(0)}}, {{Lo: 99}, {Lo: 9}}, {{Lo: 100}, {Lo: 10}}} {
-		require(t, !(isqrt(c[0]) != c[1]), "sqrt: %v", c)
+		require(t, isqrt(c[0]) == c[1], "sqrt: %v", c)
 	}
 }
 
@@ -29,7 +29,7 @@ func TestMulDivIsExactWithoutASpuriousOverflow(t *testing.T) {
 
 func TestPrimalityOfSmallAndLargeNumbers(t *testing.T) {
 	for _, n := range []uint64{2, 3, 97, 7919, (1 << 61) - 1, ^uint64(0) - 58} {
-		require(t, !(!isPrime(n)), "prime %d", n)
+		require(t, isPrime(n), "prime %d", n)
 	}
 	for _, n := range []uint64{0, 1, 4, 9, 2401, 2403, 3215031751, 4294967297} {
 		require(t, !isPrime(n), "composite %d", n)
@@ -58,7 +58,7 @@ func TestFactorizationMultipliesBack(t *testing.T) {
 		checkFactors(t, n)
 	}
 	for _, n := range []uint64{0, 1} {
-		require(t, !(checkFactors(t, n) != 0), "nonempty identity")
+		require(t, checkFactors(t, n) == 0, "nonempty identity")
 	}
 }
 
@@ -67,7 +67,7 @@ func TestFactorizationOfAPrimorialHasFifteenPrimes(t *testing.T) {
 	for _, p := range smallPrimes {
 		n *= p
 	}
-	require(t, !(checkFactors(t, n) != 15), "primorial")
+	require(t, checkFactors(t, n) == 15, "primorial")
 }
 
 func require(t replayTesting, ok bool, format string, args ...any) {
