@@ -46,10 +46,7 @@ func TestLinearRecurrenceNthExactFibonacciRecurrenceMatchesFibonacci(t *testing.
 
 func TestLinearRecurrenceNthModFibonacciMod2HasPeriod3(t *testing.T) {
 	for n := uint64(0); n < 24; n++ {
-		want := uint64(1)
-		if n%3 == 0 {
-			want = 0
-		}
+		want := [3]uint64{0, 1, 1}[n%3]
 		require(t, value(LinearRecurrenceNthMod([]uint64{1, 1}, []uint64{0, 1}, n, 2, make([]uint64, 8))) == want, "period n=%d", n)
 	}
 }

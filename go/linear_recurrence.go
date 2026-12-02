@@ -7,14 +7,6 @@ import (
 
 const recurrenceReason = "a product or a partial sum does not fit i128"
 
-// Check every product before every partial sum, preserving the Rust operation order.
-func recurrenceAccumulate(sum, a, b *big.Int, reason string) error {
-	if err := eulerAccumulate(sum, a, b, false); err != nil {
-		return &OverflowError{Reason: reason}
-	}
-	return nil
-}
-
 func recurrenceStep(coeffs, window []big.Int, start int) (*big.Int, error) {
 	if len(coeffs) == 0 {
 		return nil, &InvalidInputError{Name: "coeffs", Reason: "empty"}
@@ -23,8 +15,8 @@ func recurrenceStep(coeffs, window []big.Int, start int) (*big.Int, error) {
 	order := len(coeffs)
 	for j := range coeffs {
 		index := (start + order - j - 1) % order
-		if err := recurrenceAccumulate(total, &coeffs[j], &window[index], recurrenceReason); err != nil {
-			return nil, err
+		if err := eulerAccumulate(total, &coeffs[j], &window[index], false); err != nil {
+			return nil, &OverflowError{Reason: recurrenceReason}
 		}
 	}
 	return total, nil
@@ -67,9 +59,7 @@ func LinearRecurrenceNth(coeffs, init []big.Int, n uint64, work []big.Int) (*big
 }
 
 // Reduced operands allow addition without overflowing even when p is near 2^64.
-func recurrenceAddMod(a, b, p uint64) uint64 {
-	return subMod(a%p, subMod(0, b%p, p), p)
-}
+func recurrenceAddMod(a, b, p uint64) uint64 { return subMod(a%p, subMod(0, b%p, p), p) }
 
 func recurrenceMulReduce(work, coeffs []uint64, p uint64, left, right, dest int) {
 	order := len(coeffs)
