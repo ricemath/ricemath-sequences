@@ -4,3 +4,4 @@ Inspect the current checkout and use shared helpers to remove repetition.
 Run focused race tests and the declared project gate; leave git writes to the launcher.
 Inspection found 747 lines; began consolidating replay diagnostics and shared validation while retaining behavior.
 Focused race tests passed, including 1e-6 and 2^-40 perturbation guards; simplifying replay comparison and table-driven test setup next.
+- 2026-12-02T18:31:19Z launcher: no commit for 60 s; 240 s elapsed. Files changed so far: docs/worker-notes/demand-f976ec9278bf4e47a18bcd3db73f1af7.md, go/arith.go, go/arith_test.go, go/arithmetic.go, go/arithmetic_test.go, go/replay_test.go.
