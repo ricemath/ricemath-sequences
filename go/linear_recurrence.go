@@ -5,8 +5,6 @@ import (
 	"slices"
 )
 
-const recurrenceReason = "a product or a partial sum does not fit i128"
-
 func recurrenceStep(coeffs, window []big.Int, start int) (*big.Int, error) {
 	if len(coeffs) == 0 {
 		return nil, &InvalidInputError{Name: "coeffs", Reason: "empty"}
@@ -16,7 +14,7 @@ func recurrenceStep(coeffs, window []big.Int, start int) (*big.Int, error) {
 	for j := range coeffs {
 		index := (start + order - j - 1) % order
 		if err := eulerAccumulate(total, &coeffs[j], &window[index], false); err != nil {
-			return nil, &OverflowError{Reason: recurrenceReason}
+			return nil, &OverflowError{Reason: "a product or a partial sum does not fit i128"}
 		}
 	}
 	return total, nil
@@ -106,11 +104,10 @@ func LinearRecurrenceNthMod(coeffs, init []uint64, n, p uint64, work []uint64) (
 	}
 	clear(work[:2*order])
 	work[0] = 1
-	base := work[order : 2*order]
-	if len(base) == 1 {
-		base[0] = coeffs[0]
+	if order == 1 {
+		work[order] = coeffs[0]
 	} else {
-		base[1] = 1
+		work[order+1] = 1
 	}
 	for exponent := n; exponent > 0; exponent >>= 1 {
 		if exponent&1 == 1 {
