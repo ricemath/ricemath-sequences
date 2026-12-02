@@ -4,3 +4,4 @@ Only the five authorized Go files and this required worker note will change.
 Read current implementation and reference replay rules; exact equality is required, with no float tolerance.
 Baseline Go tests passed; consolidated test assertions while retaining all inputs, identities and error checks. Tests still pass.
 Consolidated factor folds and reused standard-library GCD; baseline tests pass. Replay assertion refactor exposed a scoped-declaration syntax error; fixing before race tests.
+Focused race replays pass: 790 distinct fixture rows, both Sigma widths, and both perturbations rejected. Continuing size reduction; no fixture or earlier Go-part edits.
