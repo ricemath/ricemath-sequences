@@ -107,7 +107,7 @@ func rhoDivisor(n uint64) uint64 {
 				ys = y
 				for i := uint64(0); i < min(128, r-k); i++ {
 					y = f(y)
-					q = mulMod(q, absDiff(x, y), n)
+					q = mulMod(q, max(x, y)-min(x, y), n)
 				}
 				g = gcd64(q, n)
 			}
@@ -116,7 +116,7 @@ func rhoDivisor(n uint64) uint64 {
 		if g == n {
 			for {
 				ys = f(ys)
-				g = gcd64(absDiff(x, ys), n)
+				g = gcd64(max(x, ys)-min(x, ys), n)
 				if g > 1 {
 					break
 				}
@@ -126,13 +126,6 @@ func rhoDivisor(n uint64) uint64 {
 			return g
 		}
 	}
-}
-
-func absDiff(a, b uint64) uint64 {
-	if a < b {
-		return b - a
-	}
-	return a - b
 }
 
 func pushFactor(out *factorBuffer, length *int, p uint64, e uint32) {

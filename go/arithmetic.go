@@ -12,8 +12,6 @@ func factors(n uint64) (factorBuffer, error) {
 	factor(n, &f)
 	return f, nil
 }
-
-// foldFactors validates n once and visits its nonzero prime powers in ascending order.
 func foldFactors[R any](n uint64, r R, step func(R, uint64, uint32) R) (R, error) {
 	f, err := factors(n)
 	for _, v := range f {
@@ -28,11 +26,7 @@ func foldFactors[R any](n uint64, r R, step func(R, uint64, uint32) R) (R, error
 func Totient(n uint64) (uint64, error) { return foldFactors(n, uint64(1), totientTerm) }
 
 func totientTerm(r, p uint64, e uint32) uint64 {
-	term := p - 1
-	for j := uint32(1); j < e; j++ {
-		term *= p
-	}
-	return r * term
+	return r * new(big.Int).Exp(new(big.Int).SetUint64(p), big.NewInt(int64(e)-1), nil).Uint64() * (p - 1)
 }
 
 // Mobius returns dimensionless square-free sign (-1)^omega, or zero; zero n gives ErrInvalidInput named n.
