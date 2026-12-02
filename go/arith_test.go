@@ -70,7 +70,7 @@ func TestFactorizationOfAPrimorialHasFifteenPrimes(t *testing.T) {
 	require(t, !(checkFactors(t, n) != 15), "primorial")
 }
 
-func require(t *testing.T, ok bool, format string, args ...any) {
+func require(t replayTesting, ok bool, format string, args ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatalf(format, args...)
