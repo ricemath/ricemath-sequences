@@ -7,3 +7,4 @@ Added the missing exact replay helper and all six internal arithmetic test ports
 Formatted the inherited Go ports and added replay guard tests for 1e-6 and 2^-40 perturbations, missing function rows, and wrong input names. Focused race tests and lint are running.
 The focused race run passed all 790 rows (sigma also replays as U128). Fixed lint findings by bounding the factor exponent conversion, tracking the previous prime, removing an unused helper, and splitting worst-error calculation.
 Both 1e-6 and 2^-40 sigma perturbations were rejected with a single failed-rows report; normal results pass. Lint is clean. Extended the generic formatter and type limits to Rust Out shapes (optional values, lists, and pairs).
+The gate passed all Rust checks, then staticcheck failed because its default cache is read-only. Retrying unchanged checks with XDG_CACHE_HOME in /tmp; added coverage for optional, list, pair, and nested output limits.
