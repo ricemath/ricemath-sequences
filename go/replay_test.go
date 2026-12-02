@@ -113,26 +113,26 @@ func output(v any) string {
 	if !r.IsValid() {
 		return "none"
 	}
-	switch r.Kind() {
-	case reflect.Pointer:
+	switch {
+	case r.Kind() == reflect.Pointer:
 		if r.IsNil() {
 			return "none"
 		}
 		return output(r.Elem().Interface())
-	case reflect.Slice, reflect.Array, reflect.Struct:
+	case r.Kind() == reflect.Slice || r.Kind() == reflect.Array || r.Kind() == reflect.Struct:
 		count := r.Len
 		item := r.Index
-		sep, open, close := ",", "[", "]"
+		sep, opening, closing := ",", "[", "]"
 		if r.Kind() == reflect.Struct {
 			count = r.NumField
 			item = r.Field
-			sep, open, close = ";", "", ""
+			sep, opening, closing = ";", "", ""
 		}
 		parts := make([]string, count())
 		for i := range parts {
 			parts[i] = output(item(i).Interface())
 		}
-		return open + strings.Join(parts, sep) + close
+		return opening + strings.Join(parts, sep) + closing
 	default:
 		return fmt.Sprint(v)
 	}
