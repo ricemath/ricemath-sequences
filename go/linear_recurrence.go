@@ -1,17 +1,15 @@
 package sequences
 
-import "math/big"
+import (
+ "math/big"
+ "slices"
+)
 
 const recurrenceReason = "a product or a partial sum does not fit i128"
 
 // Check every product before every partial sum, preserving the Rust operation order.
 func recurrenceAccumulate(sum, a, b *big.Int, reason string) error {
-	product := new(big.Int).Mul(a, b)
-	if err := eulerCheck(product); err != nil {
-		return &OverflowError{Reason: reason}
-	}
-	sum.Add(sum, product)
-	if err := eulerCheck(sum); err != nil {
+	if err := eulerAccumulate(sum, a, b, false); err != nil {
 		return &OverflowError{Reason: reason}
 	}
 	return nil
@@ -73,12 +71,7 @@ func LinearRecurrenceNth(coeffs, init []big.Int, n uint64, work []big.Int) (*big
 
 // Reduced operands allow addition without overflowing even when p is near 2^64.
 func recurrenceAddMod(a, b, p uint64) uint64 {
-	a %= p
-	b %= p
-	if a >= p-b {
-		return a - (p - b)
-	}
-	return a + b
+	return subMod(a%p, subMod(0, b%p, p), p)
 }
 
 func recurrenceMulReduce(work, coeffs []uint64, p uint64, left, right, dest int) {
@@ -102,15 +95,6 @@ func recurrenceMulReduce(work, coeffs []uint64, p uint64, left, right, dest int)
 	copy(work[dest:dest+order], prod[:order])
 }
 
-func recurrenceResiduesBelow(a []uint64, p uint64) bool {
-	for _, v := range a {
-		if v >= p {
-			return false
-		}
-	}
-	return true
-}
-
 // LinearRecurrenceNthMod returns dimensionless a_n mod p for a_i = sum coeffs[j-1]*a_(i-j).
 // It computes x^n modulo the characteristic polynomial in O(len(coeffs)^2 log(n+1)) steps.
 // ErrInvalidInput checks p >= 2 (composite moduli allowed), nonempty coeffs with residues < p,
@@ -121,10 +105,10 @@ func LinearRecurrenceNthMod(coeffs, init []uint64, n, p uint64, work []uint64) (
 		return 0, &InvalidInputError{Name: "p", Reason: "below 2"}
 	}
 	order := len(coeffs)
-	if order == 0 || !recurrenceResiduesBelow(coeffs, p) {
+	if order == 0 || slices.Max(coeffs) >= p {
 		return 0, &InvalidInputError{Name: "coeffs", Reason: "empty or not below the modulus"}
 	}
-	if len(init) != order || !recurrenceResiduesBelow(init, p) {
+	if len(init) != order || slices.Max(init) >= p {
 		return 0, &InvalidInputError{Name: "init", Reason: "length differs from the coefficients or not below the modulus"}
 	}
 	if order > int(^uint(0)>>1)/4 {
@@ -138,7 +122,7 @@ func LinearRecurrenceNthMod(coeffs, init []uint64, n, p uint64, work []uint64) (
 	base := work[order : 2*order]
 	if len(base) == 1 {
 		base[0] = coeffs[0]
-	} else if len(base) > 1 {
+	} else {
 		base[1] = 1
 	}
 	for exponent := n; exponent > 0; exponent >>= 1 {
