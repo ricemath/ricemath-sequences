@@ -45,6 +45,7 @@ func value[T comparable](v T, err error) T {
 	}
 	return v
 }
+
 func TestDivisorIdentities(t *testing.T) {
 	for n := uint64(1); n < 500; n++ {
 		var phi uint64

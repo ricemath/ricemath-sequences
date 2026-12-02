@@ -69,6 +69,7 @@ func mulMod(a, b, m uint64) uint64 {
 	_, r := bits.Div64(hi%m, lo, m)
 	return r
 }
+
 func powMod(b, e, m uint64) uint64 {
 	base, r := b%m, 1%m
 	for e > 0 {
@@ -171,12 +172,14 @@ func rhoDivisor(n uint64) uint64 {
 		}
 	}
 }
+
 func absDiff(a, b uint64) uint64 {
 	if a < b {
 		return b - a
 	}
 	return a - b
 }
+
 func pushFactor(out *factorBuffer, length *int, p uint64, e uint32) {
 	i := 0
 	for i < *length && out[i].p < p {

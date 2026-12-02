@@ -66,7 +66,7 @@ func validateList(t replayTesting, a string) {
 	}
 	for _, s := range strings.Split(a[1:len(a)-1], ",") {
 		n, ok := new(big.Int).SetString(s, 10)
-		if !ok || n.BitLen() > 127 && !(n.Sign() < 0 && n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0) {
+		if !ok || n.BitLen() > 127 && (n.Sign() >= 0 || n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) != 0) {
 			t.Fatalf("bad i128 list item %q", s)
 		}
 	}
@@ -176,14 +176,7 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		y := output(got)
 		if y != c.O {
 			failures = append(failures, at+": route O: got "+y+", want "+c.O)
-			a, ok := new(big.Rat).SetString(y)
-			b, valid := new(big.Rat).SetString(c.O)
-			if ok && valid {
-				a.Sub(a, b).Abs(a)
-				if a.Cmp(worst) > 0 {
-					worst = a
-				}
-			}
+			worst = worstDifference(worst, y, c.O)
 		}
 		if c.X != "-" {
 			report.XRows++
@@ -249,4 +242,16 @@ func TestReplayRejectsMissingRowsAndWrongErrors(t *testing.T) {
 			t.Fatalf("accepted %s", name)
 		}
 	}
+}
+
+func worstDifference(worst *big.Rat, got, want string) *big.Rat {
+	a, ok := new(big.Rat).SetString(got)
+	b, valid := new(big.Rat).SetString(want)
+	if ok && valid {
+		a.Sub(a, b).Abs(a)
+		if a.Cmp(worst) > 0 {
+			return a
+		}
+	}
+	return worst
 }
