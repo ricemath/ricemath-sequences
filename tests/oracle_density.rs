@@ -129,8 +129,30 @@ fn density_grids_preserve_points_and_scale_until_saturated() {
     common::replay("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
     // Given integer grids, when density grows, then points stay unique and include the base.
 
+    assert_density_script("");
+}
+
+#[test]
+fn default_writer_accepts_density_marked_reference() {
+    // Given a density header, when checking the default writer, then metadata is normalized.
+    assert_density_script(
+        r"
+from pathlib import Path
+read_text = Path.read_text
+def density_reference(path, *args, **kwargs):
+    text = read_text(path, *args, **kwargs)
+    if path == Path('tests/fixtures/values.tsv'):
+        first, rest = text.split('\n', 1)
+        return first + '\n# density: 10\n' + rest
+    return text
+Path.read_text = density_reference
+",
+    );
+}
+
+fn assert_density_script(prefix: &str) {
     let output = Command::new("python3")
-        .args(["-I", "-c", SCRIPT])
+        .args(["-I", "-c", &format!("{prefix}\n{SCRIPT}")])
         .output()
         .expect("run grid regression");
     assert!(
