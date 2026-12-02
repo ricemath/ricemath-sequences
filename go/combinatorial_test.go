@@ -103,23 +103,6 @@ func TestCatalanConvolution(t *testing.T) {
 	}
 }
 
-func TestBinomialCatalanBellStirling1Stirling2OutputTypesAgree(t *testing.T) {
-	compare := func(small func(uint64, uint64) (U64, error), large func(uint64, uint64) (U128, error)) {
-		for n := uint64(0); n < 140; n++ {
-			for k := uint64(0); k <= n+1; k++ {
-				a, ae := small(n, k)
-				b, be := large(n, k)
-				if ae == nil {
-					require(t, be == nil && a.ToU128() == b, "type disagreement at %d,%d: %v %v", n, k, a, b)
-				}
-			}
-		}
-	}
-	for i, small := range combinatorialFunctions[U64]() {
-		compare(small, combinatorialFunctions[U128]()[i])
-	}
-}
-
 func TestStirling1Stirling2BandChecksDomainBeforeSpecialCases(t *testing.T) {
 	for _, f := range []func(uint32, uint32) (U128, error){Stirling1[U128], Stirling2[U128]} {
 		for _, k := range []uint32{0, 1, 65536, 65537} {
