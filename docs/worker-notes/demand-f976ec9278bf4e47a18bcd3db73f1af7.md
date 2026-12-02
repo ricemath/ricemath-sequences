@@ -6,3 +6,4 @@ The inherited arithmetic tests do not compile because the replay helper is absen
 Added the missing exact replay helper and all six internal arithmetic test ports. The initial focused run failed to compile as expected; the restored implementation is now under race testing.
 Formatted the inherited Go ports and added replay guard tests for 1e-6 and 2^-40 perturbations, missing function rows, and wrong input names. Focused race tests and lint are running.
 The focused race run passed all 790 rows (sigma also replays as U128). Fixed lint findings by bounding the factor exponent conversion, tracking the previous prime, removing an unused helper, and splitting worst-error calculation.
+Both 1e-6 and 2^-40 sigma perturbations were rejected with a single failed-rows report; normal results pass. Lint is clean. Extended the generic formatter and type limits to Rust Out shapes (optional values, lists, and pairs).
