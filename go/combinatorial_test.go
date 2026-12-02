@@ -121,7 +121,7 @@ func TestBinomialCatalanBellStirling1Stirling2OutputTypesAgree(t *testing.T) {
 }
 
 func TestStirling1Stirling2BandChecksDomainBeforeSpecialCases(t *testing.T) {
-	for _, f := range []func(uint64, uint64) (U128, error){Stirling1[U128], Stirling2[U128]} {
+	for _, f := range []func(uint32, uint32) (U128, error){Stirling1[U128], Stirling2[U128]} {
 		for _, k := range []uint32{0, 1, 65536, 65537} {
 			_, err := f(65536, k)
 			var invalid *InvalidInputError
