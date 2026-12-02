@@ -12,23 +12,6 @@ func eulerCheck(n *big.Int) error {
 	return &OverflowError{Reason: eulerReason}
 }
 
-func eulerMu(n int) int {
-	sign := 1
-	for p := 2; p <= n/p; p++ {
-		if n%p == 0 {
-			n /= p
-			sign = -sign
-			if n%p == 0 {
-				return 0
-			}
-		}
-	}
-	if n > 1 {
-		return -sign
-	}
-	return sign
-}
-
 // Check the product before adding or subtracting it, even if cancellation would fit.
 func eulerAccumulate(sum, a, b *big.Int, subtract bool) error {
 	product := new(big.Int).Mul(a, b)
@@ -107,7 +90,7 @@ func InverseEulerTransform(b, out, work []big.Int) error {
 			if n%d != 0 {
 				continue
 			}
-			sign := eulerMu(n / d)
+			sign, _ := Mobius(uint64(n / d))
 			if sign == 0 {
 				continue
 			}

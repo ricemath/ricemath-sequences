@@ -37,20 +37,14 @@ func Lucas[T Uint[T]](n uint32) (T, error) { return fibonacciValue[T](U128{Lo: 2
 // FibonacciInto fills out with dimensionless F(0)..F(len(out)-1); an empty slice succeeds.
 // ErrOverflow means a term exceeds T; contents after an error are unspecified.
 func FibonacciInto[T Uint[T]](out []T) error {
-	a, b := U128{}, U128{Lo: 1}
-	aOK, bOK := true, true
+	var n uint32
 	for i := range out {
-		if !aOK {
-			return &OverflowError{Reason: fibonacciReason}
-		}
-		v, err := fit[T](a, fibonacciReason)
+		v, err := Fibonacci[T](n)
 		if err != nil {
 			return err
 		}
 		out[i] = v
-		c, ok := bounded(new(big.Int).Add(toBig(a), toBig(b)))
-		ok = ok && aOK && bOK
-		a, b, aOK, bOK = b, c, bOK, ok
+		n++
 	}
 	return nil
 }
@@ -58,23 +52,13 @@ func FibonacciInto[T Uint[T]](out []T) error {
 // FibonacciIndex returns the dimensionless index n with F(n)=x, or nil for a nonmember.
 // One returns index 1; zero returns index 0. It has no error cases.
 func FibonacciIndex(x U128) *uint32 {
-	a, b, n := U128{}, U128{Lo: 1}, uint32(0)
-	for {
-		if a == x {
+	for n := uint32(0); ; n++ {
+		v, err := Fibonacci[U128](n)
+		if err != nil || toBig(v).Cmp(toBig(x)) > 0 {
+			return nil
+		}
+		if v == x {
 			return &n
 		}
-		if toBig(a).Cmp(toBig(x)) > 0 {
-			return nil
-		}
-		c, ok := bounded(new(big.Int).Add(toBig(a), toBig(b)))
-		a = b
-		n++
-		if !ok {
-			if a == x {
-				return &n
-			}
-			return nil
-		}
-		b = c
 	}
 }

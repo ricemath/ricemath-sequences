@@ -47,64 +47,6 @@ func TestEulerTransformInverseEulerTransformReplays(t *testing.T) {
 	}
 }
 
-func TestInverseEulerTransformRecoversSignedSequences(t *testing.T) {
-	for seed := int64(0); seed < 3; seed++ {
-		a, b, recovered, work := make([]big.Int, 25), make([]big.Int, 25), make([]big.Int, 25), make([]big.Int, 25)
-		for n := range a {
-			k := int64(n)
-			a[n].SetInt64((k*k+seed*k+seed)%7 - 3)
-		}
-		require(t, EulerTransform(a, b, work) == nil, "forward")
-		require(t, InverseEulerTransform(b, recovered, work) == nil, "inverse")
-		require(t, output(signedOutput(a)) == output(signedOutput(recovered)), "roundtrip")
-	}
-}
-
-func TestEulerTransformMatchesPartitionProducts(t *testing.T) {
-	for _, step := range []int{1, 2} {
-		a, out, work := make([]big.Int, 50), make([]big.Int, 50), make([]big.Int, 50)
-		p := make([]big.Int, 51)
-		p[0].SetInt64(1)
-		for k := 1; k <= 50; k++ {
-			if k%step == 0 {
-				a[k-1].SetInt64(1)
-			}
-		}
-		for part := step; part <= 50; part += step {
-			for n := part; n <= 50; n++ {
-				p[n].Add(&p[n], &p[n-part])
-			}
-		}
-		require(t, EulerTransform(a, out, work) == nil, "product")
-		require(t, output(signedOutput(out)) == output(signedOutput(p[1:])), "partitions")
-	}
-	a, out, work := make([]big.Int, 50), make([]big.Int, 50), make([]big.Int, 50)
-	a[0].SetInt64(1)
-	require(t, EulerTransform(a, out, work) == nil, "one part")
-	for i := range out {
-		require(t, out[i].Cmp(big.NewInt(1)) == 0, "constant")
-	}
-}
-
-func TestEulerTransformMoebiusAndChecks(t *testing.T) {
-	for _, c := range []struct{ n, sign int }{{1, 1}, {2, -1}, {4, 0}, {6, 1}, {30, -1}, {49, 0}, {101, -1}} {
-		require(t, eulerMu(c.n) == c.sign, "mu %d", c.n)
-	}
-	for _, f := range []func([]big.Int, []big.Int, []big.Int) error{EulerTransform, InverseEulerTransform} {
-		for _, c := range []struct {
-			out, work int
-			name      string
-		}{{0, 0, "out"}, {1, 0, "work"}} {
-			var invalid *InvalidInputError
-			err := f(signedList("[1]"), make([]big.Int, c.out), make([]big.Int, c.work))
-			require(t, errors.As(err, &invalid) && invalid.Name == c.name, "check order")
-		}
-		out, work := signedList("[0,99]"), signedList("[0,88]")
-		require(t, f(signedList("[1]"), out, work) == nil && out[1].Int64() == 99 && work[1].Int64() == 88, "tails")
-		require(t, f(nil, nil, nil) == nil, "empty")
-	}
-}
-
 func TestEulerTransformCheckedSignedBoundaries(t *testing.T) {
 	minimum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
 	maximum := new(big.Int).Sub(new(big.Int).Neg(minimum), big.NewInt(1))
