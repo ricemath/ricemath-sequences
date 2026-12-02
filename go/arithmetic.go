@@ -12,6 +12,7 @@ func factors(n uint64) (factorBuffer, error) {
 	factor(n, &f)
 	return f, nil
 }
+
 func foldFactors[R any](n uint64, r R, step func(R, uint64, uint32) R) (R, error) {
 	f, err := factors(n)
 	for _, v := range f {
