@@ -77,8 +77,8 @@ func guessVerify(seq, coeffs []big.Int) (bool, error) {
 	for i := len(coeffs); i < len(seq); i++ {
 		sum := new(big.Int)
 		for j := range coeffs {
-			if err := recurrenceAccumulate(sum, &coeffs[j], &seq[i-j-1], guessReason); err != nil {
-				return false, err
+			if err := eulerAccumulate(sum, &coeffs[j], &seq[i-j-1], false); err != nil {
+				return false, &OverflowError{Reason: guessReason}
 			}
 		}
 		if sum.Cmp(&seq[i]) != 0 {
