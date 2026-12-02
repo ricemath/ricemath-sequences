@@ -3,3 +3,4 @@ Keep changes within the five Go task files plus these required worker notes.
 Write missing tests first, check replay rejection with a temporary perturbation, then restore.
 Run the focused Go race tests and the declared project gate; leave git writes to the launcher.
 The inherited arithmetic tests do not compile because the replay helper is absent. CodeGraph reports an empty index; direct Rust source reads establish exact equality with no tolerance.
+Added the missing exact replay helper and all six internal arithmetic test ports. The initial focused run failed to compile as expected; the restored implementation is now under race testing.

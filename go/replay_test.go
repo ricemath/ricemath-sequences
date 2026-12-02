@@ -3,88 +3,211 @@
 package sequences
 
 import (
- "errors"
- "fmt"
- "math/big"
- "reflect"
- "strconv"
- "strings"
- "testing"
+	"errors"
+	"fmt"
+	"math/big"
+	"reflect"
+	"strconv"
+	"strings"
+	"testing"
 
- "github.com/ricemath/ricemath-sequences-rust/go/internal/fixture"
+	"github.com/ricemath/ricemath-sequences-rust/go/internal/fixture"
 )
 
-type replayReport struct { Rows, ErrorRows, TypeOverflowRows, XRows int; WorstError string }
-type replayTesting interface { Helper(); Errorf(string,...any); Fatalf(string,...any) }
-type replayCase struct { Function string; Args []string; Error, O, X string }
+type (
+	replayReport struct {
+		Rows, ErrorRows, TypeOverflowRows, XRows int
+		WorstError                               string
+	}
+	replayTesting interface {
+		Helper()
+		Errorf(string, ...any)
+		Fatalf(string, ...any)
+	}
+	replayCase struct {
+		Function    string
+		Args        []string
+		Error, O, X string
+	}
+)
 
 // read validates the columns and each list argument as signed 128-bit integers.
 func read(t replayTesting) []replayCase {
- t.Helper(); table,err:=fixture.Read("../tests/fixtures/values.tsv")
- if err!=nil { t.Fatalf("values.tsv: %v",err); return nil }
- if strings.Join(table.Columns,"\t")!="function\targs\terror\to\tx" { t.Fatalf("values.tsv: columns"); return nil }
- cases:=make([]replayCase,0,len(table.Rows))
- for _,r:=range table.Rows {
-  c:=replayCase{r[0],strings.Split(r[1],";"),r[2],r[3],r[4]}
-  for _,a:=range c.Args { if strings.HasPrefix(a,"[") { validateList(t,a) } }
-  cases=append(cases,c)
- }; return cases
+	t.Helper()
+	table, err := fixture.Read("../tests/fixtures/values.tsv")
+	if err != nil {
+		t.Fatalf("values.tsv: %v", err)
+		return nil
+	}
+	if strings.Join(table.Columns, "\t") != "function\targs\terror\to\tx" {
+		t.Fatalf("values.tsv: columns")
+		return nil
+	}
+	cases := make([]replayCase, 0, len(table.Rows))
+	for _, r := range table.Rows {
+		c := replayCase{r[0], strings.Split(r[1], ";"), r[2], r[3], r[4]}
+		for _, a := range c.Args {
+			if strings.HasPrefix(a, "[") {
+				validateList(t, a)
+			}
+		}
+		cases = append(cases, c)
+	}
+	return cases
 }
-func validateList(t replayTesting,a string) {
- if !strings.HasSuffix(a,"]") { t.Fatalf("bad list %q",a); return }
- if a=="[]" { return }
- for _,s:=range strings.Split(a[1:len(a)-1],",") {
-  n,ok:=new(big.Int).SetString(s,10)
-  if !ok || n.BitLen()>127 && !(n.Sign()<0 && n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1),127)))==0) { t.Fatalf("bad i128 list item %q",s) }
- }
+
+func validateList(t replayTesting, a string) {
+	if !strings.HasSuffix(a, "]") {
+		t.Fatalf("bad list %q", a)
+		return
+	}
+	if a == "[]" {
+		return
+	}
+	for _, s := range strings.Split(a[1:len(a)-1], ",") {
+		n, ok := new(big.Int).SetString(s, 10)
+		if !ok || n.BitLen() > 127 && !(n.Sign() < 0 && n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0) {
+			t.Fatalf("bad i128 list item %q", s)
+		}
+	}
 }
-func replayArg[T ~uint32|~uint64](t replayTesting,c replayCase,i int) T {
- var zero T; width:=64; if reflect.TypeOf(zero).Bits()==32 { width=32 }
- n,err:=strconv.ParseUint(c.Args[i],10,width); if err!=nil { t.Fatalf("bad argument %q: %v",c.Args[i],err) }; return T(n)
+
+func replayArg[T ~uint32 | ~uint64](t replayTesting, c replayCase, i int) T {
+	var zero T
+	width := 64
+	if reflect.TypeOf(zero).Bits() == 32 {
+		width = 32
+	}
+	n, err := strconv.ParseUint(c.Args[i], 10, width)
+	if err != nil {
+		t.Fatalf("bad argument %q: %v", c.Args[i], err)
+	}
+	return T(n)
 }
+
 // largest matches the Rust token splitting and ignores nonnumeric output tokens.
 func largest(field string) *big.Int {
- best:=new(big.Int)
- for _,s:=range strings.FieldsFunc(field,func(r rune) bool { return strings.ContainsRune(";,[]",r) }) {
-  s=strings.TrimLeft(s,"-"); if s=="" || strings.ContainsFunc(s,func(r rune) bool { return r<48 || r>57 }) { continue }
-  n,_:=new(big.Int).SetString(s,10); if n.BitLen()>128 { return nil }; if n.Cmp(best)>0 { best=n }
- }; return best
+	best := new(big.Int)
+	for _, s := range strings.FieldsFunc(field, func(r rune) bool { return strings.ContainsRune(";,[]", r) }) {
+		s = strings.TrimLeft(s, "-")
+		if s == "" || strings.ContainsFunc(s, func(r rune) bool { return r < 48 || r > 57 }) {
+			continue
+		}
+		n, _ := new(big.Int).SetString(s, 10)
+		if n.BitLen() > 128 {
+			return nil
+		}
+		if n.Cmp(best) > 0 {
+			best = n
+		}
+	}
+	return best
 }
+
 func output(v any) string {
- if n,ok:=v.(U128); ok { return toBig(n).String() }
- r:=reflect.ValueOf(v)
- if r.IsValid() && (r.Kind()==reflect.Slice || r.Kind()==reflect.Array) {
-  parts:=make([]string,r.Len()); for i:=range parts { parts[i]=output(r.Index(i).Interface()) }; return "["+strings.Join(parts,",")+"]"
- }; if v==nil { return "none" }; return fmt.Sprint(v)
+	if n, ok := v.(U128); ok {
+		return toBig(n).String()
+	}
+	r := reflect.ValueOf(v)
+	if r.IsValid() && (r.Kind() == reflect.Slice || r.Kind() == reflect.Array) {
+		parts := make([]string, r.Len())
+		for i := range parts {
+			parts[i] = output(r.Index(i).Interface())
+		}
+		return "[" + strings.Join(parts, ",") + "]"
+	}
+	if v == nil {
+		return "none"
+	}
+	return fmt.Sprint(v)
 }
+
 func outputLimit[R any]() U128 {
- var r R; switch any(r).(type) { case uint64,U64: return U128{Lo:^uint64(0)} }; return U128{Hi:^uint64(0),Lo:^uint64(0)}
+	var r R
+	switch any(r).(type) {
+	case uint64, U64:
+		return U128{Lo: ^uint64(0)}
+	}
+	return U128{Hi: ^uint64(0), Lo: ^uint64(0)}
 }
-func errorMatches(want string,err error) bool {
- if name,ok:=strings.CutPrefix(want,"InvalidInput:"); ok { var e *InvalidInputError; return errors.As(err,&e) && e.Name==name }
- return want=="Overflow" && errors.Is(err,ErrOverflow) || want=="NoValue" && errors.Is(err,ErrNoValue)
+
+func errorMatches(want string, err error) bool {
+	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
+		var e *InvalidInputError
+		return errors.As(err, &e) && e.Name == name
+	}
+	return want == "Overflow" && errors.Is(err, ErrOverflow) || want == "NoValue" && errors.Is(err, ErrNoValue)
 }
+
 // replay accepts arbitrary argument shapes through a closure; wrappers pass function values.
 // All failures are collected in one Errorf beginning with "failed rows".
-func replay[R any](t replayTesting,name string,limit U128,f func(replayCase)(R,error)) replayReport {
- t.Helper(); report:=replayReport{}; failures:=make([]string,0); worst:=new(big.Rat)
- for _,c:=range read(t) {
-  if c.Function!=name { continue }; report.Rows++; got,err:=f(c); want:=c.Error
-  if want!="-" { report.ErrorRows++ } else if n:=largest(c.O); n==nil || n.Cmp(toBig(limit))>0 { report.TypeOverflowRows++; want="Overflow" }
-  at:=name+"("+strings.Join(c.Args,";")+")"; if len(at)>160 { at=at[:160] }
-  if want!="-" { if !errorMatches(want,err) { failures=append(failures,fmt.Sprintf("%s: want %s, got %v (%v)",at,want,got,err)) }; continue }
-  if err!=nil { failures=append(failures,fmt.Sprintf("%s: want %s, got %v",at,c.O,err)); continue }
-  y:=output(got)
-  if y!=c.O { failures=append(failures,at+": route O: got "+y+", want "+c.O); a,ok:=new(big.Rat).SetString(y); b,valid:=new(big.Rat).SetString(c.O); if ok && valid { a.Sub(a,b).Abs(a); if a.Cmp(worst)>0 { worst=a } } }
-  if c.X!="-" { report.XRows++; if y!=c.X { failures=append(failures,at+": route X: got "+y+", want "+c.X) } }
- }
- if worst.Sign()!=0 { report.WorstError=worst.RatString() }
- if report.Rows==0 { failures=append(failures,"values.tsv: no rows of "+name) }
- if len(failures)>0 { t.Errorf("failed rows (%d):\n%s",len(failures),strings.Join(failures,"\n")) }; return report
+func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) (R, error)) replayReport {
+	t.Helper()
+	report := replayReport{}
+	failures := make([]string, 0)
+	worst := new(big.Rat)
+	for _, c := range read(t) {
+		if c.Function != name {
+			continue
+		}
+		report.Rows++
+		got, err := f(c)
+		want := c.Error
+		if want != "-" {
+			report.ErrorRows++
+		} else if n := largest(c.O); n == nil || n.Cmp(toBig(limit)) > 0 {
+			report.TypeOverflowRows++
+			want = "Overflow"
+		}
+		at := name + "(" + strings.Join(c.Args, ";") + ")"
+		if len(at) > 160 {
+			at = at[:160]
+		}
+		if want != "-" {
+			if !errorMatches(want, err) {
+				failures = append(failures, fmt.Sprintf("%s: want %s, got %v (%v)", at, want, got, err))
+			}
+			continue
+		}
+		if err != nil {
+			failures = append(failures, fmt.Sprintf("%s: want %s, got %v", at, c.O, err))
+			continue
+		}
+		y := output(got)
+		if y != c.O {
+			failures = append(failures, at+": route O: got "+y+", want "+c.O)
+			a, ok := new(big.Rat).SetString(y)
+			b, valid := new(big.Rat).SetString(c.O)
+			if ok && valid {
+				a.Sub(a, b).Abs(a)
+				if a.Cmp(worst) > 0 {
+					worst = a
+				}
+			}
+		}
+		if c.X != "-" {
+			report.XRows++
+			if y != c.X {
+				failures = append(failures, at+": route X: got "+y+", want "+c.X)
+			}
+		}
+	}
+	if worst.Sign() != 0 {
+		report.WorstError = worst.RatString()
+	}
+	if report.Rows == 0 {
+		failures = append(failures, "values.tsv: no rows of "+name)
+	}
+	if len(failures) > 0 {
+		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
+	}
+	return report
 }
-func replayUnary[R any](t *testing.T,name string,f func(uint64)(R,error)) replayReport {
- return replay(t,name,outputLimit[R](),func(c replayCase)(R,error) { return f(replayArg[uint64](t,c,0)) })
+
+func replayUnary[R any](t *testing.T, name string, f func(uint64) (R, error)) replayReport {
+	return replay(t, name, outputLimit[R](), func(c replayCase) (R, error) { return f(replayArg[uint64](t, c, 0)) })
 }
-func replaySigma[T Uint[T]](t *testing.T,f func(uint32,uint64)(T,error)) replayReport {
- return replay(t,"divisor_sigma",outputLimit[T](),func(c replayCase)(T,error) { return f(replayArg[uint32](t,c,0),replayArg[uint64](t,c,1)) })
+
+func replaySigma[T Uint[T]](t *testing.T, f func(uint32, uint64) (T, error)) replayReport {
+	return replay(t, "divisor_sigma", outputLimit[T](), func(c replayCase) (T, error) { return f(replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1)) })
 }
