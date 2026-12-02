@@ -6,7 +6,7 @@ const combinatorialReason = "the number does not fit the output type"
 
 // Binomial returns the dimensionless count n!/(k!*(n-k)!), or zero for k > n.
 // ErrOverflow means the exact result does not fit T; no input is invalid.
-func Binomial[T Uint[T]](n, k uint64) (T, error) {
+func Binomial[T Uint[T]](n, k uint64) (zero T, err error) {
 	if k > n {
 		return fit[T](U128{}, combinatorialReason)
 	}
@@ -15,7 +15,6 @@ func Binomial[T Uint[T]](n, k uint64) (T, error) {
 	for i := uint64(1); i <= k; i++ {
 		next, ok := checkedMulDiv(r, U128{Lo: n - k + i}, U128{Lo: i})
 		if !ok {
-			var zero T
 			return zero, &OverflowError{Reason: combinatorialReason}
 		}
 		r = next
@@ -25,16 +24,14 @@ func Binomial[T Uint[T]](n, k uint64) (T, error) {
 
 // Catalan returns the dimensionless count C(2*n,n)/(n+1).
 // ErrOverflow means the exact result does not fit T; no input is invalid.
-func Catalan[T Uint[T]](n uint32) (T, error) {
+func Catalan[T Uint[T]](n uint32) (zero T, err error) {
 	if n > 1000 {
-		var zero T
 		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	c := U128{Lo: 1}
 	for m := uint64(1); m <= uint64(n); m++ {
 		next, ok := checkedMulDiv(c, U128{Lo: 4*m - 2}, U128{Lo: m + 1})
 		if !ok {
-			var zero T
 			return zero, &OverflowError{Reason: combinatorialReason}
 		}
 		c = next
@@ -44,9 +41,8 @@ func Catalan[T Uint[T]](n uint32) (T, error) {
 
 // Bell returns the dimensionless count sum_k S2(n,k) of set partitions.
 // ErrOverflow means the exact result does not fit T; no input is invalid.
-func Bell[T Uint[T]](n uint32) (T, error) {
+func Bell[T Uint[T]](n uint32) (zero T, err error) {
 	if n >= 64 {
-		var zero T
 		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	var row [64]U128
@@ -69,16 +65,14 @@ func Bell[T Uint[T]](n uint32) (T, error) {
 	return fit[T](last, combinatorialReason)
 }
 
-// Stirling2 returns dimensionless S2(n,k), the count of k nonempty set parts.
-// The recurrence is S2(n,k) = k*S2(n-1,k)+S2(n-1,k-1).
-// ErrInvalidInput named n for n > 65535 precedes special cases; ErrOverflow
-// means the exact result does not fit T. For valid n, k > n returns zero.
+// Stirling2 returns dimensionless S2(n,k) = k*S2(n-1,k)+S2(n-1,k-1).
+// ErrInvalidInput named n for n > 65535 precedes special cases; k > n gives zero.
+// ErrOverflow means the exact result does not fit T.
 func Stirling2[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, false) }
 
-// Stirling1 returns dimensionless unsigned c(n,k), counting k permutation cycles.
-// The recurrence is c(n,k) = (n-1)*c(n-1,k)+c(n-1,k-1).
-// ErrInvalidInput named n for n > 65535 precedes special cases; ErrOverflow
-// means the exact result does not fit T. For valid n, k > n returns zero.
+// Stirling1 returns dimensionless unsigned c(n,k) = (n-1)*c(n-1,k)+c(n-1,k-1).
+// ErrInvalidInput named n for n > 65535 precedes special cases; k > n gives zero.
+// ErrOverflow means the exact result does not fit T.
 func Stirling1[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, true) }
 
 func stirlingBand[T Uint[T]](n, k uint32, first bool) (T, error) {
@@ -86,16 +80,10 @@ func stirlingBand[T Uint[T]](n, k uint32, first bool) (T, error) {
 	if n > 65535 {
 		return zero, &InvalidInputError{Name: "n", Reason: "must be at most 65535"}
 	}
-	if k > n {
+	if k > n || k == 0 && n != 0 {
 		return zero, nil
 	}
-	if k == 0 {
-		if n == 0 {
-			return fit[T](U128{Lo: 1}, combinatorialReason)
-		}
-		return zero, nil
-	}
-	if !first && k == 1 {
+	if n == k || !first && k == 1 {
 		return fit[T](U128{Lo: 1}, combinatorialReason)
 	}
 	width, limit := n-k, uint32(128)
