@@ -501,18 +501,8 @@ def sha256(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def main() -> None:
-    """Write the fixture file and the MANIFEST."""
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--date", required=True)
-    parser.add_argument("--density", type=int, default=1)
-    parser.add_argument("--out", type=pathlib.Path)
-    options = parser.parse_args()
-    date = options.date
-    destination = output_folder(parser, options.density, options.out)
-    rows = (rows_seed() + rows_combinatorial() + rows_elementary() + rows_partitions()
-            + rows_primes() + rows_arithmetic() + rows_transforms() + rows_recurrences())
-    rows = densify(rows, options.density)
+def fixture_text(rows: list[tuple[str, list]], date: str, density: int) -> str:
+    """Serialize exact rows with metadata for the explicitly requested density."""
     head = [
         (f"# generator: tools/oracle/gen_fixtures.py version {VERSION}, date {date}, "
          f"python {platform.python_version()}, sympy {sympy.__version__}"),
@@ -528,20 +518,35 @@ def main() -> None:
          "above u64::MAX (tests/common/mod.rs)."),
         "function\targs\terror\to\tx",
     ]
-    if options.density > 1:
-        head.insert(1, f"# density: {options.density}")
+    if density > 1:
+        head.insert(1, f"# density: {density}")
     body = []
     for name, args in rows:
         error, o, x = evaluate(name, args)
         body.append(f"{name}\t{';'.join(fmt(a) for a in args)}\t{error}\t{o}\t{x}")
+    return "\n".join(head + body) + "\n"
+
+
+def main() -> None:
+    """Write the fixture file and the MANIFEST."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    parser.add_argument("--density", type=int, default=1)
+    parser.add_argument("--out", type=pathlib.Path)
+    options = parser.parse_args()
+    destination = output_folder(parser, options.density, options.out)
+    rows = (rows_seed() + rows_combinatorial() + rows_elementary() + rows_partitions()
+            + rows_primes() + rows_arithmetic() + rows_transforms() + rows_recurrences())
+    rows = densify(rows, options.density)
+    text = fixture_text(rows, options.date, options.density)
     destination.mkdir(parents=True, exist_ok=True)
     values = destination / "values.tsv"
-    values.write_text("\n".join(head + body) + "\n", encoding="utf-8")
+    values.write_text(text, encoding="utf-8")
     sources = ["tests/fixtures/values.tsv", "tools/oracle/formulas.py",
                "tools/oracle/gen_fixtures.py"]
     manifest = ["# sha256  data-rows  path (tools/check_fixtures.py checks this file)"]
     for rel in sources:
-        n = len(body) if rel.endswith(".tsv") else 0
+        n = len(rows) if rel.endswith(".tsv") else 0
         path = values if rel.endswith(".tsv") else ROOT / rel
         # Alternate manifests identify the actual output, not the shipped fixture.
         label = str(values) if rel.endswith(".tsv") and destination != FIX else rel
@@ -550,7 +555,7 @@ def main() -> None:
     counts: dict[str, int] = {}
     for name, _ in rows:
         counts[name] = counts.get(name, 0) + 1
-    print(f"wrote {len(body)} rows of {len(counts)} functions")
+    print(f"wrote {len(rows)} rows of {len(counts)} functions")
     for r in RULE_ROWS:
         print(f"  rule overflow (an intermediate value does not fit i128): {r}")
     for name, c in counts.items():
