@@ -15,7 +15,8 @@ func Binomial[T Uint[T]](n, k uint64) (T, error) {
 	for i := uint64(1); i <= k; i++ {
 		next, ok := checkedMulDiv(r, U128{Lo: n - k + i}, U128{Lo: i})
 		if !ok {
-			return combinatorialOverflow[T]()
+			var zero T
+			return zero, &OverflowError{Reason: combinatorialReason}
 		}
 		r = next
 	}
@@ -26,13 +27,15 @@ func Binomial[T Uint[T]](n, k uint64) (T, error) {
 // ErrOverflow means the exact result does not fit T; no input is invalid.
 func Catalan[T Uint[T]](n uint32) (T, error) {
 	if n > 1000 {
-		return combinatorialOverflow[T]()
+		var zero T
+		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	c := U128{Lo: 1}
 	for m := uint64(1); m <= uint64(n); m++ {
 		next, ok := checkedMulDiv(c, U128{Lo: 4*m - 2}, U128{Lo: m + 1})
 		if !ok {
-			return combinatorialOverflow[T]()
+			var zero T
+			return zero, &OverflowError{Reason: combinatorialReason}
 		}
 		c = next
 	}
@@ -43,7 +46,8 @@ func Catalan[T Uint[T]](n uint32) (T, error) {
 // ErrOverflow means the exact result does not fit T; no input is invalid.
 func Bell[T Uint[T]](n uint32) (T, error) {
 	if n >= 64 {
-		return combinatorialOverflow[T]()
+		var zero T
+		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	var row [64]U128
 	row[0] = U128{Lo: 1}
@@ -55,7 +59,8 @@ func Bell[T Uint[T]](n uint32) (T, error) {
 			row[j] = left
 			next, ok := combinatorialStep(above, left, 1)
 			if !ok {
-				return combinatorialOverflow[T]()
+				var zero T
+				return zero, &OverflowError{Reason: combinatorialReason}
 			}
 			left = next
 		}
@@ -106,7 +111,7 @@ func stirlingBand(n, k uint32, first bool) (U128, error) {
 		limit = 35
 	}
 	if width >= limit {
-		return combinatorialOverflow[U128]()
+		return U128{}, &OverflowError{Reason: combinatorialReason}
 	}
 	var work [128]U128
 	result := U128{Lo: 1}
@@ -119,7 +124,7 @@ func stirlingBand(n, k uint32, first bool) (U128, error) {
 			}
 			next, ok := combinatorialStep(work[d-1], previous, coefficient)
 			if !ok {
-				return combinatorialOverflow[U128]()
+				return U128{}, &OverflowError{Reason: combinatorialReason}
 			}
 			work[d-1], previous = next, next
 		}
@@ -139,9 +144,4 @@ func combinatorialStep(a, b U128, c uint64) (U128, bool) {
 	lo, carry = bits.Add64(a.Lo, lo, 0)
 	hi, carry = bits.Add64(a.Hi, hi, carry)
 	return U128{Hi: hi, Lo: lo}, carry == 0
-}
-
-func combinatorialOverflow[T any]() (T, error) {
-	var zero T
-	return zero, &OverflowError{Reason: combinatorialReason}
 }
