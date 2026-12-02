@@ -6,3 +6,4 @@ Baseline Go tests passed; consolidated test assertions while retaining all input
 Consolidated factor folds and reused standard-library GCD; baseline tests pass. Replay assertion refactor exposed a scoped-declaration syntax error; fixing before race tests.
 Focused race replays pass: 790 distinct fixture rows, both Sigma widths, and both perturbations rejected. Continuing size reduction; no fixture or earlier Go-part edits.
 Reused bounded standard-library exponentiation for prime powers; launched the full project gate after focused race tests passed.
+Full gate reached Go lint but staticcheck cache was read-only; rerunning with XDG_CACHE_HOME in /tmp, without changing repository configuration.
