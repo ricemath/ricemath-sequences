@@ -26,6 +26,7 @@ func foldFactors[R any](n uint64, r R, step func(R, uint64, uint32) R) (R, error
 
 // Totient returns dimensionless product p^(e-1)*(p-1); zero n gives ErrInvalidInput named n.
 func Totient(n uint64) (uint64, error) { return foldFactors(n, uint64(1), totientTerm) }
+
 func totientTerm(r, p uint64, e uint32) uint64 {
 	term := p - 1
 	for j := uint32(1); j < e; j++ {
@@ -36,6 +37,7 @@ func totientTerm(r, p uint64, e uint32) uint64 {
 
 // Mobius returns dimensionless square-free sign (-1)^omega, or zero; zero n gives ErrInvalidInput named n.
 func Mobius(n uint64) (int8, error) { return foldFactors(n, int8(1), mobiusTerm) }
+
 func mobiusTerm(r int8, _ uint64, e uint32) int8 {
 	if e > 1 {
 		return 0
@@ -81,24 +83,13 @@ func DivisorSigma[T Uint[T]](k uint32, n uint64) (T, error) {
 	return fit[T](fromBig(result), divisorReason)
 }
 
+// checkedPow is used only for primes p >= 2; k >= 128 necessarily overflows.
 func checkedPow(p uint64, k uint32) (*big.Int, bool) {
-	r, b := big.NewInt(1), new(big.Int).SetUint64(p)
-	for k > 0 {
-		if k&1 != 0 {
-			r.Mul(r, b)
-			if r.BitLen() > 128 {
-				return r, false
-			}
-		}
-		k >>= 1
-		if k > 0 {
-			b.Mul(b, b)
-			if b.BitLen() > 128 {
-				return b, false
-			}
-		}
+	if k >= 128 {
+		return nil, false
 	}
-	return r, true
+	r := new(big.Int).Exp(new(big.Int).SetUint64(p), new(big.Int).SetUint64(uint64(k)), nil)
+	return r, r.BitLen() <= 128
 }
 
 // Omega returns the dimensionless distinct prime count; zero n gives ErrInvalidInput named n.
