@@ -17,7 +17,7 @@ import (
 type (
 	replayReport struct {
 		Rows, ErrorRows, TypeOverflowRows, XRows int
-		WorstError                               string
+		WorstError                               *big.Rat
 	}
 	replayTesting interface {
 		Helper()
@@ -62,8 +62,7 @@ func validateList(t replayTesting, a string) {
 }
 
 func replayArg[T ~uint32 | ~uint64](t replayTesting, c replayCase, i int) T {
-	width := reflect.TypeFor[T]().Bits()
-	n, err := strconv.ParseUint(c.Args[i], 10, width)
+	n, err := strconv.ParseUint(c.Args[i], 10, reflect.TypeFor[T]().Bits())
 	require(t, err == nil, "bad argument %q: %v", c.Args[i], err)
 	return T(n)
 }
@@ -158,7 +157,11 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 	check := func(ok bool, at, got, want string) {
 		if !ok {
 			failures = append(failures, at+": got "+got+", want "+want)
-			worst = worstDifference(worst, got, want)
+			a, ok := new(big.Rat).SetString(got)
+			b, valid := new(big.Rat).SetString(want)
+			if ok && valid && a.Sub(a, b).Abs(a).Cmp(worst) > 0 {
+				worst.Set(a)
+			}
 		}
 	}
 	for _, c := range read(t) {
@@ -196,7 +199,7 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		}
 	}
 	if worst.Sign() != 0 {
-		report.WorstError = worst.RatString()
+		report.WorstError = worst
 	}
 	if report.Rows == 0 {
 		failures = append(failures, "values.tsv: no rows of "+name)
@@ -232,7 +235,7 @@ func TestReplayRejectsPerturbedSigma(t *testing.T) {
 			v, err := DivisorSigma[U64](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
 			return float64(v) * (1 + delta), err
 		})
-		require(t, len(capture.messages) == 1 && strings.HasPrefix(capture.messages[0], "failed rows") && report.WorstError != "", "perturbation %g was not rejected: %+v", delta, report)
+		require(t, len(capture.messages) == 1 && strings.HasPrefix(capture.messages[0], "failed rows") && report.WorstError != nil, "perturbation %g was not rejected: %+v", delta, report)
 	}
 }
 
@@ -248,18 +251,6 @@ func TestReplayRejectsMissingRowsAndWrongErrors(t *testing.T) {
 		})
 		require(t, len(capture.messages) == 1 && strings.HasPrefix(capture.messages[0], "failed rows"), "accepted %s", name)
 	}
-}
-
-func worstDifference(worst *big.Rat, got, want string) *big.Rat {
-	a, ok := new(big.Rat).SetString(got)
-	b, valid := new(big.Rat).SetString(want)
-	if ok && valid {
-		a.Sub(a, b).Abs(a)
-		if a.Cmp(worst) > 0 {
-			return a
-		}
-	}
-	return worst
 }
 
 func TestReplayOutputShapesAndTypeLimits(t *testing.T) {
