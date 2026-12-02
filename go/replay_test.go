@@ -232,7 +232,7 @@ func TestReplayRejectsPerturbedSigma(t *testing.T) {
 			v, err := DivisorSigma[U64](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
 			return float64(v) * (1 + delta), err
 		})
-		require(t, !(len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") || report.WorstError == ""), "perturbation %g was not rejected: %+v", delta, report)
+		require(t, len(capture.messages) == 1 && strings.HasPrefix(capture.messages[0], "failed rows") && report.WorstError != "", "perturbation %g was not rejected: %+v", delta, report)
 	}
 }
 
@@ -246,7 +246,7 @@ func TestReplayRejectsMissingRowsAndWrongErrors(t *testing.T) {
 			}
 			return Totient(n)
 		})
-		require(t, !(len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows")), "accepted %s", name)
+		require(t, len(capture.messages) == 1 && strings.HasPrefix(capture.messages[0], "failed rows"), "accepted %s", name)
 	}
 }
 
@@ -275,8 +275,8 @@ func TestReplayOutputShapesAndTypeLimits(t *testing.T) {
 		require(t, got == c.want, "output: %s, want %s", got, c.want)
 	}
 	limit := U128{Lo: ^uint64(0)}
-	require(t, !(outputLimit[[]U64]() != limit || outputLimit[*U64]() != limit || outputLimit[struct {
+	require(t, outputLimit[[]U64]() == limit && outputLimit[*U64]() == limit && outputLimit[struct {
 		A U128
 		B U64
-	}]() != limit || largest("none;[-7,5]").Uint64() != 7), "type or magnitude rule")
+	}]() == limit && largest("none;[-7,5]").Uint64() == 7, "type or magnitude rule")
 }
