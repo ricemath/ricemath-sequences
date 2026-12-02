@@ -35,27 +35,17 @@ func mulMod(a, b, m uint64) uint64 {
 }
 
 func powMod(b, e, m uint64) uint64 {
-	base, r := b%m, 1%m
-	for e > 0 {
-		if e&1 == 1 {
-			r = mulMod(r, base, m)
-		}
-		base = mulMod(base, base, m)
-		e >>= 1
-	}
-	return r
+	return new(big.Int).Exp(new(big.Int).SetUint64(b), new(big.Int).SetUint64(e), new(big.Int).SetUint64(m)).Uint64()
 }
-
 func checkedMulDiv(a, b, c U128) (U128, bool) {
-	g := toBig(gcd(a, c))
-	if g.Sign() == 0 {
+	x, y, z := toBig(a), toBig(b), toBig(c)
+	g := new(big.Int).GCD(nil, nil, x, z)
+	if g.Sign() == 0 || z.Sign() == 0 {
 		return U128{}, false
 	}
-	x, z := toBig(a).Quo(toBig(a), g), toBig(c).Quo(toBig(c), g)
-	if z.Sign() == 0 {
-		return U128{}, false
-	}
-	return bounded(x.Mul(x, toBig(b).Quo(toBig(b), z)))
+	x.Quo(x, g)
+	z.Quo(z, g)
+	return bounded(x.Mul(x, y.Quo(y, z)))
 }
 func bounded(n *big.Int) (U128, bool) { return fromBig(n), n.Sign() >= 0 && n.BitLen() <= 128 }
 func strongProbablePrime(n, a uint64) bool {
@@ -163,13 +153,7 @@ func factor(n uint64, out *factorBuffer) int {
 	if n < 2 {
 		return 0
 	}
-	tz := bits.TrailingZeros64(n)
-	if tz > 0 && tz < 64 {
-		pushFactor(out, &length, 2, uint32(tz))
-		n >>= tz
-	}
-	d := uint64(3)
-	for d < 1000 && d*d <= n {
+	for d := uint64(2); d < 1000 && d*d <= n; d += 1 + d%2 {
 		e := uint32(0)
 		for n%d == 0 {
 			n /= d
@@ -178,34 +162,22 @@ func factor(n uint64, out *factorBuffer) int {
 		if e > 0 {
 			pushFactor(out, &length, d, e)
 		}
-		d += 2
 	}
-	if n == 1 {
-		return length
-	}
-	if d*d > n {
-		pushFactor(out, &length, n, 1)
-		return length
-	}
-	stack := [8]uint64{n}
-	top := 1
-	for top > 0 {
-		top--
-		m := stack[top]
-		if m == 1 {
-			continue
-		}
-		if isPrime(m) {
-			pushFactor(out, &length, m, 1)
-			continue
-		}
-		r := isqrt(U128{Lo: m}).Lo
-		g := r
-		if r*r != m {
-			g = rhoDivisor(m)
-		}
-		stack[top], stack[top+1] = g, m/g
-		top += 2
-	}
+	splitFactor(n, out, &length)
 	return length
+}
+func splitFactor(n uint64, out *factorBuffer, length *int) {
+	if n == 1 {
+		return
+	}
+	if isPrime(n) {
+		pushFactor(out, length, n, 1)
+		return
+	}
+	r := isqrt(U128{Lo: n}).Lo
+	if r*r != n {
+		r = rhoDivisor(n)
+	}
+	splitFactor(r, out, length)
+	splitFactor(n/r, out, length)
 }
