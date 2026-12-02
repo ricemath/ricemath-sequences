@@ -19,7 +19,7 @@ from pathlib import Path
 source = Path('tools/oracle/gen_fixtures.py').read_text()
 tree = ast.parse(source)
 names = {'dense_grid', 'dense_candidates', 'densify', 'lcg', 'output_folder',
-         'main', 'fmt', 'sha256', 'dense_sample'}
+         'main', 'fmt', 'sha256', 'dense_sample', 'fixture_text'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 ns = dict(itertools=itertools, heapq=heapq, argparse=argparse, pathlib=pathlib, Iterator=object,
           hashlib=hashlib, sys=sys)
@@ -103,9 +103,15 @@ for name in ('combinatorial', 'elementary', 'partitions', 'primes', 'arithmetic'
              'transforms', 'recurrences'):
     ns['rows_' + name] = lambda: []
 ns['rows_seed'] = lambda: rows
+# Given the same evaluated rows, when serialized at either density, then only
+# the explicit density metadata changes and every reference row stays exact.
+date = reference.split('date ')[1].split(',')[0]
+serialize = ns['fixture_text']
+assert serialize(rows, date, 1) == reference
+first, rest = reference.split('\n', 1)
+assert serialize(rows, date, 10) == first + '\n# density: 10\n' + rest
 with tempfile.TemporaryDirectory() as temp:
     ns['FIX'] = Path(temp) / 'fixtures'
-    date = reference.split('date ')[1].split(',')[0]
     sys.argv = ['gen_fixtures.py', '--date', date]
     ns['main']()
     assert (ns['FIX'] / 'values.tsv').read_text() == reference
