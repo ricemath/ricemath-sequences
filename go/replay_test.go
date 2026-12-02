@@ -24,11 +24,7 @@ type (
 		Errorf(string, ...any)
 		Fatalf(string, ...any)
 	}
-	replayCase struct {
-		Function    string
-		Args        []string
-		Error, O, X string
-	}
+	replayCase = []string
 )
 
 // read validates the columns and each list argument as signed 128-bit integers.
@@ -37,17 +33,14 @@ func read(t replayTesting) []replayCase {
 	table, err := fixture.Read("../tests/fixtures/values.tsv")
 	require(t, err == nil, "values.tsv: %v", err)
 	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tx", "values.tsv: columns")
-	cases := make([]replayCase, 0, len(table.Rows))
-	for _, r := range table.Rows {
-		c := replayCase{r[0], strings.Split(r[1], ";"), r[2], r[3], r[4]}
-		for _, a := range c.Args {
+	for _, c := range table.Rows {
+		for _, a := range strings.Split(c[1], ";") {
 			if strings.HasPrefix(a, "[") {
 				validateList(t, a)
 			}
 		}
-		cases = append(cases, c)
 	}
-	return cases
+	return table.Rows
 }
 
 func validateList(t replayTesting, a string) {
@@ -62,8 +55,9 @@ func validateList(t replayTesting, a string) {
 }
 
 func replayArg[T ~uint32 | ~uint64](t replayTesting, c replayCase, i int) T {
-	n, err := strconv.ParseUint(c.Args[i], 10, reflect.TypeFor[T]().Bits())
-	require(t, err == nil, "bad argument %q: %v", c.Args[i], err)
+	arg := strings.Split(c[1], ";")[i]
+	n, err := strconv.ParseUint(arg, 10, reflect.TypeFor[T]().Bits())
+	require(t, err == nil, "bad argument %q: %v", arg, err)
 	return T(n)
 }
 
@@ -158,29 +152,29 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 	report := replayReport{}
 	failures := make([]string, 0)
 	for _, c := range read(t) {
-		if c.Function != name {
+		if c[0] != name {
 			continue
 		}
 		report.Rows++
 		got, err := f(c)
-		want, actual := c.O, output(got)
-		if c.Error != "-" {
+		want, actual := c[3], output(got)
+		if c[2] != "-" {
 			report.ErrorRows++
-			want = c.Error
-		} else if n := largest(c.O); n == nil || n.Cmp(toBig(limit)) > 0 {
+			want = c[2]
+		} else if n := largest(c[3]); n == nil || n.Cmp(toBig(limit)) > 0 {
 			report.TypeOverflowRows++
 			want = "Overflow"
 		}
 		if err != nil {
 			actual = errorText(err)
 		}
-		if actual == want && (err != nil || c.X == "-" || actual == c.X) {
-			if err == nil && c.X != "-" {
+		if actual == want && (err != nil) == (want != c[3] || c[2] != "-") && (err != nil || c[4] == "-" || actual == c[4]) {
+			if err == nil && c[4] != "-" {
 				report.XRows++
 			}
 			continue
 		}
-		failures = append(failures, fmt.Sprintf("%s(%s): got %s, want %s (X=%s)", name, strings.Join(c.Args, ";"), actual, want, c.X))
+		failures = append(failures, fmt.Sprintf("%s(%s): got %s, want %s (X=%s)", name, c[1], actual, want, c[4]))
 		a, ok := new(big.Rat).SetString(actual)
 		b, valid := new(big.Rat).SetString(want)
 		if ok && valid {
