@@ -11,19 +11,22 @@ func elementaryReplays[T Uint[T]](t *testing.T) {
 	t.Helper()
 	for _, c := range []struct {
 		name string
+		rows int
 		run  func(replayCase) (T, error)
 	}{
-		{"factorial", func(c replayCase) (T, error) { return Factorial[T](replayArg[uint32](t, c, 0)) }},
-		{"double_factorial", func(c replayCase) (T, error) { return DoubleFactorial[T](replayArg[uint32](t, c, 0)) }},
-		{"subfactorial", func(c replayCase) (T, error) { return Subfactorial[T](replayArg[uint32](t, c, 0)) }},
-		{"polygonal", func(c replayCase) (T, error) {
+		{"factorial", 43, func(c replayCase) (T, error) { return Factorial[T](replayArg[uint32](t, c, 0)) }},
+		{"double_factorial", 73, func(c replayCase) (T, error) { return DoubleFactorial[T](replayArg[uint32](t, c, 0)) }},
+		{"subfactorial", 43, func(c replayCase) (T, error) { return Subfactorial[T](replayArg[uint32](t, c, 0)) }},
+		{"polygonal", 110, func(c replayCase) (T, error) {
 			return Polygonal[T](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
 		}},
-		{"pyramidal", func(c replayCase) (T, error) {
+		{"pyramidal", 110, func(c replayCase) (T, error) {
 			return Pyramidal[T](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
 		}},
 	} {
-		t.Logf("%s: %+v", c.name, replay(t, c.name, outputLimit[T](), c.run))
+		report := replay(t, c.name, outputLimit[T](), c.run)
+		t.Logf("%s: %+v", c.name, report)
+		require(t, report.Rows == c.rows, "fixture count for %s", c.name)
 	}
 }
 
@@ -124,5 +127,12 @@ func TestFactorialPolygonalOutputTypesAgree(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestFactorialOverflowErrorType(t *testing.T) {
+	for _, err := range []error{resultError(Factorial[U64](21)), resultError(Factorial[U128](35)), resultError(Factorial[U128](^uint32(0)))} {
+		var overflow *OverflowError
+		require(t, errors.As(err, &overflow) && overflow.Reason == elementaryReason, "typed overflow: %v", err)
 	}
 }
