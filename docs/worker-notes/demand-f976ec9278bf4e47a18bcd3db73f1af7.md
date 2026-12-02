@@ -7,3 +7,4 @@ Consolidated factor folds and reused standard-library GCD; baseline tests pass. 
 Focused race replays pass: 790 distinct fixture rows, both Sigma widths, and both perturbations rejected. Continuing size reduction; no fixture or earlier Go-part edits.
 Reused bounded standard-library exponentiation for prime powers; launched the full project gate after focused race tests passed.
 Full gate reached Go lint but staticcheck cache was read-only; rerunning with XDG_CACHE_HOME in /tmp, without changing repository configuration.
+Gate found staticcheck simplification findings in new shared assertions; simplifying expressions and rerunning lint and tests.
