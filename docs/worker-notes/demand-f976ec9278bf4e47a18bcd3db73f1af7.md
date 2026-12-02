@@ -1,0 +1,4 @@
+Reduce the existing Go replay and arithmetic port to the 400-line task budget.
+Preserve exact integer replay, arithmetic behavior, and the existing coverage.
+Inspect the current checkout and use shared helpers to remove repetition.
+Run focused race tests and the declared project gate; leave git writes to the launcher.
