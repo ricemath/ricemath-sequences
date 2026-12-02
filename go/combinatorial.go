@@ -4,8 +4,7 @@ import "math/big"
 
 const combinatorialReason = "the number does not fit the output type"
 
-// Binomial returns the dimensionless count n!/(k!*(n-k)!), or zero for k > n.
-// ErrOverflow means the exact result does not fit T; no input is invalid.
+// Binomial returns dimensionless n!/(k!*(n-k)!), zero for k > n, or ErrOverflow if it exceeds T.
 func Binomial[T Uint[T]](n, k uint64) (zero T, err error) {
 	if k > n {
 		return fit[T](U128{}, combinatorialReason)
@@ -22,8 +21,7 @@ func Binomial[T Uint[T]](n, k uint64) (zero T, err error) {
 	return fit[T](r, combinatorialReason)
 }
 
-// Catalan returns the dimensionless count C(2*n,n)/(n+1).
-// ErrOverflow means the exact result does not fit T; no input is invalid.
+// Catalan returns dimensionless C(2*n,n)/(n+1), or ErrOverflow if it exceeds T.
 func Catalan[T Uint[T]](n uint32) (zero T, err error) {
 	if n > 1000 {
 		return zero, &OverflowError{Reason: combinatorialReason}
@@ -39,8 +37,7 @@ func Catalan[T Uint[T]](n uint32) (zero T, err error) {
 	return fit[T](c, combinatorialReason)
 }
 
-// Bell returns the dimensionless count sum_k S2(n,k) of set partitions.
-// ErrOverflow means the exact result does not fit T; no input is invalid.
+// Bell returns dimensionless sum_k S2(n,k), or ErrOverflow if it exceeds T.
 func Bell[T Uint[T]](n uint32) (zero T, err error) {
 	if n >= 64 {
 		return zero, &OverflowError{Reason: combinatorialReason}
@@ -55,7 +52,6 @@ func Bell[T Uint[T]](n uint32) (zero T, err error) {
 			row[j] = left
 			next, ok := combinatorialStep(above, left, 1)
 			if !ok {
-				var zero T
 				return zero, &OverflowError{Reason: combinatorialReason}
 			}
 			left = next
@@ -94,23 +90,21 @@ func stirlingBand[T Uint[T]](n, k uint32, first bool) (T, error) {
 		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	var work [128]U128
-	result := U128{Lo: 1}
+	work[0] = U128{Lo: 1}
 	for j := uint32(1); j <= k; j++ {
-		previous := U128{Lo: 1}
 		for d := uint32(1); d <= width; d++ {
 			coefficient := uint64(j)
 			if first {
 				coefficient += uint64(d) - 1
 			}
-			next, ok := combinatorialStep(work[d-1], previous, coefficient)
+			next, ok := combinatorialStep(work[d], work[d-1], coefficient)
 			if !ok {
 				return zero, &OverflowError{Reason: combinatorialReason}
 			}
-			work[d-1], previous = next, next
+			work[d] = next
 		}
-		result = previous
 	}
-	return fit[T](result, combinatorialReason)
+	return fit[T](work[width], combinatorialReason)
 }
 
 // Compute a + b*c, checking the product before the sum, as in the Rust band.
