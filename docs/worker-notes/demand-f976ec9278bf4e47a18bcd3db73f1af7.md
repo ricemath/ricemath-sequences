@@ -10,3 +10,4 @@ Full Go race suite passed after removing duplicate row storage. Consolidated sev
 Gate passed Rust checks but stopped on gofumpt formatting of arithmetic.go; applied formatter before continuing. Current Go file total is 696 physical lines.
 Lint caught replay complexity 21; made expected error status explicit to restore the complexity limit. Redirecting lint cache to writable /tmp for the gate.
 Replay now tracks expected error status explicitly; this distinguishes error tokens from successful text values while reducing complexity. Awaiting the complete gate result.
+Redirected staticcheck cache as well; restored route-X counting and worst-error calculation for failed value rows after reviewing the consolidated replay path.
