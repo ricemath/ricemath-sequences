@@ -1,4 +1,4 @@
-// Integer recurrence guessing: fixtures, known orders, CRT, and validation boundaries.
+// Integer recurrence guessing: fixtures, CRT, and validation boundaries.
 package sequences
 
 import (
@@ -37,15 +37,13 @@ func TestGuessLinearRecurrenceReplayAndFixtureReproduction(t *testing.T) {
 		}
 		return output(*length) + ";[" + strings.Join(text, ",") + "]", nil
 	})
-	t.Logf("guess_linear_recurrence: %+v", r)
 	checkReplay(t, r, replayReport{Rows: 17, ErrorRows: 3, XRows: 12})
 }
 
 func guessSolve(t *testing.T, seq []big.Int) []big.Int {
 	t.Helper()
 	out := make([]big.Int, len(seq))
-	length, err := GuessLinearRecurrence(seq, out, make([]uint64, 5*len(seq)+2))
-	require(t, err == nil, "guess: %v", err)
+	length := value(GuessLinearRecurrence(seq, out, make([]uint64, 5*len(seq)+2)))
 	if length == nil {
 		return nil
 	}
@@ -73,11 +71,8 @@ func TestGuessLinearRecurrenceCRTAndModularDegeneracies(t *testing.T) {
 		}
 		require(t, guessSolve(t, seq) == nil, "modular degeneration")
 	}
-	seq := make([]big.Int, 4)
-	for i := range seq {
-		seq[i].Neg(new(big.Int).Lsh(big.NewInt(1), 127))
-	}
-	got := guessSolve(t, seq)
+	minimum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
+	got := guessSolve(t, []big.Int{*minimum, *minimum, *minimum, *minimum})
 	require(t, len(got) == 1 && got[0].Int64() == 1, "negative endpoint")
 	require(t, guessSolve(t, nil) != nil && len(guessSolve(t, make([]big.Int, 4))) == 0, "empty/zero recurrence")
 }
