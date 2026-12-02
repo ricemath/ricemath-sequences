@@ -56,7 +56,6 @@ func LinearRecurrenceNth(coeffs, init []big.Int, n uint64, work []big.Int) (*big
 	}
 }
 
-// Reduced operands allow addition without overflowing even when p is near 2^64.
 func recurrenceAddMod(a, b, p uint64) uint64 { return subMod(a%p, subMod(0, b%p, p), p) }
 
 func recurrenceMulReduce(work, coeffs []uint64, p uint64, left, right, dest int) {
@@ -104,10 +103,11 @@ func LinearRecurrenceNthMod(coeffs, init []uint64, n, p uint64, work []uint64) (
 	}
 	clear(work[:2*order])
 	work[0] = 1
-	if order == 1 {
-		work[order] = coeffs[0]
-	} else {
-		work[order+1] = 1
+	base := work[order : 2*order]
+	if len(base) == 1 {
+		base[0] = coeffs[0]
+	} else if len(base) > 1 {
+		base[1] = 1
 	}
 	for exponent := n; exponent > 0; exponent >>= 1 {
 		if exponent&1 == 1 {
