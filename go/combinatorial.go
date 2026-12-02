@@ -1,6 +1,6 @@
 package sequences
 
-import "math/bits"
+import "math/big"
 
 const combinatorialReason = "the number does not fit the output type"
 
@@ -73,45 +73,37 @@ func Bell[T Uint[T]](n uint32) (T, error) {
 // The recurrence is S2(n,k) = k*S2(n-1,k)+S2(n-1,k-1).
 // ErrInvalidInput named n for n > 65535 precedes special cases; ErrOverflow
 // means the exact result does not fit T. For valid n, k > n returns zero.
-func Stirling2[T Uint[T]](n, k uint32) (T, error) { return stirlingResult[T](n, k, false) }
+func Stirling2[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, false) }
 
 // Stirling1 returns dimensionless unsigned c(n,k), counting k permutation cycles.
 // The recurrence is c(n,k) = (n-1)*c(n-1,k)+c(n-1,k-1).
 // ErrInvalidInput named n for n > 65535 precedes special cases; ErrOverflow
 // means the exact result does not fit T. For valid n, k > n returns zero.
-func Stirling1[T Uint[T]](n, k uint32) (T, error) { return stirlingResult[T](n, k, true) }
+func Stirling1[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, true) }
 
-func stirlingResult[T Uint[T]](n, k uint32, first bool) (T, error) {
-	v, err := stirlingBand(n, k, first)
-	if err != nil {
-		var zero T
-		return zero, err
-	}
-	return fit[T](v, combinatorialReason)
-}
-
-func stirlingBand(n, k uint32, first bool) (U128, error) {
+func stirlingBand[T Uint[T]](n, k uint32, first bool) (T, error) {
+	var zero T
 	if n > 65535 {
-		return U128{}, &InvalidInputError{Name: "n", Reason: "must be at most 65535"}
+		return zero, &InvalidInputError{Name: "n", Reason: "must be at most 65535"}
 	}
 	if k > n {
-		return U128{}, nil
+		return zero, nil
 	}
 	if k == 0 {
 		if n == 0 {
-			return U128{Lo: 1}, nil
+			return fit[T](U128{Lo: 1}, combinatorialReason)
 		}
-		return U128{}, nil
+		return zero, nil
 	}
 	if !first && k == 1 {
-		return U128{Lo: 1}, nil
+		return fit[T](U128{Lo: 1}, combinatorialReason)
 	}
 	width, limit := n-k, uint32(128)
 	if first {
 		limit = 35
 	}
 	if width >= limit {
-		return U128{}, &OverflowError{Reason: combinatorialReason}
+		return zero, &OverflowError{Reason: combinatorialReason}
 	}
 	var work [128]U128
 	result := U128{Lo: 1}
@@ -124,24 +116,20 @@ func stirlingBand(n, k uint32, first bool) (U128, error) {
 			}
 			next, ok := combinatorialStep(work[d-1], previous, coefficient)
 			if !ok {
-				return U128{}, &OverflowError{Reason: combinatorialReason}
+				return zero, &OverflowError{Reason: combinatorialReason}
 			}
 			work[d-1], previous = next, next
 		}
 		result = previous
 	}
-	return result, nil
+	return fit[T](result, combinatorialReason)
 }
 
 // Compute a + b*c, checking the product before the sum, as in the Rust band.
 func combinatorialStep(a, b U128, c uint64) (U128, bool) {
-	hi, lo := bits.Mul64(b.Lo, c)
-	excess, upper := bits.Mul64(b.Hi, c)
-	hi, carry := bits.Add64(hi, upper, 0)
-	if excess != 0 || carry != 0 {
+	product, ok := bounded(new(big.Int).Mul(toBig(b), new(big.Int).SetUint64(c)))
+	if !ok {
 		return U128{}, false
 	}
-	lo, carry = bits.Add64(a.Lo, lo, 0)
-	hi, carry = bits.Add64(a.Hi, hi, carry)
-	return U128{Hi: hi, Lo: lo}, carry == 0
+	return bounded(new(big.Int).Add(toBig(a), toBig(product)))
 }
