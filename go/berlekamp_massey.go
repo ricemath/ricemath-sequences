@@ -1,11 +1,10 @@
 package sequences
 
 // BerlekampMassey finds a shortest recurrence a_n = sum c_j*a_(n-j) over GF(p).
-// Terms and coefficients are dimensionless residues. It returns length L and
-// writes coefficients to out[:L]; they are unique when 2*L <= len(seq).
+// Returns length L and writes dimensionless residues to out[:L], unique if 2*L <= len(seq).
 // ErrInvalidInput checks p prime, seq elements below p, out length >= len(seq),
 // then work length >= 2*len(seq)+2, in that order, with those argument names.
-// Empty and zero sequences return L = 0; even empty input needs two work entries.
+// Empty/zero sequences return L = 0; empty input still needs two work entries.
 func BerlekampMassey(seq []uint64, p uint64, out, work []uint64) (int, error) {
 	if !isPrime(p) {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be prime"}
@@ -42,7 +41,11 @@ func BerlekampMassey(seq []uint64, p uint64, out, work []uint64) (int, error) {
 		factor := mulMod(discrepancy, powMod(last, p-2, p), p)
 		saved[0] = 1
 		copy(saved[1:], out[:size])
-		bmUpdate(out[:size], previous, shift, factor, p)
+		for j := range out[:size] {
+			if i := j + 1 - shift; i >= 0 && i < len(previous) {
+				out[j] = subMod(out[j], mulMod(factor, previous[i], p), p)
+			}
+		}
 		if length <= n/2 {
 			length = n + 1 - length
 			copy(previous, saved)
@@ -55,14 +58,6 @@ func BerlekampMassey(seq []uint64, p uint64, out, work []uint64) (int, error) {
 		out[j] = subMod(0, out[j], p)
 	}
 	return length, nil
-}
-
-func bmUpdate(out, previous []uint64, shift int, factor, p uint64) {
-	for j := range out {
-		if i := j + 1 - shift; i >= 0 && i < len(previous) {
-			out[j] = subMod(out[j], mulMod(factor, previous[i], p), p)
-		}
-	}
 }
 
 // Both operands are residues; subtraction cannot overflow near the word limit.
