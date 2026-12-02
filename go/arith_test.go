@@ -32,7 +32,7 @@ func TestPrimalityOfSmallAndLargeNumbers(t *testing.T) {
 		require(t, !(!isPrime(n)), "prime %d", n)
 	}
 	for _, n := range []uint64{0, 1, 4, 9, 2401, 2403, 3215031751, 4294967297} {
-		require(t, !(isPrime(n)), "composite %d", n)
+		require(t, !isPrime(n), "composite %d", n)
 	}
 }
 

@@ -37,6 +37,7 @@ func mulMod(a, b, m uint64) uint64 {
 func powMod(b, e, m uint64) uint64 {
 	return new(big.Int).Exp(new(big.Int).SetUint64(b), new(big.Int).SetUint64(e), new(big.Int).SetUint64(m)).Uint64()
 }
+
 func checkedMulDiv(a, b, c U128) (U128, bool) {
 	x, y, z := toBig(a), toBig(b), toBig(c)
 	g := new(big.Int).GCD(nil, nil, x, z)
@@ -166,6 +167,7 @@ func factor(n uint64, out *factorBuffer) int {
 	splitFactor(n, out, &length)
 	return length
 }
+
 func splitFactor(n uint64, out *factorBuffer, length *int) {
 	if n == 1 {
 		return

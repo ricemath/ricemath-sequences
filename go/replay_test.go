@@ -275,10 +275,8 @@ func TestReplayOutputShapesAndTypeLimits(t *testing.T) {
 		require(t, got == c.want, "output: %s, want %s", got, c.want)
 	}
 	limit := U128{Lo: ^uint64(0)}
-	if outputLimit[[]U64]() != limit || outputLimit[*U64]() != limit || outputLimit[struct {
+	require(t, !(outputLimit[[]U64]() != limit || outputLimit[*U64]() != limit || outputLimit[struct {
 		A U128
 		B U64
-	}]() != limit || largest("none;[-7,5]").Uint64() != 7 {
-		t.Fatal("type or magnitude rule")
-	}
+	}]() != limit || largest("none;[-7,5]").Uint64() != 7), "type or magnitude rule")
 }
