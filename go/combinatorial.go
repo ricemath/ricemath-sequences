@@ -62,13 +62,11 @@ func Bell[T Uint[T]](n uint32) (zero T, err error) {
 }
 
 // Stirling2 returns dimensionless S2(n,k) = k*S2(n-1,k)+S2(n-1,k-1).
-// ErrInvalidInput named n for n > 65535 precedes special cases; k > n gives zero.
-// ErrOverflow means the exact result does not fit T.
+// ErrInvalidInput named n for n > 65535 comes first; k > n gives zero; a result above T gives ErrOverflow.
 func Stirling2[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, false) }
 
 // Stirling1 returns dimensionless unsigned c(n,k) = (n-1)*c(n-1,k)+c(n-1,k-1).
-// ErrInvalidInput named n for n > 65535 precedes special cases; k > n gives zero.
-// ErrOverflow means the exact result does not fit T.
+// ErrInvalidInput named n for n > 65535 comes first; k > n gives zero; a result above T gives ErrOverflow.
 func Stirling1[T Uint[T]](n, k uint32) (T, error) { return stirlingBand[T](n, k, true) }
 
 func stirlingBand[T Uint[T]](n, k uint32, first bool) (T, error) {

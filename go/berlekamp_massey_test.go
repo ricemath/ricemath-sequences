@@ -17,8 +17,7 @@ func bmReproduces(t *testing.T, seq []uint64, p uint64, coefficients []uint64) {
 		for j, c := range coefficients {
 			sum.Add(sum, new(big.Int).Mul(new(big.Int).SetUint64(c), new(big.Int).SetUint64(seq[n-j-1])))
 		}
-		sum.Mod(sum, new(big.Int).SetUint64(p))
-		require(t, sum.Uint64() == seq[n], "recurrence at %d: %v", n, coefficients)
+		require(t, sum.Mod(sum, new(big.Int).SetUint64(p)).Uint64() == seq[n], "recurrence at %d: %v", n, coefficients)
 	}
 }
 
@@ -66,9 +65,7 @@ func TestBerlekampMasseyKnownRecurrencesAndLCG(t *testing.T) {
 		random[n] = y
 	}
 	p := uint64(18446744073709551557)
-	for _, seq := range [][]uint64{nil, make([]uint64, 20)} {
-		require(t, len(bmSolve(t, seq, 2)) == 0, "zero recurrence")
-	}
+	require(t, len(bmSolve(t, nil, 2)) == 0 && len(bmSolve(t, make([]uint64, 20), 2)) == 0, "zero recurrence")
 	require(t, reflect.DeepEqual(bmSolve(t, fib, 1000000007), []uint64{1, 1}), "Fibonacci recurrence")
 	require(t, reflect.DeepEqual(bmSolve(t, powers, 101), []uint64{2}), "powers recurrence")
 	require(t, reflect.DeepEqual(bmSolve(t, []uint64{p - 1, 1, p - 1, 1}, p), []uint64{p - 1}), "boundary recurrence")
