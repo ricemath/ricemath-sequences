@@ -59,10 +59,7 @@ func LinearRecurrenceNth(coeffs, init []big.Int, n uint64, work []big.Int) (*big
 			return nil, err
 		}
 		work[start].Set(next)
-		start++
-		if start == order {
-			start = 0
-		}
+		start = (start + 1) % order
 		if index == n {
 			return next, nil
 		}
