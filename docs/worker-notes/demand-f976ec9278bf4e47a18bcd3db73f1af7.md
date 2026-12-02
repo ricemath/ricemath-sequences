@@ -9,3 +9,4 @@ Reused bounded standard-library exponentiation for prime powers; launched the fu
 Full gate reached Go lint but staticcheck cache was read-only; rerunning with XDG_CACHE_HOME in /tmp, without changing repository configuration.
 Gate found staticcheck simplification findings in new shared assertions; simplifying expressions and rerunning lint and tests.
 Go lint now passes with zero issues. Corrected assertion grouping to retain exact success/error checks; full gate rerun is in progress. Current five-file total is 747 lines, so the 400-line requirement remains unmet.
+Final: full gate exits 0 and ends GATE GREEN; focused race tests and perturbation rejection pass. Five Go files reduced from 888 to 747 physical lines. PARTIAL: further reduction to the 400-line task budget remains; no git writes or fixture edits performed.
