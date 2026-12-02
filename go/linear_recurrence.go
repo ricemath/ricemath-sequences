@@ -1,8 +1,8 @@
 package sequences
 
 import (
- "math/big"
- "slices"
+	"math/big"
+	"slices"
 )
 
 const recurrenceReason = "a product or a partial sum does not fit i128"
@@ -31,10 +31,10 @@ func recurrenceStep(coeffs, window []big.Int, start int) (*big.Int, error) {
 }
 
 // LinearRecurrenceNth returns dimensionless a_n for a_i = sum coeffs[j-1]*a_(i-j).
-// Values are exact signed 128-bit integers, represented by big.Int; n is a zero-based index.
+// Values are signed i128 as big.Int; n is a zero-based index.
 // ErrInvalidInput checks nonempty coeffs, equal init length, then work length >= len(coeffs).
 // ErrOverflow marks the first product or ascending partial sum outside i128, before cancellation.
-// Input and scratch slices must be disjoint. Entries beyond len(coeffs) in work stay unchanged.
+// Slices must be disjoint; work entries beyond len(coeffs) stay unchanged.
 func LinearRecurrenceNth(coeffs, init []big.Int, n uint64, work []big.Int) (*big.Int, error) {
 	order := len(coeffs)
 	if order == 0 {

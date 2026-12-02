@@ -8,13 +8,12 @@ const (
 	guessReason        = "recurrence check product or partial sum does not fit i128"
 )
 
-// GuessLinearRecurrence infers dimensionless integers c_j with a_i = sum c_j*a_(i-j).
-// It returns *L and writes out[:L] when 2*L <= len(seq) and the checked exact recurrence holds.
-// It uses Berlekamp-Massey modulo 2^61-1 and 2^31-1, followed by a symmetric CRT lift.
-// A nil length means no verified integer recurrence; empty and zero sequences return *L=0.
+// GuessLinearRecurrence infers dimensionless integer c_j in a_i = sum c_j*a_(i-j).
+// It uses two-prime Berlekamp-Massey, symmetric CRT, and an exact i128 check.
+// Returns *L and writes out[:L] if verified with 2*L <= len(seq), otherwise nil.
+// Empty and zero sequences return *L=0. Input and output storage must be disjoint.
 // ErrInvalidInput checks out length >= len(seq), then work length >= 5*len(seq)+2.
-// ErrOverflow marks the first product or ascending partial sum outside signed 128 bits.
-// seq and out hold i128 values as big.Int. Input and output storage must be disjoint.
+// ErrOverflow marks the first product or ascending partial sum outside i128.
 func GuessLinearRecurrence(seq, out []big.Int, work []uint64) (*int, error) {
 	size := len(seq)
 	if err := checkLen("out", len(out), size); err != nil {

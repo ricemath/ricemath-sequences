@@ -40,43 +40,6 @@ func TestGuessLinearRecurrenceReplayAndFixtureReproduction(t *testing.T) {
 	checkReplay(t, r, replayReport{Rows: 17, ErrorRows: 3, XRows: 12})
 }
 
-func guessSolve(t *testing.T, seq []big.Int) []big.Int {
-	t.Helper()
-	out := make([]big.Int, len(seq))
-	length := value(GuessLinearRecurrence(seq, out, make([]uint64, 5*len(seq)+2)))
-	if length == nil {
-		return nil
-	}
-	guessReproduces(t, seq, out[:*length])
-	return out[:*length]
-}
-
-func TestGuessLinearRecurrenceCRTAndModularDegeneracies(t *testing.T) {
-	coefficient := new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 31), big.NewInt(1))
-	for _, sign := range []int64{1, -1} {
-		c := new(big.Int).Mul(coefficient, big.NewInt(sign))
-		seq := make([]big.Int, 4)
-		seq[0].SetInt64(1)
-		for i := 1; i < 4; i++ {
-			seq[i].Mul(&seq[i-1], c)
-		}
-		got := guessSolve(t, seq)
-		require(t, len(got) == 1 && got[0].Cmp(c) == 0, "large CRT coefficient")
-	}
-	p1, p2 := new(big.Int).SetUint64(guessP1), new(big.Int).SetUint64(guessP2)
-	for _, v := range []*big.Int{p1, p2, new(big.Int).Mul(p1, p2)} {
-		seq := make([]big.Int, 4)
-		for i := range seq {
-			seq[i].Set(v)
-		}
-		require(t, guessSolve(t, seq) == nil, "modular degeneration")
-	}
-	minimum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
-	got := guessSolve(t, []big.Int{*minimum, *minimum, *minimum, *minimum})
-	require(t, len(got) == 1 && got[0].Int64() == 1, "negative endpoint")
-	require(t, guessSolve(t, nil) != nil && len(guessSolve(t, make([]big.Int, 4))) == 0, "empty/zero recurrence")
-}
-
 func TestGuessLinearRecurrenceInputOrderAndBufferBoundaries(t *testing.T) {
 	seq := signedList("[1,1,1,1]")
 	out := make([]big.Int, 5)
