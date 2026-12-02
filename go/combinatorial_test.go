@@ -72,11 +72,9 @@ func TestBellAndStirlingSums(t *testing.T) {
 			}
 		}
 		require(t, toBig(value(Bell[U128](n))).Cmp(sum2) == 0, "Bell sum %d", n)
-		if n > 0 {
-			factorial.Mul(factorial, new(big.Int).SetUint64(uint64(n)))
-		}
 		if n < 30 {
 			require(t, sum1.Cmp(factorial) == 0, "cycle sum %d", n)
+			factorial.Mul(factorial, new(big.Int).SetUint64(uint64(n+1)))
 		}
 	}
 }

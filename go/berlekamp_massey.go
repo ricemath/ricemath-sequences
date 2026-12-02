@@ -1,10 +1,9 @@
 package sequences
 
 // BerlekampMassey finds a shortest recurrence a_n = sum c_j*a_(n-j) over GF(p).
-// Returns length L and writes dimensionless residues to out[:L], unique if 2*L <= len(seq).
-// ErrInvalidInput checks p prime, seq elements below p, out length >= len(seq),
-// then work length >= 2*len(seq)+2, in that order, with those argument names.
-// Empty/zero sequences return L = 0; empty input still needs two work entries.
+// Returns L, writes dimensionless residues to out[:L]; unique if 2*L <= len(seq).
+// ErrInvalidInput checks p prime, seq terms < p, out length >= len(seq), then
+// work length >= 2*len(seq)+2, with those argument names; even empty input needs work.
 func BerlekampMassey(seq []uint64, p uint64, out, work []uint64) (int, error) {
 	if !isPrime(p) {
 		return 0, &InvalidInputError{Name: "p", Reason: "must be prime"}
