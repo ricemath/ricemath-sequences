@@ -66,20 +66,13 @@ func TestBerlekampMasseyKnownRecurrencesAndLCG(t *testing.T) {
 		random[n] = y
 	}
 	p := uint64(18446744073709551557)
-	for _, c := range []struct {
-		seq  []uint64
-		p    uint64
-		want []uint64
-	}{
-		{fib, 1000000007, []uint64{1, 1}},
-		{powers, 101, []uint64{2}},
-		{make([]uint64, 20), 2, []uint64{}},
-		{nil, 2, []uint64{}},
-		{[]uint64{p - 1, 1, p - 1, 1}, p, []uint64{p - 1}},
-		{[]uint64{0, 0, 1}, 2, []uint64{0, 0, 1}},
-	} {
-		require(t, reflect.DeepEqual(bmSolve(t, c.seq, c.p), c.want), "known recurrence: %v", c.seq)
+	for _, seq := range [][]uint64{nil, make([]uint64, 20)} {
+		require(t, len(bmSolve(t, seq, 2)) == 0, "zero recurrence")
 	}
+	require(t, reflect.DeepEqual(bmSolve(t, fib, 1000000007), []uint64{1, 1}), "Fibonacci recurrence")
+	require(t, reflect.DeepEqual(bmSolve(t, powers, 101), []uint64{2}), "powers recurrence")
+	require(t, reflect.DeepEqual(bmSolve(t, []uint64{p - 1, 1, p - 1, 1}, p), []uint64{p - 1}), "boundary recurrence")
+	require(t, reflect.DeepEqual(bmSolve(t, []uint64{0, 0, 1}, 2), []uint64{0, 0, 1}), "delayed recurrence")
 	require(t, len(bmSolve(t, random, 97)) <= 10, "LCG length")
 }
 
