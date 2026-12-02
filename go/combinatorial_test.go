@@ -7,6 +7,15 @@ import (
 	"testing"
 )
 
+func combinatorialFunctions[T Uint[T]]() []func(uint32, uint32) (T, error) {
+	return []func(uint32, uint32) (T, error){
+		func(n, k uint32) (T, error) { return Binomial[T](uint64(n), uint64(k)) },
+		func(n, _ uint32) (T, error) { return Catalan[T](n) },
+		func(n, _ uint32) (T, error) { return Bell[T](n) },
+		Stirling2[T], Stirling1[T],
+	}
+}
+
 func combinatorialReplays[T Uint[T]](t *testing.T, small bool) {
 	t.Helper()
 	for _, c := range []struct {
@@ -92,32 +101,20 @@ func TestCatalanConvolution(t *testing.T) {
 	}
 }
 
-func sameCombinatorialTypes(t *testing.T, small U64, se error, large U128, le error) {
-	t.Helper()
-	if se == nil {
-		require(t, le == nil && small.ToU128() == large, "type disagreement: %v %v", small, large)
-	}
-}
-
 func TestBinomialCatalanBellStirling1Stirling2OutputTypesAgree(t *testing.T) {
-	for n := uint32(0); n < 140; n++ {
-		a, ae := Catalan[U64](n)
-		b, be := Catalan[U128](n)
-		sameCombinatorialTypes(t, a, ae, b, be)
-		a, ae = Bell[U64](n)
-		b, be = Bell[U128](n)
-		sameCombinatorialTypes(t, a, ae, b, be)
-		for k := uint32(0); k <= n+1; k++ {
-			a, ae = Binomial[U64](uint64(n), uint64(k))
-			b, be = Binomial[U128](uint64(n), uint64(k))
-			sameCombinatorialTypes(t, a, ae, b, be)
-			a, ae = Stirling1[U64](n, k)
-			b, be = Stirling1[U128](n, k)
-			sameCombinatorialTypes(t, a, ae, b, be)
-			a, ae = Stirling2[U64](n, k)
-			b, be = Stirling2[U128](n, k)
-			sameCombinatorialTypes(t, a, ae, b, be)
+	compare := func(small func(uint32, uint32) (U64, error), large func(uint32, uint32) (U128, error)) {
+		for n := uint32(0); n < 140; n++ {
+			for k := uint32(0); k <= n+1; k++ {
+				a, ae := small(n, k)
+				b, be := large(n, k)
+				if ae == nil {
+					require(t, be == nil && a.ToU128() == b, "type disagreement at %d,%d: %v %v", n, k, a, b)
+				}
+			}
 		}
+	}
+	for i, small := range combinatorialFunctions[U64]() {
+		compare(small, combinatorialFunctions[U128]()[i])
 	}
 }
 
