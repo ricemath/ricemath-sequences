@@ -58,7 +58,10 @@ func GuessLinearRecurrence(seq, out []big.Int, work []uint64) (*int, error) {
 
 func guessReduce(seq []big.Int, prime uint64, reduced []uint64) {
 	modulus := new(big.Int).SetUint64(prime)
-	for i := range seq {
+	for i := range reduced {
+		if i >= len(seq) {
+			break
+		}
 		reduced[i] = new(big.Int).Mod(&seq[i], modulus).Uint64()
 	}
 }

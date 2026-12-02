@@ -87,7 +87,7 @@ func TestLinearRecurrenceNthModFibonacciMod2HasPeriod3(t *testing.T) {
 }
 
 func TestLinearRecurrenceNthCheckedStepSumsInAscendingJAndStops(t *testing.T) {
-	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
+	maximum := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
 	large := new(big.Int).Lsh(big.NewInt(1), 126)
 	newest := new(big.Int).Add(large, big.NewInt(1))
 	for _, c := range []struct {
@@ -98,7 +98,7 @@ func TestLinearRecurrenceNthCheckedStepSumsInAscendingJAndStops(t *testing.T) {
 	}{
 		{signedList("[1,1]"), signedList("[0,1]"), 0, 1, false},
 		{signedList("[1,1]"), signedList("[3,5]"), 1, 8, false},
-		{[]big.Int{*max, *big.NewInt(1), *big.NewInt(-1)}, signedList("[1,1,1]"), 0, 0, true},
+		{[]big.Int{*maximum, *big.NewInt(1), *big.NewInt(-1)}, signedList("[1,1,1]"), 0, 0, true},
 		{signedList("[2,-1]"), []big.Int{*large, *newest}, 0, 0, true},
 	} {
 		got, err := recurrenceStep(c.coeffs, c.window, c.start)

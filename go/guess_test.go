@@ -144,14 +144,14 @@ func TestGuessLinearRecurrenceCRTSymmetricBoundaries(t *testing.T) {
 }
 
 func TestGuessLinearRecurrenceExactCheckOverflowAndEarlyMismatch(t *testing.T) {
-	max := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
+	maximum := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
 	for _, c := range []struct {
 		seq, coeffs     []big.Int
 		overflow, match bool
 	}{
-		{[]big.Int{*max, {}}, signedList("[2]"), true, false},
-		{[]big.Int{*max, *big.NewInt(1), *max, {}}, signedList("[1,1,-1]"), true, false},
-		{[]big.Int{*big.NewInt(1), {}, *max}, signedList("[2]"), false, false},
+		{[]big.Int{*maximum, {}}, signedList("[2]"), true, false},
+		{[]big.Int{*maximum, *big.NewInt(1), *maximum, {}}, signedList("[1,1,-1]"), true, false},
+		{[]big.Int{*big.NewInt(1), {}, *maximum}, signedList("[2]"), false, false},
 		{nil, nil, false, true},
 	} {
 		got, err := guessVerify(c.seq, c.coeffs)
