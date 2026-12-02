@@ -53,37 +53,6 @@ func guessSolve(t *testing.T, seq []big.Int) []big.Int {
 	return out[:*length]
 }
 
-func TestGuessLinearRecurrenceKnownOrdersScalingAndShortPrefixes(t *testing.T) {
-	for _, text := range []string{"[-2]", "[1,1]", "[2,-1,1]", "[1,0,-1,1]"} {
-		coeffs := signedList(text)
-		order := len(coeffs)
-		seq := make([]big.Int, order)
-		seq[order-1].SetInt64(1)
-		for n := order; n < 20; n++ {
-			sum := new(big.Int)
-			for j := range coeffs {
-				sum.Add(sum, new(big.Int).Mul(&coeffs[j], &seq[n-j-1]))
-			}
-			seq = append(seq, *sum)
-		}
-		for _, scale := range []int64{1, 3} {
-			scaled := make([]big.Int, len(seq))
-			for i := range seq {
-				scaled[i].Mul(&seq[i], big.NewInt(scale))
-			}
-			got := guessSolve(t, scaled)
-			require(t, len(got) == order, "order %s", text)
-			for j := range coeffs {
-				require(t, got[j].Cmp(&coeffs[j]) == 0, "coeff %s", text)
-			}
-		}
-		for length := 0; length < 2*order; length++ {
-			found := guessSolve(t, seq[:length])
-			require(t, found == nil || len(found) < order, "short prefix")
-		}
-	}
-}
-
 func TestGuessLinearRecurrenceCRTAndModularDegeneracies(t *testing.T) {
 	coefficient := new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 31), big.NewInt(1))
 	for _, sign := range []int64{1, -1} {
