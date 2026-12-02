@@ -35,14 +35,8 @@ type (
 func read(t replayTesting) []replayCase {
 	t.Helper()
 	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	if err != nil {
-		t.Fatalf("values.tsv: %v", err)
-		return nil
-	}
-	if strings.Join(table.Columns, "\t") != "function\targs\terror\to\tx" {
-		t.Fatalf("values.tsv: columns")
-		return nil
-	}
+	require(t, err == nil, "values.tsv: %v", err)
+	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tx", "values.tsv: columns")
 	cases := make([]replayCase, 0, len(table.Rows))
 	for _, r := range table.Rows {
 		c := replayCase{r[0], strings.Split(r[1], ";"), r[2], r[3], r[4]}
@@ -57,31 +51,20 @@ func read(t replayTesting) []replayCase {
 }
 
 func validateList(t replayTesting, a string) {
-	if !strings.HasSuffix(a, "]") {
-		t.Fatalf("bad list %q", a)
-		return
-	}
+	require(t, strings.HasSuffix(a, "]"), "bad list %q", a)
 	if a == "[]" {
 		return
 	}
 	for _, s := range strings.Split(a[1:len(a)-1], ",") {
 		n, ok := new(big.Int).SetString(s, 10)
-		if !ok || n.BitLen() > 127 && (n.Sign() >= 0 || n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) != 0) {
-			t.Fatalf("bad i128 list item %q", s)
-		}
+		require(t, ok && (n.BitLen() <= 127 || n.Cmp(new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))) == 0), "bad i128 list item %q", s)
 	}
 }
 
 func replayArg[T ~uint32 | ~uint64](t replayTesting, c replayCase, i int) T {
-	var zero T
-	width := 64
-	if reflect.TypeOf(zero).Bits() == 32 {
-		width = 32
-	}
+	width := reflect.TypeFor[T]().Bits()
 	n, err := strconv.ParseUint(c.Args[i], 10, width)
-	if err != nil {
-		t.Fatalf("bad argument %q: %v", c.Args[i], err)
-	}
+	require(t, err == nil, "bad argument %q: %v", c.Args[i], err)
 	return T(n)
 }
 
@@ -172,6 +155,12 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 	report := replayReport{}
 	failures := make([]string, 0)
 	worst := new(big.Rat)
+	check := func(ok bool, at, got, want string) {
+		if !ok {
+			failures = append(failures, at+": got "+got+", want "+want)
+			worst = worstDifference(worst, got, want)
+		}
+	}
 	for _, c := range read(t) {
 		if c.Function != name {
 			continue
@@ -200,15 +189,10 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 			continue
 		}
 		y := output(got)
-		if y != c.O {
-			failures = append(failures, at+": route O: got "+y+", want "+c.O)
-			worst = worstDifference(worst, y, c.O)
-		}
+		check(y == c.O, at+": route O", y, c.O)
 		if c.X != "-" {
 			report.XRows++
-			if y != c.X {
-				failures = append(failures, at+": route X: got "+y+", want "+c.X)
-			}
+			check(y == c.X, at+": route X", y, c.X)
 		}
 	}
 	if worst.Sign() != 0 {
@@ -248,9 +232,7 @@ func TestReplayRejectsPerturbedSigma(t *testing.T) {
 			v, err := DivisorSigma[U64](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
 			return float64(v) * (1 + delta), err
 		})
-		if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") || report.WorstError == "" {
-			t.Fatalf("perturbation %g was not rejected: %+v", delta, report)
-		}
+		require(t, !(len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") || report.WorstError == ""), "perturbation %g was not rejected: %+v", delta, report)
 	}
 }
 
@@ -264,9 +246,7 @@ func TestReplayRejectsMissingRowsAndWrongErrors(t *testing.T) {
 			}
 			return Totient(n)
 		})
-		if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
-			t.Fatalf("accepted %s", name)
-		}
+		require(t, !(len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows")), "accepted %s", name)
 	}
 }
 
@@ -291,9 +271,8 @@ func TestReplayOutputShapesAndTypeLimits(t *testing.T) {
 		A U64
 		B bool
 	}{7, true}, "7;true"}, {&n, "7"}, {(*U64)(nil), "none"}} {
-		if got := output(c.v); got != c.want {
-			t.Fatalf("output: %s, want %s", got, c.want)
-		}
+		got := output(c.v)
+		require(t, got == c.want, "output: %s, want %s", got, c.want)
 	}
 	limit := U128{Lo: ^uint64(0)}
 	if outputLimit[[]U64]() != limit || outputLimit[*U64]() != limit || outputLimit[struct {
