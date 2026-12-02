@@ -197,7 +197,7 @@ func factor(n uint64, out *factorBuffer) int {
 		return 0
 	}
 	tz := bits.TrailingZeros64(n)
-	if tz > 0 {
+	if tz > 0 && tz < 64 {
 		pushFactor(out, &length, 2, uint32(tz))
 		n >>= tz
 	}

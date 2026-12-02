@@ -53,10 +53,12 @@ func checkFactors(t *testing.T, n uint64) int {
 	var f factorBuffer
 	length := factor(n, &f)
 	product := uint64(1)
-	for i, v := range f[:length] {
-		if !isPrime(v.p) || v.e == 0 || i > 0 && f[i-1].p >= v.p {
+	previous := uint64(0)
+	for _, v := range f[:length] {
+		if !isPrime(v.p) || v.e == 0 || previous >= v.p {
 			t.Fatalf("factors of %d: %v", n, f)
 		}
+		previous = v.p
 		for j := uint32(0); j < v.e; j++ {
 			product *= v.p
 		}
