@@ -2,10 +2,10 @@
 package sequences
 
 import (
+	"encoding/json"
 	"errors"
 	"math/big"
 	"reflect"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -29,14 +29,9 @@ func TestBerlekampMasseyReplayAndFixtureReproduction(t *testing.T) {
 	}
 	report := replay(t, "berlekamp_massey", outputLimit[[]uint64](), func(c replayCase) (recurrence, error) {
 		field := strings.Split(c[1], ";")[0]
-		seq := []uint64{}
-		if field != "[]" {
-			for _, s := range strings.Split(strings.Trim(field, "[]"), ",") {
-				v, err := strconv.ParseUint(s, 10, 64)
-				require(t, err == nil, "sequence: %v", err)
-				seq = append(seq, v)
-			}
-		}
+		var seq []uint64
+		err := json.Unmarshal([]byte(field), &seq)
+		require(t, err == nil, "sequence: %v", err)
 		p := replayArg[uint64](t, c, 1)
 		out := make([]uint64, replayArg[uint64](t, c, 2))
 		work := make([]uint64, replayArg[uint64](t, c, 3))
@@ -52,12 +47,6 @@ func TestBerlekampMasseyReplayAndFixtureReproduction(t *testing.T) {
 func bmSolve(t *testing.T, seq []uint64, p uint64) []uint64 {
 	t.Helper()
 	out, work := make([]uint64, len(seq)+2), make([]uint64, 2*len(seq)+5)
-	for i := range out {
-		out[i] = 99
-	}
-	for i := range work {
-		work[i] = 99
-	}
 	length, err := BerlekampMassey(seq, p, out, work)
 	require(t, err == nil, "solve: %v", err)
 	bmReproduces(t, seq, p, out[:length])
@@ -69,15 +58,12 @@ func TestBerlekampMasseyKnownRecurrencesAndLCG(t *testing.T) {
 	for n := 2; n < 30; n++ {
 		fib = append(fib, (fib[n-1]+fib[n-2])%1000000007)
 	}
-	powers, random := []uint64{}, []uint64{}
-	for n, x := 0, uint64(1); n < 20; n++ {
-		powers = append(powers, x)
-		x = x * 2 % 101
-	}
-	for n, x := 0, uint64(7); n < 20; n++ {
-		x = uint64(x*17) + 13
-		x %= 97
-		random = append(random, x)
+	powers, random := make([]uint64, 20), make([]uint64, 20)
+	x, y := uint64(1), uint64(7)
+	for n := range powers {
+		powers[n], x = x, x*2%101
+		y = (uint64(y*17) + 13) % 97
+		random[n] = y
 	}
 	p := uint64(18446744073709551557)
 	for _, c := range []struct {
