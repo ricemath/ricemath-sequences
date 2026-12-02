@@ -6,21 +6,15 @@ const elementaryReason = "the term does not fit the output type"
 
 // Factorial returns dimensionless n! = product(1..n), with 0! = 1.
 // ErrOverflow means the result exceeds T; every uint32 index is valid.
-func Factorial[T Uint[T]](n uint32) (T, error) {
-	return elementaryProduct[T](n, 2, 1, false)
-}
+func Factorial[T Uint[T]](n uint32) (T, error) { return elementaryProduct[T](n, 2, 1, false) }
 
 // DoubleFactorial returns dimensionless n!! = n*(n-2)*..., with 0!! = 1.
 // ErrOverflow means the result exceeds T; every uint32 index is valid.
-func DoubleFactorial[T Uint[T]](n uint32) (T, error) {
-	return elementaryProduct[T](n, 2-n%2, 2, false)
-}
+func DoubleFactorial[T Uint[T]](n uint32) (T, error) { return elementaryProduct[T](n, 2-n%2, 2, false) }
 
 // Subfactorial returns dimensionless !n = n*!(n-1)+(-1)^n, with !0 = 1.
 // ErrOverflow means the result exceeds T; every uint32 index is valid.
-func Subfactorial[T Uint[T]](n uint32) (T, error) {
-	return elementaryProduct[T](n, 1, 1, true)
-}
+func Subfactorial[T Uint[T]](n uint32) (T, error) { return elementaryProduct[T](n, 1, 1, true) }
 
 func elementaryProduct[T Uint[T]](n, start, step uint32, derange bool) (zero T, err error) {
 	value := U128{Lo: 1}
@@ -53,15 +47,11 @@ func checkSides(s uint32) error {
 
 // Polygonal returns dimensionless P(s,n)=n+(s-2)*C(n,2).
 // ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
-func Polygonal[T Uint[T]](s uint32, n uint64) (T, error) {
-	return elementaryFigurate[T](s, n, false)
-}
+func Polygonal[T Uint[T]](s uint32, n uint64) (T, error) { return elementaryFigurate[T](s, n, false) }
 
 // Pyramidal returns dimensionless sum(P(s,i), i=0..n)=C(n+1,2)+(s-2)*C(n+1,3).
 // ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
-func Pyramidal[T Uint[T]](s uint32, n uint64) (T, error) {
-	return elementaryFigurate[T](s, n, true)
-}
+func Pyramidal[T Uint[T]](s uint32, n uint64) (T, error) { return elementaryFigurate[T](s, n, true) }
 
 func elementaryFigurate[T Uint[T]](s uint32, n uint64, pyramid bool) (zero T, err error) {
 	if err = checkSides(s); err != nil {
