@@ -39,13 +39,6 @@ func checkReplay(t *testing.T, got, want replayReport) {
 	}
 }
 
-func must[T comparable](t *testing.T, v T, err error) T {
-	t.Helper()
-	if err != nil {
-		t.Fatal(err)
-	}
-	return v
-}
 func value[T comparable](v T, err error) T {
 	if err != nil {
 		panic(err)

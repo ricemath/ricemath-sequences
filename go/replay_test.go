@@ -211,3 +211,42 @@ func replayUnary[R any](t *testing.T, name string, f func(uint64) (R, error)) re
 func replaySigma[T Uint[T]](t *testing.T, f func(uint32, uint64) (T, error)) replayReport {
 	return replay(t, "divisor_sigma", outputLimit[T](), func(c replayCase) (T, error) { return f(replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1)) })
 }
+
+// replayCapture observes expected failures without failing the enclosing guard test.
+type replayCapture struct {
+	*testing.T
+	messages []string
+}
+
+func (c *replayCapture) Errorf(format string, args ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(format, args...))
+}
+
+func TestReplayRejectsPerturbedSigma(t *testing.T) {
+	for _, delta := range []float64{1e-6, 0x1p-40} {
+		capture := &replayCapture{T: t}
+		report := replay(capture, "divisor_sigma", outputLimit[U64](), func(c replayCase) (any, error) {
+			v, err := DivisorSigma[U64](replayArg[uint32](t, c, 0), replayArg[uint64](t, c, 1))
+			return float64(v) * (1 + delta), err
+		})
+		if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") || report.WorstError == "" {
+			t.Fatalf("perturbation %g was not rejected: %+v", delta, report)
+		}
+	}
+}
+
+func TestReplayRejectsMissingRowsAndWrongErrors(t *testing.T) {
+	for _, name := range []string{"missing_function", "totient"} {
+		capture := &replayCapture{T: t}
+		replay(capture, name, outputLimit[uint64](), func(c replayCase) (uint64, error) {
+			n := replayArg[uint64](t, c, 0)
+			if n == 0 {
+				return 0, &InvalidInputError{Name: "k"}
+			}
+			return Totient(n)
+		})
+		if len(capture.messages) != 1 || !strings.HasPrefix(capture.messages[0], "failed rows") {
+			t.Fatalf("accepted %s", name)
+		}
+	}
+}
