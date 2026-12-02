@@ -8,3 +8,4 @@ Focused race tests passed, including 1e-6 and 2^-40 perturbation guards; simplif
 Reused fixture.Table rows directly, removing duplicate replay row objects; retained output-shape and error-name guards.
 Full Go race suite passed after removing duplicate row storage. Consolidated seven replay cases and zero-domain checks into tables.
 Gate passed Rust checks but stopped on gofumpt formatting of arithmetic.go; applied formatter before continuing. Current Go file total is 696 physical lines.
+Lint caught replay complexity 21; made expected error status explicit to restore the complexity limit. Redirecting lint cache to writable /tmp for the gate.

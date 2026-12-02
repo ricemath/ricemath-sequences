@@ -158,17 +158,18 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		report.Rows++
 		got, err := f(c)
 		want, actual := c[3], output(got)
-		if c[2] != "-" {
+		wantError := c[2] != "-"
+		if wantError {
 			report.ErrorRows++
 			want = c[2]
 		} else if n := largest(c[3]); n == nil || n.Cmp(toBig(limit)) > 0 {
 			report.TypeOverflowRows++
-			want = "Overflow"
+			want, wantError = "Overflow", true
 		}
 		if err != nil {
 			actual = errorText(err)
 		}
-		if actual == want && (err != nil) == (want != c[3] || c[2] != "-") && (err != nil || c[4] == "-" || actual == c[4]) {
+		if actual == want && (err != nil) == wantError && (err != nil || c[4] == "-" || actual == c[4]) {
 			if err == nil && c[4] != "-" {
 				report.XRows++
 			}
