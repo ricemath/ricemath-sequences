@@ -52,7 +52,7 @@ func TestErrors(t *testing.T) {
 			t.Errorf("text = %q, want %q", tc.value.Error(), tc.text)
 		}
 		for _, sentinel := range []error{ErrInvalidInput, ErrOverflow, ErrNoValue} {
-			if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+			if errors.Is(wrapped, sentinel) != errors.Is(sentinel, tc.sentinel) {
 				t.Errorf("wrong sentinel match: %v, %v", wrapped, sentinel)
 			}
 		}
