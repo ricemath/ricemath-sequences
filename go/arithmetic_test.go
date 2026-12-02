@@ -6,29 +6,23 @@ import (
 	"testing"
 )
 
-func TestTotientReplays(t *testing.T) {
-	checkReplay(t, replayUnary(t, "totient", Totient), replayReport{Rows: 114, ErrorRows: 1, XRows: 113})
-}
-
-func TestMobiusReplays(t *testing.T) {
-	checkReplay(t, replayUnary(t, "mobius", Mobius), replayReport{Rows: 114, ErrorRows: 1, XRows: 113})
-}
-
-func TestDivisorCountReplays(t *testing.T) {
-	checkReplay(t, replayUnary(t, "divisor_count", DivisorCount), replayReport{Rows: 114, ErrorRows: 1, XRows: 113})
-}
-
-func TestOmegaReplays(t *testing.T) {
-	checkReplay(t, replayUnary(t, "omega", Omega), replayReport{Rows: 114, ErrorRows: 1})
-}
-
-func TestBigOmegaReplays(t *testing.T) {
-	checkReplay(t, replayUnary(t, "big_omega", BigOmega), replayReport{Rows: 114, ErrorRows: 1})
-}
-
-func TestDivisorSigmaReplays(t *testing.T) {
-	checkReplay(t, replaySigma(t, DivisorSigma[U64]), replayReport{Rows: 220, ErrorRows: 31, TypeOverflowRows: 15, XRows: 174})
-	checkReplay(t, replaySigma(t, DivisorSigma[U128]), replayReport{Rows: 220, ErrorRows: 31, XRows: 189})
+func TestArithmeticReplays(t *testing.T) {
+	cases := []struct {
+		name string
+		run  func(*testing.T) replayReport
+		want replayReport
+	}{
+		{"Totient", func(t *testing.T) replayReport { return replayUnary(t, "totient", Totient) }, replayReport{Rows: 114, ErrorRows: 1, XRows: 113}},
+		{"Mobius", func(t *testing.T) replayReport { return replayUnary(t, "mobius", Mobius) }, replayReport{Rows: 114, ErrorRows: 1, XRows: 113}},
+		{"DivisorCount", func(t *testing.T) replayReport { return replayUnary(t, "divisor_count", DivisorCount) }, replayReport{Rows: 114, ErrorRows: 1, XRows: 113}},
+		{"Omega", func(t *testing.T) replayReport { return replayUnary(t, "omega", Omega) }, replayReport{Rows: 114, ErrorRows: 1}},
+		{"BigOmega", func(t *testing.T) replayReport { return replayUnary(t, "big_omega", BigOmega) }, replayReport{Rows: 114, ErrorRows: 1}},
+		{"DivisorSigma64", func(t *testing.T) replayReport { return replaySigma(t, DivisorSigma[U64]) }, replayReport{Rows: 220, ErrorRows: 31, TypeOverflowRows: 15, XRows: 174}},
+		{"DivisorSigma128", func(t *testing.T) replayReport { return replaySigma(t, DivisorSigma[U128]) }, replayReport{Rows: 220, ErrorRows: 31, XRows: 189}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) { checkReplay(t, c.run(t), c.want) })
+	}
 }
 
 func checkReplay(t *testing.T, got, want replayReport) {
@@ -76,18 +70,12 @@ func TestCoprimeMultiplicativity(t *testing.T) {
 }
 
 func TestZeroIsInvalidN(t *testing.T) {
-	_, a := Totient(0)
-	_, b := Mobius(0)
-	_, c := DivisorCount(0)
-	_, d := DivisorSigma[U64](0, 0)
-	_, e := DivisorSigma[U128](^uint32(0), 0)
-	_, f := Omega(0)
-	_, g := BigOmega(0)
-	for _, err := range []error{a, b, c, d, e, f, g} {
+	for _, err := range []error{resultError(Totient(0)), resultError(Mobius(0)), resultError(DivisorCount(0)), resultError(DivisorSigma[U64](0, 0)), resultError(DivisorSigma[U128](^uint32(0), 0)), resultError(Omega(0)), resultError(BigOmega(0))} {
 		var invalid *InvalidInputError
 		require(t, errors.As(err, &invalid) && invalid.Name == "n", "invalid n: %v", err)
 	}
 }
+func resultError[T any](_ T, err error) error { return err }
 
 func TestFactorBufferHasEmptyIdentityAndSortedFactors(t *testing.T) {
 	_, err := factors(0)
