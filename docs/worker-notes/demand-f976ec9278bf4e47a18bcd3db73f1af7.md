@@ -8,3 +8,4 @@ Focused race replays pass: 790 distinct fixture rows, both Sigma widths, and bot
 Reused bounded standard-library exponentiation for prime powers; launched the full project gate after focused race tests passed.
 Full gate reached Go lint but staticcheck cache was read-only; rerunning with XDG_CACHE_HOME in /tmp, without changing repository configuration.
 Gate found staticcheck simplification findings in new shared assertions; simplifying expressions and rerunning lint and tests.
+Go lint now passes with zero issues. Corrected assertion grouping to retain exact success/error checks; full gate rerun is in progress. Current five-file total is 747 lines, so the 400-line requirement remains unmet.
