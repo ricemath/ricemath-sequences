@@ -135,10 +135,11 @@ func LinearRecurrenceNthMod(coeffs, init []uint64, n, p uint64, work []uint64) (
 	}
 	clear(work[:2*order])
 	work[0] = 1
-	if order == 1 {
-		work[order] = coeffs[0]
-	} else {
-		work[order+1] = 1
+	base := work[order : 2*order]
+	if len(base) == 1 {
+		base[0] = coeffs[0]
+	} else if len(base) > 1 {
+		base[1] = 1
 	}
 	for exponent := n; exponent > 0; exponent >>= 1 {
 		if exponent&1 == 1 {
