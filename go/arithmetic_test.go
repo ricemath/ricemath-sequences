@@ -58,7 +58,7 @@ func TestDivisorIdentities(t *testing.T) {
 		if n == 1 {
 			want = 1
 		}
-		require(t, !(phi != n || mu != want || uint64(value(DivisorSigma[U64](0, n))) != value(DivisorCount(n)) || value(Omega(n)) > value(BigOmega(n))), "divisor identity at %d", n)
+		require(t, phi == n && mu == want && uint64(value(DivisorSigma[U64](0, n))) == value(DivisorCount(n)) && value(Omega(n)) <= value(BigOmega(n)), "divisor identity at %d", n)
 	}
 }
 
@@ -68,9 +68,9 @@ func TestCoprimeMultiplicativity(t *testing.T) {
 			if gcd64(m, n) != 1 {
 				continue
 			}
-			require(t, !(value(Totient(m*n)) != value(Totient(m))*value(Totient(n)) || value(Mobius(m*n)) != value(Mobius(m))*value(Mobius(n)) || value(DivisorCount(m*n)) != value(DivisorCount(m))*value(DivisorCount(n))), "multiplicativity at %d,%d", m, n)
+			require(t, value(Totient(m*n)) == value(Totient(m))*value(Totient(n)) && value(Mobius(m*n)) == value(Mobius(m))*value(Mobius(n)) && value(DivisorCount(m*n)) == value(DivisorCount(m))*value(DivisorCount(n)), "multiplicativity at %d,%d", m, n)
 			a, b := value(DivisorSigma[U128](1, m)), value(DivisorSigma[U128](1, n))
-			require(t, !(value(DivisorSigma[U128](1, m*n)) != fromBig(toBig(a).Mul(toBig(a), toBig(b)))), "sigma multiplicativity at %d,%d", m, n)
+			require(t, value(DivisorSigma[U128](1, m*n)) == fromBig(toBig(a).Mul(toBig(a), toBig(b))), "sigma multiplicativity at %d,%d", m, n)
 		}
 	}
 }
@@ -85,7 +85,7 @@ func TestZeroIsInvalidN(t *testing.T) {
 	_, g := BigOmega(0)
 	for _, err := range []error{a, b, c, d, e, f, g} {
 		var invalid *InvalidInputError
-		require(t, !(!errors.As(err, &invalid) || invalid.Name != "n"), "invalid n: %v", err)
+		require(t, errors.As(err, &invalid) && invalid.Name == "n", "invalid n: %v", err)
 	}
 }
 
@@ -95,5 +95,5 @@ func TestFactorBufferHasEmptyIdentityAndSortedFactors(t *testing.T) {
 	f, err := factors(1)
 	require(t, err == nil && f == (factorBuffer{}), "identity: %v %v", f, err)
 	f, err = factors(12)
-	require(t, !(err != nil || f[0] != (primePower{2, 2}) || f[1] != (primePower{3, 1}) || f[2] != (primePower{})), "sorted buffer: %v %v", f, err)
+	require(t, err == nil && f[0] == (primePower{2, 2}) && f[1] == (primePower{3, 1}) && f[2] == (primePower{}), "sorted buffer: %v %v", f, err)
 }

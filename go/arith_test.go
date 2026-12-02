@@ -13,7 +13,7 @@ func TestGCDAndISqrt(t *testing.T) {
 }
 
 func TestModularPower(t *testing.T) {
-	require(t, !(powMod(2, 10, 1000) != 24 || powMod(5, 0, 1) != 0 || mulMod(^uint64(0)-1, ^uint64(0)-1, ^uint64(0)) != 1), "modular arithmetic")
+	require(t, powMod(2, 10, 1000) == 24 && powMod(5, 0, 1) == 0 && mulMod(^uint64(0)-1, ^uint64(0)-1, ^uint64(0)) == 1, "modular arithmetic")
 }
 
 func TestMulDivIsExactWithoutASpuriousOverflow(t *testing.T) {
@@ -23,7 +23,7 @@ func TestMulDivIsExactWithoutASpuriousOverflow(t *testing.T) {
 		ok         bool
 	}{{b, U128{Lo: 6}, U128{Lo: 3}, U128{Hi: b.Hi * 2, Lo: b.Lo * 2}, true}, {b, U128{Lo: 9}, U128{Lo: 2}, U128{}, false}, {U128{Lo: 10}, U128{Lo: 4}, U128{Lo: 8}, U128{Lo: 5}, true}, {U128{Lo: 1}, U128{Lo: 1}, U128{}, U128{}, false}} {
 		got, ok := checkedMulDiv(c.a, c.b, c.c)
-		require(t, !(ok != c.ok || ok && got != c.w), "mul/div: %v %v", got, ok)
+		require(t, ok == c.ok && !ok || got == c.w, "mul/div: %v %v", got, ok)
 	}
 }
 
@@ -43,13 +43,13 @@ func checkFactors(t *testing.T, n uint64) int {
 	product := uint64(1)
 	previous := uint64(0)
 	for _, v := range f[:length] {
-		require(t, !(!isPrime(v.p) || v.e == 0 || previous >= v.p), "factors of %d: %v", n, f)
+		require(t, isPrime(v.p) && v.e != 0 && previous < v.p, "factors of %d: %v", n, f)
 		previous = v.p
 		for j := uint32(0); j < v.e; j++ {
 			product *= v.p
 		}
 	}
-	require(t, !(n > 0 && product != n), "product for %d: %d", n, product)
+	require(t, n <= 0 || product == n, "product for %d: %d", n, product)
 	return length
 }
 
