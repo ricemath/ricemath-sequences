@@ -112,16 +112,17 @@ func TestFactorialPolygonalOutputTypesAgree(t *testing.T) {
 			}
 		}
 	}
+	indices := make([]uint64, 200)
+	for n := range indices {
+		indices[n] = uint64(n)
+	}
+	indices = append(indices, 1<<32, 1<<33, ^uint64(0))
 	for _, s := range []uint32{3, 4, 5, 7, 100, ^uint32(0)} {
 		for _, f := range []struct {
 			small func(uint32, uint64) (U64, error)
 			wide  func(uint32, uint64) (U128, error)
 		}{{Polygonal[U64], Polygonal[U128]}, {Pyramidal[U64], Pyramidal[U128]}} {
-			for n := uint64(0); n < 203; n++ {
-				index := n
-				if n >= 200 {
-					index = []uint64{1 << 32, 1 << 33, ^uint64(0)}[n-200]
-				}
+			for _, index := range indices {
 				if small, err := f.small(s, index); err == nil {
 					require(t, small.ToU128() == value(f.wide(s, index)), "figurate types")
 				}
