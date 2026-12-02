@@ -23,7 +23,7 @@ func TestMulDivIsExactWithoutASpuriousOverflow(t *testing.T) {
 		ok         bool
 	}{{b, U128{Lo: 6}, U128{Lo: 3}, U128{Hi: b.Hi * 2, Lo: b.Lo * 2}, true}, {b, U128{Lo: 9}, U128{Lo: 2}, U128{}, false}, {U128{Lo: 10}, U128{Lo: 4}, U128{Lo: 8}, U128{Lo: 5}, true}, {U128{Lo: 1}, U128{Lo: 1}, U128{}, U128{}, false}} {
 		got, ok := checkedMulDiv(c.a, c.b, c.c)
-		require(t, ok == c.ok && !ok || got == c.w, "mul/div: %v %v", got, ok)
+		require(t, ok == c.ok && (!ok || got == c.w), "mul/div: %v %v", got, ok)
 	}
 }
 
@@ -49,7 +49,7 @@ func checkFactors(t *testing.T, n uint64) int {
 			product *= v.p
 		}
 	}
-	require(t, n <= 0 || product == n, "product for %d: %d", n, product)
+	require(t, n == 0 || product == n, "product for %d: %d", n, product)
 	return length
 }
 
