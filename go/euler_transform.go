@@ -29,11 +29,18 @@ func eulerMu(n int) int {
 	return sign
 }
 
-func eulerBuffers(length int, out, work []big.Int) error {
-	if err := checkLen("out", len(out), length); err != nil {
+// Check the product before adding or subtracting it, even if cancellation would fit.
+func eulerAccumulate(sum, a, b *big.Int, subtract bool) error {
+	product := new(big.Int).Mul(a, b)
+	if err := eulerCheck(product); err != nil {
 		return err
 	}
-	return checkLen("work", len(work), length)
+	if subtract {
+		sum.Sub(sum, product)
+	} else {
+		sum.Add(sum, product)
+	}
+	return eulerCheck(sum)
 }
 
 // EulerTransform writes dimensionless b_n defined by 1+sum b_n*x^n = product (1-x^k)^(-a_k).
@@ -41,19 +48,17 @@ func eulerBuffers(length int, out, work []big.Int) error {
 // ErrOverflow marks the first product or sum outside signed 128 bits, in ascending index order.
 // Entries past len(a) stay unchanged; input and output storage must be disjoint.
 func EulerTransform(a, out, work []big.Int) error {
-	if err := eulerBuffers(len(a), out, work); err != nil {
+	if err := checkLen("out", len(out), len(a)); err != nil {
+		return err
+	}
+	if err := checkLen("work", len(work), len(a)); err != nil {
 		return err
 	}
 	for k := 1; k <= len(a); k++ {
 		sum := new(big.Int)
 		for d := 1; d <= k; d++ {
 			if k%d == 0 {
-				product := new(big.Int).Mul(big.NewInt(int64(d)), &a[d-1])
-				if err := eulerCheck(product); err != nil {
-					return err
-				}
-				sum.Add(sum, product)
-				if err := eulerCheck(sum); err != nil {
+				if err := eulerAccumulate(sum, big.NewInt(int64(d)), &a[d-1], false); err != nil {
 					return err
 				}
 			}
@@ -63,12 +68,7 @@ func EulerTransform(a, out, work []big.Int) error {
 	for n := 1; n <= len(a); n++ {
 		sum := new(big.Int).Set(&work[n-1])
 		for k := 1; k < n; k++ {
-			product := new(big.Int).Mul(&work[k-1], &out[n-k-1])
-			if err := eulerCheck(product); err != nil {
-				return err
-			}
-			sum.Add(sum, product)
-			if err := eulerCheck(sum); err != nil {
+			if err := eulerAccumulate(sum, &work[k-1], &out[n-k-1], false); err != nil {
 				return err
 			}
 		}
@@ -83,7 +83,10 @@ func EulerTransform(a, out, work []big.Int) error {
 // ErrOverflow marks the first product, subtraction, negation or sum outside signed 128 bits.
 // Entries past len(b) stay unchanged; input and output storage must be disjoint.
 func InverseEulerTransform(b, out, work []big.Int) error {
-	if err := eulerBuffers(len(b), out, work); err != nil {
+	if err := checkLen("out", len(out), len(b)); err != nil {
+		return err
+	}
+	if err := checkLen("work", len(work), len(b)); err != nil {
 		return err
 	}
 	for n := 1; n <= len(b); n++ {
@@ -92,12 +95,7 @@ func InverseEulerTransform(b, out, work []big.Int) error {
 			return err
 		}
 		for k := 1; k < n; k++ {
-			product := new(big.Int).Mul(&work[k-1], &b[n-k-1])
-			if err := eulerCheck(product); err != nil {
-				return err
-			}
-			sum.Sub(sum, product)
-			if err := eulerCheck(sum); err != nil {
+			if err := eulerAccumulate(sum, &work[k-1], &b[n-k-1], true); err != nil {
 				return err
 			}
 		}

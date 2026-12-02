@@ -51,79 +51,37 @@ func checkSides(s uint32) error {
 	return nil
 }
 
-func elementaryPairs(n U128) (U128, bool) {
-	if n == (U128{}) {
-		return U128{}, true
-	}
-	minus := fromBig(new(big.Int).Sub(toBig(n), big.NewInt(1)))
-	return checkedMulDiv(n, minus, U128{Lo: 2})
-}
-
-func elementaryTriples(n U128) (U128, bool) {
-	if n == (U128{}) {
-		return U128{}, true
-	}
-	plus, ok := bounded(new(big.Int).Add(toBig(n), big.NewInt(1)))
-	if !ok {
-		return U128{}, false
-	}
-	factors := []*big.Int{toBig(plus), toBig(n), new(big.Int).Sub(toBig(n), big.NewInt(1))}
-	for _, d := range []int64{2, 3} {
-		divisor := big.NewInt(d)
-		for _, f := range factors {
-			if new(big.Int).Rem(f, divisor).Sign() == 0 {
-				f.Quo(f, divisor)
-				break
-			}
-		}
-	}
-	result := U128{Lo: 1}
-	for _, f := range factors {
-		result, ok = bounded(new(big.Int).Mul(toBig(result), f))
-		if !ok {
-			return U128{}, false
-		}
-	}
-	return result, true
-}
-
-// Polygonal returns dimensionless P(s,n) = n+(s-2)*n*(n-1)/2.
+// Polygonal returns dimensionless P(s,n)=n+(s-2)*C(n,2).
 // ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
-func Polygonal[T Uint[T]](s uint32, n uint64) (zero T, err error) {
+func Polygonal[T Uint[T]](s uint32, n uint64) (T, error) {
+	return elementaryFigurate[T](s, n, false)
+}
+
+// Pyramidal returns dimensionless sum(P(s,i), i=0..n)=C(n+1,2)+(s-2)*C(n+1,3).
+// ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
+func Pyramidal[T Uint[T]](s uint32, n uint64) (T, error) {
+	return elementaryFigurate[T](s, n, true)
+}
+
+func elementaryFigurate[T Uint[T]](s uint32, n uint64, pyramid bool) (zero T, err error) {
 	if err = checkSides(s); err != nil {
 		return zero, err
 	}
-	pairs, ok := elementaryPairs(U128{Lo: n})
+	a := new(big.Int).SetUint64(n)
+	base := U128{Lo: n}
+	pairs := new(big.Int).Mul(a, new(big.Int).Sub(a, big.NewInt(1)))
+	pairs.Quo(pairs, big.NewInt(2))
+	if pyramid {
+		// These exact quotients equal the reduced products; each factor is nonnegative.
+		plus := new(big.Int).Add(a, big.NewInt(1))
+		base, _ = bounded(new(big.Int).Quo(new(big.Int).Mul(a, plus), big.NewInt(2)))
+		pairs.Mul(pairs, plus).Quo(pairs, big.NewInt(3))
+	}
+	multiple, ok := bounded(pairs)
 	if !ok {
 		return zero, &OverflowError{Reason: elementaryReason}
 	}
-	return elementaryFigurate[T](s, pairs, U128{Lo: n})
-}
-
-// Pyramidal returns dimensionless sum(P(s,i), i=0..n) = C(n+1,2)+(s-2)*C(n+1,3).
-// ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
-func Pyramidal[T Uint[T]](s uint32, n uint64) (zero T, err error) {
-	if err = checkSides(s); err != nil {
-		return zero, err
-	}
-	plus, _ := bounded(new(big.Int).Add(new(big.Int).SetUint64(n), big.NewInt(1)))
-	base, ok := elementaryPairs(plus)
-	if !ok {
-		return zero, &OverflowError{Reason: elementaryReason}
-	}
-	triples, ok := elementaryTriples(U128{Lo: n})
-	if !ok {
-		return zero, &OverflowError{Reason: elementaryReason}
-	}
-	return elementaryFigurate[T](s, triples, base)
-}
-
-func elementaryFigurate[T Uint[T]](s uint32, multiple, base U128) (zero T, err error) {
-	product, ok := bounded(new(big.Int).Mul(toBig(multiple), new(big.Int).SetUint64(uint64(s-2))))
-	if !ok {
-		return zero, &OverflowError{Reason: elementaryReason}
-	}
-	sum, ok := bounded(new(big.Int).Add(toBig(product), toBig(base)))
+	sum, ok := combinatorialStep(base, multiple, uint64(s-2))
 	if !ok {
 		return zero, &OverflowError{Reason: elementaryReason}
 	}
