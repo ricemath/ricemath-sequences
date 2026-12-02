@@ -122,7 +122,7 @@ func TestEulerTransformCheckedSignedBoundaries(t *testing.T) {
 		a[0].Set(minimum)
 		require(t, f(a, out, work) == nil && out[0].Cmp(minimum) == 0, "negative endpoint")
 	}
-	// c1 is minimum; c2 is zero, so the inverse must reject negating c1 before adding.
+	// The inverse must reject the overflowing c1*b1 product before subtracting it.
 	b := make([]big.Int, 2)
 	b[0].Set(minimum)
 	require(t, errors.Is(InverseEulerTransform(b, make([]big.Int, 2), make([]big.Int, 2)), ErrOverflow), "inverse product before cancellation")
