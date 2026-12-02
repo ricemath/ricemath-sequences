@@ -91,9 +91,6 @@ func InverseEulerTransform(b, out, work []big.Int) error {
 				continue
 			}
 			sign, _ := Mobius(uint64(n / d))
-			if sign == 0 {
-				continue
-			}
 			if err := eulerAccumulate(sum, big.NewInt(int64(sign)), &work[d-1], false); err != nil {
 				return err
 			}

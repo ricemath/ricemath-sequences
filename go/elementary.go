@@ -86,8 +86,7 @@ func PolygonalIndex(s uint32, x uint64) (*uint64, error) {
 		return nil, err
 	}
 	if x == 0 {
-		n := uint64(0)
-		return &n, nil
+		return new(uint64), nil
 	}
 	offset := big.NewInt(int64(s) - 4)
 	d := new(big.Int).Mul(offset, offset)
@@ -98,10 +97,9 @@ func PolygonalIndex(s uint32, x uint64) (*uint64, error) {
 	if new(big.Int).Mul(root, root).Cmp(d) != 0 {
 		return nil, nil
 	}
-	numerator := new(big.Int).Add(root, offset)
 	denominator := new(big.Int).SetUint64(2 * uint64(s-2))
 	q, r := new(big.Int), new(big.Int)
-	q.QuoRem(numerator, denominator, r)
+	q.QuoRem(root.Add(root, offset), denominator, r)
 	if r.Sign() != 0 || !q.IsUint64() {
 		return nil, nil
 	}
