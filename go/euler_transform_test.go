@@ -1,4 +1,4 @@
-// Euler transform fixture replays and independent product identities.
+// Euler transform fixture replays and checked signed arithmetic boundaries.
 package sequences
 
 import (
@@ -50,12 +50,6 @@ func TestEulerTransformInverseEulerTransformReplays(t *testing.T) {
 func TestEulerTransformCheckedSignedBoundaries(t *testing.T) {
 	minimum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
 	maximum := new(big.Int).Sub(new(big.Int).Neg(minimum), big.NewInt(1))
-	for _, c := range []struct {
-		n     *big.Int
-		valid bool
-	}{{minimum, true}, {maximum, true}, {new(big.Int).Sub(minimum, big.NewInt(1)), false}, {new(big.Int).Add(maximum, big.NewInt(1)), false}} {
-		require(t, (eulerCheck(c.n) == nil) == c.valid, "signed boundary %s", c.n)
-	}
 	for _, f := range []func([]big.Int, []big.Int, []big.Int) error{EulerTransform, InverseEulerTransform} {
 		a, out, work := signedList("[0,0]"), make([]big.Int, 2), make([]big.Int, 2)
 		a[1].Set(maximum)

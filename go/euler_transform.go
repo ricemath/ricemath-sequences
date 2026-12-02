@@ -94,15 +94,7 @@ func InverseEulerTransform(b, out, work []big.Int) error {
 			if sign == 0 {
 				continue
 			}
-			term := new(big.Int).Set(&work[d-1])
-			if sign < 0 {
-				term.Neg(term)
-				if err := eulerCheck(term); err != nil {
-					return err
-				}
-			}
-			sum.Add(sum, term)
-			if err := eulerCheck(sum); err != nil {
+			if err := eulerAccumulate(sum, big.NewInt(int64(sign)), &work[d-1], false); err != nil {
 				return err
 			}
 		}
