@@ -104,31 +104,57 @@ func largest(field string) *big.Int {
 	return best
 }
 
+// output mirrors Out for integers, booleans, optional values, lists, and pairs.
 func output(v any) string {
 	if n, ok := v.(U128); ok {
 		return toBig(n).String()
 	}
 	r := reflect.ValueOf(v)
-	if r.IsValid() && (r.Kind() == reflect.Slice || r.Kind() == reflect.Array) {
-		parts := make([]string, r.Len())
-		for i := range parts {
-			parts[i] = output(r.Index(i).Interface())
-		}
-		return "[" + strings.Join(parts, ",") + "]"
-	}
-	if v == nil {
+	if !r.IsValid() {
 		return "none"
 	}
-	return fmt.Sprint(v)
+	switch r.Kind() {
+	case reflect.Pointer:
+		if r.IsNil() {
+			return "none"
+		}
+		return output(r.Elem().Interface())
+	case reflect.Slice, reflect.Array, reflect.Struct:
+		count := r.Len
+		item := r.Index
+		sep, open, close := ",", "[", "]"
+		if r.Kind() == reflect.Struct {
+			count = r.NumField
+			item = r.Field
+			sep, open, close = ";", "", ""
+		}
+		parts := make([]string, count())
+		for i := range parts {
+			parts[i] = output(item(i).Interface())
+		}
+		return open + strings.Join(parts, sep) + close
+	default:
+		return fmt.Sprint(v)
+	}
 }
-
-func outputLimit[R any]() U128 {
-	var r R
-	switch any(r).(type) {
-	case uint64, U64:
+func outputLimit[R any]() U128 { return typeLimit(reflect.TypeFor[R]()) }
+func typeLimit(t reflect.Type) U128 {
+	if t == reflect.TypeFor[uint64]() || t == reflect.TypeFor[U64]() {
 		return U128{Lo: ^uint64(0)}
 	}
-	return U128{Hi: ^uint64(0), Lo: ^uint64(0)}
+	if t.Kind() == reflect.Slice || t.Kind() == reflect.Array || t.Kind() == reflect.Pointer {
+		return typeLimit(t.Elem())
+	}
+	limit := U128{Hi: ^uint64(0), Lo: ^uint64(0)}
+	if t.Kind() == reflect.Struct && t != reflect.TypeFor[U128]() {
+		for i := 0; i < t.NumField(); i++ {
+			other := typeLimit(t.Field(i).Type)
+			if toBig(other).Cmp(toBig(limit)) < 0 {
+				limit = other
+			}
+		}
+	}
+	return limit
 }
 
 func errorMatches(want string, err error) bool {
@@ -254,4 +280,26 @@ func worstDifference(worst *big.Rat, got, want string) *big.Rat {
 		}
 	}
 	return worst
+}
+
+func TestReplayOutputShapesAndTypeLimits(t *testing.T) {
+	n := U64(7)
+	for _, c := range []struct {
+		v    any
+		want string
+	}{{U128{Hi: 1}, "18446744073709551616"}, {[]U64{1, 2}, "[1,2]"}, {[]int8{}, "[]"}, {struct {
+		A U64
+		B bool
+	}{7, true}, "7;true"}, {&n, "7"}, {(*U64)(nil), "none"}} {
+		if got := output(c.v); got != c.want {
+			t.Fatalf("output: %s, want %s", got, c.want)
+		}
+	}
+	limit := U128{Lo: ^uint64(0)}
+	if outputLimit[[]U64]() != limit || outputLimit[*U64]() != limit || outputLimit[struct {
+		A U128
+		B U64
+	}]() != limit || largest("none;[-7,5]").Uint64() != 7 {
+		t.Fatal("type or magnitude rule")
+	}
 }
