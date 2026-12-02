@@ -45,18 +45,15 @@ func TestGuessLinearRecurrenceInputOrderAndBufferBoundaries(t *testing.T) {
 	out := make([]big.Int, 5)
 	work := make([]uint64, 23)
 	for _, c := range []struct {
-		out, work int
-		name      string
-	}{{3, 0, "out"}, {4, 21, "work"}} {
-		_, err := GuessLinearRecurrence(seq, out[:c.out], work[:c.work])
+		size, out, work int
+		name            string
+	}{{4, 3, 0, "out"}, {4, 4, 21, "work"}, {0, 0, 1, "work"}} {
+		_, err := GuessLinearRecurrence(seq[:c.size], out[:c.out], work[:c.work])
 		var invalid *InvalidInputError
 		require(t, errors.As(err, &invalid) && invalid.Name == c.name, "validation order: %v", err)
 	}
 	length, err := GuessLinearRecurrence(seq, out, work)
 	require(t, err == nil && length != nil && *length == 1 && out[0].Int64() == 1, "buffer boundary: %v", err)
-	_, err = GuessLinearRecurrence(nil, nil, make([]uint64, 1))
-	var invalid *InvalidInputError
-	require(t, errors.As(err, &invalid) && invalid.Name == "work", "empty work: %v", err)
 }
 
 func TestGuessLinearRecurrenceCRTSymmetricBoundaries(t *testing.T) {
