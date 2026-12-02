@@ -169,21 +169,14 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		if err != nil {
 			actual = errorText(err)
 		}
+		if !wantError && err == nil && c[4] != "-" {
+			report.XRows++
+		}
 		if actual == want && (err != nil) == wantError && (err != nil || c[4] == "-" || actual == c[4]) {
-			if err == nil && c[4] != "-" {
-				report.XRows++
-			}
 			continue
 		}
 		failures = append(failures, fmt.Sprintf("%s(%s): got %s, want %s (X=%s)", name, c[1], actual, want, c[4]))
-		a, ok := new(big.Rat).SetString(actual)
-		b, valid := new(big.Rat).SetString(want)
-		if ok && valid {
-			a.Sub(a, b).Abs(a)
-			if report.WorstError == nil || a.Cmp(report.WorstError) > 0 {
-				report.WorstError = a
-			}
-		}
+		updateWorst(&report, actual, want, c[4])
 	}
 	if report.Rows == 0 {
 		failures = append(failures, "no rows of "+name)
@@ -192,6 +185,19 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		t.Errorf("failed rows (%d):\n%s", len(failures), strings.Join(failures, "\n"))
 	}
 	return report
+}
+
+func updateWorst(report *replayReport, actual string, references ...string) {
+	for _, reference := range references {
+		a, ok := new(big.Rat).SetString(actual)
+		b, valid := new(big.Rat).SetString(reference)
+		if ok && valid {
+			a.Sub(a, b).Abs(a)
+			if a.Sign() != 0 && (report.WorstError == nil || a.Cmp(report.WorstError) > 0) {
+				report.WorstError = a
+			}
+		}
+	}
 }
 
 func replayUnary[R any](t *testing.T, name string, f func(uint64) (R, error)) replayReport {
