@@ -12,11 +12,9 @@
 ## Module ABI
 
 Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm`.
-The output is `target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm`.
-It has no imports, uses ordinary C exports, and needs no wasm-bindgen.
+The output is `target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm`. It has no imports, uses ordinary C exports, and needs no wasm-bindgen.
 
-All names below have prefix `rm_sequences_wasm_`. Pointers and counts are `u32`;
-`call` returns `i32`, and `status_name` accepts `i32`.
+All names below have prefix `rm_sequences_wasm_`. Pointers and counts are `u32`; `call` returns `i32`, and `status_name` accepts `i32`.
 
 | Export | Arguments | Result |
 |---|---|---|
@@ -29,33 +27,11 @@ All names below have prefix `rm_sequences_wasm_`. Pointers and counts are `u32`;
 | `status_name` | status | terminated name, including `bad_call` |
 | `version` | none | terminated core version |
 
-Call `args`, refresh memory views, write slots, call `call`, refresh views again,
-and copy the results or detail. Allocations can grow memory and detach old views.
-Argument/result addresses last until the next allocation or call on this instance;
-names/version have static lifetime. Instances own their state; calls are synchronous.
-The native safe `call(function, args, out)` supports the same packets without pointers.
+Call `args`, refresh memory views, write slots, call `call`, refresh views again, and copy the results or detail. Allocations can grow memory and detach old views. Argument/result addresses last until the next allocation or call on this instance; names/version have static lifetime. Instances own their state; calls are synchronous. The native safe `call(function, args, out)` supports the same packets without pointers.
 
-`U` is a u64 bit pattern in one f64 slot, even for small values. `I`/`H` are
-signed i128/unsigned u128 in two U slots, low word first, with two's complement for I.
-Write/read wide slots through `DataView.setBigUint64`/`getBigUint64` (little endian),
-never through JavaScript floating arithmetic, which can canonicalize NaN payloads.
-`N` is an ordinary numeric u32 slot; booleans and i8 results are ordinary numbers.
-Generic unsigned core functions select u64, as in the C ABI. `T[]` input means
-an N element-count prefix followed by T elements; out/work arguments are N lengths
-for module-owned buffers. Output arrays contain all requested entries, except
-inferred recurrences return only the first L coefficients. An option is `[0]`
-for absent or `[1,value]` for present; L is N. All lists and packets are limited
-to 16777216 slots/elements; malformed counts, extra/missing slots, and unknown
-numbers return 100 (`bad_call`) with no results. Core rules and overflow are unchanged.
+`U` is a u64 bit pattern in one f64 slot, even for small values. `I`/`H` are signed i128/unsigned u128 in two U slots, low word first, with two's complement for I. Write/read wide slots through `DataView.setBigUint64`/`getBigUint64` (little endian), never through JavaScript floating arithmetic, which can canonicalize NaN payloads. `N` is an ordinary numeric u32 slot; booleans and i8 results are ordinary numbers. Generic unsigned core functions select u64, as in the C ABI. `T[]` input means an N element-count prefix followed by T elements; out/work arguments are N lengths for module-owned buffers. Output arrays contain all requested entries, except inferred recurrences return only the first L coefficients. An option is `[0]` for absent or `[1,value]` for present; L is N. All lists and packets are limited to 16777216 slots/elements; malformed counts, extra/missing slots, and unknown numbers return 100 (`bad_call`) with no results. Core rules and overflow are unchanged.
 
-Success is 0 with zeroed detail. Core errors use the full C status, including
-positions in the original **C** parameter list; see [C return codes](c-api.md#return-codes-and-details).
-The detail record is the C `RmSequencesErrorDetail`, 208 bytes, aligned to 8:
-`code:i32@0`, `set:u32@4`, `expected:u64@8`, `found:u64@16`, `index:u64@24`,
-`expected_value:f64@32`, `found_value:f64@40`, `field:char[32]@48`,
-`reason:char[128]@80`. Strings are terminated UTF-8. Status 100 sets only `code`.
-The linked C library also exposes its existing C symbols; use the numbered exports
-for this slot protocol. No wrapper is included in this part.
+Success is 0 with zeroed detail. Core errors use the full C status, including positions in the original **C** parameter list; see [C return codes](c-api.md#return-codes-and-details). The detail record is the C `RmSequencesErrorDetail`, 208 bytes, aligned to 8: `code:i32@0`, `set:u32@4`, `expected:u64@8`, `found:u64@16`, `index:u64@24`, `expected_value:f64@32`, `found_value:f64@40`, `field:char[32]@48`, `reason:char[128]@80`. Strings are terminated UTF-8. Status 100 sets only `code`. The linked C library also exposes its existing C symbols; use the numbered exports for this slot protocol. No wrapper is included in this part.
 
 | Number | Core function | Arguments | Results |
 |---|---|---|---|
