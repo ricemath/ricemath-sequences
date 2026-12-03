@@ -13,3 +13,5 @@ The first gate run stopped at Go staticcheck because its default cache is read-o
 The gate retry has again passed the Rust and no_std test suites; writable-cache configuration is supplied only in the command environment. Waiting for Go lint and the binding checks.
 Go staticcheck and golangci-lint pass with the temporary cache; the gate is still running the existing Go race-test stage. No additional changes are needed for the Python replay tests.
 Go race tests passed (66.687 seconds for the existing Go suite); the gate has advanced to Go cross builds. The added Python tests and full Python suite remain below the 60-second limit.
+The gate retry stopped during existing Go cross builds with no space left on device in temporary build output. Checking writable capacity before deciding whether another complete gate run is possible; Python pytest and Ruff have passed.
+The repository filesystem has ample space while /tmp is full. Retrying the unchanged gate with TMPDIR and XDG_CACHE_HOME in ignored target/python directories; no existing files or caches are deleted.
