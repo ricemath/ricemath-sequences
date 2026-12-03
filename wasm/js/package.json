@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/sequences",
+  "private": true,
+  "type": "module",
+  "main": "./sequences.js",
+  "types": "./sequences.d.ts",
+  "exports": { ".": { "types": "./sequences.d.ts", "import": "./sequences.js" } },
+  "license": "MIT OR Apache-2.0"
+}
