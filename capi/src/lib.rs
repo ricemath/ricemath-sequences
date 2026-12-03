@@ -1,10 +1,7 @@
 //! Stateless C boundary for exact integer sequences.
-
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_sequences::Error;
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -12,7 +9,6 @@ fn panic_handler(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_SEQUENCES_OK: i32 = 0;
 /// A core `Error::InvalidInput`.
@@ -37,7 +33,6 @@ pub const RM_SEQUENCES_DETAIL_INDEX: u32 = 4;
 pub const RM_SEQUENCES_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// The found floating value is set.
 pub const RM_SEQUENCES_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error detail; unset fields and all success fields are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
@@ -61,7 +56,6 @@ pub struct RmSequencesErrorDetail {
     /// Zero-terminated UTF-8 explanation.
     pub reason: [c_char; 128],
 }
-
 /// A stateless description of a core or boundary error.
 #[derive(Clone, Copy, Debug)]
 pub struct Fault {
@@ -69,7 +63,6 @@ pub struct Fault {
     field: &'static str,
     reason: &'static str,
 }
-
 fn positioned(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
@@ -78,7 +71,6 @@ fn positioned(kind: i32, position: Option<usize>) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// Encodes an error kind and the position matched through core parameter aliases.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
@@ -93,7 +85,6 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
         name.and_then(|name| params.iter().position(|names| names.contains(&name))),
     )
 }
-
 /// Describes a core error without allocating or storing state.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
@@ -108,7 +99,6 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         reason,
     }
 }
-
 fn text<const N: usize>(value: &str) -> [c_char; N] {
     let mut out = [0; N];
     let mut end = value.len().min(N.saturating_sub(1));
@@ -120,7 +110,6 @@ fn text<const N: usize>(value: &str) -> [c_char; N] {
     }
     out
 }
-
 impl Fault {
     /// Builds a complete detail; the current core variants contain no numeric fields.
     #[must_use]
@@ -138,7 +127,6 @@ impl Fault {
         }
     }
 }
-
 fn run<T>(
     nulls: &[Option<&'static str>],
     params: &[&[&str]],
@@ -165,14 +153,12 @@ fn run<T>(
     let result = call();
     result.map_err(|e| fault_of(&e, params))
 }
-
 unsafe fn put<T>(out: *mut T, result: Result<T, Error>) -> Result<(), Error> {
     let value = result?;
     // SAFETY: The exported function checked null and its caller promises writable storage.
     unsafe { out.write(value) };
     Ok(())
 }
-
 unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSequencesErrorDetail) -> i32 {
     let fault = result.err().unwrap_or(Fault {
         code: 0,
@@ -185,26 +171,19 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSequencesErrorDetail)
     }
     fault.code
 }
-
 macro_rules! abi {
     (u64) => { u64 };
     (u64_out) => { *mut u64 };
 }
+#[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, u64) => {
-        None
-    };
-    ($p:ident, u64_out) => {
-        $p.is_null().then_some(stringify!($p))
-    };
+    ($p:ident, u64) => { None };
+    ($p:ident, u64_out) => { $p.is_null().then_some(stringify!($p)) };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    ($p:ident, u64) => {
-        &[stringify!($p)]
-    };
-    ($p:ident, u64_out) => {
-        &[stringify!($p)]
-    };
+    ($p:ident, u64) => { &[stringify!($p)] };
+    ($p:ident, u64_out) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $name:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -222,13 +201,11 @@ macro_rules! export {
         }
     };
 }
-
 /// Extracts the error kind from an encoded return code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sequences_error_kind(code: i32) -> i32 {
     code & 255
 }
-
 /// Returns a static zero-terminated name for an error kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sequences_error_kind_name(code: i32) -> *const c_char {
@@ -244,7 +221,6 @@ pub extern "C" fn rm_sequences_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 static VERSION: [u8; ricemath_sequences::VERSION.len() + 1] = {
     let mut out = [0; ricemath_sequences::VERSION.len() + 1];
     let mut source = ricemath_sequences::VERSION.as_bytes();
@@ -258,18 +234,15 @@ static VERSION: [u8; ricemath_sequences::VERSION.len() + 1] = {
     }
     out
 };
-
 /// Returns the static zero-terminated core crate version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sequences_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 export!("Euler totient of a positive integer n, in integer counts.", rm_sequences_totient, (n: u64, out: u64_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::totient(n)) }
 });
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -278,13 +251,80 @@ mod tests {
         mem::{offset_of, size_of},
         ptr,
     };
-
     fn text(bytes: &[c_char]) -> &str {
         assert!(bytes.contains(&0));
         // SAFETY: The slice contains a terminator and remains live for the returned borrow.
         unsafe { CStr::from_ptr(bytes.as_ptr()) }.to_str().unwrap()
     }
-
+    #[test]
+    fn kinds_aliases_and_version_are_stateless() {
+        for (kind, name) in [
+            c"ok",
+            c"invalid_input",
+            c"overflow",
+            c"no_value",
+            c"null_pointer",
+            c"panic",
+            c"unknown_error",
+            c"unknown",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let code = i32::try_from(kind).unwrap() + 512;
+            assert_eq!(rm_sequences_error_kind(code), i32::try_from(kind).unwrap());
+            assert_eq!(
+                // SAFETY: The function returns a static terminated string.
+                unsafe { CStr::from_ptr(rm_sequences_error_kind_name(code)) },
+                *name
+            );
+        }
+        assert_eq!(
+            // SAFETY: The version function returns a static terminated string.
+            unsafe { CStr::from_ptr(rm_sequences_version()) }
+                .to_str()
+                .unwrap(),
+            ricemath_sequences::VERSION
+        );
+        let invalid = Error::InvalidInput {
+            name: "alias",
+            reason: "bad",
+        };
+        assert_eq!(error_code(&invalid, &[&[], &["n", "alias"]]), 513);
+        assert_eq!(error_code(&invalid, &[]), 1);
+        assert_eq!(error_code(&Error::Overflow { reason: "large" }, &[]), 2);
+        assert_eq!(error_code(&Error::NoValue { reason: "absent" }, &[]), 3);
+        assert_eq!(
+            super::text::<4>("éé"),
+            [
+                c_char::from_ne_bytes([0xc3]),
+                c_char::from_ne_bytes([0xa9]),
+                0,
+                0
+            ]
+        );
+        let long = "é".repeat(80);
+        assert_eq!(text(&super::text::<32>(&long)).len(), 30);
+        assert_eq!(text(&super::text::<128>(&long)).len(), 126);
+    }
+    #[test]
+    fn first_null_precedes_core_call() {
+        let result: Result<(), Fault> = run(&[Some("first"), Some("second")], &[], || {
+            panic!("must not run")
+        });
+        let detail = result.unwrap_err().detail();
+        assert_eq!(detail.code, 260);
+        assert_eq!(text(&detail.field), "first");
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_becomes_stateless_fault() {
+        let result: Result<(), Fault> = run(&[], &[], || panic!("test panic"));
+        let detail = result.unwrap_err().detail();
+        assert_eq!(detail.code, 5);
+        assert_eq!(text(&detail.field), "");
+        assert_eq!(text(&detail.reason), "the library had an internal error");
+    }
     #[test]
     fn totient_matches_fixture_inputs_and_core_bits() {
         for line in include_str!("../../tests/fixtures/values.tsv").lines() {
@@ -318,7 +358,6 @@ mod tests {
             assert_eq!(detail.reason, [0; 128]);
         }
     }
-
     #[test]
     fn errors_preserve_output_and_null_detail_preserves_code() {
         let mut out = 123;
@@ -347,7 +386,6 @@ mod tests {
             null_code
         );
     }
-
     #[test]
     fn detail_has_c_layout() {
         assert_eq!(size_of::<RmSequencesErrorDetail>(), 208);
