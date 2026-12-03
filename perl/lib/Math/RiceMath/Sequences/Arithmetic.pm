@@ -36,7 +36,7 @@ sub _is_prime {
     my $s   = 0;
     my $d   = $nm1->copy;
     while ( $d->is_even ) { $d->brsft(1); $s++ }
-    BASE: for my $a ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 ) {
+BASE: for my $a ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 ) {
         my $x = Math::BigInt->new($a)->bmodpow( $d, $n );
         next BASE if $x->is_one || $x->bcmp($nm1) == 0;
         for ( 2 .. $s ) {
@@ -68,9 +68,18 @@ sub _split {
     my ( $n, $out ) = @_;
     return if $n->is_one;
     if ( _is_prime($n) ) { $out->{ $n->bstr }++; return }
+    my $root = $n->copy->bsqrt;
+    if ( $root->copy->bmul($root)->bcmp($n) == 0 ) {
+        _split( $root, $out );
+        _split( $root, $out );
+        return;
+    }
     my $f = _rho($n);
-    _split( $f,                 $out );
-    _split( $n->copy->bdiv($f), $out );
+    _split( $f, $out );
+
+    # bdiv returns quotient and remainder in list context; pass only the quotient.
+    my $quotient = $n->copy->bdiv($f);
+    _split( $quotient, $out );
     return;
 }
 
