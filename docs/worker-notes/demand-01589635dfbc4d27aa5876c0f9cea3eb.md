@@ -13,3 +13,4 @@ Gate rerun is progressing with the writable temporary cache; repeated Rust check
 Writable cache resolved staticcheck; Go staticcheck and golangci-lint passed. Gate is now running Go race tests before Perl checks.
 Go race-test stage still running without failures reported; no source edits while awaiting the gate.
 Waiting for the full gate; current stage is Go race testing, with no failures reported. All task implementation and targeted checks are complete.
+Go race tests and benchmarks passed; cross-target Go builds are running before Perl and C/WebAssembly checks.
