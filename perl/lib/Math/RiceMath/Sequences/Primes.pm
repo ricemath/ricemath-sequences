@@ -21,6 +21,7 @@ sub _arg {
     ) if !defined $v;
     return $v;
 }
+
 sub _miller_rabin {
     my ($n) = @_;
     my $nm1 = $n->copy->bdec;
@@ -38,12 +39,14 @@ BASE: for my $a ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 ) {
     }
     return 1;
 }
+
 sub _small_prime {
     my ($n) = @_;
     return $n == 2 ? 1 : 0 if $n < 3 || $n % 2 == 0;
     for ( my $d = 3; $d * $d <= $n; $d += 2 ) { return 0 if $n % $d == 0 }
     return 1;
 }
+
 sub is_prime {
     my ($n) = @_;
     return _small_prime($n) if defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms;
@@ -55,6 +58,7 @@ sub is_prime {
     }
     return _miller_rabin($n);
 }
+
 sub _neighbor {
     my ( $n, $step ) = @_;
     if ( defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms && $n > 2 ) {
@@ -78,6 +82,7 @@ sub primes_into {
     for my $slot ( @{$out} ) { $p = next_prime($p); $slot = $p }
     return;
 }
+
 sub nth_prime {
     my ($n) = @_;
     $n = _arg( $n, 32 )->numify;
