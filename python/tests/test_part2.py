@@ -68,7 +68,8 @@ def _rows() -> dict[str, list[tuple[str, str, str, str]]]:
 def _cases() -> list[object]:
     cases = []
     for name, rows in _rows().items():
-        valid = [r for r in rows if r[1] == "-"]
+        # The C library holds u64 where the fixture holds u128 (fibonacci, lucas, partitions).
+        valid = [r for r in rows if r[1] == "-" and _fits(r[0] + ";" + r[2])]
         picked = [*valid[:KEEP], valid[-1]]
         picked += [r for r in valid if r[2] == "none"][:1]
         for args, _, out, line in dict.fromkeys(picked):
@@ -128,7 +129,8 @@ def test_error_carries_the_c_status_and_detail(case: tuple[Any, ...]) -> None:
     error = caught.value
     _expect(error.kind_name == kind, f"kind {error.kind_name}")
     _expect(error.position == position, f"position {error.position}")
-    _expect(error.status == error.kind + 256 * (position + 1), f"status {error.status}")
+    shift = 0 if position is None else 256 * (position + 1)
+    _expect(error.status == error.kind + shift, f"status {error.status}")
     _expect(error.name == name, f"name {error.name!r}")
     _expect(error.reason or cls is not rs.InvalidInputError)
 
