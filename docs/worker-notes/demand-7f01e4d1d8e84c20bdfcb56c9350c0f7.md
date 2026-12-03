@@ -22,3 +22,6 @@ Full gate still running after 225s with writable cache; waiting for verification
 Full gate still running after 270s with writable cache; waiting for verification.
 Full gate still running after 315s with writable cache; waiting for verification.
 Full gate exit 0 after 352.295s (writable build cache).
+COMPLETE: full gate exited 0 in 352.295s and ended GATE GREEN; 2698 equal-bit fixture rows, 3 value exports, 39 Functions members.
+Launcher commit evidence: native output 3.009s; types 0.065s; replay 1.933s; declaration removal rejected in 0.092s; wasm-only binomial argument swap rejected in 1.739s; both mutations restored.
+Final handoff: all requested code, documentation, negative checks and skip checks are complete. No fixture or dependency changes; no git writes performed.
