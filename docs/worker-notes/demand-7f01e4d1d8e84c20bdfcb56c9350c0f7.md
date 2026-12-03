@@ -15,3 +15,4 @@ Replay edge checks reject wrong END, missing function records, records after END
 Full gate reached Go staticcheck, then failed because its default cache is read-only. Rerun with XDG_CACHE_HOME under target/gate-cache.
 Coverage-specific fault check also rejects a removed function after case numbers and END are adjusted consistently.
 Full gate still running after 45s with writable cache; waiting for verification.
+Full gate still running after 90s with writable cache; waiting for verification.
