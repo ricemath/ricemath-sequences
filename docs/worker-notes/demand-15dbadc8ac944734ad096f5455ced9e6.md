@@ -16,3 +16,5 @@ Go staticcheck and golangci-lint passed with zero issues after the cache overrid
 Go race tests passed (53.078 s), and the benchmark pass is green. The gate has advanced to its existing cross-platform Go builds.
 Go cross-platform builds passed. The gate is now checking Perl syntax, documentation and lint before the final C/Python/WebAssembly stages.
 - 2026-12-03T22:59:07Z launcher: no commit for 60 s; 601 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-15dbadc8ac944734ad096f5455ced9e6.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
+All 6667 Perl tests passed, along with C header/export checks, 766 C smoke checks and both C example link modes. Gate Python lint passed and its pytest step is finishing.
+Completed: unchanged tools/gate.sh exited 0 with final line GATE GREEN using a writable XDG cache. Gate pytest passed all 125 tests in 6.46 s; unavailable microcontroller and WebAssembly targets were skipped. All requested files are complete; commits are left to the launcher.
