@@ -8,3 +8,4 @@ The complete Python suite passes: 122 tests in 2.47 seconds, replaying all 2698 
 Verified the actual pytest invocation with RICEMATH_SEQUENCES_RESULTS unset fails and names the variable, rather than skipping. Gate checks through lint pass; Rust tests are building. Suggested launcher commit detail: replayed 2698 lines; focused Python pytest completed in 2.47 seconds.
 Gate has passed lint and the Rust fixture integration tests so far; waiting for remaining checks. No implementation files, fixtures, gate script or dependency files were changed.
 The full gate passed workspace tests and the generated validation report comparison, and is now running the no_std host tests. Python-only checks remain green; the result stream is unchanged.
+The first gate run stopped at Go staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME redirected to a writable temporary directory.
