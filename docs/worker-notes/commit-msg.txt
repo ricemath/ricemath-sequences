@@ -1,3 +1,0 @@
-SEQ-PERL-2-ERRORS-UINT: fix gate (POD in Fixture.pm, test fixes); 2698 fixture rows read, 0 Uint rows
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
