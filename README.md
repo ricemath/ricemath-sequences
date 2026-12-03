@@ -201,4 +201,9 @@ These counts describe fixture coverage, not a speed benchmark or a proof for all
 `capi/` exposes 38 sequence functions and 3 error/version helpers through a C99 ABI.
 The package is not published; build, link and call examples are in [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+`wasm/` exposes all 38 sequence functions through a JavaScript wrapper and a WebAssembly module.
+The package is private and not published; build instructions and a checked Node example are in [docs/wasm.md](docs/wasm.md).
+
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
