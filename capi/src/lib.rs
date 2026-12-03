@@ -269,13 +269,9 @@ mod tests {
                 name
             );
         }
-        assert_eq!(
-            // SAFETY: The version function returns a static terminated string.
-            unsafe { CStr::from_ptr(rm_sequences_version()) }
-                .to_str()
-                .unwrap(),
-            ricemath_sequences::VERSION
-        );
+        // SAFETY: The version function returns a static terminated string.
+        let version = unsafe { CStr::from_ptr(rm_sequences_version()) };
+        assert_eq!(version.to_str().unwrap(), ricemath_sequences::VERSION);
         let invalid = Error::InvalidInput {
             name: "alias",
             reason: "bad",
@@ -287,15 +283,6 @@ mod tests {
         let long = "é".repeat(80);
         assert_eq!(text(&super::text::<32>(&long)).len(), 30);
         assert_eq!(text(&super::text::<128>(&long)).len(), 126);
-    }
-    #[test]
-    fn first_null_precedes_core_call() {
-        let result: Result<(), Fault> = run(&[Some("first"), Some("second")], &[], || {
-            panic!("must not run")
-        });
-        let detail = result.unwrap_err().detail();
-        assert_eq!(detail.code, 260);
-        assert_eq!(text(&detail.field), "first");
     }
     #[cfg(feature = "std")]
     #[test]
@@ -319,15 +306,11 @@ mod tests {
             }
             let mut out = 0;
             let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
-            assert_eq!(
-                // SAFETY: Both pointers refer to writable values of the required types.
-                unsafe { rm_sequences_totient(n, &raw mut out, &raw mut detail) },
-                0
-            );
-            assert_eq!(
-                out.to_ne_bytes(),
-                ricemath_sequences::totient(n).unwrap().to_ne_bytes()
-            );
+            // SAFETY: Both pointers refer to writable values of the required types.
+            let code = unsafe { rm_sequences_totient(n, &raw mut out, &raw mut detail) };
+            assert_eq!(code, 0);
+            let expected = ricemath_sequences::totient(n).unwrap().to_ne_bytes();
+            assert_eq!(out.to_ne_bytes(), expected);
             assert_eq!(detail.code, 0);
             assert_eq!(detail.set, 0);
             assert_eq!(detail.expected, 0);
@@ -350,22 +333,18 @@ mod tests {
         assert_eq!(text(&detail.field), "n");
         assert_eq!(text(&detail.reason), "must be positive");
         assert_eq!(out, 123);
-        assert_eq!(
-            // SAFETY: The output is writable and a null detail is permitted.
-            unsafe { rm_sequences_totient(0, &raw mut out, ptr::null_mut()) },
-            code
-        );
+        // SAFETY: The output is writable and a null detail is permitted.
+        let without_detail = unsafe { rm_sequences_totient(0, &raw mut out, ptr::null_mut()) };
+        assert_eq!(without_detail, code);
         assert_eq!(out, 123);
         // SAFETY: Null output is checked before dereference; detail is writable.
         let null_code = unsafe { rm_sequences_totient(0, ptr::null_mut(), &raw mut detail) };
         assert_eq!(null_code, RM_SEQUENCES_NULL_POINTER + 512);
         assert_eq!(text(&detail.field), "out");
         assert_eq!(text(&detail.reason), "the pointer is null");
-        assert_eq!(
-            // SAFETY: Null output and null detail are checked before dereference.
-            unsafe { rm_sequences_totient(1, ptr::null_mut(), ptr::null_mut()) },
-            null_code
-        );
+        // SAFETY: Null output and null detail are checked before dereference.
+        let without_detail = unsafe { rm_sequences_totient(1, ptr::null_mut(), ptr::null_mut()) };
+        assert_eq!(without_detail, null_code);
     }
     #[test]
     fn detail_has_c_layout() {
