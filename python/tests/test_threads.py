@@ -18,7 +18,6 @@ from .test_replay import (
     read_records,
 )
 
-
 TIME_LIMIT_SECONDS = 20
 
 
