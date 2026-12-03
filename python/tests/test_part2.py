@@ -1,6 +1,5 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Part 2 tests: the 18 functions of fibonacci, guess, linear_recurrence, partitions, primes, transform.
+"""Part 2 tests: the 18 functions of fibonacci, guess, recurrence, partitions, primes, transform.
 
 Expected values are read from ``tests/fixtures/values.tsv``, which the generators of
 ``tools/oracle`` make from one run of the Rust core (AGENTS.md: a fixture value is never typed
@@ -10,17 +9,33 @@ by hand). They are the exact integers of the Rust core, so equality here is equa
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_sequences as rs
 
 ROOT = Path(__file__).resolve().parents[2]
-PART2 = (
-    "fibonacci lucas fibonacci_into fibonacci_index guess_linear_recurrence "
-    "linear_recurrence_nth linear_recurrence_nth_mod partitions_into distinct_partitions_into "
-    "is_prime next_prime prev_prime primes_into nth_prime binomial_transform "
-    "inverse_binomial_transform mobius_transform inverse_mobius_transform"
-).split()
+PART2 = [
+    "fibonacci",
+    "lucas",
+    "fibonacci_into",
+    "fibonacci_index",
+    "guess_linear_recurrence",
+    "linear_recurrence_nth",
+    "linear_recurrence_nth_mod",
+    "partitions_into",
+    "distinct_partitions_into",
+    "is_prime",
+    "next_prime",
+    "prev_prime",
+    "primes_into",
+    "nth_prime",
+    "binomial_transform",
+    "inverse_binomial_transform",
+    "mobius_transform",
+    "inverse_mobius_transform",
+]
+COUNT = 18
 KEEP = 2  # first valid rows per function, plus the last valid row and the first "none" row
 
 
@@ -39,7 +54,8 @@ def _value(text: str) -> object:
 
 def _rows() -> dict[str, list[tuple[str, str, str, str]]]:
     rows: dict[str, list[tuple[str, str, str, str]]] = {name: [] for name in PART2}
-    lines = (ROOT / "tests" / "fixtures" / "values.tsv").read_text(encoding="utf-8").splitlines()
+    path = ROOT / "tests" / "fixtures" / "values.tsv"
+    lines = path.read_text(encoding="utf-8").splitlines()
     for line in lines:
         if line.startswith(("#", "function\t")):
             continue
@@ -57,7 +73,9 @@ def _cases() -> list[object]:
         picked += [r for r in valid if r[2] == "none"][:1]
         for args, _, out, line in dict.fromkeys(picked):
             want = _value(out.split(";", 1)[1] if ";" in out else out)
-            cases.append(pytest.param(name, [_value(a) for a in args.split(";")], want, id=line[:60]))
+            cases.append(
+                pytest.param(name, [_value(a) for a in args.split(";")], want, id=line[:60])
+            )
     return cases
 
 
@@ -71,14 +89,29 @@ def test_function_returns_the_core_value(name: str, args: list[object], want: ob
 def test_every_function_has_cases() -> None:
     """All 18 functions of this row are covered."""
     _expect({case.values[0] for case in _cases()} == set(PART2))  # type: ignore[attr-defined]
-    _expect(len(PART2) == 18)
+    _expect(len(PART2) == COUNT)
+
 
 # Function, arguments, class, C argument name, zero-based C parameter position, kind name.
 ERRORS = [
     (rs.fibonacci_into, (188,), rs.SequencesOverflowError, "", 0, "overflow"),
-    (rs.guess_linear_recurrence, ([1, 2, 3, 4], 3, 22), rs.InvalidInputError, "out", 2, "invalid_input"),
+    (
+        rs.guess_linear_recurrence,
+        ([1, 2, 3, 4], 3, 22),
+        rs.InvalidInputError,
+        "out",
+        2,
+        "invalid_input",
+    ),
     (rs.linear_recurrence_nth, ([], [], 3, 0), rs.InvalidInputError, "coeffs", 0, "invalid_input"),
-    (rs.linear_recurrence_nth_mod, ([1, 1], [0], 3, 7, 2), rs.InvalidInputError, "init", 2, "invalid_input"),
+    (
+        rs.linear_recurrence_nth_mod,
+        ([1, 1], [0], 3, 7, 2),
+        rs.InvalidInputError,
+        "init",
+        2,
+        "invalid_input",
+    ),
     (rs.partitions_into, (1460,), rs.SequencesOverflowError, "", 0, "overflow"),
     (rs.nth_prime, (0,), rs.InvalidInputError, "n", 0, "invalid_input"),
     (rs.prev_prime, (2,), rs.NoValueError, "", 0, "no_value"),
@@ -86,15 +119,10 @@ ERRORS = [
 ]
 
 
-@pytest.mark.parametrize(("function", "args", "cls", "name", "position", "kind"), ERRORS)
-def test_error_carries_the_c_status_and_detail(    function: object,
-    args: tuple[object, ...],
-    cls: type,
-    name: str,
-    position: int,
-    kind: str,
-) -> None:
+@pytest.mark.parametrize("case", ERRORS)
+def test_error_carries_the_c_status_and_detail(case: tuple[Any, ...]) -> None:
     """An error input raises the class with the status, name and position of the C call."""
+    function, args, cls, name, position, kind = case
     with pytest.raises(cls) as caught:
         function(*args)  # type: ignore[operator]
     error = caught.value

@@ -9,7 +9,7 @@ import operator
 from typing import TYPE_CHECKING, Any
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, Detail, U128
+from ._native import LIB, PROTOTYPES, U128, Detail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
