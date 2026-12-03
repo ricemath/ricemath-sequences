@@ -6,7 +6,9 @@ mod tests {
     use core::{ffi::CStr, mem::{offset_of, size_of}, ptr};
 
     fn text(bytes: &[c_char]) -> &str {
-        CStr::from_bytes_until_nul(bytes.as_bytes()).unwrap().to_str().unwrap()
+        assert!(bytes.contains(&0));
+        // SAFETY: The slice contains a terminator and remains live for the returned borrow.
+        unsafe { CStr::from_ptr(bytes.as_ptr()) }.to_str().unwrap()
     }
 
     #[test]
