@@ -7,3 +7,4 @@ The gate passed Rust checks but stopped at staticcheck's read-only default cache
 Gate rerun continues through core and binding validation with the writable cache; fixture replay code remains limited to the two type-narrowing fixes.
 Writable cache resolved staticcheck: zero issues. Gate is now running Go race tests and benchmarks; no further code changes.
 Go race tests and cross builds passed. Gate progressed to Perl syntax and lint checks, which are passing so far.
+- 2026-12-03T18:51:40Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-d297525a901b41fe9eb132eb59bfcedb.md, python/tests/test_replay.py.
