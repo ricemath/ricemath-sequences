@@ -10,3 +10,4 @@ Wrote the Python API/error reference, setup and thread explanations, and capture
 All 125 Python tests passed in 5.79 s; thread replay took 4.26 s. Full tools/gate.sh is running with the required CPU limits.
 Reviewed the final API tables and example capture; only named task paths and the required worker note were changed. The full gate has passed lint and is progressing through Rust tests.
 The gate passed Rust/C tests, documentation examples, validation report equality and host no_std checks; the microcontroller target is unavailable and was skipped by the gate. Waiting on language-port and binding checks.
+Full gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME set to a writable /tmp cache.
