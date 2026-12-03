@@ -6,3 +6,4 @@ Changed the subprocess environment to a dictionary union and inspected runtime e
 All 125 Python tests passed in 5.63 seconds; the gate has passed fixture/lint checks and workspace tests and is checking no_std and language bindings. No further code changes are needed so far.
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ resolves the environment restriction without changing source or gate configuration.
 The rerun has passed Rust workspace tests, documentation examples and no_std host tests; Go analysis is now using the writable cache. Awaiting the remaining gate steps.
+Go analysis, race tests and cross builds passed after the cache adjustment; Perl checks are running. The two-line test fix remains the only source change.
