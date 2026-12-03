@@ -6,3 +6,4 @@ The tests fail on the base because the C package does not exist; added the manif
 Focused tests, clippy and the required no-default-features rlib build pass; now cover encoding, UTF-8 truncation, panic containment and fixed functions.
 All six focused unit tests pass in under a second; clippy passes with no new exceptions. Running the full project gate.
 The gate has passed lint, workspace tests and fixture/report verification so far; checking final platform steps and the task line limit.
+The gate reached Go checks but staticcheck could not write its default cache; rerunning with temporary cache directories, without changing repository configuration.
