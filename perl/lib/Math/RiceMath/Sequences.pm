@@ -9,7 +9,9 @@ our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     berlekamp_massey binomial catalan bell stirling2 stirling1
     factorial double_factorial subfactorial polygonal pyramidal polygonal_index
     euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index
-    guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod);
+    guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod
+    partitions_into distinct_partitions_into is_prime next_prime prev_prime primes_into nth_prime
+    binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -24,6 +26,10 @@ use Math::RiceMath::Sequences::EulerTransform   qw(euler_transform inverse_euler
 use Math::RiceMath::Sequences::Fibonacci        qw(fibonacci lucas fibonacci_into fibonacci_index);
 use Math::RiceMath::Sequences::Guess            qw(guess_linear_recurrence);
 use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_recurrence_nth_mod);
+
+use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
+use Math::RiceMath::Sequences::Primes qw(is_prime next_prime prev_prime primes_into nth_prime);
+use Math::RiceMath::Sequences::Transform qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 
 1;
 
@@ -126,6 +132,21 @@ order or undef. See L<Math::RiceMath::Sequences::Guess>.
 
 The exact term (i128 checked) or the term modulo C<p> of a constant-coefficient
 recurrence. See L<Math::RiceMath::Sequences::LinearRecurrence>.
+
+=head2 partitions_into(out), distinct_partitions_into(out)
+
+Fill an array reference with partition counts from index zero, allowing repeated
+parts or requiring distinct parts. See L<Math::RiceMath::Sequences::Partitions>.
+
+=head2 is_prime(n), next_prime(n), prev_prime(n), primes_into(out), nth_prime(n)
+
+Test a u64, find strict neighbors, fill an array of primes, or find a one-based
+term. See L<Math::RiceMath::Sequences::Primes> for domains and errors.
+
+=head2 binomial_transform(a, out), inverse_binomial_transform(a, out), mobius_transform(a, out), inverse_mobius_transform(a, out)
+
+Fill signed i128 binomial or divisor transforms, checking each intermediate.
+See L<Math::RiceMath::Sequences::Transform> for buffer and overflow rules.
 
 =head1 LICENSE
 
