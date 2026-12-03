@@ -22,6 +22,9 @@ use Math::RiceMath::Sequences::Elementary
     qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
 use Math::RiceMath::Sequences::EulerTransform qw(euler_transform inverse_euler_transform);
 use Math::RiceMath::Sequences::Fibonacci      qw(fibonacci lucas fibonacci_into fibonacci_index);
+use Math::RiceMath::Sequences::Guess qw(guess_linear_recurrence);
+use Math::RiceMath::Sequences::LinearRecurrence
+    qw(linear_recurrence_nth linear_recurrence_nth_mod);
 
 1;
 
@@ -114,6 +117,16 @@ array references. See L<Math::RiceMath::Sequences::EulerTransform>.
 
 Exact terms, a Fibonacci prefix in an array reference, and first-index
 membership (undef for a nonmember). See L<Math::RiceMath::Sequences::Fibonacci>.
+
+=head2 guess_linear_recurrence(seq, out, work)
+
+Guesses integer coefficients of a linear recurrence from a prefix; returns the
+order or undef. See L<Math::RiceMath::Sequences::Guess>.
+
+=head2 linear_recurrence_nth(coeffs, init, n, work), linear_recurrence_nth_mod(coeffs, init, n, p, work)
+
+The exact term (i128 checked) or the term modulo C<p> of a constant-coefficient
+recurrence. See L<Math::RiceMath::Sequences::LinearRecurrence>.
 
 =head1 LICENSE
 

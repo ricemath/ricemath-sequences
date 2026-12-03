@@ -17,3 +17,6 @@ lib/Math/RiceMath/Sequences/Elementary.pm
 lib/Math/RiceMath/Sequences/EulerTransform.pm
 lib/Math/RiceMath/Sequences/Fibonacci.pm
 t/15-elementary.t
+lib/Math/RiceMath/Sequences/Guess.pm
+lib/Math/RiceMath/Sequences/LinearRecurrence.pm
+t/16-guess.t
