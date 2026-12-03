@@ -266,3 +266,99 @@ static void recurrences(void)
     }
 }
 
+static void options(void)
+{
+    uint32_t index = 99;
+    uint64_t polygon = 99;
+    int32_t found = 77;
+    RmSequencesErrorDetail detail;
+    CHECK(rm_sequences_fibonacci_index(2, &index, &found, &detail) == 0);
+    CHECK(index == 3 && found == 1);
+    CHECK(rm_sequences_fibonacci_index(4, &index, &found, &detail) == 0);
+    CHECK(index == 0 && found == 0);
+    CHECK(rm_sequences_polygonal_index(3, 3, &polygon, &found, &detail) == 0);
+    CHECK(polygon == 2 && found == 1);
+    CHECK(rm_sequences_polygonal_index(3, 2, &polygon, &found, &detail) == 0);
+    CHECK(polygon == 0 && found == 0);
+    found = 77;
+    CHECK(rm_sequences_polygonal_index(3, 3, NULL, &found, &detail) == 772);
+    CHECK(found == 77);
+    detail_matches("null out preserves found", &detail, 772, "out", "the pointer is null");
+}
+
+#define ERROR(call, code, field, reason) do { \
+    (void)memset(&detail, 0x5a, sizeof detail); \
+    CHECK((call) == (code)); \
+    detail_matches(#call, &detail, code, field, reason); \
+} while (0)
+
+static void scalar_errors(void)
+{
+    uint64_t out = 123;
+    RmSequencesErrorDetail detail;
+    ERROR(rm_sequences_totient(0, &out, &detail), 257, "n", "must be positive");
+    CHECK(out == 123);
+    ERROR(rm_sequences_polygonal(2, 1, &out, &detail), 257, "s", "must be at least 3");
+    CHECK(out == 123);
+    ERROR(rm_sequences_nth_prime(0, &out, &detail), 257, "n", "prime indices start at 1");
+    CHECK(out == 123);
+    ERROR(rm_sequences_bell(1000, NULL, &detail), 516, "out", "the pointer is null");
+    ERROR(rm_sequences_fibonacci_into(NULL, 0, &detail), 260, "out", "the pointer is null");
+    ERROR(rm_sequences_partitions_into(NULL, 0, &detail), 260, "out", "the pointer is null");
+    CHECK(rm_sequences_totient(0, &out, NULL) == 257);
+    CHECK(out == 123);
+    CHECK(rm_sequences_totient(1, NULL, NULL) == 516);
+}
+
+static void buffer_errors(void)
+{
+    const uint64_t seq[] = {1};
+    const rm_sequences_i128 input[] = {1};
+    uint64_t work[7] = {0}, uout = 123;
+    rm_sequences_i128 out = 123, scratch = 0;
+    size_t written = 99;
+    int32_t found = 77;
+    RmSequencesErrorDetail detail;
+    ERROR(rm_sequences_berlekamp_massey(seq, 1, 4, &uout, 1, work, 7, &written, &detail),
+          769, "p", "must be prime");
+    CHECK(uout == 123 && written == 99);
+    ERROR(rm_sequences_guess_linear_recurrence(input, 1, &out, 0, work, 7, &written, &found, &detail),
+          769, "out", "buffer too short");
+    CHECK(out == 123 && written == 99 && found == 77);
+    ERROR(rm_sequences_linear_recurrence_nth(input, 1, input, 0, 1, &scratch, 1, &out, &detail),
+          769, "init", "length differs from the coefficients");
+    CHECK(out == 123);
+    ERROR(rm_sequences_euler_transform(input, 1, &out, 0, &scratch, 1, &detail),
+          769, "out", "buffer too short");
+    CHECK(out == 123);
+    ERROR(rm_sequences_binomial_transform(input, 1, &out, 0, &detail),
+          769, "out", "buffer too short");
+    CHECK(out == 123);
+}
+
+static void metadata(void)
+{
+    static const char *const names[] = {
+        "ok", "invalid_input", "overflow", "no_value", "null_pointer",
+        "panic", "unknown_error", "unknown"
+    };
+    for (int32_t kind = 0; kind < 8; ++kind) {
+        CHECK(rm_sequences_error_kind(512 + kind) == kind);
+        CHECK(strcmp(rm_sequences_error_kind_name(512 + kind), names[kind]) == 0);
+    }
+    CHECK(strcmp(rm_sequences_version(), "0.1.0") == 0);
+}
+
+int main(void)
+{
+    layout();
+    scalars_0(); scalars_1(); scalars_2(); scalars_3();
+    prefixes(); options(); recurrences();
+    binomial_transform_case(); inverse_binomial_transform_case();
+    mobius_transform_case(); inverse_mobius_transform_case();
+    euler_transform_case(); inverse_euler_transform_case();
+    berlekamp_massey_case(); guess_linear_recurrence_case();
+    scalar_errors(); buffer_errors(); metadata();
+    (void)printf("%zu checks\n", checks);
+    return failed;
+}
