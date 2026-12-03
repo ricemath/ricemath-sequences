@@ -17,3 +17,4 @@ The gate retry stopped during existing Go cross builds with no space left on dev
 The repository filesystem has ample space while /tmp is full. Retrying the unchanged gate with TMPDIR and XDG_CACHE_HOME in ignored target/python directories; no existing files or caches are deleted.
 The capacity-adjusted gate retry is progressing through the unchanged checks; no test failures have appeared. Waiting for the full gate to complete before handing in the finished test module.
 With both caches and temporary output on the repository filesystem, the gate passed Rust and no_std checks and reached Go lint without capacity errors. Continuing to wait for the required full validation result.
+Go lint passed; the final gate attempt is running its existing race-test suite with the new writable cache. The Python replay module remains complete at 248 lines.
