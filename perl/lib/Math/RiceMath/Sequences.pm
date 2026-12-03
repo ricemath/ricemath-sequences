@@ -6,7 +6,9 @@ use Exporter 'import';
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
-    berlekamp_massey binomial catalan bell stirling2 stirling1);
+    berlekamp_massey binomial catalan bell stirling2 stirling1
+    factorial double_factorial subfactorial polygonal pyramidal polygonal_index
+    euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -14,6 +16,11 @@ use Math::RiceMath::Sequences::Arithmetic
     qw(totient mobius divisor_count divisor_sigma omega big_omega);
 use Math::RiceMath::Sequences::BerlekampMassey qw(berlekamp_massey);
 use Math::RiceMath::Sequences::Combinatorial   qw(binomial catalan bell stirling2 stirling1);
+
+use Math::RiceMath::Sequences::Elementary
+    qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
+use Math::RiceMath::Sequences::EulerTransform qw(euler_transform inverse_euler_transform);
+use Math::RiceMath::Sequences::Fibonacci      qw(fibonacci lucas fibonacci_into fibonacci_index);
 
 1;
 
@@ -87,6 +94,25 @@ Counts partitions into C<k> nonempty subsets.
 
 Counts permutations with C<k> cycles (unsigned). See
 L<Math::RiceMath::Sequences::Combinatorial> for domains and exact results.
+
+=head2 factorial(n), double_factorial(n), subfactorial(n)
+
+Exact factorial, step-two factorial and derangement count at a u32 index.
+
+=head2 polygonal(s, n), pyramidal(s, n), polygonal_index(s, x)
+
+A polygonal layer, sum of layers, or membership index (undef for a nonmember).
+See L<Math::RiceMath::Sequences::Elementary> for domains and overflow.
+
+=head2 euler_transform(a, out, work), inverse_euler_transform(b, out, work)
+
+Fills Euler product coefficients or recovers their exponents using disjoint
+array references. See L<Math::RiceMath::Sequences::EulerTransform>.
+
+=head2 fibonacci(n), lucas(n), fibonacci_into(out), fibonacci_index(x)
+
+Exact terms, a Fibonacci prefix in an array reference, and first-index
+membership (undef for a nonmember). See L<Math::RiceMath::Sequences::Fibonacci>.
 
 =head1 LICENSE
 
