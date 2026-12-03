@@ -68,7 +68,8 @@ is( guess_linear_recurrence( [ 1, 2, 3 ], \@out, [ (0) x 17 ] ), undef, 'too few
 my $big   = Math::BigInt->new(2)->bpow(126);
 my @terms = map { $big->copy->badd($_) } 0 .. 3;
 ok( error_matches(
-        'Overflow', dies { guess_linear_recurrence( \@terms, [ (0) x 4 ], [ (0) x 22 ] ) }
+        'Overflow',
+        dies { guess_linear_recurrence( \@terms, [ (0) x 4 ], [ (0) x 22 ] ) }
     ),
     'check overflow'
 );
