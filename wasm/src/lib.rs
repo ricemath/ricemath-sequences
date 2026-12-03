@@ -28,11 +28,6 @@ pub enum Fault {
     /// Stateless C description of the underlying core error.
     Core(capi::Fault),
 }
-impl From<capi::Fault> for Fault {
-    fn from(e: capi::Fault) -> Self {
-        Self::Core(e)
-    }
-}
 trait Wire: Sized {
     fn read(r: &mut Reader<'_>) -> Result<Self, Fault>;
     fn write(self, out: &mut Vec<f64>);
@@ -81,37 +76,18 @@ impl Wire for u32 {
     fn read(r: &mut Reader<'_>) -> Result<Self, Fault> { r.slot()?.to_string().parse().map_err(|_| Fault::BadCall("expected u32")) }
     fn write(self, out: &mut Vec<f64>) { out.push(f64::from(self)); }
 }
-trait Output {
-    fn output(self, out: &mut Vec<f64>);
-}
-impl<T: Wire> Output for T {
-    fn output(self, out: &mut Vec<f64>) {
-        self.write(out);
-    }
-}
-impl Output for bool {
-    fn output(self, out: &mut Vec<f64>) {
-        u32::from(self).write(out);
-    }
-}
-impl Output for i8 {
-    fn output(self, out: &mut Vec<f64>) {
-        out.push(f64::from(self));
-    }
-}
-impl<T: Output> Output for Option<T> {
-    fn output(self, out: &mut Vec<f64>) {
-        u32::from(self.is_some()).write(out);
-        if let Some(x) = self {
-            x.output(out);
-        }
-    }
-}
-fn emit<T: Wire>(values: impl IntoIterator<Item = T>, out: &mut Vec<f64>) {
-    for x in values {
-        x.write(out);
-    }
-}
+#[rustfmt::skip]
+trait Output { fn output(self, out: &mut Vec<f64>); }
+#[rustfmt::skip]
+impl<T: Wire> Output for T { fn output(self, out: &mut Vec<f64>) { self.write(out); } }
+#[rustfmt::skip]
+impl Output for bool { fn output(self, out: &mut Vec<f64>) { u32::from(self).write(out); } }
+#[rustfmt::skip]
+impl Output for i8 { fn output(self, out: &mut Vec<f64>) { out.push(f64::from(self)); } }
+#[rustfmt::skip]
+impl<T: Output> Output for Option<T> { fn output(self, out: &mut Vec<f64>) { u32::from(self.is_some()).write(out); if let Some(x) = self { x.output(out); } } }
+#[rustfmt::skip]
+fn emit<T: Wire>(values: impl IntoIterator<Item = T>, out: &mut Vec<f64>) { for x in values { x.write(out); } }
 macro_rules! scalar {
     ($r:ident, $out:ident, $err:ident, $f:ident $(::<$t:ty>)?, $($arg:ident: $ty:ty),*) => {{
         $(let $arg = <$ty>::read(&mut $r)?;)*
@@ -123,14 +99,8 @@ macro_rules! scalar {
 /// Wide integers use bit slots, buffers use lengths; see the module ABI table.
 /// # Errors
 /// Returns `BadCall` for malformed packets and `Core` for core errors.
-pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    let result = dispatch(function, args, out);
-    if result.is_err() {
-        out.clear();
-    }
-    result
-}
+#[rustfmt::skip]
+pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> { out.clear(); let result = dispatch(function, args, out); if result.is_err() { out.clear(); } result }
 #[rustfmt::skip]
 fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
@@ -152,7 +122,7 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         34..=37 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
         _ => return Err(Fault::BadCall("unknown function")),
     };
-    let err = |e| capi::fault_of(&e, params);
+    let err = |e| Fault::Core(capi::fault_of(&e, params));
     match function {
         0 => scalar!(r, out, err, totient, a: u64),
         1 => scalar!(r, out, err, mobius, a: u64),
@@ -197,60 +167,19 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if out.len() > LIMIT { return Err(Fault::BadCall("result too long")); }
     Ok(())
 }
-fn detail(code: i32) -> capi::RmSequencesErrorDetail {
-    capi::RmSequencesErrorDetail {
-        code,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
-}
-struct State {
-    args: Vec<f64>,
-    out: Vec<f64>,
-    detail: capi::RmSequencesErrorDetail,
-}
+#[rustfmt::skip]
+fn detail(code: i32) -> capi::RmSequencesErrorDetail { capi::RmSequencesErrorDetail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128], } }
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmSequencesErrorDetail, }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: detail(0) }); }
-fn address<T>(p: *const T) -> u32 {
-    u32::try_from(p.addr()).unwrap_or(0)
-}
+#[rustfmt::skip]
+fn address<T>(p: *const T) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
 /// Allocates the argument slots; zero means an invalid count or a native address above 32 bits.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_args(count: u32) -> u32 {
-    STATE.with_borrow_mut(|s| {
-        s.out.clear();
-        s.detail = detail(0);
-        let Ok(n) = usize::try_from(count) else {
-            s.detail = detail(100);
-            s.args.clear();
-            return 0;
-        };
-        if n > LIMIT {
-            s.detail = detail(100);
-            s.args.clear();
-            return 0;
-        }
-        s.args.resize(n, 0.0);
-        address(s.args.as_ptr())
-    })
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_args(count: u32) -> u32 { STATE.with_borrow_mut(|s| { s.out.clear(); s.detail = detail(0); let Ok(n) = usize::try_from(count) else { s.detail = detail(100); s.args.clear(); return 0; }; if n > LIMIT { s.detail = detail(100); s.args.clear(); return 0; } s.args.resize(n, 0.0); address(s.args.as_ptr()) }) }
 /// Executes the current arguments and replaces the result and detail.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_call(function: u32) -> i32 {
-    STATE.with_borrow_mut(|s| {
-        s.detail = match call(function, &s.args, &mut s.out) {
-            Ok(()) => detail(0),
-            Err(Fault::BadCall(_)) => detail(100),
-            Err(Fault::Core(e)) => e.detail(),
-        };
-        s.detail.code
-    })
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_call(function: u32) -> i32 { STATE.with_borrow_mut(|s| { s.detail = match call(function, &s.args, &mut s.out) { Ok(()) => detail(0), Err(Fault::BadCall(_)) => detail(100), Err(Fault::Core(e)) => e.detail(), }; s.detail.code }) }
 macro_rules! getter {
     ($name:ident, $doc:literal, $body:expr) => {
         #[doc = $doc]
@@ -260,48 +189,24 @@ macro_rules! getter {
         }
     };
 }
-getter!(
-    rm_sequences_wasm_result_ptr,
-    "Result slots address.",
-    |s: &State| address(s.out.as_ptr())
-);
-getter!(
-    rm_sequences_wasm_result_len,
-    "Result slot count.",
-    |s: &State| u32::try_from(s.out.len()).unwrap_or(0)
-);
-getter!(
-    rm_sequences_wasm_error_ptr,
-    "C error detail address.",
-    |s: &State| address(core::ptr::from_ref(&s.detail))
-);
+#[rustfmt::skip]
+getter!(rm_sequences_wasm_result_ptr, "Result slots address.", |s: &State| address(s.out.as_ptr()));
+#[rustfmt::skip]
+getter!(rm_sequences_wasm_result_len, "Result slot count.", |s: &State| u32::try_from(s.out.len()).unwrap_or(0));
+#[rustfmt::skip]
+getter!(rm_sequences_wasm_error_ptr, "C error detail address.", |s: &State| address(core::ptr::from_ref(&s.detail)));
 /// Number of numbered functions.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_function_count() -> u32 {
-    38
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_function_count() -> u32 { 38 }
 /// Static function name address; zero for unknown function numbers.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function)
-        .ok()
-        .and_then(|i| FUNCTION_NAMES.get(i))
-        .map_or(0, |s| address(s.as_ptr()))
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_function_name(function: u32) -> u32 { usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |s| address(s.as_ptr())) }
 /// Static C status name address, including `bad_call` for 100.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_status_name(status: i32) -> u32 {
-    address(if status == 100 {
-        c"bad_call".as_ptr()
-    } else {
-        capi::rm_sequences_error_kind_name(status)
-    })
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_status_name(status: i32) -> u32 { address(if status == 100 { c"bad_call".as_ptr() } else { capi::rm_sequences_error_kind_name(status) }) }
 /// Static terminated core version address.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_sequences_wasm_version() -> u32 {
-    address(capi::rm_sequences_version())
-}
+#[rustfmt::skip]
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_version() -> u32 { address(capi::rm_sequences_version()) }
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -377,12 +282,12 @@ mod tests {
     }
     #[test]
     fn every_module_error_preserves_c_detail() {
-        let cases = [(0,slots(&[0_u64]),core_api::totient(0).unwrap_err()),(7,vec![100.0],core_api::catalan::<u64>(100).unwrap_err()),(12,vec![100.0],core_api::factorial::<u64>(100).unwrap_err()),(20,vec![94.0],core_api::fibonacci::<u64>(94).unwrap_err()),(31,slots(&[2_u64]),core_api::prev_prime(2).unwrap_err()),
+        let cases = [(0,slots(&[0_u64]),core_api::totient(0).unwrap_err()),(7,vec![100.0],core_api::catalan::<u64>(100).unwrap_err()),(12,vec![100.0],core_api::factorial::<u64>(100).unwrap_err()),(20,vec![94.0],core_api::fibonacci::<u64>(94).unwrap_err()),(32,slots(&[2_u64]),core_api::prev_prime(2).unwrap_err()),
             (27,vec![500.0],core_api::partitions_into(&mut [0_u64;500]).unwrap_err()),(34,vec![1.0,0.0,0.0,0.0],core_api::binomial_transform(&[0],&mut []).unwrap_err()),(18,vec![2.0,0.0,0.0,0.0,0.0,2.0,0.0],core_api::euler_transform(&[0,0],&mut [0,0],&mut []).unwrap_err()),
             (11,vec![0.0,f64::from_bits(4),0.0,0.0],core_api::berlekamp_massey(&[],4,&mut [],&mut []).unwrap_err()),(24,vec![1.0,0.0,0.0,0.0,0.0],core_api::guess_linear_recurrence(&[0],&mut [],&mut []).unwrap_err()),(25,vec![0.0,0.0,0.0,0.0],core_api::linear_recurrence_nth(&[],&[],0,&mut []).unwrap_err())];
-        for (id,args,e) in cases {
+        for ((id,args,e),code) in cases.into_iter().zip([257,2,2,2,3,2,769,1281,769,769,257]) {
             let Fault::Core(f) = call(id,&args,&mut Vec::new()).unwrap_err() else { panic!("expected core error {id}"); };
-            let detail = f.detail(); let expected = capi::fault_of(&e,&[]).detail(); assert_eq!(detail.code & 255,expected.code); assert_eq!(detail.field,expected.field); assert_eq!(detail.reason,expected.reason);
+            let detail = f.detail(); let expected = capi::fault_of(&e,&[]).detail(); assert_eq!(detail.code,code); assert_eq!(detail.code & 255,expected.code); assert_eq!(detail.field,expected.field); assert_eq!(detail.reason,expected.reason);
             STATE.with_borrow_mut(|s| s.args=args); assert_eq!(rm_sequences_wasm_call(id),detail.code); assert_eq!(rm_sequences_wasm_result_len(),0); STATE.with_borrow(|s| assert_eq!(s.detail.field,expected.field));
         }
     }
