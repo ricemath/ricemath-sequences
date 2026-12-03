@@ -1,0 +1,125 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The public functions, made from one table by one factory."""
+
+from __future__ import annotations
+
+import ctypes
+import inspect
+import operator
+from typing import TYPE_CHECKING, Any
+
+from ._errors import check
+from ._native import LIB, PROTOTYPES, Detail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+# Byte size and signedness of each element type.
+_TYPES = {
+    "u32": (4, False),
+    "u64": (8, False),
+    "i8": (1, True),
+    "i32": (4, True),
+    "i128": (16, True),
+    "usize": (ctypes.sizeof(ctypes.c_size_t), False),
+}
+# Public functions: name and parameter names, in C order of the inputs.
+_TABLE = {
+    "totient": ("n",),
+    "mobius": ("n",),
+    "divisor_count": ("n",),
+    "divisor_sigma": ("k", "n"),
+    "omega": ("n",),
+    "big_omega": ("n",),
+    "berlekamp_massey": ("seq", "p", "out", "work"),
+    "binomial": ("n", "k"),
+    "catalan": ("n",),
+    "bell": ("n",),
+    "stirling2": ("n", "k"),
+    "stirling1": ("n", "k"),
+    "factorial": ("n",),
+    "double_factorial": ("n",),
+    "subfactorial": ("n",),
+    "polygonal": ("s", "n"),
+    "pyramidal": ("s", "n"),
+    "polygonal_index": ("s", "x"),
+    "euler_transform": ("a", "out", "work"),
+    "inverse_euler_transform": ("b", "out", "work"),
+}
+
+
+def _encode(value: int, kind: str) -> bytes:
+    size, signed = _TYPES[kind]
+    return operator.index(value).to_bytes(size, "little", signed=signed)
+
+
+class _Buffer:
+    """Zeroed memory aligned to 16 bytes, holding ``count`` integers of one type."""
+
+    def __init__(self, count: int, kind: str) -> None:
+        self.kind = kind
+        self.count = count
+        self._raw = ctypes.create_string_buffer(count * _TYPES[kind][0] + 16)
+        self.address = (ctypes.addressof(self._raw) + 15) & ~15
+
+    def fill(self, values: list[int]) -> None:
+        data = b"".join(_encode(v, self.kind) for v in values)
+        ctypes.memmove(self.address, data, len(data))
+
+    def ints(self) -> list[int]:
+        size, signed = _TYPES[self.kind]
+        data = ctypes.string_at(self.address, self.count * size)
+        return [
+            int.from_bytes(data[i : i + size], "little", signed=signed)
+            for i in range(0, len(data), size)
+        ]
+
+
+def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
+    kinds = PROTOTYPES[name]
+    function = getattr(LIB, f"rm_sequences_{name}")
+    signature = inspect.Signature(
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
+    )
+
+    def call(*args: object, **kwargs: object) -> object:
+        values = iter(signature.bind(*args, **kwargs).arguments.values())
+        cargs: list[Any] = []
+        slots: list[_Buffer] = []
+        buffers: list[_Buffer] = []
+        length = 0
+        for kind in kinds:
+            head, _, tail = kind.partition(":")
+            if head in {"u32", "u64"}:
+                cargs.append(int.from_bytes(_encode(next(values), head), "little"))
+            elif head == "seq":
+                items = list(next(values))
+                length = length or len(items)
+                buffer = _Buffer(len(items), tail)
+                buffer.fill(items)
+                cargs += [buffer.address, len(items)]
+            elif head == "buf":
+                count = int.from_bytes(_encode(next(values), "usize"), "little")
+                buffers.append(_Buffer(count, tail))
+                cargs += [buffers[-1].address, count]
+            else:
+                slots.append(_Buffer(1, {"found": "i32", "written": "usize"}.get(head, tail)))
+                cargs.append(slots[-1].address)
+        detail = Detail()
+        check(function(*cargs, ctypes.addressof(detail)), detail)
+        if "written" in kinds:
+            return buffers[0].ints()[: slots[0].ints()[0]]
+        if buffers:
+            return buffers[0].ints()[:length]
+        if "found" in kinds and not slots[-1].ints()[0]:
+            return None
+        return slots[0].ints()[0]
+
+    call.__name__ = call.__qualname__ = name
+    call.__doc__ = f"Call ``rm_sequences_{name}``; raise ``SequencesError`` on a C error."
+    call.__signature__ = signature  # type: ignore[attr-defined]
+    return call
+
+
+for _name, _params in _TABLE.items():
+    globals()[_name] = _make(_name, _params)
