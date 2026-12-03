@@ -6,3 +6,4 @@ Read API exports, module contracts and gate steps; next write parity and isolate
 - 2026-12-03T15:28:02Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-01589635dfbc4d27aa5876c0f9cea3eb.md, perl/t/20-docs.t, perl/t/21-dist.t.
 Both new tests failed before implementation, as required. Added the guide, five-call example, README line and manifest entries; output copied from a script run.
 Focused tests pass (62 assertions); lint fixes applied. A deliberate document output mutation failed and named the exact document line; restored the guide.
+README diff is exactly one added Perl sentence; new Perl code totals 155 lines. Gate is running; checking the complete suite and artifact cleanliness next.
