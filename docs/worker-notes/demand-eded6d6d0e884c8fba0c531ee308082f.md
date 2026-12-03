@@ -5,3 +5,4 @@ Keep changes within the authorized binding, documentation, and necessary export 
 Confirmed all 38 C exports exist; added the workspace crate and a boundary test, which fails because call and ABI exports do not exist yet.
 - 2026-12-03T14:04:47Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-eded6d6d0e884c8fba0c531ee308082f.md, wasm/Cargo.toml, wasm/src/lib.rs.
 Implemented dispatch for all 38 functions, exact-width slot encoding, bounded buffers, thread-local ABI state, and C-compatible errors. The initial boundary test now passes; next add direct-core comparisons and check lint/build.
+- 2026-12-03T14:06:19Z launcher: no commit for 61 s; 244 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, docs/worker-notes/demand-eded6d6d0e884c8fba0c531ee308082f.md, wasm/Cargo.toml, wasm/src/lib.rs.
