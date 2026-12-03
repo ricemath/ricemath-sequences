@@ -10,3 +10,4 @@ Gate has passed lint and the Rust fixture integration tests so far; waiting for 
 The full gate passed workspace tests and the generated validation report comparison, and is now running the no_std host tests. Python-only checks remain green; the result stream is unchanged.
 The first gate run stopped at Go staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME redirected to a writable temporary directory.
 - 2026-12-03T18:36:54Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/worker-notes/demand-d297525a901b41fe9eb132eb59bfcedb.md, python/tests/test_replay.py.
+The gate retry has again passed the Rust and no_std test suites; writable-cache configuration is supplied only in the command environment. Waiting for Go lint and the binding checks.
