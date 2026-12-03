@@ -8,7 +8,7 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use Fixture qw(read_rows error_matches);
 use Math::BigInt;
-use Math::RiceMath::Sequences::Arithmetic
+use Math::RiceMath::Sequences
     qw(totient mobius divisor_count divisor_sigma omega big_omega);
 use Math::RiceMath::Sequences::Uint ();
 
@@ -54,7 +54,7 @@ for my $row ( @{$rows} ) {
         is( defined $fit ? 1 : 0, $big ? 1 : 0, "u64 replay of divisor_sigma($row->{args})" );
     }
 }
-ok( $replayed > 0, "replayed $replayed rows" );
+is( $replayed, 790, "replayed $replayed rows" );
 
 # Edge inputs of the Rust unit tests.
 ok( error_matches( 'InvalidInput:n', dies { totient(0) } ), 'totient(0)' );
