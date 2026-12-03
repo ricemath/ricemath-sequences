@@ -137,17 +137,14 @@ recurrence. See L<Math::RiceMath::Sequences::LinearRecurrence>.
 =head2 partitions_into(out), distinct_partitions_into(out)
 
 Fill partition prefixes, with repeated or distinct parts.
-See L<Math::RiceMath::Sequences::Partitions>.
 
 =head2 is_prime(n), next_prime(n), prev_prime(n), primes_into(out), nth_prime(n)
 
 Test a u64, find strict neighbors, fill primes, or find a one-based term.
-See L<Math::RiceMath::Sequences::Primes>.
 
 =head2 binomial_transform(a, out), inverse_binomial_transform(a, out), mobius_transform(a, out), inverse_mobius_transform(a, out)
 
 Fill signed i128 binomial or divisor transforms, checking each intermediate.
-See L<Math::RiceMath::Sequences::Transform>.
 
 =head1 LICENSE
 
