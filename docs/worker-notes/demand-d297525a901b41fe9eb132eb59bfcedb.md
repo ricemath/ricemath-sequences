@@ -6,3 +6,4 @@ Python suite passed: 122 tests in 2.05 seconds, replaying 2698 R lines with END 
 The gate passed Rust checks but stopped at staticcheck's read-only default cache. Rerunning with XDG_CACHE_HOME inside target/python/cache; no source or configuration changes needed.
 Gate rerun continues through core and binding validation with the writable cache; fixture replay code remains limited to the two type-narrowing fixes.
 Writable cache resolved staticcheck: zero issues. Gate is now running Go race tests and benchmarks; no further code changes.
+Go race tests and cross builds passed. Gate progressed to Perl syntax and lint checks, which are passing so far.
