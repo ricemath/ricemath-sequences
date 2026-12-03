@@ -8,7 +8,8 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     berlekamp_massey binomial catalan bell stirling2 stirling1
     factorial double_factorial subfactorial polygonal pyramidal polygonal_index
-    euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index);
+    euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index
+    guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
