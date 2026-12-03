@@ -116,4 +116,33 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
+PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)
+step "Perl: perl -c and podchecker (perl/)"
+if have perl; then
+  for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+  if have podchecker; then
+    for f in $PM_FILES; do
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; exit 1; }
+      if printf '%s\n' "$pod_out" | grep -Eq 'WARNING|ERROR'; then printf '%s\n' "$pod_out"; exit 1; fi
+    done
+  fi
+fi
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+bad_nc=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES 2>/dev/null | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)
+if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; exit 1; fi
+if have perlcritic; then
+  for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
+fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+step "Perl: tests under prove"
+if ! command -v perl >/dev/null 2>&1; then echo "SKIPPED: perl is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then echo "SKIPPED: Perl module Test2::V0 is not installed"
+elif have prove; then prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'

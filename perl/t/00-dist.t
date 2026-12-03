@@ -1,0 +1,49 @@
+use strict;
+use warnings;
+use Test2::V0;
+use File::Find ();
+use File::Spec ();
+use FindBin ();
+
+my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
+
+my %on_disk;
+File::Find::find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            return if -d $File::Find::name;
+            my $rel = File::Spec->abs2rel( $File::Find::name, $root );
+            $rel =~ s{\\}{/}gxms;
+            $on_disk{$rel} = 1;
+        },
+    },
+    $root,
+);
+
+open my $mh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or die "MANIFEST: $!";
+my %listed;
+while ( my $line = <$mh> ) {
+    chomp $line;
+    next if $line eq q{};
+    $line =~ s/\s.*//xms;
+    $listed{$line} = 1;
+}
+close $mh or die "close: $!";
+
+is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
+is( [ grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed ],
+    [], 'every MANIFEST line exists' );
+
+my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+open my $ch, '<', $cargo or die "Cargo.toml: $!";
+my $cargo_version;
+while ( my $line = <$ch> ) {
+    if ( $line =~ /^version\s*=\s*"([^"]+)"/xms ) { $cargo_version = $1; last; }
+}
+close $ch or die "close: $!";
+
+require Math::RiceMath::Sequences;
+is( $Math::RiceMath::Sequences::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
+ok( Math::RiceMath::Sequences->can('VERSION'), 'the module loads' );
+
+done_testing;
