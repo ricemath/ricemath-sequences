@@ -14,6 +14,7 @@ func ExampleTotient() {
 	value, err := sequences.Totient(1)
 	fmt.Printf("totient: %d (error: %v)\n", value, err)
 	// docs:end
+
 	// Output:
 	// totient: 1 (error: <nil>)
 }
@@ -65,6 +66,7 @@ func Example_errors() {
 		fmt.Printf("reason: %s\n", detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// overflow: true
 	// reason: the term does not fit the output type

@@ -4,6 +4,7 @@ package sequences
 import (
 	"fmt"
 	"go/ast"
+	"go/doc"
 	"go/parser"
 	"go/token"
 	"os"
@@ -135,5 +136,21 @@ func TestDocsGoSections(t *testing.T) {
 	}
 	if strings.Contains(guide, "TODO") {
 		t.Error("unfinished documentation")
+	}
+}
+
+func TestDocsGoExamplesHaveCheckedOutput(t *testing.T) {
+	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	examples := doc.Examples(file)
+	if len(examples) != 5 {
+		t.Fatalf("want five checked examples, got %d", len(examples))
+	}
+	for _, example := range examples {
+		if example.Output == "" {
+			t.Errorf("Example%s has no checked output", example.Name)
+		}
 	}
 }
