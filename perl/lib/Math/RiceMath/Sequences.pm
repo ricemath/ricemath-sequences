@@ -9,7 +9,7 @@ our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
 use Math::RiceMath::Sequences::Error ();
-use Math::RiceMath::Sequences::Uint ();
+use Math::RiceMath::Sequences::Uint  ();
 
 1;
 

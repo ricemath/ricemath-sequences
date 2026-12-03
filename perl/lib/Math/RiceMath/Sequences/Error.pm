@@ -2,6 +2,7 @@ package Math::RiceMath::Sequences::Error;
 
 use strict;
 use warnings;
+use Carp ();
 
 use overload
     q{""}    => sub { $_[0]->message },
@@ -17,7 +18,7 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    return Carp::croak( $class->new(%arg) );
 }
 
 sub kind    { my ($self) = @_; return ( ref $self ) =~ /([^:]+)\z/xms ? $1 : q{} }
