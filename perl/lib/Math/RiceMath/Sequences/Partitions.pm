@@ -49,11 +49,10 @@ Math::RiceMath::Sequences::Partitions - partition prefixes
 
 =head1 FUNCTIONS
 
-C<partitions_into(out)> fills an array reference with p(0), p(1), ... .
-C<distinct_partitions_into(out)> counts partitions with no repeated parts.
-Empty arrays succeed. The array receives exact decimal strings;
-C<Overflow> is thrown above u128, at lengths 1460 and 2823 respectively.
-The coin-change products run in ascending or descending index order.
+C<partitions_into(out)> fills p(n); C<distinct_partitions_into(out)> counts
+partitions with distinct parts. Array references receive exact decimal strings
+from index zero. Empty arrays succeed; lengths 1460 and 2823 exceed u128
+and throw C<Overflow>.
 
 =head1 LICENSE
 
