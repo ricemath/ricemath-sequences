@@ -30,7 +30,8 @@ my %call = (
     },
     linear_recurrence_nth => sub {
         my ( $coeffs, $init, $n, $work_len ) = @_;
-        return linear_recurrence_nth( [ _list($coeffs) ], [ _list($init) ], $n, [ (0) x $work_len ] );
+        return linear_recurrence_nth( [ _list($coeffs) ], [ _list($init) ],
+            $n, [ (0) x $work_len ] );
     },
     linear_recurrence_nth_mod => sub {
         my ( $coeffs, $init, $n, $p, $work_len ) = @_;
@@ -59,15 +60,19 @@ is( $replayed, 49, 'replayed all three functions' );
 
 # Given Rust edge inputs, when called, then the special cases agree.
 my @out = (0) x 3;
-is( guess_linear_recurrence( [],     \@out, [ (0) x 2 ] ), 0, 'empty sequence gives length 0' );
-is( guess_linear_recurrence( [ 1, 1 ], \@out, [ (0) x 12 ] ),
-    undef, 'too few terms give none' );
-my $big = Math::BigInt->new(2)->bpow(126);
-ok( error_matches( 'Overflow', dies { guess_linear_recurrence( [ $big, $big->copy->binc, $big->copy->binc->binc, $big->copy->binc->binc->binc ], [ (0) x 4 ], [ (0) x 22 ] ) } ),
-    'check overflow' );
+is( guess_linear_recurrence( [], \@out, [ (0) x 2 ] ), 0, 'empty sequence gives length 0' );
+is( guess_linear_recurrence( [ 1, 2, 3 ], \@out, [ (0) x 17 ] ), undef, 'too few terms give none' );
+my $big   = Math::BigInt->new(2)->bpow(126);
+my @terms = map { $big->copy->badd($_) } 0 .. 3;
+ok( error_matches( 'Overflow',
+        dies { guess_linear_recurrence( \@terms, [ (0) x 4 ], [ (0) x 22 ] ) } ),
+    'check overflow'
+);
 is( linear_recurrence_nth( [ 2, -1 ], [ 0, 1 ], 5, [ 0, 0 ] ), 5, 'arithmetic progression' );
-ok( error_matches( 'Overflow', dies { linear_recurrence_nth( [ 2, -1 ], [ $big, $big->copy->binc ], 2, [ 0, 0 ] ) } ),
-    'partial product overflows although the term would fit' );
+ok( error_matches( 'Overflow',
+        dies { linear_recurrence_nth( [ 2, -1 ], [ $big, $big->copy->binc ], 2, [ 0, 0 ] ) } ),
+    'partial product overflows although the term would fit'
+);
 is( linear_recurrence_nth_mod( [5], [3], 0, 7, [ (0) x 4 ] ), 3, 'index zero' );
 is( linear_recurrence_nth_mod( [ 1, 1 ], [ 0, 1 ], 5, 2, [ (0) x 8 ] ), 1, 'modulus 2' );
 
