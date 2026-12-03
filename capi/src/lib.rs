@@ -170,19 +170,41 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSequencesErrorDetail)
     }
     fault.code
 }
+/// C argument rules: `f64` is `double`; integers retain their width (`u64` is
+/// `uint64_t`, `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`,
+/// and `i8` is `int8_t`). Generic unsigned results use `uint64_t`.
+/// A `bool` is `int32_t` zero or one. A slice is a pointer and a `size_t` length;
+/// even an empty slice requires a non-null pointer. A result struct is a
+/// `#[repr(C)]` mirror with `From` of the core struct. An `Option` uses a value
+/// and an `int32_t` flag. A `Vec` uses a caller buffer, capacity and written count.
+/// A callback is a C function pointer with `void *ctx`; a fieldless enum is an
+/// `int32_t` code. Outputs come last, followed by the optional detail pointer.
 macro_rules! abi {
     (u64) => { u64 };
     (u64_out) => { *mut u64 };
+    (i8_out) => { *mut i8 };
+    (u32_out) => { *mut u32 };
+    (usize_out) => { *mut usize };
+    (u32) => { u32 };
+    (usize) => { usize };
+    (u64_in) => { *const u64 };
+    (u64_buf) => { *mut u64 };
+    (u128) => { u128 };
+    (i128_in) => { *const i128 };
+    (i128_buf) => { *mut i128 };
+    (i32_out) => { *mut i32 };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, u64) => { None };
-    ($p:ident, u64_out) => { $p.is_null().then_some(stringify!($p)) };
+    ($p:ident, u32) => { None };
+    ($p:ident, usize) => { None };
+    ($p:ident, u128) => { None };
+    ($p:ident, $kind:ident) => { $p.is_null().then_some(stringify!($p)) };
 }
 #[rustfmt::skip]
 macro_rules! names {
-    ($p:ident, u64) => { &[stringify!($p)] };
-    ($p:ident, u64_out) => { &[stringify!($p)] };
+    ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $name:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -190,7 +212,9 @@ macro_rules! export {
         ///
         /// # Safety
         /// Non-null pointers must be aligned, valid for their parameter types and writable
-        /// for outputs. Output and detail storage must not overlap or be accessed concurrently.
+        /// for outputs. Slice pointers must cover their lengths, with byte sizes at most
+        /// `isize::MAX`. Mutable buffers, outputs and detail must not overlap each other
+        /// or input slices. Storage must not be accessed concurrently during this call.
         /// The optional detail pointer may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($p: abi!($kind),)* detail: *mut RmSequencesErrorDetail) -> i32 {
@@ -241,6 +265,146 @@ pub extern "C" fn rm_sequences_version() -> *const c_char {
 export!("Euler totient of a positive integer n, in integer counts.", rm_sequences_totient, (n: u64, out: u64_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::totient(n)) }
+});
+export!("Moebius sign of a positive integer.", rm_sequences_mobius, (n: u64, out: i8_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::mobius(n)) }
+});
+export!("Number of positive divisors.", rm_sequences_divisor_count, (n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::divisor_count(n)) }
+});
+export!("Sum of k-th powers of positive divisors, checked in u64.", rm_sequences_divisor_sigma, (k: u32, n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::divisor_sigma(k, n)) }
+});
+export!("Number of distinct prime factors.", rm_sequences_omega, (n: u64, out: u32_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::omega(n)) }
+});
+export!("Number of prime factors with multiplicity.", rm_sequences_big_omega, (n: u64, out: u32_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::big_omega(n)) }
+});
+export!("Binomial coefficient, checked in u64.", rm_sequences_binomial, (n: u64, k: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::binomial(n, k)) }
+});
+export!("Catalan number, checked in u64.", rm_sequences_catalan, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::catalan(n)) }
+});
+export!("Bell number, checked in u64.", rm_sequences_bell, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::bell(n)) }
+});
+export!("Stirling number of the second kind, checked in u64.", rm_sequences_stirling2, (n: u32, k: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::stirling2(n, k)) }
+});
+export!("Unsigned Stirling number of the first kind, checked in u64.", rm_sequences_stirling1, (n: u32, k: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::stirling1(n, k)) }
+});
+export!("Shortest recurrence over GF(p); writes coefficients to out and its length to written.", rm_sequences_berlekamp_massey,
+    (seq: u64_in, seq_len: usize, p: u64, out: u64_buf, out_len: usize,
+     work: u64_buf, work_len: usize, written: usize_out), {
+    // SAFETY: run checked seq; the caller supplies a valid input slice of seq_len entries.
+    let seq = unsafe { core::slice::from_raw_parts(seq, seq_len) };
+    // SAFETY: run checked out; the caller supplies disjoint writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    // SAFETY: run checked work; the caller supplies disjoint writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let result = ricemath_sequences::berlekamp_massey(seq, p, out, work);
+    // SAFETY: run checked written; the caller supplies writable storage separate from the slices.
+    unsafe { put(written, result) }
+});
+unsafe fn put_option<T: Default>(
+    out: *mut T,
+    found: *mut i32,
+    result: Result<Option<T>, Error>,
+) -> Result<(), Error> {
+    let value = result?;
+    let flag = i32::from(value.is_some());
+    // SAFETY: The exported function checked out for null and its caller promises writable storage.
+    unsafe { out.write(value.unwrap_or_default()) };
+    // SAFETY: The exported function checked found for null and its caller promises writable storage.
+    unsafe { found.write(flag) };
+    Ok(())
+}
+export!("Factorial, checked in u64.", rm_sequences_factorial, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::factorial::<u64>(n)) }
+});
+export!("Double factorial, checked in u64.", rm_sequences_double_factorial, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::double_factorial::<u64>(n)) }
+});
+export!("Subfactorial, checked in u64.", rm_sequences_subfactorial, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::subfactorial::<u64>(n)) }
+});
+export!("The n-th s-gonal number, checked in u64.", rm_sequences_polygonal, (s: u32, n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::polygonal::<u64>(s, n)) }
+});
+export!("The n-th s-gonal pyramidal number, checked in u64.", rm_sequences_pyramidal, (s: u32, n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::pyramidal::<u64>(s, n)) }
+});
+export!("Index of x among s-gonal numbers; found is 1 with the index in out, else 0 and out is 0.", rm_sequences_polygonal_index, (s: u32, x: u64, out: u64_out, found: i32_out), {
+    // SAFETY: run checked out and found; the caller promises separate writable storage.
+    unsafe { put_option(out, found, ricemath_sequences::polygonal_index(s, x)) }
+});
+export!("Euler transform of a; writes `a.len()` values to `out`.", rm_sequences_euler_transform,
+    (a: i128_in, a_len: usize, out: i128_buf, out_len: usize, work: i128_buf, work_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies disjoint writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    // SAFETY: run checked work; the caller supplies disjoint writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    ricemath_sequences::euler_transform(a, out, work)
+});
+export!("Inverse Euler transform of b; writes `b.len()` values to `out`.", rm_sequences_inverse_euler_transform,
+    (b: i128_in, b_len: usize, out: i128_buf, out_len: usize, work: i128_buf, work_len: usize), {
+    // SAFETY: run checked b; the caller supplies a valid input slice of b_len entries.
+    let b = unsafe { core::slice::from_raw_parts(b, b_len) };
+    // SAFETY: run checked out; the caller supplies disjoint writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    // SAFETY: run checked work; the caller supplies disjoint writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    ricemath_sequences::inverse_euler_transform(b, out, work)
+});
+export!("Fibonacci number, checked in u64.", rm_sequences_fibonacci, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::fibonacci::<u64>(n)) }
+});
+export!("Lucas number, checked in u64.", rm_sequences_lucas, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::lucas::<u64>(n)) }
+});
+export!("Fills `out` with the first `out_len` Fibonacci numbers.", rm_sequences_fibonacci_into, (out: u64_buf, out_len: usize), {
+    // SAFETY: run checked out; the caller supplies writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::fibonacci_into::<u64>(out)
+});
+export!("Index of x among Fibonacci numbers; found is 1 with the index in out, else 0 and out is 0.", rm_sequences_fibonacci_index, (x: u128, out: u32_out, found: i32_out), {
+    // SAFETY: run checked out and found; the caller promises separate writable storage.
+    unsafe { put_option(out, found, Ok(ricemath_sequences::fibonacci_index(x))) }
+});
+export!("Shortest integer linear recurrence; found is 1 with its length in written, else 0 and written is 0.", rm_sequences_guess_linear_recurrence,
+    (seq: i128_in, seq_len: usize, out: i128_buf, out_len: usize, work: u64_buf, work_len: usize,
+     written: usize_out, found: i32_out), {
+    // SAFETY: run checked seq; the caller supplies a valid input slice of seq_len entries.
+    let seq = unsafe { core::slice::from_raw_parts(seq, seq_len) };
+    // SAFETY: run checked out; the caller supplies disjoint writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    // SAFETY: run checked work; the caller supplies disjoint writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let result = ricemath_sequences::guess_linear_recurrence(seq, out, work);
+    // SAFETY: run checked written and found; the caller supplies separate writable storage.
+    unsafe { put_option(written, found, result) }
 });
 #[cfg(test)]
 mod tests {
@@ -349,5 +513,493 @@ mod tests {
         }
         offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24,
             expected_value: 32, found_value: 40, field: 48, reason: 80);
+    }
+    // Given generated fixture inputs, when each scalar export runs, then its bits and errors match the core.
+    macro_rules! scalar_cases {
+        ($test:ident, $ffi:ident, $ty:ty, ($($arg:ident: $argty:ty),+)) => {
+            #[test]
+            fn $test() {
+                let mut seen = 0;
+                for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+                    let mut cells = line.split('\t');
+                    if cells.next() != Some(stringify!($test)) { continue; }
+                    let mut args = cells.next().unwrap().split(';');
+                    $(let $arg: $argty = args.next().unwrap().parse().unwrap();)+
+                    let expected: Result<$ty, Error> = ricemath_sequences::$test($($arg),+);
+                    let mut out: $ty = 123;
+                    let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+                    // SAFETY: Output and detail are separate writable objects.
+                    let code = unsafe { $ffi($($arg,)+ &raw mut out, &raw mut detail) };
+                    match expected {
+                        Ok(value) => {
+                            seen += 1;
+                            assert_eq!(code, 0);
+                            assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
+                            assert_eq!(detail.code, 0);
+                            assert_eq!(detail.field, [0; 32]);
+                            assert_eq!(detail.reason, [0; 128]);
+                        }
+                        Err(error) => {
+                            let fault = fault_of(&error, &[$(&[stringify!($arg)]),+]);
+                            assert_eq!(code, fault.code);
+                            assert_eq!(detail.code, code);
+                            assert_eq!(text(&detail.field), fault.field);
+                            assert_eq!(text(&detail.reason), fault.reason);
+                            assert_eq!(out, 123);
+                        }
+                    }
+                    // SAFETY: Output is writable; null detail is permitted.
+                    let without_detail = unsafe { $ffi($($arg,)+ &raw mut out, ptr::null_mut()) };
+                    assert_eq!(without_detail, code);
+                    let position = [$(stringify!($arg)),+].len();
+                    // SAFETY: Null output is rejected before use; detail is writable.
+                    let null_code = unsafe { $ffi($($arg,)+ ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(null_code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                    assert_eq!(detail.code, null_code);
+                    assert_eq!(text(&detail.field), "out");
+                    assert_eq!(text(&detail.reason), "the pointer is null");
+                    // SAFETY: Null output is rejected and null detail is permitted.
+                    assert_eq!(unsafe { $ffi($($arg,)+ ptr::null_mut(), ptr::null_mut()) }, null_code);
+                }
+                assert!(seen > 0);
+            }
+        };
+    }
+    scalar_cases!(mobius, rm_sequences_mobius, i8, (n: u64));
+    scalar_cases!(divisor_count, rm_sequences_divisor_count, u64, (n: u64));
+    scalar_cases!(divisor_sigma, rm_sequences_divisor_sigma, u64, (k: u32, n: u64));
+    scalar_cases!(omega, rm_sequences_omega, u32, (n: u64));
+    scalar_cases!(big_omega, rm_sequences_big_omega, u32, (n: u64));
+    scalar_cases!(binomial, rm_sequences_binomial, u64, (n: u64, k: u64));
+    scalar_cases!(catalan, rm_sequences_catalan, u64, (n: u32));
+    scalar_cases!(bell, rm_sequences_bell, u64, (n: u32));
+    scalar_cases!(stirling2, rm_sequences_stirling2, u64, (n: u32, k: u32));
+    scalar_cases!(stirling1, rm_sequences_stirling1, u64, (n: u32, k: u32));
+
+    scalar_cases!(factorial, rm_sequences_factorial, u64, (n: u32));
+    scalar_cases!(double_factorial, rm_sequences_double_factorial, u64, (n: u32));
+    scalar_cases!(subfactorial, rm_sequences_subfactorial, u64, (n: u32));
+    scalar_cases!(polygonal, rm_sequences_polygonal, u64, (s: u32, n: u64));
+    scalar_cases!(pyramidal, rm_sequences_pyramidal, u64, (s: u32, n: u64));
+    scalar_cases!(fibonacci, rm_sequences_fibonacci, u64, (n: u32));
+    scalar_cases!(lucas, rm_sequences_lucas, u64, (n: u32));
+
+    fn list<T: core::str::FromStr>(cell: &str) -> Vec<T>
+    where
+        T::Err: core::fmt::Debug,
+    {
+        cell.trim_matches(['[', ']'])
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(|s| s.parse().unwrap())
+            .collect()
+    }
+
+    fn rows(name: &str) -> Vec<Vec<&'static str>> {
+        include_str!("../../tests/fixtures/values.tsv")
+            .lines()
+            .map(|l| l.split('\t').collect::<Vec<_>>())
+            .filter(|c| c.first() == Some(&name))
+            .map(|c| c.get(1).unwrap().split(';').collect())
+            .collect()
+    }
+
+    fn old_detail() -> RmSequencesErrorDetail {
+        fault_of(&Error::Overflow { reason: "old" }, &[]).detail()
+    }
+
+    // Given fixture inputs, when an option export runs, then value and flag match the core.
+    #[test]
+    fn polygonal_index_and_fibonacci_index_match_core() {
+        let mut seen = 0;
+        for args in rows("polygonal_index") {
+            let s: u32 = args[0].parse().unwrap();
+            let x: u64 = args[1].parse().unwrap();
+            let (mut out, mut found, mut detail) = (123_u64, 77_i32, old_detail());
+            // SAFETY: Outputs and detail are separate writable objects.
+            let code = unsafe {
+                rm_sequences_polygonal_index(s, x, &raw mut out, &raw mut found, &raw mut detail)
+            };
+            match ricemath_sequences::polygonal_index(s, x) {
+                Ok(v) => {
+                    seen += 1;
+                    assert_eq!(code, 0);
+                    assert_eq!(out, v.unwrap_or(0));
+                    assert_eq!(found, i32::from(v.is_some()));
+                    assert_eq!(detail.field, [0; 32]);
+                }
+                Err(e) => {
+                    let fault = fault_of(&e, &[&["s"], &["x"]]);
+                    assert_eq!(code, fault.code);
+                    assert_eq!(text(&detail.field), fault.field);
+                    assert_eq!(text(&detail.reason), fault.reason);
+                    assert_eq!((out, found), (123, 77));
+                }
+            }
+        }
+        assert!(seen > 0);
+        for args in rows("fibonacci_index") {
+            let x: u128 = args[0].parse().unwrap();
+            let (mut out, mut found, mut detail) = (123_u32, 77_i32, old_detail());
+            // SAFETY: Outputs and detail are separate writable objects.
+            let code = unsafe {
+                rm_sequences_fibonacci_index(x, &raw mut out, &raw mut found, &raw mut detail)
+            };
+            let v = ricemath_sequences::fibonacci_index(x);
+            assert_eq!(code, 0);
+            assert_eq!(out, v.unwrap_or(0));
+            assert_eq!(found, i32::from(v.is_some()));
+        }
+    }
+
+    // Given null pointers, when option exports run, then the first null position wins and nothing is written.
+    #[test]
+    fn option_exports_null_pointers() {
+        let (mut out, mut found, mut detail) = (123_u64, 77_i32, old_detail());
+        // SAFETY: Null out is rejected before use; the others are writable.
+        let code = unsafe {
+            rm_sequences_polygonal_index(3, 6, ptr::null_mut(), &raw mut found, &raw mut detail)
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(2)));
+        assert_eq!(text(&detail.field), "out");
+        // SAFETY: Null found is rejected before use; null detail is permitted.
+        let code = unsafe {
+            rm_sequences_polygonal_index(3, 6, &raw mut out, ptr::null_mut(), ptr::null_mut())
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(3)));
+        assert_eq!((out, found), (123, 77));
+        let mut small = 5_u32;
+        // SAFETY: Null found is rejected before use; detail is writable.
+        let code = unsafe {
+            rm_sequences_fibonacci_index(8, &raw mut small, ptr::null_mut(), &raw mut detail)
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(2)));
+        assert_eq!(text(&detail.field), "found");
+        assert_eq!(small, 5);
+    }
+
+    // Given fixture rows, when the transforms run, then outputs match the core and errors keep out unchanged.
+    #[test]
+    fn euler_transforms_match_core() {
+        for (name, inverse) in [
+            ("euler_transform", false),
+            ("inverse_euler_transform", true),
+        ] {
+            let mut seen = 0;
+            for args in rows(name) {
+                let a: Vec<i128> = list(args[0]);
+                let out_len: usize = args[1].parse().unwrap();
+                let work_len: usize = args[2].parse().unwrap();
+                let (mut out, mut work) =
+                    (std::vec![123_i128; out_len], std::vec![123_i128; work_len]);
+                let (mut want, mut want_work) = (out.clone(), work.clone());
+                let f = if inverse {
+                    ricemath_sequences::inverse_euler_transform
+                } else {
+                    ricemath_sequences::euler_transform
+                };
+                let expected = f(&a, &mut want, &mut want_work);
+                let mut detail = old_detail();
+                let args = (a.as_ptr(), a.len(), out.as_mut_ptr(), out.len());
+                // SAFETY: Slices are live, separate and valid for their lengths.
+                let code = unsafe {
+                    let g = if inverse {
+                        rm_sequences_inverse_euler_transform
+                    } else {
+                        rm_sequences_euler_transform
+                    };
+                    g(
+                        args.0,
+                        args.1,
+                        args.2,
+                        args.3,
+                        work.as_mut_ptr(),
+                        work.len(),
+                        &raw mut detail,
+                    )
+                };
+                if let Err(e) = expected {
+                    let fault = fault_of(&e, &[&["a", "b"], &[], &["out"], &[], &["work"]]);
+                    assert_eq!(code, fault.code);
+                    assert_eq!(text(&detail.field), fault.field);
+                    assert_eq!(text(&detail.reason), fault.reason);
+                } else {
+                    seen += 1;
+                    assert_eq!(code, 0);
+                }
+                assert_eq!(out, want);
+                assert_eq!(work, want_work);
+            }
+            assert!(seen > 0);
+        }
+    }
+
+    // Given a short output, when the transform runs, then the length error is reported at out.
+    #[test]
+    fn euler_transform_length_error_and_nulls() {
+        let a = [1_i128, 1];
+        let mut out = [123_i128];
+        let mut work = [123_i128; 2];
+        let mut detail = old_detail();
+        // SAFETY: Slices are live, separate and valid for their lengths.
+        let code = unsafe {
+            rm_sequences_euler_transform(
+                a.as_ptr(),
+                2,
+                out.as_mut_ptr(),
+                1,
+                work.as_mut_ptr(),
+                2,
+                &raw mut detail,
+            )
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_INVALID_INPUT, Some(2)));
+        assert_eq!(text(&detail.field), "out");
+        assert_eq!(out, [123]);
+        // SAFETY: Null out is rejected before use; null detail is permitted.
+        let code = unsafe {
+            rm_sequences_euler_transform(
+                a.as_ptr(),
+                2,
+                ptr::null_mut(),
+                1,
+                work.as_mut_ptr(),
+                2,
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(2)));
+    }
+
+    // Given fixture rows, when the buffer exports run, then buffers and flags match the core.
+    #[test]
+    fn fibonacci_into_and_guess_match_core() {
+        for args in rows("fibonacci_into") {
+            let len: usize = args[0].parse().unwrap();
+            let mut out = std::vec![123_u64; len.max(1)];
+            let mut want = out.clone();
+            let _ = ricemath_sequences::fibonacci_into::<u64>(want.get_mut(..len).unwrap());
+            let mut detail = old_detail();
+            // SAFETY: The buffer is live and valid for len entries.
+            let code =
+                unsafe { rm_sequences_fibonacci_into(out.as_mut_ptr(), len, &raw mut detail) };
+            assert!(code == 0 || code == RM_SEQUENCES_OVERFLOW);
+            assert_eq!(out, want);
+        }
+        let mut seen = 0;
+        for args in rows("guess_linear_recurrence") {
+            let seq: Vec<i128> = list(args[0]);
+            let out_len: usize = args[1].parse().unwrap();
+            let work_len: usize = args[2].parse().unwrap();
+            let (mut out, mut work) = (std::vec![123_i128; out_len], std::vec![123_u64; work_len]);
+            let (mut want, mut want_work) = (out.clone(), work.clone());
+            let expected =
+                ricemath_sequences::guess_linear_recurrence(&seq, &mut want, &mut want_work);
+            let (mut written, mut found, mut detail) = (usize::MAX, 77_i32, old_detail());
+            // SAFETY: Slices are live, separate and valid; outputs are writable.
+            let code = unsafe {
+                rm_sequences_guess_linear_recurrence(
+                    seq.as_ptr(),
+                    seq.len(),
+                    out.as_mut_ptr(),
+                    out.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut written,
+                    &raw mut found,
+                    &raw mut detail,
+                )
+            };
+            match expected {
+                Ok(v) => {
+                    seen += 1;
+                    assert_eq!(code, 0);
+                    assert_eq!(written, v.unwrap_or(0));
+                    assert_eq!(found, i32::from(v.is_some()));
+                }
+                Err(e) => {
+                    let fault = fault_of(&e, &[&["seq"], &[], &["out"], &[], &["work"]]);
+                    assert_eq!(code, fault.code);
+                    assert_eq!(text(&detail.field), fault.field);
+                    assert_eq!((written, found), (usize::MAX, 77));
+                }
+            }
+            assert_eq!(out, want);
+            assert_eq!(work, want_work);
+        }
+        assert!(seen > 0);
+    }
+
+    // Given a null work pointer, when guess runs, then work is reported at position 4.
+    #[test]
+    fn guess_null_work() {
+        let seq = [1_i128];
+        let mut out = [123_i128];
+        let (mut written, mut found, mut detail) = (usize::MAX, 77_i32, old_detail());
+        // SAFETY: Null work is rejected before use; the others are live.
+        let code = unsafe {
+            rm_sequences_guess_linear_recurrence(
+                seq.as_ptr(),
+                1,
+                out.as_mut_ptr(),
+                1,
+                ptr::null_mut(),
+                7,
+                &raw mut written,
+                &raw mut found,
+                &raw mut detail,
+            )
+        };
+        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(4)));
+        assert_eq!(text(&detail.field), "work");
+        assert_eq!((written, found, out), (usize::MAX, 77, [123]));
+    }
+
+    // Given valid and invalid fixtures, when inference runs, then buffers and details match the core.
+    #[test]
+    fn berlekamp_massey_matches_fixtures_and_preserves_errors() {
+        let mut seen = 0;
+        for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+            let mut cells = line.split('\t');
+            if cells.next() != Some("berlekamp_massey") {
+                continue;
+            }
+            let mut args = cells.next().unwrap().split(';');
+            let seq: Vec<u64> = args
+                .next()
+                .unwrap()
+                .trim_matches(['[', ']'])
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
+            let p = args.next().unwrap().parse().unwrap();
+            let out_len = args.next().unwrap().parse().unwrap();
+            let work_len = args.next().unwrap().parse().unwrap();
+            let mut out = std::vec![123; out_len];
+            let mut work = std::vec![123; work_len];
+            let mut expected_out = out.clone();
+            let mut expected_work = work.clone();
+            let expected = ricemath_sequences::berlekamp_massey(
+                &seq,
+                p,
+                &mut expected_out,
+                &mut expected_work,
+            );
+            let mut written = usize::MAX;
+            let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+            // SAFETY: Slices are live, separate, and valid for the supplied lengths; outputs are writable.
+            let code = unsafe {
+                rm_sequences_berlekamp_massey(
+                    seq.as_ptr(),
+                    seq.len(),
+                    p,
+                    out.as_mut_ptr(),
+                    out.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut written,
+                    &raw mut detail,
+                )
+            };
+            match expected {
+                Ok(length) => {
+                    seen += 1;
+                    assert_eq!(code, 0);
+                    assert_eq!(written.to_ne_bytes(), length.to_ne_bytes());
+                    assert_eq!(detail.code, 0);
+                    assert_eq!(detail.field, [0; 32]);
+                    assert_eq!(detail.reason, [0; 128]);
+                }
+                Err(error) => {
+                    let fault =
+                        fault_of(&error, &[&["seq"], &[], &["p"], &["out"], &[], &["work"]]);
+                    assert_eq!(code, fault.code);
+                    assert_eq!(detail.code, code);
+                    assert_eq!(text(&detail.field), fault.field);
+                    assert_eq!(text(&detail.reason), fault.reason);
+                    assert_eq!(written, usize::MAX);
+                }
+            }
+            assert_eq!(out, expected_out);
+            assert_eq!(work, expected_work);
+            // SAFETY: All buffers are separate and valid; null detail is permitted.
+            let without_detail = unsafe {
+                rm_sequences_berlekamp_massey(
+                    seq.as_ptr(),
+                    seq.len(),
+                    p,
+                    out.as_mut_ptr(),
+                    out.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut written,
+                    ptr::null_mut(),
+                )
+            };
+            assert_eq!(without_detail, code);
+        }
+        assert!(seen > 0);
+    }
+
+    // Given null pointers, when inference runs, then the first null position wins without buffer writes.
+    #[test]
+    fn berlekamp_massey_null_pointers_are_positioned() {
+        for position in [0, 3, 5, 7] {
+            let seq = [0];
+            let mut out = [123];
+            let mut work = [123; 4];
+            let mut written = usize::MAX;
+            let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+            for with_detail in [true, false] {
+                // SAFETY: Non-null pointers refer to separate live objects; null pointers are rejected.
+                let code = unsafe {
+                    rm_sequences_berlekamp_massey(
+                        if position == 0 {
+                            ptr::null()
+                        } else {
+                            seq.as_ptr()
+                        },
+                        1,
+                        2,
+                        if position == 3 {
+                            ptr::null_mut()
+                        } else {
+                            out.as_mut_ptr()
+                        },
+                        1,
+                        if position == 5 {
+                            ptr::null_mut()
+                        } else {
+                            work.as_mut_ptr()
+                        },
+                        4,
+                        if position == 7 {
+                            ptr::null_mut()
+                        } else {
+                            &raw mut written
+                        },
+                        if with_detail {
+                            &raw mut detail
+                        } else {
+                            ptr::null_mut()
+                        },
+                    )
+                };
+                assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                assert_eq!(detail.code, code);
+                let field = match position {
+                    0 => "seq",
+                    3 => "out",
+                    5 => "work",
+                    _ => "written",
+                };
+                assert_eq!(text(&detail.field), field);
+                assert_eq!(text(&detail.reason), "the pointer is null");
+                assert_eq!(written, usize::MAX);
+                assert_eq!(out, [123]);
+                assert_eq!(work, [123; 4]);
+            }
+        }
     }
 }

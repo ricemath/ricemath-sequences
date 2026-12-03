@@ -10,9 +10,9 @@ our @EXPORT_OK = qw(read_rows error_matches within_abs within_rel parse_num);
 
 sub parse_num {
     my ($text) = @_;
-    return if !defined $text || $text eq q{-};
-    return 9**9**9      if $text =~ /\A\+?inf(?:inity)?\z/xmsi;
-    return -9**9**9     if $text =~ /\A-inf(?:inity)?\z/xmsi;
+    return                   if !defined $text || $text eq q{-};
+    return 9**9**9           if $text =~ /\A\+?inf(?:inity)?\z/xmsi;
+    return -9**9**9          if $text =~ /\A-inf(?:inity)?\z/xmsi;
     return 9**9**9 - 9**9**9 if $text =~ /\Anan\z/xmsi;
     return $text;
 }
@@ -20,8 +20,10 @@ sub parse_num {
 sub read_rows {
     my ($path) = @_;
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
     my ( @cols, @rows );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A\#/xms || $line eq q{};
         my @f = split /\t/xms, $line, -1;
@@ -30,7 +32,6 @@ sub read_rows {
         @row{@cols} = map { $_ eq q{-} ? undef : $_ } @f;
         push @rows, \%row;
     }
-    close $fh or croak "close: $!";
     return \@rows;
 }
 
