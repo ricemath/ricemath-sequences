@@ -1,6 +1,7 @@
 //! Emits native numbered-ABI results for cross-language fixture replay.
+use core::error::Error;
 use ricemath_sequences_wasm::{FUNCTION_NAMES, Fault, call};
-use std::error::Error;
+use std::io::{self, Write};
 
 const FIXTURES: &str = include_str!("../../tests/fixtures/values.tsv");
 // N: numeric u32, U: bitwise u64, H: bitwise u128, I: bitwise i128.
@@ -115,6 +116,7 @@ fn type_overflow(function: usize, output: &str) -> bool {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    let mut stdout = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
     let mut seen = [false; 38];
     for line in FIXTURES.lines().filter(|s| !s.starts_with('#')).skip(1) {
@@ -165,15 +167,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         count += 1;
         *seen.get_mut(function).ok_or("unknown function")? = true;
         let field = if field.is_empty() { "-" } else { &field };
-        println!(
+        writeln!(
+            stdout,
             "R\tf64\t{function}\t{name}\t{count}\t{}\t{}\t{status}\t{field}",
             bits(&args),
             bits(&results)
-        );
+        )?;
     }
     if seen.contains(&false) {
         return Err("a function has no fixture rows".into());
     }
-    println!("END {count}");
+    writeln!(stdout, "END {count}")?;
+    stdout.flush()?;
     Ok(())
 }
