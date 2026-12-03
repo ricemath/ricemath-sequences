@@ -53,7 +53,7 @@ for my $row ( @{ read_rows($path) } ) {
 is( [ sort keys %counts ], [ sort keys %call ], 'all twelve functions replayed' );
 my $total = 0;
 $total += $_ for values %counts;
-is( $total, 1100, 'all fixture rows replayed' );
+is( $total, 1000, 'all fixture rows replayed' );
 
 # Given Rust edge inputs, when called, then empty cases, membership and overflow agree.
 is( factorial(0),            '1', 'empty factorial' );

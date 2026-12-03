@@ -95,53 +95,24 @@ Counts partitions into C<k> nonempty subsets.
 Counts permutations with C<k> cycles (unsigned). See
 L<Math::RiceMath::Sequences::Combinatorial> for domains and exact results.
 
-=head2 factorial(n)
+=head2 factorial(n), double_factorial(n), subfactorial(n)
 
-The factorial, including the empty product one.
+Exact factorial, step-two factorial and derangement count at a u32 index.
 
-=head2 double_factorial(n)
+=head2 polygonal(s, n), pyramidal(s, n), polygonal_index(s, x)
 
-The product with step two, with zero giving one.
+A polygonal layer, sum of layers, or membership index (undef for a nonmember).
+See L<Math::RiceMath::Sequences::Elementary> for domains and overflow.
 
-=head2 subfactorial(n)
+=head2 euler_transform(a, out, work), inverse_euler_transform(b, out, work)
 
-Counts derangements, with zero giving one.
+Fills Euler product coefficients or recovers their exponents using disjoint
+array references. See L<Math::RiceMath::Sequences::EulerTransform>.
 
-=head2 polygonal(s, n)
+=head2 fibonacci(n), lucas(n), fibonacci_into(out), fibonacci_index(x)
 
-The polygonal layer at index C<n>.
-
-=head2 pyramidal(s, n)
-
-The sum of polygonal layers through C<n>.
-
-=head2 polygonal_index(s, x)
-
-The polygonal index, or undef for a nonmember. See L<Math::RiceMath::Sequences::Elementary>.
-
-=head2 euler_transform(a, out, work)
-
-Fills Euler product coefficients using disjoint array references.
-
-=head2 inverse_euler_transform(b, out, work)
-
-Recovers Euler exponents. See L<Math::RiceMath::Sequences::EulerTransform>.
-
-=head2 fibonacci(n)
-
-The Fibonacci term, with F(0) = 0 and F(1) = 1.
-
-=head2 lucas(n)
-
-The Lucas term, with L(0) = 2 and L(1) = 1.
-
-=head2 fibonacci_into(out)
-
-Fills the array reference with a prefix starting at F(0).
-
-=head2 fibonacci_index(x)
-
-The first Fibonacci index, or undef. See L<Math::RiceMath::Sequences::Fibonacci>.
+Exact terms, a Fibonacci prefix in an array reference, and first-index
+membership (undef for a nonmember). See L<Math::RiceMath::Sequences::Fibonacci>.
 
 =head1 LICENSE
 
