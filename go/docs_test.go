@@ -1,0 +1,157 @@
+// Documentation checks keep the public API and executable examples visible.
+package sequences
+
+import (
+	"fmt"
+	"go/ast"
+	"go/doc"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func docsRead(t *testing.T, path string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Clean(path))
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	return string(data)
+}
+
+func docsUnindent(text string) string {
+	lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimPrefix(line, "\t")
+	}
+	return strings.Join(lines, "\n") + "\n"
+}
+
+func docsCompareOutput(want, got string) error {
+	expected, actual := strings.Split(want, "\n"), strings.Split(got, "\n")
+	for i := 0; i < max(len(expected), len(actual)); i++ {
+		if i >= len(expected) || i >= len(actual) {
+			return fmt.Errorf("example output line %d: line count differs", i+1)
+		}
+		if expected[i] != actual[i] {
+			return fmt.Errorf("example output line %d: want %q, got %q", i+1, expected[i], actual[i])
+		}
+	}
+	return nil
+}
+
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	// Given marked executable examples, their code and output must match the guide.
+	guide := docsRead(t, "../docs/go.md")
+	source := docsRead(t, "example_test.go")
+	parts := strings.Split(source, "\t// docs:start\n")
+	if len(parts) != 3 {
+		t.Fatalf("want two marked examples, got %d", len(parts)-1)
+	}
+	var output strings.Builder
+	for _, part := range parts[1:] {
+		code, tail, ok := strings.Cut(part, "\t// docs:end\n")
+		if !ok || !strings.Contains(guide, "```go\n"+docsUnindent(code)+"```") {
+			t.Fatal("marked example is missing from a go block in docs/go.md")
+		}
+		_, tail, ok = strings.Cut(tail, "\t// Output:\n")
+		if !ok {
+			t.Fatal("marked example has no Output block")
+		}
+		for _, line := range strings.Split(tail, "\n") {
+			if !strings.HasPrefix(line, "\t//") {
+				break
+			}
+			output.WriteString(strings.TrimPrefix(strings.TrimPrefix(line, "\t//"), " ") + "\n")
+		}
+	}
+	_, block, ok := strings.Cut(guide, "<!-- expected output of go/example_test.go -->\n\n```text\n")
+	if !ok {
+		t.Fatal("missing expected output text block")
+	}
+	actual, _, closed := strings.Cut(block, "```")
+	if !closed {
+		t.Fatal("unclosed expected output text block")
+	}
+	if err := docsCompareOutput(output.String(), actual); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDocsGoNamesEveryFunction(t *testing.T) {
+	// Given the existing port coverage map, every mapped Go name must be documented.
+	guide := docsRead(t, "../docs/go.md")
+	file, err := parser.ParseFile(token.NewFileSet(), "transform_test.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	ast.Inspect(file, func(node ast.Node) bool {
+		function, ok := node.(*ast.FuncDecl)
+		if !ok || function.Name.Name != "TestEveryRustFunctionHasAGoFunction" {
+			return true
+		}
+		ast.Inspect(function.Body, func(node ast.Node) bool {
+			entry, ok := node.(*ast.KeyValueExpr)
+			if !ok {
+				return true
+			}
+			value := entry.Value
+			if generic, ok := value.(*ast.IndexExpr); ok {
+				value = generic.X
+			}
+			name, ok := value.(*ast.Ident)
+			if !ok {
+				t.Fatalf("unexpected port map value %T", value)
+			}
+			count++
+			if !strings.Contains(guide, "`"+name.Name+"`") {
+				t.Errorf("docs/go.md does not name %s", name.Name)
+			}
+			return false
+		})
+		return false
+	})
+	if count != 38 {
+		t.Fatalf("want 38 documented ports, checked %d", count)
+	}
+}
+
+func TestDocsGoOutputMismatchNamesTheLine(t *testing.T) {
+	for _, pair := range [][2]string{{"totient: 1\n", "totient: 2\n"}, {"a\nb\n", "a\n"}} {
+		if err := docsCompareOutput(pair[0], pair[1]); err == nil || !strings.Contains(err.Error(), "line") {
+			t.Fatalf("want a line diagnostic for %q, got %v", pair, err)
+		}
+	}
+}
+
+func TestDocsGoSections(t *testing.T) {
+	guide := docsRead(t, "../docs/go.md")
+	for _, section := range []string{"Status", "Use", "API", "Errors", "Results", "Tests", "Example"} {
+		if !strings.Contains(guide, "\n## "+section+"\n") {
+			t.Errorf("missing section %s", section)
+		}
+	}
+	if strings.Contains(guide, "TODO") {
+		t.Error("unfinished documentation")
+	}
+}
+
+func TestDocsGoExamplesHaveCheckedOutput(t *testing.T) {
+	file, err := parser.ParseFile(token.NewFileSet(), "example_test.go", nil, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	examples := doc.Examples(file)
+	if len(examples) != 5 {
+		t.Fatalf("want five checked examples, got %d", len(examples))
+	}
+	for _, example := range examples {
+		if example.Output == "" {
+			t.Errorf("Example%s has no checked output", example.Name)
+		}
+	}
+}
