@@ -1,0 +1,70 @@
+//! Given lint exceptions, enforce the fixed standard and its per-file baseline.
+mod common;
+
+use std::io::Write;
+use std::process::{Command, Stdio};
+
+fn count(source: &str) -> (usize, String) {
+    let driver = r"
+import pathlib
+import runpy
+import sys
+import tempfile
+checker = runpy.run_path(sys.argv[1])
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory)
+    (root / 'sample.rs').write_text(sys.stdin.read(), encoding='utf-8')
+    faults, found = checker['counts'](root)
+    print(found.get('sample.rs', 0))
+    for fault in faults:
+        print(fault)
+";
+    let mut child = Command::new("python3")
+        .args(["-I", "-c", driver])
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_lints.py"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8(output.stdout).unwrap();
+    let (number, faults) = text.split_once('\n').unwrap();
+    (number.parse().unwrap(), faults.to_owned())
+}
+
+#[test]
+fn given_conditional_expect_when_counted_then_each_lint_needs_a_baseline_entry() {
+    let source = "#[cfg_attr(test, expect(dead_code, clippy::unwrap_used, reason = \"test\"))]\nfn sample() {}\n";
+    assert_eq!(count(source), (2, String::new()));
+    let source = "#![expect(dead_code, reason = \"test\")]\n#[expect(clippy::panic, reason = \"test\")]\n";
+    assert_eq!(count(source), (2, String::new()));
+}
+
+#[test]
+fn given_forbidden_attributes_when_counted_then_faults_name_the_file() {
+    for source in [
+        "#[allow(dead_code)]\n",
+        "#[cfg_attr(test, allow(dead_code))]\n",
+        "#[expect(dead_code)]\n",
+        "#[cfg_attr(test, expect(dead_code))]\n",
+    ] {
+        let (_, faults) = count(source);
+        assert!(faults.starts_with("sample.rs:"), "{source}: {faults}");
+    }
+}
+
+#[test]
+fn given_repository_when_lint_self_test_runs_then_clean_and_mutated_copies_are_checked() {
+    let output = Command::new("python3")
+        .args(["-I", "tools/lint/check_lints.py", "--self-test"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u128>(case.arg(0))
+    });
+}
