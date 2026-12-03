@@ -10,39 +10,74 @@ struct Row<'a> {
     args: Vec<&'a str>,
 }
 impl Row<'_> {
-    fn arg<T: FromStr>(&self, index: usize) -> T where T::Err: Debug {
+    fn arg<T: FromStr>(&self, index: usize) -> T
+    where
+        T::Err: Debug,
+    {
         self.args[index].parse().unwrap()
     }
-    fn list<T: FromStr>(&self, index: usize) -> Vec<T> where T::Err: Debug {
-        let inner = self.args[index].strip_prefix('[').unwrap().strip_suffix(']').unwrap();
-        if inner.is_empty() { Vec::new() } else { inner.split(',').map(|s| s.parse().unwrap()).collect() }
+    fn list<T: FromStr>(&self, index: usize) -> Vec<T>
+    where
+        T::Err: Debug,
+    {
+        let inner = self.args[index]
+            .strip_prefix('[')
+            .unwrap()
+            .strip_suffix(']')
+            .unwrap();
+        if inner.is_empty() {
+            Vec::new()
+        } else {
+            inner.split(',').map(|s| s.parse().unwrap()).collect()
+        }
     }
 }
 fn rows() -> Vec<Row<'static>> {
-    include_str!("../../tests/fixtures/values.tsv").lines()
+    include_str!("../../tests/fixtures/values.tsv")
+        .lines()
         .filter(|line| !line.starts_with('#') && !line.starts_with("function\t"))
         .map(|line| {
             let cells: Vec<_> = line.split('\t').collect();
             assert_eq!(cells.len(), 5);
-            Row { name: cells[0], args: cells[1].split(';').collect() }
-        }).collect()
+            Row {
+                name: cells[0],
+                args: cells[1].split(';').collect(),
+            }
+        })
+        .collect()
 }
 
 // Independent ABI positions (one-based), including pointer/length expansion.
 const POSITIONS: &[(&str, &str, i32)] = &[
-    ("totient mobius divisor_count omega big_omega nth_prime", "n", 1),
+    (
+        "totient mobius divisor_count omega big_omega nth_prime",
+        "n",
+        1,
+    ),
     ("divisor_sigma", "n", 2),
     ("stirling1 stirling2", "n", 1),
     ("polygonal pyramidal polygonal_index", "s", 1),
     ("binomial_transform inverse_binomial_transform", "a", 1),
-    ("binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform euler_transform inverse_euler_transform", "out", 3),
-    ("euler_transform inverse_euler_transform guess_linear_recurrence", "work", 5),
+    (
+        "binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform euler_transform inverse_euler_transform",
+        "out",
+        3,
+    ),
+    (
+        "euler_transform inverse_euler_transform guess_linear_recurrence",
+        "work",
+        5,
+    ),
     ("guess_linear_recurrence", "out", 3),
     ("berlekamp_massey", "seq", 1),
     ("berlekamp_massey", "p", 3),
     ("berlekamp_massey", "out", 4),
     ("berlekamp_massey", "work", 6),
-    ("linear_recurrence_nth linear_recurrence_nth_mod", "coeffs", 1),
+    (
+        "linear_recurrence_nth linear_recurrence_nth_mod",
+        "coeffs",
+        1,
+    ),
     ("linear_recurrence_nth linear_recurrence_nth_mod", "init", 3),
     ("linear_recurrence_nth", "work", 6),
     ("linear_recurrence_nth_mod", "p", 6),
@@ -51,8 +86,9 @@ const POSITIONS: &[(&str, &str, i32)] = &[
 fn expected_error(name: &str, error: &Error) -> (i32, &'static str) {
     match error {
         Error::InvalidInput { name: field, .. } => {
-            let position = POSITIONS.iter().find(|(names, f, _)|
-                names.split_whitespace().any(|n| n == name) && f == field)
+            let position = POSITIONS
+                .iter()
+                .find(|(names, f, _)| names.split_whitespace().any(|n| n == name) && f == field)
                 .unwrap_or_else(|| panic!("{name}: unmapped core error name {field}"));
             (1 + 256 * position.2, field)
         }
@@ -62,26 +98,71 @@ fn expected_error(name: &str, error: &Error) -> (i32, &'static str) {
     }
 }
 fn detail() -> RmSequencesErrorDetail {
-    RmSequencesErrorDetail { code: 99, set: 99, expected: 99, found: 99, index: 99,
-        expected_value: 99.0, found_value: 99.0, field: [99; 32], reason: [99; 128] }
+    RmSequencesErrorDetail {
+        code: 99,
+        set: 99,
+        expected: 99,
+        found: 99,
+        index: 99,
+        expected_value: 99.0,
+        found_value: 99.0,
+        field: [99; 32],
+        reason: [99; 128],
+    }
 }
 fn text(chars: &[c_char]) -> String {
-    String::from_utf8(chars.iter().take_while(|&&c| c != 0)
-        .map(|c| c.to_ne_bytes()[0]).collect()).unwrap()
+    String::from_utf8(
+        chars
+            .iter()
+            .take_while(|&&c| c != 0)
+            .map(|c| c.to_ne_bytes()[0])
+            .collect(),
+    )
+    .unwrap()
 }
 #[derive(Debug, PartialEq, Eq)]
-struct Observation { code: i32, bits: Vec<u8>, field: String }
-fn compare<T>(row: &Row<'_>, result: &Result<T, Error>, code: i32,
-    d: &RmSequencesErrorDetail, expected: Vec<u8>, actual: Vec<u8>) -> (Observation, bool) {
-    let (want_code, field) = result.as_ref().err().map_or((0, ""), |e| expected_error(row.name, e));
-    let clean = d.set == 0 && d.expected == 0 && d.found == 0 && d.index == 0
-        && d.expected_value.to_bits() == 0 && d.found_value.to_bits() == 0;
-    let valid = code == want_code && d.code == want_code && text(&d.field) == field
-        && d.field.contains(&0) && d.reason.contains(&0) && clean && actual == expected
+struct Observation {
+    code: i32,
+    bits: Vec<u8>,
+    field: String,
+}
+fn compare<T>(
+    row: &Row<'_>,
+    result: &Result<T, Error>,
+    code: i32,
+    d: &RmSequencesErrorDetail,
+    expected: Vec<u8>,
+    actual: Vec<u8>,
+) -> (Observation, bool) {
+    let (want_code, field) = result
+        .as_ref()
+        .err()
+        .map_or((0, ""), |e| expected_error(row.name, e));
+    let clean = d.set == 0
+        && d.expected == 0
+        && d.found == 0
+        && d.index == 0
+        && d.expected_value.to_bits() == 0
+        && d.found_value.to_bits() == 0;
+    let valid = code == want_code
+        && d.code == want_code
+        && text(&d.field) == field
+        && d.field.contains(&0)
+        && d.reason.contains(&0)
+        && clean
+        && actual == expected
         && (code != 0 || (d.field == [0; 32] && d.reason == [0; 128]));
-    (Observation { code, bits: actual, field: text(&d.field) }, valid)
+    (
+        Observation {
+            code,
+            bits: actual,
+            field: text(&d.field),
+        },
+        valid,
+    )
 }
 
+#[rustfmt::skip]
 macro_rules! call {
     (scalar, $r:ident, $f:path, $c:path, $t:ty, [$($i:literal),*]) => {{
         let result: Result<$t, Error> = $f($($r.arg($i)),*);
@@ -102,7 +183,7 @@ macro_rules! call {
     }};
     (option, $r:ident, $f:path, $c:path, $t:ty, [$($i:literal),*]) => {{
         let result: Result<Option<$t>, Error> = $f($($r.arg($i)),*);
-        let (mut out, mut found) = (99 as $t, 99_i32);
+        let (mut out, mut found): ($t, i32) = (99, 99);
         let mut d = detail();
         // SAFETY: Value, flag and detail each have independent writable storage.
         let code = unsafe { $c($($r.arg($i),)* &raw mut out, &raw mut found, &raw mut d) };
@@ -141,10 +222,10 @@ macro_rules! call {
         let code = unsafe { $c(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), cwork.as_mut_ptr(), cwork.len(), &raw mut d) };
         compare($r, &result, code, &d, bytes128(&expected), bytes128(&out))
     }};
-    (recurrence, $r:ident, $f:path, $c:path, $t:ty, [$($extra:literal),*]) => {{
+    (recurrence, $r:ident, $f:path, $c:path, $t:ty, [$work_index:literal $(,$extra:literal)*]) => {{
         let coeffs: Vec<$t> = $r.list(0);
         let init: Vec<$t> = $r.list(1);
-        let mut work = vec![0 as $t; $r.arg(3 $(+ $extra - $extra + 1)*)];
+        let mut work = vec![<$t>::default(); $r.arg($work_index)];
         let mut cwork = work.clone();
         let result = $f(&coeffs, &init, $r.arg(2), $($r.arg($extra),)* &mut work);
         let mut out: $t = 99;
@@ -189,10 +270,19 @@ macro_rules! call {
         compare($r, &result, code, &d, want, got)
     }};
 }
-fn bytes(values: &[u64]) -> Vec<u8> { values.iter().flat_map(|v| v.to_ne_bytes()).collect() }
-fn bytes128(values: &[i128]) -> Vec<u8> { values.iter().flat_map(|v| v.to_ne_bytes()).collect() }
-fn fibonacci_index(x: u128) -> Result<Option<u32>, Error> { Ok(core_api::fibonacci_index(x)) }
-fn primes_into(out: &mut [u64]) -> Result<(), Error> { core_api::primes_into(out); Ok(()) }
+fn bytes(values: &[u64]) -> Vec<u8> {
+    values.iter().flat_map(|v| v.to_ne_bytes()).collect()
+}
+fn bytes128(values: &[i128]) -> Vec<u8> {
+    values.iter().flat_map(|v| v.to_ne_bytes()).collect()
+}
+fn fibonacci_index(x: u128) -> Result<Option<u32>, Error> {
+    Ok(core_api::fibonacci_index(x))
+}
+fn primes_into(out: &mut [u64]) -> Result<(), Error> {
+    core_api::primes_into(out);
+    Ok(())
+}
 
 macro_rules! functions {
     ($($name:ident: $kind:ident, $core:path, $c:path, $t:ty, [$($i:literal),*];)*) => {
@@ -240,8 +330,8 @@ functions! {
     inverse_mobius_transform: transform, core_api::inverse_mobius_transform, c_api::rm_sequences_inverse_mobius_transform, i128, [];
     euler_transform: euler, core_api::euler_transform, c_api::rm_sequences_euler_transform, i128, [];
     inverse_euler_transform: euler, core_api::inverse_euler_transform, c_api::rm_sequences_inverse_euler_transform, i128, [];
-    linear_recurrence_nth: recurrence, core_api::linear_recurrence_nth, c_api::rm_sequences_linear_recurrence_nth, i128, [];
-    linear_recurrence_nth_mod: recurrence, core_api::linear_recurrence_nth_mod, c_api::rm_sequences_linear_recurrence_nth_mod, u64, [3];
+    linear_recurrence_nth: recurrence, core_api::linear_recurrence_nth, c_api::rm_sequences_linear_recurrence_nth, i128, [3];
+    linear_recurrence_nth_mod: recurrence, core_api::linear_recurrence_nth_mod, c_api::rm_sequences_linear_recurrence_nth_mod, u64, [4,3];
     berlekamp_massey: massey, core_api::berlekamp_massey, c_api::rm_sequences_berlekamp_massey, u64, [];
     guess_linear_recurrence: guess, core_api::guess_linear_recurrence, c_api::rm_sequences_guess_linear_recurrence, i128, [];
 }
@@ -253,19 +343,52 @@ fn fixture_replay() {
     for row in rows() {
         if let Some((observation, valid)) = run(&row) {
             used += 1;
-            if !valid { differences.push(format!("{}({}): code {}, field {:?}, bits differ or detail invalid", row.name, row.args.join(";"), observation.code, observation.field)); }
-        } else { skipped += 1; }
+            if !valid {
+                differences.push(format!(
+                    "{}({}): code {}, field {:?}, bits differ or detail invalid",
+                    row.name,
+                    row.args.join(";"),
+                    observation.code,
+                    observation.field
+                ));
+            }
+        } else {
+            skipped += 1;
+        }
     }
     println!("fixture rows: replayed {used}, skipped {skipped}");
     assert!(used > 0);
-    assert!(differences.is_empty(), "{} failed rows:\n{}", differences.len(), differences.into_iter().take(20).collect::<Vec<_>>().join("\n"));
+    assert!(
+        differences.is_empty(),
+        "{} failed rows:\n{}",
+        differences.len(),
+        differences
+            .into_iter()
+            .take(20)
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
 }
 
 #[test]
 fn four_threads_match_serial() {
-    let cases: Vec<_> = rows().into_iter().filter(|r| matches!(r.name,
-        "totient" | "fibonacci" | "polygonal_index" | "euler_transform")).collect();
-    let serial: Vec<_> = cases.iter().map(|r| { let (o, valid) = run(r).unwrap(); assert!(valid, "{}", r.name); o }).collect();
+    let cases: Vec<_> = rows()
+        .into_iter()
+        .filter(|r| {
+            matches!(
+                r.name,
+                "totient" | "fibonacci" | "polygonal_index" | "euler_transform"
+            )
+        })
+        .collect();
+    let serial: Vec<_> = cases
+        .iter()
+        .map(|r| {
+            let (o, valid) = run(r).unwrap();
+            assert!(valid, "{}", r.name);
+            o
+        })
+        .collect();
     std::thread::scope(|scope| {
         let mut handles = Vec::new();
         for start in 0..4 {
@@ -281,7 +404,9 @@ fn four_threads_match_serial() {
                 }
             }));
         }
-        for handle in handles { handle.join().unwrap(); }
+        for handle in handles {
+            handle.join().unwrap();
+        }
     });
     println!("thread rows: {}, threads: 4, repeats: 3", cases.len());
 }
