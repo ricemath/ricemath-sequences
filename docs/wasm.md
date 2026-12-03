@@ -4,10 +4,54 @@
 
 | Part | Status |
 |---|---|
-| 1: numbered module and native tests | Implemented in `wasm/`; not published |
+| 1: numbered module and native tests | done |
 | 2: JavaScript wrapper | done |
-| 3: wrapper types and fixture gate | Implemented |
-| 4: wrapper guide and example | Planned |
+| 3: wrapper types and fixture gate | done |
+| 4: wrapper guide and example | done |
+
+## Build
+
+The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
+From the repository root, build the module without network access:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm`.
+The gate also copies it to `target/wasm/ricemath_sequences_wasm.wasm`.
+
+## Use from Node
+
+Use Node 22 or later. From the repository root, run the supplied ES module:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm
+```
+
+The example reads the path from `process.argv[2]`, reads its bytes with
+`readFile` from `node:fs/promises`, and passes them to `load` imported from
+`./sequences.js`. Call functions through the returned `f64` object. See the
+member table below for argument types and buffer lengths. Catch `SequencesError`
+to inspect `status`, `code`, `input`, and `reason`.
+
+## Rules
+
+- Use one instance per thread. Each `load` creates independent memory; calls on
+  an instance use its shared argument, result, and error buffers synchronously.
+- The WebAssembly import list is empty: instantiate with `{}`. There is no WASI,
+  wasm-bindgen, network, or host callback requirement. The wrapper exports
+  `STATUS`, `SequencesError`, and `load`.
+- This integer API has no f32 variant. f32 rounding (for example, `Math.fround`)
+  can lose integer bits; never apply it to ABI slots or exact results. The f64
+  slots carry integer bit patterns, not floating-point approximations.
+- The value limit is 16,777,216 slots or elements per list/buffer, as specified
+  below. The wrapper also limits the total encoded argument slot count. Integer
+  results must fit their core type; overflow throws `SequencesError`.
+- A panic traps as a `WebAssembly.RuntimeError`; the wrapper does not turn it
+  into a `SequencesError` or retry the call.
+- The package is private and not published. Use the local wrapper and module;
+  no npm installation or runtime dependency is needed.
 
 ## Tests and proof of equal bits
 
@@ -39,8 +83,7 @@ agreement with the generated exact values.
 
 ## Module ABI
 
-Build: `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm`.
-The output is `target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm`. It has no imports, uses ordinary C exports, and needs no wasm-bindgen.
+The module uses ordinary C exports and needs no wasm-bindgen.
 
 All names below have prefix `rm_sequences_wasm_`. Pointers and counts are `u32`; `call` returns `i32`, and `status_name` accepts `i32`.
 
@@ -174,21 +217,23 @@ and `found_value`; integer fields are `bigint`. Unknown core names throw
 argument types/ranges/counts also throw status 100, with `detail: null`. Core errors
 retain the C parameter positions and detail; the wrapper does not retry calls.
 
-After building with the command above, run this from the repository root:
-
-```js
-// Node 22: node --input-type=module
-import { readFile } from 'node:fs/promises';
-import { load, SequencesError } from './wasm/js/sequences.js';
-const m = await load(await readFile(
-  'target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm'));
-console.log(m.f64.fibonacci(10), m.f64.factorial(10)); // 55n 3628800n
-try { m.f64.totient(0n); } catch (error) {
-  if (!(error instanceof SequencesError)) throw error;
-  console.log(error.status, error.code, error.input); // 257 invalid_input n
-}
-```
-
 In a browser, pass bytes supplied by the application to `load`; the wrapper does
 not fetch a module. The returned `functionNames` lists core names for `call`, while
 `Functions` declares exactly `call` and the 38 camelCase members above.
+
+## Example
+
+[The Node example](../wasm/js/example.mjs) calls five different modules and
+prints one invalid-input error with its full status and detail. Every result
+comes from the module. The gate runs this program and compares its output
+with the following captured block; an empty block also fails.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+fibonacci(10) = 55
+binomial(10, 3) = 120
+factorial(6) = 720
+totient(36) = 12
+nextPrime(100) = 101
+totient(0): status=257 code=invalid_input input=n reason=must be positive
+```
