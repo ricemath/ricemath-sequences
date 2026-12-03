@@ -78,9 +78,9 @@ class _Buffer:
 def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
     kinds = PROTOTYPES[name]
     function = getattr(LIB, f"rm_sequences_{name}")
-    signature = inspect.Signature([
-        inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params
-    ])
+    signature = inspect.Signature(
+        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
+    )
 
     def call(*args: object, **kwargs: object) -> object:
         values = iter(signature.bind(*args, **kwargs).arguments.values())

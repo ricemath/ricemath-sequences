@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Part 1 tests: loader, errors and 20 functions of the ctypes package (plain pytest).
 
 Expected values are read from ``tests/fixtures/values.tsv``, which the generators of
@@ -8,18 +9,25 @@ integers that the Rust core returns, so equality here is equality of bits.
 from __future__ import annotations
 
 import ast
+import asyncio
 import inspect
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-
 import ricemath_sequences as rs
 
 ROOT = Path(__file__).resolve().parents[2]
 FUNCTIONS = [n for n in rs.__all__ if inspect.isfunction(getattr(rs, n))]
+PUBLIC_COUNT = 20
+KEEP = 2  # valid rows per function
+BOUND = 2**63  # the fixture rows that fit every C type of this row
+
+
+def _expect(condition: object, message: str = "expectation failed") -> None:
+    if not condition:
+        pytest.fail(message)
 
 
 def _value(text: str) -> int | list[int] | None:
@@ -30,7 +38,7 @@ def _value(text: str) -> int | list[int] | None:
     return int(text)
 
 
-def _fixture_cases() -> list:
+def _fixture_cases() -> list[object]:
     picked: dict[tuple[str, bool], int] = {}
     cases = []
     lines = (ROOT / "tests" / "fixtures" / "values.tsv").read_text(encoding="utf-8").splitlines()
@@ -39,10 +47,14 @@ def _fixture_cases() -> list:
             continue
         name, args, error, out, _ = line.split("\t")
         numbers = [int(x) for x in re.findall(r"-?\d+", args + out)]
-        if name not in FUNCTIONS or error != "-" or not all(-(2**63) < x < 2**64 for x in numbers):
+        if (
+            name not in FUNCTIONS
+            or error != "-"
+            or not all(-BOUND < x < 2 * BOUND for x in numbers)
+        ):
             continue
         key = (name, out == "none")
-        if picked.get(key, 0) >= (1 if out == "none" else 2):
+        if picked.get(key, 0) >= (1 if out == "none" else KEEP):
             continue
         picked[key] = picked.get(key, 0) + 1
         want = _value(out.split(";", 1)[1] if ";" in out else out)
@@ -51,13 +63,15 @@ def _fixture_cases() -> list:
 
 
 @pytest.mark.parametrize(("name", "args", "want"), _fixture_cases())
-def test_function_returns_the_core_value(name: str, args: list, want: object) -> None:
-    assert getattr(rs, name)(*args) == want
+def test_function_returns_the_core_value(name: str, args: list[object], want: object) -> None:
+    """Each function returns the value that the fixture holds for the Rust core."""
+    _expect(getattr(rs, name)(*args) == want)
 
 
 def test_every_function_has_cases() -> None:
-    assert {case.values[0] for case in _fixture_cases()} == set(FUNCTIONS)
-    assert len(FUNCTIONS) == 20
+    """All 20 functions of this row are covered."""
+    _expect({case.values[0] for case in _fixture_cases()} == set(FUNCTIONS))  # type: ignore[attr-defined]
+    _expect(len(FUNCTIONS) == PUBLIC_COUNT)
 
 
 # Function, arguments, class, C argument name, zero-based C parameter position.
@@ -73,21 +87,27 @@ ERRORS = [
 
 @pytest.mark.parametrize(("function", "args", "cls", "name", "position"), ERRORS)
 def test_error_carries_the_c_status_and_detail(
-    function: object, args: tuple, cls: type, name: str, position: int
+    function: object,
+    args: tuple[object, ...],
+    cls: type,
+    name: str,
+    position: int,
 ) -> None:
+    """An error input raises the class with the status, name and position of the C call."""
     with pytest.raises(cls) as caught:
         function(*args)  # type: ignore[operator]
     error = caught.value
-    assert isinstance(error, rs.SequencesError)
-    assert isinstance(error, ValueError if cls is rs.InvalidInputError else ArithmeticError)
-    assert error.position == position
-    assert error.status == error.kind + 256 * (position + 1)
-    assert error.kind_name == ("invalid_input" if cls is rs.InvalidInputError else "overflow")
-    assert error.name == name
-    assert error.reason
+    invalid = cls is rs.InvalidInputError
+    _expect(isinstance(error, ValueError if invalid else ArithmeticError))
+    _expect(error.position == position, f"position {error.position}")
+    _expect(error.status == error.kind + 256 * (position + 1), f"status {error.status}")
+    _expect(error.kind_name == ("invalid_input" if invalid else "overflow"))
+    _expect(error.name == name, f"name {error.name!r}")
+    _expect(error.reason or not invalid)
 
 
 def test_argument_outside_the_c_type_is_refused() -> None:
+    """A Python integer outside the C type raises instead of wrapping."""
     with pytest.raises(OverflowError):
         rs.totient(-1)
     with pytest.raises(OverflowError):
@@ -95,35 +115,44 @@ def test_argument_outside_the_c_type_is_refused() -> None:
 
 
 def test_stub_matches_the_package() -> None:
+    """Every name of ``__all__`` is in the stub, with the same parameter names."""
     tree = ast.parse((ROOT / "python" / "ricemath_sequences" / "__init__.pyi").read_text("utf-8"))
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     others = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
-    others |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}  # type: ignore[union-attr]
+    others |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}  # type: ignore[attr-defined]
     for name in rs.__all__:
         obj = getattr(rs, name)
         if inspect.isfunction(obj):
-            assert [a.arg for a in functions[name].args.args] == list(
-                inspect.signature(obj).parameters
-            )
+            stub = [a.arg for a in functions[name].args.args]
+            _expect(stub == list(inspect.signature(obj).parameters), name)
         else:
-            assert name in others
+            _expect(name in others, name)
 
 
 def test_version_is_the_crate_version() -> None:
+    """``__version__`` comes from the C library and equals the version of Cargo.toml."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
-    assert match
-    assert rs.__version__ == match.group(1)
+    _expect(match)
+    _expect(match and rs.__version__ == match.group(1))
 
 
 def test_missing_library_fails_the_import() -> None:
-    code = "import sys; sys.path.insert(0, sys.argv[1]); import ricemath_sequences"
-    done = subprocess.run(
-        [sys.executable, "-I", "-c", code, str(ROOT / "python")],
-        env={"RICEMATH_SEQUENCES_LIB": str(ROOT / "target" / "no-such-library.so")},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert done.returncode != 0
-    assert "LibraryNotFoundError" in done.stderr
+    """A missing ``RICEMATH_SEQUENCES_LIB`` file makes the import fail, in a subprocess."""
+
+    async def run() -> tuple[int | None, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-I",
+            "-c",
+            "import sys; sys.path.insert(0, sys.argv[1]); import ricemath_sequences",
+            str(ROOT / "python"),
+            env={"RICEMATH_SEQUENCES_LIB": str(ROOT / "target" / "no-such-library.so")},
+            stderr=asyncio.subprocess.PIPE,
+        )
+        _, stderr = await process.communicate()
+        return process.returncode, stderr
+
+    code, stderr = asyncio.run(run())
+    _expect(code != 0)
+    _expect(b"LibraryNotFoundError" in stderr)

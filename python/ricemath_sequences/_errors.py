@@ -10,6 +10,7 @@ from ._native import LIB
 if TYPE_CHECKING:
     from ._native import Detail
 
+_POSITIONED = 256  # the smallest status that names a parameter
 _EXPECTED, _FOUND, _INDEX, _EXPECTED_VALUE, _FOUND_VALUE = 1, 2, 4, 8, 16
 
 
@@ -23,7 +24,8 @@ class SequencesError(Exception):
         self.kind_name = kind_name
         self.name = detail.field.decode("utf-8", "replace")
         self.reason = detail.reason.decode("utf-8", "replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None        self.set = detail.set
+        self.position = (status >> 8) - 1 if status >= _POSITIONED else None
+        self.set = detail.set
         self.expected = detail.expected if detail.set & _EXPECTED else None
         self.found = detail.found if detail.set & _FOUND else None
         self.index = detail.index if detail.set & _INDEX else None
