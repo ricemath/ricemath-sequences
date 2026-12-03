@@ -1,3 +1,4 @@
-# Worker notes: demand-9a3e96fd276b40cea1ce31b50454c9ab
-
-- 2026-12-03T06:16:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Implement the C library workspace member and stateless error boundary.
+Keep the core and task plan unchanged; limit edits to the named files.
+Write unit tests first for totient, error details, null pointers and layout.
+Run focused tests, the no-default-features build and the project gate.
