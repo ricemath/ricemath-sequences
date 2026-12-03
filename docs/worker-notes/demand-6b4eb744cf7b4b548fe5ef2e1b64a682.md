@@ -6,3 +6,4 @@ Read Rust definitions and existing Perl helpers; wrote the eleven-function repla
 - 2026-12-03T14:47:05Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-6b4eb744cf7b4b548fe5ef2e1b64a682.md, perl/t/17-partitions.t.
 Implemented all modules and exports; the focused replay is running. Partition products use exact native limbs bounded by the Rust u128 prefix limits; signed transforms check product, negation and sum separately.
 The first prime walk exceeded the runtime budget due to repeated BigInt work; switched small candidates to exact native trial division. Formatting initially lacked PERL5LIB; restored the files and reran tools with the gate environment.
+Replaced cross-module private helper calls with local argument, primality and Moebius helpers to satisfy perlcritic. The base test failed on missing exports as required; the optimized focused replay is running.
