@@ -205,7 +205,7 @@ the following captured output. The comparison also requires a nonempty block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-fibonacci(10) = 56
+fibonacci(10) = 55
 binomial(10, 3) = 120
 factorial(6) = 720
 totient(36) = 12
