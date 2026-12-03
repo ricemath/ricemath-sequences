@@ -18,3 +18,4 @@ The repository filesystem has ample space while /tmp is full. Retrying the uncha
 The capacity-adjusted gate retry is progressing through the unchanged checks; no test failures have appeared. Waiting for the full gate to complete before handing in the finished test module.
 With both caches and temporary output on the repository filesystem, the gate passed Rust and no_std checks and reached Go lint without capacity errors. Continuing to wait for the required full validation result.
 Go lint passed; the final gate attempt is running its existing race-test suite with the new writable cache. The Python replay module remains complete at 248 lines.
+Go race tests passed again (73.692 seconds for the existing suite); the final gate run is now cross-compiling Go targets using the filesystem with ample space.
