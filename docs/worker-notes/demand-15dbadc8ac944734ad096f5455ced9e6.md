@@ -4,3 +4,4 @@ Keep implementation and fixture paths unchanged; run focused lint/tests and the 
 The launcher handles commits; this session changes working files only.
 Inspected the replay helpers, C example, and gate; the existing Python gate discovers the two new tests automatically.
 Added failing-first tests for full-record thread equivalence, example output, required document sections, and every public export; building the C library for the initial run.
+The document tests fail as expected before docs/python.md exists. Thread coverage is running; adapted tests to all-rule ruff without suppressions and added the C-format example.
