@@ -54,7 +54,7 @@ sub berlekamp_massey {
     @{$out} = (0) x @{$out};
     my @previous = ( 1, (0) x $size );
     @{$work}[ 0 .. $size ] = @previous;
-    my ( $length, $shift, $last ) = ( 0, 1, 1 );
+    my ( $length, $shift, $last_discrepancy ) = ( 0, 1, 1 );
 
     for my $n ( 0 .. $size - 1 ) {
         my $d = Math::BigInt->new( $seq->[$n] );
@@ -62,8 +62,12 @@ sub berlekamp_massey {
             $d->badd( Math::BigInt->new( $out->[$j] )->bmul( $seq->[ $n - $j - 1 ] ) )->bmod($p);
         }
         if ( $d->is_zero ) { $shift++; next }
-        my $factor = Math::BigInt->new($last)->bmodpow( $p->copy->bsub(2), $p )->bmul($d)->bmod($p);
-        my @copy   = ( 1, @{$out}[ 0 .. $size - 1 ] );
+        my $factor
+            = Math::BigInt->new($last_discrepancy)
+            ->bmodpow( $p->copy->bsub(2), $p )
+            ->bmul($d)
+            ->bmod($p);
+        my @copy = ( 1, @{$out}[ 0 .. $size - 1 ] );
         @{$work}[ $size + 1 .. 2 * $size + 1 ] = @copy;
         for my $j ( $shift - 1 .. $size - 1 ) {
             $out->[$j]
@@ -76,8 +80,8 @@ sub berlekamp_massey {
             $length   = $n + 1 - $length;
             @previous = @copy;
             @{$work}[ 0 .. $size ] = @previous;
-            $last  = $d->bstr;
-            $shift = 1;
+            $last_discrepancy = $d->bstr;
+            $shift            = 1;
         }
         else { $shift++ }
     }
