@@ -118,7 +118,7 @@ def test_version_is_the_crate_version() -> None:
 
 def test_missing_library_fails_the_import() -> None:
     code = "import sys; sys.path.insert(0, sys.argv[1]); import ricemath_sequences"
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-I", "-c", code, str(ROOT / "python")],
         env={"RICEMATH_SEQUENCES_LIB": str(ROOT / "target" / "no-such-library.so")},
         capture_output=True,
