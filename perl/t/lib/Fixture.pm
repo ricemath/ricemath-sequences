@@ -10,9 +10,9 @@ our @EXPORT_OK = qw(read_rows error_matches within_abs within_rel parse_num);
 
 sub parse_num {
     my ($text) = @_;
-    return if !defined $text || $text eq q{-};
-    return 9**9**9      if $text =~ /\A\+?inf(?:inity)?\z/xmsi;
-    return -9**9**9     if $text =~ /\A-inf(?:inity)?\z/xmsi;
+    return                   if !defined $text || $text eq q{-};
+    return 9**9**9           if $text =~ /\A\+?inf(?:inity)?\z/xmsi;
+    return -9**9**9          if $text =~ /\A-inf(?:inity)?\z/xmsi;
     return 9**9**9 - 9**9**9 if $text =~ /\Anan\z/xmsi;
     return $text;
 }
