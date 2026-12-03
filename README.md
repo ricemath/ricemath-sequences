@@ -4,6 +4,8 @@ Exact integer sequences, primes, sequence transforms, and Berlekamp-Massey linea
 Results are dimensionless integers with checked overflow. The crate has no dependencies and allocates no memory.
 Methods include counting recurrences, Miller-Rabin primality testing, and Fiduccia's method for modular recurrence terms.
 
+A pure Go port of every function is in `go/` (package `sequences`, standard library only); see [docs/go.md](docs/go.md).
+
 ## What you can compute
 
 Each task has a guide page. See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
