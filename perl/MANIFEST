@@ -13,3 +13,7 @@ t/lib/Fixture.pm
 lib/Math/RiceMath/Sequences/BerlekampMassey.pm
 lib/Math/RiceMath/Sequences/Combinatorial.pm
 t/14-berlekamp_massey.t
+lib/Math/RiceMath/Sequences/Elementary.pm
+lib/Math/RiceMath/Sequences/EulerTransform.pm
+lib/Math/RiceMath/Sequences/Fibonacci.pm
+t/15-elementary.t
