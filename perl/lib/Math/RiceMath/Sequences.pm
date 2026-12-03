@@ -6,7 +6,9 @@ use Exporter 'import';
 
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
-    berlekamp_massey binomial catalan bell stirling2 stirling1);
+    berlekamp_massey binomial catalan bell stirling2 stirling1
+    factorial double_factorial subfactorial polygonal pyramidal polygonal_index
+    euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -14,6 +16,10 @@ use Math::RiceMath::Sequences::Arithmetic
     qw(totient mobius divisor_count divisor_sigma omega big_omega);
 use Math::RiceMath::Sequences::BerlekampMassey qw(berlekamp_massey);
 use Math::RiceMath::Sequences::Combinatorial   qw(binomial catalan bell stirling2 stirling1);
+
+use Math::RiceMath::Sequences::Elementary qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
+use Math::RiceMath::Sequences::EulerTransform qw(euler_transform inverse_euler_transform);
+use Math::RiceMath::Sequences::Fibonacci qw(fibonacci lucas fibonacci_into fibonacci_index);
 
 1;
 
@@ -87,6 +93,54 @@ Counts partitions into C<k> nonempty subsets.
 
 Counts permutations with C<k> cycles (unsigned). See
 L<Math::RiceMath::Sequences::Combinatorial> for domains and exact results.
+
+=head2 factorial(n)
+
+The factorial, including the empty product one.
+
+=head2 double_factorial(n)
+
+The product with step two, with zero giving one.
+
+=head2 subfactorial(n)
+
+Counts derangements, with zero giving one.
+
+=head2 polygonal(s, n)
+
+The polygonal layer at index C<n>.
+
+=head2 pyramidal(s, n)
+
+The sum of polygonal layers through C<n>.
+
+=head2 polygonal_index(s, x)
+
+The polygonal index, or undef for a nonmember. See L<Math::RiceMath::Sequences::Elementary>.
+
+=head2 euler_transform(a, out, work)
+
+Fills Euler product coefficients using disjoint array references.
+
+=head2 inverse_euler_transform(b, out, work)
+
+Recovers Euler exponents. See L<Math::RiceMath::Sequences::EulerTransform>.
+
+=head2 fibonacci(n)
+
+The Fibonacci term, with F(0) = 0 and F(1) = 1.
+
+=head2 lucas(n)
+
+The Lucas term, with L(0) = 2 and L(1) = 1.
+
+=head2 fibonacci_into(out)
+
+Fills the array reference with a prefix starting at F(0).
+
+=head2 fibonacci_index(x)
+
+The first Fibonacci index, or undef. See L<Math::RiceMath::Sequences::Fibonacci>.
 
 =head1 LICENSE
 
