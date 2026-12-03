@@ -145,4 +145,26 @@ elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then echo "SKIPPED: Perl module Tes
 elif have prove; then prove -I perl/lib -r perl/t
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-sequences-capi
+mkdir -p target/capi
+
+step "C library: header names equal the exported symbols"
+if have nm; then
+  nm -D --defined-only target/release/libricemath_sequences_capi.so | awk '$3 ~ /^rm_sequences_/ {print $3}' | sort > target/capi/exported.txt
+  sed -nE 's/^[^#]* (rm_sequences_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_sequences.h | sort > target/capi/declared.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+
+step "C library: header is valid C99 and C++11"
+if have cc; then
+  printf '#include "ricemath_sequences.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -x c -fsyntax-only -
+fi
+if have c++; then
+  printf '#include "ricemath_sequences.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I capi/include -x c++ -fsyntax-only -
+fi
+
 printf '\nGATE GREEN\n'
