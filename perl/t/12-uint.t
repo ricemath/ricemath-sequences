@@ -34,7 +34,7 @@ is( $ones, '1' x $u64->bits, 'MAX_U128 has BITS ones' );
 is( $u64->to_u128(7) . q{}, '7', 'to_u128 is exact' );
 
 # Error classes.
-my $inv = dies { $E . '::InvalidInput'->throw( name => 'n', reason => 'r' ) };
+my $inv = dies { Math::RiceMath::Sequences::Error::InvalidInput->throw( name => 'n', reason => 'r' ) };
 is( "$inv", 'invalid input n: r', 'InvalidInput text' );
 ok( error_matches( 'InvalidInput:n', $inv ), 'InvalidInput name' );
 is( $inv->kind, 'InvalidInput', 'kind' );
