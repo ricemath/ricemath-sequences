@@ -129,8 +129,9 @@ def read_records() -> tuple[list[Record], int]:
             record = decode_line(line)
             _expect(record.case == len(records) + 1, "case order differs")
             records.append(record)
-    _expect(end is not None, "missing END count")
-    return records, int(end)
+    if end is None:
+        pytest.fail("missing END count")
+    return records, end
 
 
 def _numeric(word: int) -> int:
@@ -182,7 +183,8 @@ def _encode(value: object, codec: str) -> tuple[int, ...]:
         prefix = (_number_bits(len(value)),) if codec.startswith("L") else ()
         item = codec.removeprefix("L")[1:-1]
         return prefix + tuple(word for element in value for word in _encode(element, item))
-    _expect(isinstance(value, int), f"unexpected result type: {type(value)}")
+    if not isinstance(value, int):
+        pytest.fail(f"unexpected result type: {type(value)}")
     integer = int(value)
     if codec == "N":
         return (_number_bits(integer),)
