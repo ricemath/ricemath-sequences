@@ -8,3 +8,4 @@ Implemented all modules and exports; the focused replay is running. Partition pr
 The first prime walk exceeded the runtime budget due to repeated BigInt work; switched small candidates to exact native trial division. Formatting initially lacked PERL5LIB; restored the files and reran tools with the gate environment.
 Replaced cross-module private helper calls with local argument, primality and Moebius helpers to satisfy perlcritic. The base test failed on missing exports as required; the optimized focused replay is running.
 Focused test passed: 317 fixture rows, 857 assertions, 22 seconds; all five changed Perl source/test files pass perlcritic. Full gate running; replay count for the launcher commit message is 317.
+Full gate has passed fixture integrity, specs, rustdoc, formatting and lint stages; Rust test suites are progressing. Reviewed the final file set: the six authorized Perl files plus the explicitly required worker notes.
