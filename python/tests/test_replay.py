@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
@@ -66,6 +66,7 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], str, str]] = {
 }
 MASK = (1 << 64) - 1
 ENV = "RICEMATH_SEQUENCES_RESULTS"
+COLUMN_COUNT = 9
 
 
 def _expect(condition: object, message: str) -> None:
@@ -101,7 +102,7 @@ def decode_line(line: str) -> Record:
 
     """
     columns = line.split("\t")
-    _expect(len(columns) == 9, "R line must have nine columns")
+    _expect(len(columns) == COLUMN_COUNT, "R line must have nine columns")
     tag, kind, number, name, case, arguments, results, status, field = columns
     _expect((tag, kind) == ("R", "f64"), "expected R f64 record")
     _expect(name in FUNCTIONS, f"missing function table entry: {name}")
@@ -229,3 +230,19 @@ def test_missing_results_fails() -> None:
         os.environ.pop(ENV, None)
         with pytest.raises(pytest.fail.Exception, match=ENV):
             read_records()
+
+
+def test_comparison_detects_changed_bits_status_and_field() -> None:
+    """Given altered native expectations, each compared component causes a difference."""
+    records, _ = read_records()
+    success = next(record for record in records if record.status == 0 and record.results)
+    error = next(record for record in records if record.status != 0 and record.field != "-")
+    changed_bits = (success.results[0] ^ 1, *success.results[1:])
+    for record in (
+        replace(success, results=changed_bits),
+        replace(success, status=error.status),
+        replace(error, status=error.status + 1),
+        replace(error, field=error.field + "_changed"),
+    ):
+        difference = compare_call(record)
+        _expect(record.name in difference and f"case {record.case}" in difference, difference)
