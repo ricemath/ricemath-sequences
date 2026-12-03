@@ -12,3 +12,4 @@ Reviewed the final API tables and example capture; only named task paths and the
 The gate passed Rust/C tests, documentation examples, validation report equality and host no_std checks; the microcontroller target is unavailable and was skipped by the gate. Waiting on language-port and binding checks.
 Full gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME set to a writable /tmp cache.
 The rerun again passed core, C, documentation and no_std checks and has reached Go with the writable cache override; no source changes were needed for the environment failure.
+Go staticcheck and golangci-lint passed with zero issues after the cache override. The gate is running the existing Go race tests; all new Python checks already pass.
