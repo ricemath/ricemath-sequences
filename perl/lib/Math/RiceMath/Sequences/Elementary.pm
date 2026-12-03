@@ -21,29 +21,20 @@ sub _arg {
     return $n;
 }
 
-sub factorial {
-    my ($n) = @_;
+# Multiply in ascending order, checking the product before the derangement correction.
+sub _product {
+    my ( $n, $step, $derange ) = @_;
     $n = _arg( $n, 'n', 32 )->numify;
     my $v = Math::BigInt->bone;
-    for ( my $k = 2; $k <= $n; $k++ ) { $v = _fit( $v->bmul($k) ) }
+    for ( my $k = $step == 2 ? 2 - $n % 2 : 1; $k <= $n; $k += $step ) {
+        $v = _fit( $v->bmul($k) );
+        $v = _fit( $v->badd( $k % 2 ? -1 : 1 ) ) if $derange;
+    }
     return $v->bstr;
 }
-
-sub double_factorial {
-    my ($n) = @_;
-    $n = _arg( $n, 'n', 32 )->numify;
-    my $v = Math::BigInt->bone;
-    for ( my $k = 2 - $n % 2; $k <= $n; $k += 2 ) { $v = _fit( $v->bmul($k) ) }
-    return $v->bstr;
-}
-
-sub subfactorial {
-    my ($n) = @_;
-    $n = _arg( $n, 'n', 32 )->numify;
-    my $v = Math::BigInt->bone;
-    for ( my $k = 1; $k <= $n; $k++ ) { $v = _fit( _fit( $v->bmul($k) )->badd( $k % 2 ? -1 : 1 ) ) }
-    return $v->bstr;
-}
+sub factorial        { my ($n) = @_; return _product( $n, 1, 0 ) }
+sub double_factorial { my ($n) = @_; return _product( $n, 2, 0 ) }
+sub subfactorial     { my ($n) = @_; return _product( $n, 1, 1 ) }
 
 sub _sides {
     my ($s) = @_;
