@@ -154,9 +154,8 @@ mkdir -p target/capi
 
 step "C library: header names equal the exported symbols"
 if have nm; then
-  nm -D --defined-only target/release/libricemath_sequences_capi.so | awk '$3 ~ /^rm_sequences_/ {print $3}' | sort > target/capi/exported.txt
-  sed -nE 's/^[^#]* (rm_sequences_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_sequences.h | sort > target/capi/declared.txt
-  diff -u target/capi/declared.txt target/capi/exported.txt
+  diff -u <(sed -nE 's/^[^#]* (rm_sequences_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_sequences.h | sort) \
+    <(nm -D --defined-only target/release/libricemath_sequences_capi.so | awk '$3 ~ /^rm_sequences_/ {print $3}' | sort)
 fi
 
 step "C library: header is valid C99 and C++11"
