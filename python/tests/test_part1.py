@@ -18,10 +18,12 @@ from pathlib import Path
 
 import pytest
 import ricemath_sequences as rs
+from ricemath_sequences._functions import _TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
-FUNCTIONS = [n for n in rs.__all__ if inspect.isfunction(getattr(rs, n))]
 PUBLIC_COUNT = 20
+# Part 1 owns the first 20 functions of the table; later parts add their own after them.
+FUNCTIONS = [n for n in _TABLE if inspect.isfunction(getattr(rs, n))][:PUBLIC_COUNT]
 KEEP = 2  # valid rows per function
 BOUND = 2**63  # the fixture rows that fit every C type of this row
 
