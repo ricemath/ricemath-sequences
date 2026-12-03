@@ -1,6 +1,6 @@
 //! Numbered WebAssembly ABI. See `docs/wasm.md` for slot encoding and lifetimes.
 use core::ffi::CStr;
-use std::cell::RefCell;
+use core::cell::RefCell;
 use ricemath_sequences as core_api;
 use ricemath_sequences_capi as capi;
 /// Malformed call status, outside the C library's error kinds.
@@ -9,44 +9,16 @@ const LIMIT: usize = 16_777_216;
 /// Function number to static, terminated core name, in C export order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 38] = [
-    c"totient",
-    c"mobius",
-    c"divisor_count",
-    c"divisor_sigma",
-    c"omega",
-    c"big_omega",
-    c"binomial",
-    c"catalan",
-    c"bell",
-    c"stirling2",
-    c"stirling1",
-    c"berlekamp_massey",
-    c"factorial",
-    c"double_factorial",
-    c"subfactorial",
-    c"polygonal",
-    c"pyramidal",
-    c"polygonal_index",
-    c"euler_transform",
-    c"inverse_euler_transform",
-    c"fibonacci",
-    c"lucas",
-    c"fibonacci_into",
-    c"fibonacci_index",
-    c"guess_linear_recurrence",
-    c"linear_recurrence_nth",
-    c"linear_recurrence_nth_mod",
-    c"partitions_into",
-    c"distinct_partitions_into",
-    c"primes_into",
-    c"is_prime",
-    c"next_prime",
-    c"prev_prime",
-    c"nth_prime",
-    c"binomial_transform",
-    c"inverse_binomial_transform",
-    c"mobius_transform",
-    c"inverse_mobius_transform",
+    c"totient", c"mobius", c"divisor_count", c"divisor_sigma",
+    c"omega", c"big_omega", c"binomial", c"catalan",
+    c"bell", c"stirling2", c"stirling1", c"berlekamp_massey",
+    c"factorial", c"double_factorial", c"subfactorial", c"polygonal",
+    c"pyramidal", c"polygonal_index", c"euler_transform", c"inverse_euler_transform",
+    c"fibonacci", c"lucas", c"fibonacci_into", c"fibonacci_index",
+    c"guess_linear_recurrence", c"linear_recurrence_nth", c"linear_recurrence_nth_mod", c"partitions_into",
+    c"distinct_partitions_into", c"primes_into", c"is_prime", c"next_prime",
+    c"prev_prime", c"nth_prime", c"binomial_transform", c"inverse_binomial_transform",
+    c"mobius_transform", c"inverse_mobius_transform",
 ];
 /// A malformed packet or a core error with its C argument positions.
 #[derive(Debug)]
@@ -140,44 +112,20 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
     let mut r = Reader(args);
     let params: &[&[&str]] = match function {
-        0 => &[&["n"],&["out"]],
-        1 => &[&["n"],&["out"]],
-        2 => &[&["n"],&["out"]],
+        0 | 1 | 2 | 4 | 5 | 7 | 8 | 12 | 13 | 14 | 20 | 21 | 30 | 31 | 32 | 33 => &[&["n"],&["out"]],
         3 => &[&["k"],&["n"],&["out"]],
-        4 => &[&["n"],&["out"]],
-        5 => &[&["n"],&["out"]],
-        6 => &[&["n"],&["k"],&["out"]],
-        7 => &[&["n"],&["out"]],
-        8 => &[&["n"],&["out"]],
-        9 => &[&["n"],&["k"],&["out"]],
-        10 => &[&["n"],&["k"],&["out"]],
+        6 | 9 | 10 => &[&["n"],&["k"],&["out"]],
         11 => &[&["seq"],&["seq_len"],&["p"],&["out"],&["out_len"],&["work"],&["work_len"],&["written"]],
-        12 => &[&["n"],&["out"]],
-        13 => &[&["n"],&["out"]],
-        14 => &[&["n"],&["out"]],
-        15 => &[&["s"],&["n"],&["out"]],
-        16 => &[&["s"],&["n"],&["out"]],
+        15 | 16 => &[&["s"],&["n"],&["out"]],
         17 => &[&["s"],&["x"],&["out"],&["found"]],
         18 => &[&["a"],&["a_len"],&["out"],&["out_len"],&["work"],&["work_len"]],
         19 => &[&["b"],&["b_len"],&["out"],&["out_len"],&["work"],&["work_len"]],
-        20 => &[&["n"],&["out"]],
-        21 => &[&["n"],&["out"]],
-        22 => &[&["out"],&["out_len"]],
+        22 | 27 | 28 | 29 => &[&["out"],&["out_len"]],
         23 => &[&["x"],&["out"],&["found"]],
         24 => &[&["seq"],&["seq_len"],&["out"],&["out_len"],&["work"],&["work_len"],&["written"],&["found"]],
         25 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["work"],&["work_len"],&["out"]],
         26 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["p"],&["work"],&["work_len"],&["out"]],
-        27 => &[&["out"],&["out_len"]],
-        28 => &[&["out"],&["out_len"]],
-        29 => &[&["out"],&["out_len"]],
-        30 => &[&["n"],&["out"]],
-        31 => &[&["n"],&["out"]],
-        32 => &[&["n"],&["out"]],
-        33 => &[&["n"],&["out"]],
-        34 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
-        35 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
-        36 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
-        37 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
+        34 | 35 | 36 | 37 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
         _ => return Err(Fault::BadCall("unknown function")),
     };
     let err = |e| capi::fault_of(&e, params);
@@ -278,15 +226,87 @@ pub extern "C" fn rm_sequences_wasm_status_name(status: i32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_sequences_wasm_version() -> u32 { address(capi::rm_sequences_version()) }
 #[cfg(test)]
+#[rustfmt::skip]
 mod tests {
     use super::*;
+    fn slots<T: Wire + Copy>(values: &[T]) -> Vec<f64> { let mut out = Vec::new(); emit(values.iter().copied(), &mut out); out }
+    fn check(id: u32, args: Vec<f64>, expected: Vec<f64>) {
+        STATE.with_borrow_mut(|s| s.args = args);
+        assert_eq!(rm_sequences_wasm_call(id), 0, "function {id}");
+        STATE.with_borrow(|s| { assert_eq!(s.out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), expected.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), "function {id}"); assert_eq!(s.detail.code, 0); assert_eq!(s.detail.field, [0;32]); });
+    }
+    macro_rules! scalar_case {
+        ($id:expr, $name:ident $(::<$t:ty>)?, $($x:expr),*) => {{
+            let mut args = Vec::new(); $($x.write(&mut args);)*
+            let mut want = Vec::new(); core_api::$name $(::<$t>)? ($($x),*).unwrap().output(&mut want); check($id, args, want);
+        }};
+    }
     #[test]
-    fn bad_calls_clear_results() {
-        let mut out = vec![1.0];
-        assert!(call(0, &[], &mut out).is_err());
-        assert!(out.is_empty());
-        assert!(call(38, &[], &mut out).is_err());
-        assert_eq!(rm_sequences_wasm_call(38), 100);
-        assert_eq!(rm_sequences_wasm_result_len(), 0);
+    fn every_function_matches_direct_core_bits() {
+        scalar_case!(0, totient, 12_u64);
+        scalar_case!(1, mobius, 12_u64);
+        scalar_case!(2, divisor_count, 12_u64);
+        scalar_case!(3, divisor_sigma::<u64>, 2_u32, 12_u64);
+        scalar_case!(4, omega, 12_u64);
+        scalar_case!(5, big_omega, 12_u64);
+        scalar_case!(6, binomial::<u64>, 12_u64, 3_u64);
+        scalar_case!(7, catalan::<u64>, 8_u32);
+        scalar_case!(8, bell::<u64>, 8_u32);
+        scalar_case!(9, stirling2::<u64>, 8_u32, 3_u32);
+        scalar_case!(10, stirling1::<u64>, 8_u32, 3_u32);
+        let seq = [0_u64,1,1,2,3,5]; let mut values = [0_u64;6]; let mut work = [0_u64;32]; let length = core_api::berlekamp_massey(&seq, 101, &mut values, &mut work).unwrap();
+        let mut args = vec![6.0]; emit(seq, &mut args); 101_u64.write(&mut args); args.extend([6.0,32.0]); let mut want = Vec::new(); u32::try_from(length).unwrap().write(&mut want); emit(values.into_iter().take(length), &mut want); check(11,args,want);
+        scalar_case!(12, factorial::<u64>, 12_u32);
+        scalar_case!(13, double_factorial::<u64>, 12_u32);
+        scalar_case!(14, subfactorial::<u64>, 12_u32);
+        scalar_case!(15, polygonal::<u64>, 5_u32, 12_u64);
+        scalar_case!(16, pyramidal::<u64>, 5_u32, 12_u64);
+        let mut want = Vec::new(); core_api::polygonal_index(5,12).unwrap().output(&mut want); let mut args = vec![5.0]; 12_u64.write(&mut args); check(17, args, want);
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; let mut work = [0_i128;3]; core_api::euler_transform(&a,&mut values,&mut work).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); args.push(3.0); check(18,args,slots(&values));
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; let mut work = [0_i128;3]; core_api::inverse_euler_transform(&a,&mut values,&mut work).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); args.push(3.0); check(19,args,slots(&values));
+        scalar_case!(20, fibonacci::<u64>, 93_u32);
+        scalar_case!(21, lucas::<u64>, 12_u32);
+        let mut want = [0_u64; 6]; core_api::fibonacci_into(&mut want).unwrap(); check(22, vec![6.0], slots(&want));
+        let mut want = Vec::new(); core_api::fibonacci_index(144).output(&mut want); check(23, slots(&[144_u128]), want);
+        let seq = [0_i128,1,1,2,3,5]; let mut values = [0_i128;6]; let mut work = [0_u64;32]; let length = core_api::guess_linear_recurrence(&seq, &mut values, &mut work).unwrap().unwrap();
+        let mut args = vec![6.0]; emit(seq, &mut args); args.extend([6.0,32.0]); let mut want = vec![1.0]; u32::try_from(length).unwrap().write(&mut want); emit(values.into_iter().take(length), &mut want); check(24,args,want);
+        let mut args = vec![2.0]; emit([1_i128,1], &mut args); args.push(2.0); emit([0_i128,1], &mut args); 12_u64.write(&mut args); args.push(8.0); let mut work = [0_i128;8]; let want = core_api::linear_recurrence_nth(&[1,1], &[0,1],12,&mut work).unwrap(); check(25,args,slots(&[want]));
+        let mut args = vec![2.0]; emit([1_u64,1], &mut args); args.push(2.0); emit([0_u64,1], &mut args); 12_u64.write(&mut args); 101_u64.write(&mut args); args.push(8.0); let mut work = [0_u64;8]; let want = core_api::linear_recurrence_nth_mod(&[1,1], &[0,1],12,101,&mut work).unwrap(); check(26,args,slots(&[want]));
+        let mut want = [0_u64; 6]; core_api::partitions_into(&mut want).unwrap(); check(27, vec![6.0], slots(&want));
+        let mut want = [0_u64; 6]; core_api::distinct_partitions_into(&mut want).unwrap(); check(28, vec![6.0], slots(&want));
+        let mut want = [0_u64; 6]; core_api::primes_into(&mut want); check(29, vec![6.0], slots(&want));
+        check(30, slots(&[97_u64]), vec![f64::from(u32::from(core_api::is_prime(97)))]);
+        scalar_case!(31, next_prime, 97_u64);
+        scalar_case!(32, prev_prime, 97_u64);
+        scalar_case!(33, nth_prime, 12_u32);
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; core_api::binomial_transform(&a,&mut values).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); check(34,args,slots(&values));
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; core_api::inverse_binomial_transform(&a,&mut values).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); check(35,args,slots(&values));
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; core_api::mobius_transform(&a,&mut values).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); check(36,args,slots(&values));
+        let a = [1_i128,2,3]; let mut values = [0_i128;3]; core_api::inverse_mobius_transform(&a,&mut values).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); check(37,args,slots(&values));
+    }
+    #[test]
+    fn names_and_malformed_calls() {
+        let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
+        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split("rm_sequences_").nth(1).unwrap().split(',').next().unwrap()).collect();
+        assert_eq!(names, FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>());
+        assert_eq!(rm_sequences_wasm_function_count(),38);
+        for (id,args) in [(0,vec![]),(0,vec![0.0,0.0]),(38,vec![]),(7,vec![f64::NAN]),(22,vec![16_777_217.0]),(25,vec![2.0])] {
+            let mut out = vec![1.0]; assert!(matches!(call(id,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0);
+            STATE.with_borrow_mut(|s| { s.args=args; s.out=vec![1.0]; }); assert_eq!(rm_sequences_wasm_call(id),100); assert_eq!(rm_sequences_wasm_result_len(),0);
+        }
+        assert_eq!(rm_sequences_wasm_args(16_777_217),0);
+        let wide = [u64::MAX, 0x7ff8_1234_5678_9abc]; let mut r = Reader(&slots(&wide)); assert_eq!(u128::read(&mut r).unwrap(),u128::from(wide[0]) | (u128::from(wide[1])<<64));
+        for x in [i128::MIN,i128::MAX,-1,0] { assert_eq!(i128::read(&mut Reader(&slots(&[x]))).unwrap(),x); }
+    }
+    #[test]
+    fn every_module_error_preserves_c_detail() {
+        let cases = [(0,slots(&[0_u64]),core_api::totient(0).unwrap_err()),(7,vec![100.0],core_api::catalan::<u64>(100).unwrap_err()),(12,vec![100.0],core_api::factorial::<u64>(100).unwrap_err()),(20,vec![94.0],core_api::fibonacci::<u64>(94).unwrap_err()),(31,slots(&[2_u64]),core_api::prev_prime(2).unwrap_err()),
+            (27,vec![500.0],core_api::partitions_into(&mut [0_u64;500]).unwrap_err()),(34,vec![1.0,0.0,0.0,0.0],core_api::binomial_transform(&[0],&mut []).unwrap_err()),(18,vec![1.0,0.0,0.0,1.0,0.0],core_api::euler_transform(&[0],&mut [0],&mut []).unwrap_err()),
+            (11,vec![0.0,f64::from_bits(4),0.0,0.0],core_api::berlekamp_massey(&[],4,&mut [],&mut []).unwrap_err()),(24,vec![1.0,0.0,0.0,0.0,0.0],core_api::guess_linear_recurrence(&[0],&mut [],&mut []).unwrap_err()),(25,vec![0.0,0.0,0.0,0.0],core_api::linear_recurrence_nth(&[],&[],0,&mut []).unwrap_err())];
+        for (id,args,e) in cases {
+            let Fault::Core(f) = call(id,&args,&mut Vec::new()).unwrap_err() else { panic!("expected core error {id}"); };
+            let detail = f.detail(); let expected = capi::fault_of(&e,&[]).detail(); assert_eq!(detail.code & 255,expected.code); assert_eq!(detail.field,expected.field); assert_eq!(detail.reason,expected.reason);
+            STATE.with_borrow_mut(|s| s.args=args); assert_eq!(rm_sequences_wasm_call(id),detail.code); assert_eq!(rm_sequences_wasm_result_len(),0); STATE.with_borrow(|s| assert_eq!(s.detail.field,expected.field));
+        }
     }
 }
