@@ -22,6 +22,7 @@ sub _mu {
     }
     return $n > 1 ? -$sign : $sign;
 }
+
 sub _check {
     my ($v) = @_;
     Math::RiceMath::Sequences::Error::Overflow->throw(
@@ -29,6 +30,7 @@ sub _check {
         if $v->bcmp($MIN) < 0 || $v->bcmp($MAX) > 0;
     return $v;
 }
+
 sub _write {
     my ( $a, $out, $binomial, $inverse ) = @_;
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
