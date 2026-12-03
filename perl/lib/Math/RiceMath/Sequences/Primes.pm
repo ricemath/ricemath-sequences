@@ -4,11 +4,41 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::BigInt;
-use Math::RiceMath::Sequences::Arithmetic ();
-use Math::RiceMath::Sequences::Fibonacci  ();
-use Math::RiceMath::Sequences::Error      ();
+use Math::RiceMath::Sequences::Uint  ();
+use Math::RiceMath::Sequences::Error ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(is_prime next_prime prev_prime primes_into nth_prime);
+
+sub _arg {
+    my ( $n, $bits ) = @_;
+    my $v
+        = defined $n && "$n" =~ /\A\+?[0-9]+\z/xms
+        ? Math::RiceMath::Sequences::Uint->new($bits)->from_u128($n)
+        : undef;
+    Math::RiceMath::Sequences::Error::InvalidInput->throw(
+        name   => 'n',
+        reason => 'unsigned integer required'
+    ) if !defined $v;
+    return $v;
+}
+
+sub _miller_rabin {
+    my ($n) = @_;
+    my $nm1 = $n->copy->bdec;
+    my $d   = $nm1->copy;
+    my $s   = 0;
+    while ( $d->is_even ) { $d->brsft(1); $s++ }
+BASE: for my $a ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 ) {
+        my $x = Math::BigInt->new($a)->bmodpow( $d, $n );
+        next BASE if $x->is_one || $x->bcmp($nm1) == 0;
+        for ( 2 .. $s ) {
+            $x->bmul($x)->bmod($n);
+            next BASE if $x->bcmp($nm1) == 0;
+        }
+        return 0;
+    }
+    return 1;
+}
 
 sub _small_prime {
     my ($n) = @_;
@@ -20,13 +50,13 @@ sub _small_prime {
 sub is_prime {
     my ($n) = @_;
     return _small_prime($n) if defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms;
-    $n = Math::RiceMath::Sequences::Fibonacci::_arg( $n, 'n', 64 );
+    $n = _arg( $n, 64 );
     return 0 if $n->bcmp(2) < 0;
     for my $p ( 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 ) {
         return 1 if $n->bcmp($p) == 0;
         return 0 if $n->copy->bmod($p)->is_zero;
     }
-    return Math::RiceMath::Sequences::Arithmetic::_is_prime($n);
+    return _miller_rabin($n);
 }
 
 sub _neighbor {
@@ -34,12 +64,14 @@ sub _neighbor {
     if ( defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms && $n > 2 ) {
         while (1) { $n += $step; return "$n" if is_prime($n) }
     }
-    $n = Math::RiceMath::Sequences::Fibonacci::_arg( $n, 'n', 64 );
+    $n = _arg( $n, 64 );
     Math::RiceMath::Sequences::Error::NoValue->throw( reason => 'no prime below n' )
         if $step < 0 && $n->bcmp(2) <= 0;
     Math::RiceMath::Sequences::Error::Overflow->throw( reason => 'no greater prime fits u64' )
         if $step > 0 && $n->bcmp('18446744073709551557') >= 0;
-    while (1) { $n->badd($step); return $n->bstr if is_prime($n) }
+    $n->badd($step);
+    $n->badd($step) while !is_prime($n);
+    return $n->bstr;
 }
 sub next_prime { my ($n) = @_; return _neighbor( $n,  1 ) }
 sub prev_prime { my ($n) = @_; return _neighbor( $n, -1 ) }
@@ -53,7 +85,7 @@ sub primes_into {
 
 sub nth_prime {
     my ($n) = @_;
-    $n = Math::RiceMath::Sequences::Fibonacci::_arg( $n, 'n', 32 )->numify;
+    $n = _arg( $n, 32 )->numify;
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
         name   => 'n',
         reason => 'must be positive'

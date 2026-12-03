@@ -4,13 +4,24 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::BigInt;
-use Math::RiceMath::Sequences::Error          ();
-use Math::RiceMath::Sequences::EulerTransform ();
+use Math::RiceMath::Sequences::Error ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK
     = qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 my $MIN = Math::BigInt->new(2)->bpow(127)->bneg;
 my $MAX = $MIN->copy->bneg->bdec;
+
+sub _mu {
+    my ($n) = @_;
+    my $sign = 1;
+    for ( my $p = 2; $p * $p <= $n; $p++ ) {
+        next if $n % $p;
+        $n /= $p;
+        return 0 if $n % $p == 0;
+        $sign = -$sign;
+    }
+    return $n > 1 ? -$sign : $sign;
+}
 
 sub _check {
     my ($v) = @_;
@@ -38,7 +49,7 @@ sub _write {
             if ($binomial) { $sign = -1 if $inverse && ( $n - $k ) % 2 }
             else {
                 next if ( $n + 1 ) % ( $k + 1 );
-                $sign = Math::RiceMath::Sequences::EulerTransform::_mu( ( $n + 1 ) / ( $k + 1 ) )
+                $sign = _mu( ( $n + 1 ) / ( $k + 1 ) )
                     if !$inverse;
             }
             next if !$sign;
