@@ -9,16 +9,11 @@ const LIMIT: usize = 16_777_216;
 /// Function number to static, terminated core name, in C export order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 38] = [
-    c"totient", c"mobius", c"divisor_count", c"divisor_sigma",
-    c"omega", c"big_omega", c"binomial", c"catalan",
-    c"bell", c"stirling2", c"stirling1", c"berlekamp_massey",
-    c"factorial", c"double_factorial", c"subfactorial", c"polygonal",
-    c"pyramidal", c"polygonal_index", c"euler_transform", c"inverse_euler_transform",
-    c"fibonacci", c"lucas", c"fibonacci_into", c"fibonacci_index",
-    c"guess_linear_recurrence", c"linear_recurrence_nth", c"linear_recurrence_nth_mod", c"partitions_into",
-    c"distinct_partitions_into", c"primes_into", c"is_prime", c"next_prime",
-    c"prev_prime", c"nth_prime", c"binomial_transform", c"inverse_binomial_transform",
-    c"mobius_transform", c"inverse_mobius_transform",
+    c"totient", c"mobius", c"divisor_count", c"divisor_sigma", c"omega", c"big_omega", c"binomial", c"catalan",
+    c"bell", c"stirling2", c"stirling1", c"berlekamp_massey", c"factorial", c"double_factorial", c"subfactorial", c"polygonal",
+    c"pyramidal", c"polygonal_index", c"euler_transform", c"inverse_euler_transform", c"fibonacci", c"lucas", c"fibonacci_into", c"fibonacci_index",
+    c"guess_linear_recurrence", c"linear_recurrence_nth", c"linear_recurrence_nth_mod", c"partitions_into", c"distinct_partitions_into", c"primes_into", c"is_prime", c"next_prime",
+    c"prev_prime", c"nth_prime", c"binomial_transform", c"inverse_binomial_transform", c"mobius_transform", c"inverse_mobius_transform",
 ];
 /// A malformed packet or a core error with its C argument positions.
 #[derive(Debug)]
