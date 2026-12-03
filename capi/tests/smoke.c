@@ -251,7 +251,8 @@ static void recurrences(void)
     {
         const rm_sequences_i128 coeffs[] = {1,1};
         const rm_sequences_i128 init[] = {0,1};
-        rm_sequences_i128 work[2] = {0}, out = 123;
+        rm_sequences_i128 work[2] = {0};
+        rm_sequences_i128 out = 123;
         CHECK(rm_sequences_linear_recurrence_nth(coeffs, 2, init, 2, 10, work, 2, &out, &detail) == 0);
         CHECK(out == 55);
         detail_matches("linear_recurrence_nth", &detail, 0, "", "");
@@ -259,7 +260,8 @@ static void recurrences(void)
     {
         const uint64_t coeffs[] = {1,1};
         const uint64_t init[] = {0,1};
-        uint64_t work[8] = {0}, out = 123;
+        uint64_t work[8] = {0};
+        uint64_t out = 123;
         CHECK(rm_sequences_linear_recurrence_nth_mod(coeffs, 2, init, 2, 10, 1000000007, work, 8, &out, &detail) == 0);
         CHECK(out == 55);
         detail_matches("linear_recurrence_nth_mod", &detail, 0, "", "");
@@ -302,6 +304,10 @@ static void scalar_errors(void)
     CHECK(out == 123);
     ERROR(rm_sequences_nth_prime(0, &out, &detail), 257, "n", "prime indices start at 1");
     CHECK(out == 123);
+    ERROR(rm_sequences_bell(1000, &out, &detail), 2, "", "the number does not fit the output type");
+    CHECK(out == 123);
+    ERROR(rm_sequences_prev_prime(2, &out, &detail), 3, "", "no prime below n");
+    CHECK(out == 123);
     ERROR(rm_sequences_bell(1000, NULL, &detail), 516, "out", "the pointer is null");
     ERROR(rm_sequences_fibonacci_into(NULL, 0, &detail), 260, "out", "the pointer is null");
     ERROR(rm_sequences_partitions_into(NULL, 0, &detail), 260, "out", "the pointer is null");
@@ -314,8 +320,10 @@ static void buffer_errors(void)
 {
     const uint64_t seq[] = {1};
     const rm_sequences_i128 input[] = {1};
-    uint64_t work[7] = {0}, uout = 123;
-    rm_sequences_i128 out = 123, scratch = 0;
+    uint64_t work[7] = {0};
+    uint64_t uout = 123;
+    rm_sequences_i128 out = 123;
+    rm_sequences_i128 scratch = 0;
     size_t written = 99;
     int32_t found = 77;
     RmSequencesErrorDetail detail;
