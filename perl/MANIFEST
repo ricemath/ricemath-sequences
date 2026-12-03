@@ -10,3 +10,6 @@ t/00-dist.t
 t/12-uint.t
 t/13-arithmetic.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/Sequences/BerlekampMassey.pm
+lib/Math/RiceMath/Sequences/Combinatorial.pm
+t/14-berlekamp_massey.t
