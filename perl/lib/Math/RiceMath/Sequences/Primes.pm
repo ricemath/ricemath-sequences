@@ -5,8 +5,8 @@ use warnings;
 use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Arithmetic ();
-use Math::RiceMath::Sequences::Fibonacci ();
-use Math::RiceMath::Sequences::Error ();
+use Math::RiceMath::Sequences::Fibonacci  ();
+use Math::RiceMath::Sequences::Error      ();
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = qw(is_prime next_prime prev_prime primes_into nth_prime);
 
@@ -16,6 +16,7 @@ sub _small_prime {
     for ( my $d = 3; $d * $d <= $n; $d += 2 ) { return 0 if $n % $d == 0 }
     return 1;
 }
+
 sub is_prime {
     my ($n) = @_;
     return _small_prime($n) if defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms;
@@ -27,6 +28,7 @@ sub is_prime {
     }
     return Math::RiceMath::Sequences::Arithmetic::_is_prime($n);
 }
+
 sub _neighbor {
     my ( $n, $step ) = @_;
     if ( defined $n && "$n" =~ /\A[0-9]{1,7}\z/xms && $n > 2 ) {
@@ -39,18 +41,23 @@ sub _neighbor {
         if $step > 0 && $n->bcmp('18446744073709551557') >= 0;
     while (1) { $n->badd($step); return $n->bstr if is_prime($n) }
 }
-sub next_prime { my ($n) = @_; return _neighbor( $n, 1 ) }
+sub next_prime { my ($n) = @_; return _neighbor( $n,  1 ) }
 sub prev_prime { my ($n) = @_; return _neighbor( $n, -1 ) }
+
 sub primes_into {
     my ($out) = @_;
     my $p = 1;
     for my $slot ( @{$out} ) { $p = next_prime($p); $slot = $p }
     return;
 }
+
 sub nth_prime {
     my ($n) = @_;
     $n = Math::RiceMath::Sequences::Fibonacci::_arg( $n, 'n', 32 )->numify;
-    Math::RiceMath::Sequences::Error::InvalidInput->throw( name => 'n', reason => 'must be positive' ) if !$n;
+    Math::RiceMath::Sequences::Error::InvalidInput->throw(
+        name   => 'n',
+        reason => 'must be positive'
+    ) if !$n;
     my $p = 1;
     for ( 1 .. $n ) { $p = next_prime($p) }
     return $p;

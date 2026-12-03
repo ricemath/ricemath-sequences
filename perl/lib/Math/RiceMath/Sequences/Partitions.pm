@@ -11,15 +11,17 @@ our @EXPORT_OK = qw(partitions_into distinct_partitions_into);
 sub _prefix {
     my ( $out, $distinct ) = @_;
     my $len = @{$out};
-    Math::RiceMath::Sequences::Error::Overflow->throw( reason => 'partition term does not fit u128' )
+    Math::RiceMath::Sequences::Error::Overflow->throw(
+        reason => 'partition term does not fit u128' )
         if $len > ( $distinct ? 2822 : 1459 );
+
     # Three base-10**15 limbs keep each addition below 2**51. The length
     # bounds ensure each term fits u128; all intermediate sums are smaller.
     my @terms = map { [ 0, 0, 0 ] } 1 .. $len;
     $terms[0][0] = 1 if $len;
     for my $k ( 1 .. $len - 1 ) {
         for my $offset ( 0 .. $len - $k - 1 ) {
-            my $i = $distinct ? $len - 1 - $offset : $k + $offset;
+            my $i     = $distinct ? $len - 1 - $offset : $k + $offset;
             my $carry = 0;
             for my $limb ( 0 .. 2 ) {
                 my $sum = $terms[$i][$limb] + $terms[ $i - $k ][$limb] + $carry;
