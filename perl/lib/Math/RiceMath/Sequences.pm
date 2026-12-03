@@ -8,6 +8,9 @@ use Exporter 'import';
 our $VERSION   = '0.1.0';
 our @EXPORT_OK = ();
 
+use Math::RiceMath::Sequences::Error ();
+use Math::RiceMath::Sequences::Uint ();
+
 1;
 
 __END__
