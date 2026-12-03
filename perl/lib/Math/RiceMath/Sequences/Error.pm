@@ -2,6 +2,7 @@ package Math::RiceMath::Sequences::Error;
 
 use strict;
 use warnings;
+use Carp ();
 
 use overload
     q{""}    => sub { $_[0]->message },
@@ -17,7 +18,7 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    return Carp::croak( $class->new(%arg) );
 }
 
 sub kind    { my ($self) = @_; return ( ref $self ) =~ /([^:]+)\z/xms ? $1 : q{} }
@@ -25,24 +26,24 @@ sub name    { my ($self) = @_; return $self->{name} }
 sub reason  { my ($self) = @_; return $self->{reason} }
 sub message { my ($self) = @_; return $self->kind . q{: } . $self->reason }
 
-package Math::RiceMath::Sequences::Error::InvalidInput;
+package Math::RiceMath::Sequences::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
-our @ISA = ('Math::RiceMath::Sequences::Error');
+use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
 sub message {
     my ($self) = @_;
     return "invalid input $self->{name}: $self->{reason}";
 }
 
-package Math::RiceMath::Sequences::Error::Overflow;
+package Math::RiceMath::Sequences::Error::Overflow;        ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
-our @ISA = ('Math::RiceMath::Sequences::Error');
+use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
 sub message { my ($self) = @_; return "overflow: $self->{reason}" }
 
-package Math::RiceMath::Sequences::Error::NoValue;
+package Math::RiceMath::Sequences::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
-our @ISA = ('Math::RiceMath::Sequences::Error');
+use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
 sub message { my ($self) = @_; return "no value: $self->{reason}" }
 
