@@ -5,6 +5,7 @@ Results are dimensionless integers with checked overflow. The crate has no depen
 Methods include counting recurrences, Miller-Rabin primality testing, and Fiduccia's method for modular recurrence terms.
 
 A pure Go port of every function is in `go/` (package `sequences`, standard library only); see [docs/go.md](docs/go.md).
+A pure-Perl port is in `perl/` (Math::RiceMath::Sequences, core runtime only); see [docs/perl.md](docs/perl.md).
 
 ## What you can compute
 
