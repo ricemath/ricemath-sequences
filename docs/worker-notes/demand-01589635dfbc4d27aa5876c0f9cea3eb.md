@@ -15,3 +15,4 @@ Go race-test stage still running without failures reported; no source edits whil
 Waiting for the full gate; current stage is Go race testing, with no failures reported. All task implementation and targeted checks are complete.
 Go race tests and benchmarks passed; cross-target Go builds are running before Perl and C/WebAssembly checks.
 Cross-platform gate checks continue without reported failures; keeping task files unchanged while awaiting completion.
+Gate reached Perl: syntax and POD passed, perlcritic is checking all distribution files. Cross-target Go checks passed.
