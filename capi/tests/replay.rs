@@ -1,10 +1,8 @@
 //! Fixture parity at the exported C boundary and independent concurrent callers.
 #![cfg(test)]
-
 use core::{ffi::c_char, fmt::Debug, str::FromStr};
 use ricemath_sequences::{self as core_api, Error};
 use ricemath_sequences_capi::{self as c_api, RmSequencesErrorDetail};
-
 struct Row<'a> {
     name: &'a str,
     args: Vec<&'a str>,
@@ -46,7 +44,6 @@ fn rows() -> Vec<Row<'static>> {
         })
         .collect()
 }
-
 // Independent ABI positions (one-based), including pointer/length expansion.
 const POSITIONS: &[(&str, &str, i32)] = &[
     (
@@ -97,18 +94,10 @@ fn expected_error(name: &str, error: &Error) -> (i32, &'static str) {
         other => panic!("{name}: unmapped core error {other:?}"),
     }
 }
+#[rustfmt::skip]
 fn detail() -> RmSequencesErrorDetail {
-    RmSequencesErrorDetail {
-        code: 99,
-        set: 99,
-        expected: 99,
-        found: 99,
-        index: 99,
-        expected_value: 99.0,
-        found_value: 99.0,
-        field: [99; 32],
-        reason: [99; 128],
-    }
+    RmSequencesErrorDetail { code: 99, set: 99, expected: 99, found: 99, index: 99,
+        expected_value: 99.0, found_value: 99.0, field: [99; 32], reason: [99; 128] }
 }
 fn text(chars: &[c_char]) -> String {
     String::from_utf8(
@@ -131,7 +120,7 @@ fn compare<T>(
     result: &Result<T, Error>,
     code: i32,
     d: &RmSequencesErrorDetail,
-    expected: Vec<u8>,
+    expected: &[u8],
     actual: Vec<u8>,
 ) -> (Observation, bool) {
     let (want_code, field) = result
@@ -161,86 +150,91 @@ fn compare<T>(
         valid,
     )
 }
-
 #[rustfmt::skip]
 macro_rules! call {
-    (scalar, $r:ident, $f:path, $c:path, $t:ty, [$($i:literal),*]) => {{
-        let result: Result<$t, Error> = $f($($r.arg($i)),*);
+    (membership, $r:ident, $f:expr, $c:path, $t:ty, [$($i:literal),*]) => {
+        call!(option, $r, |x| Ok(($f)(x)), $c, $t, [$($i),*])
+    };
+    (sieve, $r:ident, $f:expr, $c:path, $t:ty, []) => {
+        call!(prefix, $r, |out: &mut [u64]| { ($f)(out); Ok(()) }, $c, $t, [])
+    };
+    (scalar, $r:ident, $f:expr, $c:path, $t:ty, [$($i:literal),*]) => {{
+        let result: Result<$t, Error> = ($f)($($r.arg($i)),*);
         let mut out: $t = 99;
         let mut d = detail();
         // SAFETY: Outputs are separate writable objects of the exported types.
         let code = unsafe { $c($($r.arg($i),)* &raw mut out, &raw mut d) };
         let expected = result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec();
-        compare($r, &result, code, &d, expected, out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &expected, out.to_ne_bytes().to_vec())
     }};
-    (boolean, $r:ident, $f:path, $c:path, $t:ty, []) => {{
-        let result: Result<i32, Error> = Ok(i32::from($f($r.arg(0))));
+    (boolean, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
+        let result: Result<i32, Error> = Ok(i32::from(($f)($r.arg(0))));
         let mut out = 99_i32;
         let mut d = detail();
         // SAFETY: Both outputs are separate writable objects.
         let code = unsafe { $c($r.arg(0), &raw mut out, &raw mut d) };
-        compare($r, &result, code, &d, result.as_ref().unwrap().to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &result.as_ref().unwrap().to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
     }};
-    (option, $r:ident, $f:path, $c:path, $t:ty, [$($i:literal),*]) => {{
-        let result: Result<Option<$t>, Error> = $f($($r.arg($i)),*);
+    (option, $r:ident, $f:expr, $c:path, $t:ty, [$($i:literal),*]) => {{
+        let result: Result<Option<$t>, Error> = ($f)($($r.arg($i)),*);
         let (mut out, mut found): ($t, i32) = (99, 99);
         let mut d = detail();
         // SAFETY: Value, flag and detail each have independent writable storage.
         let code = unsafe { $c($($r.arg($i),)* &raw mut out, &raw mut found, &raw mut d) };
         let (want, flag) = result.as_ref().map_or((99, 99), |v| (v.unwrap_or_default(), i32::from(v.is_some())));
-        compare($r, &result, code, &d, [want.to_ne_bytes().as_slice(), &flag.to_ne_bytes()].concat(),
+        compare($r, &result, code, &d, &[want.to_ne_bytes().as_slice(), &flag.to_ne_bytes()].concat(),
             [out.to_ne_bytes().as_slice(), &found.to_ne_bytes()].concat())
     }};
-    (prefix, $r:ident, $f:path, $c:path, $t:ty, []) => {{
+    (prefix, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let mut expected = vec![99_u64; $r.arg(0)];
         let mut out = expected.clone();
-        let result: Result<(), Error> = $f(&mut expected);
+        let result: Result<(), Error> = ($f)(&mut expected);
         let mut d = detail();
         // SAFETY: The vector covers its length, and detail is separate; empty pointers are non-null.
         let code = unsafe { $c(out.as_mut_ptr(), out.len(), &raw mut d) };
-        compare($r, &result, code, &d, bytes(&expected), bytes(&out))
+        compare($r, &result, code, &d, &bytes(&expected), bytes(&out))
     }};
-    (transform, $r:ident, $f:path, $c:path, $t:ty, []) => {{
+    (transform, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let input: Vec<i128> = $r.list(0);
         let mut expected = vec![99_i128; $r.arg(1)];
         let mut out = expected.clone();
-        let result = $f(&input, &mut expected);
+        let result = ($f)(&input, &mut expected);
         let mut d = detail();
         // SAFETY: Input, output and detail are separate and all lengths match their storage.
         let code = unsafe { $c(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), &raw mut d) };
-        compare($r, &result, code, &d, bytes128(&expected), bytes128(&out))
+        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out))
     }};
-    (euler, $r:ident, $f:path, $c:path, $t:ty, []) => {{
+    (euler, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let input: Vec<i128> = $r.list(0);
         let mut expected = vec![99_i128; $r.arg(1)];
         let mut out = expected.clone();
         let mut work = vec![0_i128; $r.arg(2)];
         let mut cwork = work.clone();
-        let result = $f(&input, &mut expected, &mut work);
+        let result = ($f)(&input, &mut expected, &mut work);
         let mut d = detail();
         // SAFETY: Each vector owns separate storage covering its stated length, as does detail.
         let code = unsafe { $c(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), cwork.as_mut_ptr(), cwork.len(), &raw mut d) };
-        compare($r, &result, code, &d, bytes128(&expected), bytes128(&out))
+        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out))
     }};
-    (recurrence, $r:ident, $f:path, $c:path, $t:ty, [$work_index:literal $(,$extra:literal)*]) => {{
+    (recurrence, $r:ident, $f:expr, $c:path, $t:ty, [$work_index:literal $(,$extra:literal)*]) => {{
         let coeffs: Vec<$t> = $r.list(0);
         let init: Vec<$t> = $r.list(1);
         let mut work = vec![<$t>::default(); $r.arg($work_index)];
         let mut cwork = work.clone();
-        let result = $f(&coeffs, &init, $r.arg(2), $($r.arg($extra),)* &mut work);
+        let result = ($f)(&coeffs, &init, $r.arg(2), $($r.arg($extra),)* &mut work);
         let mut out: $t = 99;
         let mut d = detail();
         // SAFETY: All slices and scalar outputs have separate storage with matching lengths.
         let code = unsafe { $c(coeffs.as_ptr(), coeffs.len(), init.as_ptr(), init.len(), $r.arg(2), $($r.arg($extra),)* cwork.as_mut_ptr(), cwork.len(), &raw mut out, &raw mut d) };
-        compare($r, &result, code, &d, result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
     }};
-    (massey, $r:ident, $f:path, $c:path, $t:ty, []) => {{
+    (massey, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let seq: Vec<u64> = $r.list(0);
         let mut expected = vec![99_u64; $r.arg(2)];
         let mut out = expected.clone();
         let mut work = vec![0_u64; $r.arg(3)];
         let mut cwork = work.clone();
-        let result = $f(&seq, $r.arg(1), &mut expected, &mut work);
+        let result = ($f)(&seq, $r.arg(1), &mut expected, &mut work);
         let mut written = 99_usize;
         let mut d = detail();
         // SAFETY: All buffers, written and detail own disjoint storage of the stated sizes.
@@ -249,15 +243,15 @@ macro_rules! call {
         want.extend(result.as_ref().copied().unwrap_or(99).to_ne_bytes());
         let mut got = bytes(&out);
         got.extend(written.to_ne_bytes());
-        compare($r, &result, code, &d, want, got)
+        compare($r, &result, code, &d, &want, got)
     }};
-    (guess, $r:ident, $f:path, $c:path, $t:ty, []) => {{
+    (guess, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let seq: Vec<i128> = $r.list(0);
         let mut expected = vec![99_i128; $r.arg(1)];
         let mut out = expected.clone();
         let mut work = vec![0_u64; $r.arg(2)];
         let mut cwork = work.clone();
-        let result = $f(&seq, &mut expected, &mut work);
+        let result = ($f)(&seq, &mut expected, &mut work);
         let (mut written, mut found) = (99_usize, 99_i32);
         let mut d = detail();
         // SAFETY: Each slice and scalar output has separate storage covering its declared size.
@@ -267,7 +261,7 @@ macro_rules! call {
         want.extend(length.to_ne_bytes()); want.extend(flag.to_ne_bytes());
         let mut got = bytes128(&out);
         got.extend(written.to_ne_bytes()); got.extend(found.to_ne_bytes());
-        compare($r, &result, code, &d, want, got)
+        compare($r, &result, code, &d, &want, got)
     }};
 }
 fn bytes(values: &[u64]) -> Vec<u8> {
@@ -276,14 +270,6 @@ fn bytes(values: &[u64]) -> Vec<u8> {
 fn bytes128(values: &[i128]) -> Vec<u8> {
     values.iter().flat_map(|v| v.to_ne_bytes()).collect()
 }
-fn fibonacci_index(x: u128) -> Result<Option<u32>, Error> {
-    Ok(core_api::fibonacci_index(x))
-}
-fn primes_into(out: &mut [u64]) -> Result<(), Error> {
-    core_api::primes_into(out);
-    Ok(())
-}
-
 macro_rules! functions {
     ($($name:ident: $kind:ident, $core:path, $c:path, $t:ty, [$($i:literal),*];)*) => {
         fn run(row: &Row<'_>) -> Option<(Observation, bool)> {
@@ -315,11 +301,11 @@ functions! {
     polygonal_index: option, core_api::polygonal_index, c_api::rm_sequences_polygonal_index, u64, [0,1];
     fibonacci: scalar, core_api::fibonacci, c_api::rm_sequences_fibonacci, u64, [0];
     lucas: scalar, core_api::lucas, c_api::rm_sequences_lucas, u64, [0];
-    fibonacci_index: option, fibonacci_index, c_api::rm_sequences_fibonacci_index, u32, [0];
+    fibonacci_index: membership, core_api::fibonacci_index, c_api::rm_sequences_fibonacci_index, u32, [0];
     fibonacci_into: prefix, core_api::fibonacci_into, c_api::rm_sequences_fibonacci_into, u64, [];
     partitions_into: prefix, core_api::partitions_into, c_api::rm_sequences_partitions_into, u64, [];
     distinct_partitions_into: prefix, core_api::distinct_partitions_into, c_api::rm_sequences_distinct_partitions_into, u64, [];
-    primes_into: prefix, primes_into, c_api::rm_sequences_primes_into, u64, [];
+    primes_into: sieve, core_api::primes_into, c_api::rm_sequences_primes_into, u64, [];
     is_prime: boolean, core_api::is_prime, c_api::rm_sequences_is_prime, i32, [];
     next_prime: scalar, core_api::next_prime, c_api::rm_sequences_next_prime, u64, [0];
     prev_prime: scalar, core_api::prev_prime, c_api::rm_sequences_prev_prime, u64, [0];
