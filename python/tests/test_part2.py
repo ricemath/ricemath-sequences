@@ -8,6 +8,7 @@ by hand). They are the exact integers of the Rust core, so equality here is equa
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +37,7 @@ PART2 = [
     "inverse_mobius_transform",
 ]
 COUNT = 18
+LIMIT = 2**63
 KEEP = 2  # first valid rows per function, plus the last valid row and the first "none" row
 
 
@@ -63,6 +65,11 @@ def _rows() -> dict[str, list[tuple[str, str, str, str]]]:
         if name in rows:
             rows[name].append((args, error, out, line))
     return rows
+
+
+def _fits(text: str) -> bool:
+    numbers = re.findall(r"-?\d+", text)
+    return all(abs(int(n)) < LIMIT for n in numbers)
 
 
 def _cases() -> list[object]:
@@ -95,7 +102,7 @@ def test_every_function_has_cases() -> None:
 
 # Function, arguments, class, C argument name, zero-based C parameter position, kind name.
 ERRORS = [
-    (rs.fibonacci_into, (188,), rs.SequencesOverflowError, "", 0, "overflow"),
+    (rs.fibonacci_into, (188,), rs.SequencesOverflowError, "", None, "overflow"),
     (
         rs.guess_linear_recurrence,
         ([1, 2, 3, 4], 3, 22),
@@ -113,9 +120,9 @@ ERRORS = [
         2,
         "invalid_input",
     ),
-    (rs.partitions_into, (1460,), rs.SequencesOverflowError, "", 0, "overflow"),
+    (rs.partitions_into, (1460,), rs.SequencesOverflowError, "", None, "overflow"),
     (rs.nth_prime, (0,), rs.InvalidInputError, "n", 0, "invalid_input"),
-    (rs.prev_prime, (2,), rs.NoValueError, "", 0, "no_value"),
+    (rs.prev_prime, (2,), rs.NoValueError, "", None, "no_value"),
     (rs.binomial_transform, ([1, 2, 3], 2), rs.InvalidInputError, "out", 2, "invalid_input"),
 ]
 
