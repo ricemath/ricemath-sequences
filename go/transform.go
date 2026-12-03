@@ -29,7 +29,9 @@ func transformMu(m int) int8 {
 }
 
 func transformNextBinomial(coeff *big.Int, n, k int) (*big.Int, error) {
-	v, ok := checkedMulDiv(fromBig(coeff), U128{Lo: uint64(n - k)}, U128{Lo: uint64(k + 1)})
+	numer := fromBig(big.NewInt(int64(n - k)))
+	denom := fromBig(big.NewInt(int64(k + 1)))
+	v, ok := checkedMulDiv(fromBig(coeff), numer, denom)
 	if !ok {
 		return nil, &OverflowError{Reason: transformReason}
 	}
