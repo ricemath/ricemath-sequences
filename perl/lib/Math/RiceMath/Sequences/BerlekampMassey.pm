@@ -99,13 +99,6 @@ __END__
 
 Math::RiceMath::Sequences::BerlekampMassey - shortest recurrence over GF(p)
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sequences::BerlekampMassey qw(berlekamp_massey);
-    my @out = (0) x 6;
-    my @work = (0) x 14;
-    my $length = berlekamp_massey([0,1,1,2,3,5], 101, \@out, \@work);
-
 =head1 FUNCTIONS
 
 =head2 berlekamp_massey(seq, p, out, work)

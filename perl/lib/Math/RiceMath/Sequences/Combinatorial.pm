@@ -107,11 +107,6 @@ __END__
 
 Math::RiceMath::Sequences::Combinatorial - exact combinatorial numbers
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Sequences::Combinatorial qw(binomial);
-    print binomial(5, 2), "\n";
-
 =head1 FUNCTIONS
 
 =head2 binomial(n, k)
@@ -134,8 +129,6 @@ Set partitions into C<k> nonempty subsets.
 
 Unsigned permutations with C<k> cycles. Both Stirling functions take u32
 arguments, require C<n E<lt>= 65535>, and return zero for C<k E<gt> n>.
-
-=head1 ERRORS
 
 Results are exact decimal strings. C<Overflow> means the result exceeds
 2**128-1. C<InvalidInput> names an argument outside its Rust input domain.

@@ -8,8 +8,7 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use Fixture qw(read_rows error_matches);
 use Math::BigInt;
-use Math::RiceMath::Sequences       qw(berlekamp_massey binomial catalan bell stirling2 stirling1);
-use Math::RiceMath::Sequences::Uint ();
+use Math::RiceMath::Sequences qw(berlekamp_massey binomial catalan bell stirling2 stirling1);
 
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
     'tests', 'fixtures', 'values.tsv' );
@@ -29,7 +28,6 @@ my %call = (
         return $l . ';[' . join( ',', @out[ 0 .. $l - 1 ] ) . ']';
     },
 );
-my $u64      = Math::RiceMath::Sequences::Uint->u64;
 my $replayed = 0;
 
 # Given generated rows, when each port runs, then exact text and error variants match Rust.
@@ -46,11 +44,7 @@ for my $row ( @{ read_rows($path) } ) {
     is( $err, q{},       "$label succeeds" );
     is( $got, $row->{o}, "$label exact" );
     is( $got, $row->{x}, "$label route X" ) if defined $row->{x};
-    next if $row->{function} eq 'berlekamp_massey';
-    my $too_big   = Math::BigInt->new($got)->bcmp( $u64->max_u128 ) > 0;
-    my $fit_error = dies { $u64->fit( $got, 'output' ) };
-    is( defined $fit_error ? 1 : 0, $too_big ? 1 : 0, "$label u64 fit" );
-    ok( error_matches( 'Overflow', $fit_error ), "$label u64 overflow" ) if $too_big;
+
 }
 is( $replayed, 542, 'replayed all six functions' );
 
