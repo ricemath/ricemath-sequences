@@ -23,16 +23,19 @@ sub _arg {
     }
     return $n;
 }
-sub _fit      { return $TYPE->fit( $_[0], $REASON ) }
+sub _fit      { my ($v) = @_; return $TYPE->fit( $v, $REASON ) }
 sub _overflow { return Math::RiceMath::Sequences::Error::Overflow->throw( reason => $REASON ) }
 
 sub binomial {
-    my ( $n, $k ) = ( _arg( $_[0], 'n', 64 ), _arg( $_[1], 'k', 64 ) );
+    my ( $n, $k ) = @_;
+    $n = _arg( $n, 'n', 64 );
+    $k = _arg( $k, 'k', 64 );
     return '0' if $k->bcmp($n) > 0;
     my $other = $n->copy->bsub($k);
     $k = $other if $other->bcmp($k) < 0;
     my $base = $n->copy->bsub($k);
     my $r    = Math::BigInt->bone;
+
     for ( my $i = Math::BigInt->bone; $i->bcmp($k) <= 0; $i->binc ) {
         $r->bmul( $base->copy->badd($i) )->bdiv($i);
         $r = _fit($r);
@@ -41,7 +44,8 @@ sub binomial {
 }
 
 sub catalan {
-    my $n = _arg( $_[0], 'n', 32 )->numify;
+    my ($n) = @_;
+    $n = _arg( $n, 'n', 32 )->numify;
     _overflow() if $n > 1000;
     my $c = Math::BigInt->bone;
     for my $m ( 1 .. $n ) { $c = _fit( $c->bmul( 4 * $m - 2 )->bdiv( $m + 1 ) ) }
@@ -49,22 +53,23 @@ sub catalan {
 }
 
 sub bell {
-    my $n = _arg( $_[0], 'n', 32 )->numify;
+    my ($n) = @_;
+    $n = _arg( $n, 'n', 32 )->numify;
     _overflow() if $n >= 64;
     my @row = ( Math::BigInt->bone );
     for my $m ( 1 .. $n - 1 ) {
-        my $left = $row[-1]->copy;
+        my $entry = $row[-1]->copy;
         for my $i ( 0 .. $m - 1 ) {
             my $above = $row[$i];
-            $row[$i] = $left->copy;
-            $left = _fit( $left->badd($above) );
+            $row[$i] = $entry->copy;
+            $entry = _fit( $entry->badd($above) );
         }
-        push @row, $left;
+        push @row, $entry;
     }
     return $row[-1]->bstr;
 }
-sub stirling2 { return _band( @_, 0 ) }
-sub stirling1 { return _band( @_, 1 ) }
+sub stirling2 { my ( $n, $k ) = @_; return _band( $n, $k, 0 ) }
+sub stirling1 { my ( $n, $k ) = @_; return _band( $n, $k, 1 ) }
 
 sub _band {
     my ( $n, $k, $first ) = @_;
