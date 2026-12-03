@@ -74,8 +74,7 @@ sub guess_linear_recurrence {
     my $size = @{$seq};
     _invalid( 'out',  'buffer is too short' ) if @{$out} < $size;
     _invalid( 'work', 'buffer is too short' ) if @{$work} < 5 * $size + 2;
-    my @terms = map { Math::BigInt->new( defined $_ && "$_" =~ /\A[-+]?[0-9]+\z/xms ? "$_" : 'NaN' ) }
-        @{$seq};
+    my @terms = map { Math::BigInt->new( "$_" =~ /\A[-+]?[0-9]+\z/xms ? "$_" : 'NaN' ) } @{$seq};
     _invalid( 'seq', 'elements must be i128' ) if grep { $_->is_nan || !_fits($_) } @terms;
     my ( $length, $r1 ) = _bm( \@terms, $P1 );
     return if 2 * $length > $size;
