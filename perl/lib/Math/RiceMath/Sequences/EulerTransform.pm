@@ -94,17 +94,6 @@ Math::RiceMath::Sequences::EulerTransform - Euler product transforms
 
 =head1 FUNCTIONS
 
-C<euler_transform(a, out, work)> computes coefficients of the Euler product
-with exponents C<a>. C<inverse_euler_transform(b, out, work)> recovers them.
-Arguments are disjoint array references of signed i128 integers, indexed
-from one mathematically. C<out> then C<work> must be at least the input
-length, or C<InvalidInput> names the short buffer. Empty input succeeds;
-tails stay unchanged. Outputs are exact decimal strings. Each product,
-negation, sum or subtraction is checked in Rust order against signed i128;
-C<Overflow> can occur before cancellation. Division truncates toward zero.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+C<euler_transform(a, out, work)> computes coefficients of the Euler product with exponents C<a>. C<inverse_euler_transform(b, out, work)> recovers them. Arguments are disjoint array references of signed i128 integers, indexed from one mathematically. C<out> then C<work> must be at least the input length, or C<InvalidInput> names the short buffer. Empty input succeeds; tails stay unchanged. Outputs are exact decimal strings. Each product, negation, sum or subtraction is checked in Rust order against signed i128; C<Overflow> can occur before cancellation. Division truncates toward zero.
 
 =cut

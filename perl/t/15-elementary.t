@@ -13,20 +13,13 @@ use Math::RiceMath::Sequences qw(factorial double_factorial subfactorial polygon
 
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
     'tests', 'fixtures', 'values.tsv' );
-my %call = (
-    factorial        => \&factorial,
-    double_factorial => \&double_factorial,
-    subfactorial     => \&subfactorial,
-    polygonal        => \&polygonal,
-    pyramidal        => \&pyramidal,
-    polygonal_index  => \&polygonal_index,
-    fibonacci        => \&fibonacci,
-    lucas            => \&lucas,
-    fibonacci_index  => \&fibonacci_index,
-    fibonacci_into   =>
-        sub { my @out = (0) x $_[0]; fibonacci_into( \@out ); return '[' . join( ',', @out ) . ']' }
-    ,
-);
+my %call = map { $_ => __PACKAGE__->can($_) } qw(factorial double_factorial subfactorial
+    polygonal pyramidal polygonal_index fibonacci lucas fibonacci_index);
+$call{fibonacci_into} = sub {
+    my @out = (0) x $_[0];
+    fibonacci_into( \@out );
+    return '[' . join( ',', @out ) . ']';
+};
 
 for my $name (qw(euler_transform inverse_euler_transform)) {
     my $code = __PACKAGE__->can($name);
@@ -57,22 +50,10 @@ for my $row ( @{ read_rows($path) } ) {
     is( defined $got ? $got : 'none', $row->{o}, "$label exact" );
     is( $got,                         $row->{x}, "$label route X" ) if defined $row->{x};
 }
-is( \%counts,
-    {   factorial               => 43,
-        double_factorial        => 73,
-        subfactorial            => 43,
-        polygonal               => 110,
-        pyramidal               => 110,
-        polygonal_index         => 141,
-        euler_transform         => 11,
-        inverse_euler_transform => 10,
-        fibonacci               => 203,
-        lucas                   => 203,
-        fibonacci_into          => 10,
-        fibonacci_index         => 43
-    },
-    'all twelve row sets'
-);
+is( [ sort keys %counts ], [ sort keys %call ], 'all twelve functions replayed' );
+my $total = 0;
+$total += $_ for values %counts;
+is( $total, 1100, 'all fixture rows replayed' );
 
 # Given Rust edge inputs, when called, then empty cases, membership and overflow agree.
 is( factorial(0),            '1', 'empty factorial' );

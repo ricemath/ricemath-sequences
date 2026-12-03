@@ -95,17 +95,6 @@ Math::RiceMath::Sequences::Elementary - factorial and figurate numbers
 
 =head1 FUNCTIONS
 
-C<factorial(n)>, C<double_factorial(n)> and C<subfactorial(n)> take u32
-indices. Empty products and the empty derangement count are one.
-C<polygonal(s, n)> computes a layer and C<pyramidal(s, n)> sums layers
-through the u64 index C<n>. C<polygonal_index(s, x)> returns the index of
-a u64 value, or undef for a nonmember. Zero has index zero. Sides C<s>
-must be a u32 of at least three, checked before arithmetic.
-Results are exact decimal strings; results above 2**128-1 throw C<Overflow>.
-Arguments outside their unsigned domain throw C<InvalidInput>.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+C<factorial(n)>, C<double_factorial(n)> and C<subfactorial(n)> take u32 indices. Empty products and the empty derangement count are one. C<polygonal(s, n)> computes a layer and C<pyramidal(s, n)> sums layers through the u64 index C<n>. C<polygonal_index(s, x)> returns the index of a u64 value, or undef for a nonmember. Zero has index zero. Sides C<s> must be a u32 of at least three, checked before arithmetic. Results are exact decimal strings; results above 2**128-1 throw C<Overflow>. Arguments outside their unsigned domain throw C<InvalidInput>.
 
 =cut
