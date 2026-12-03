@@ -6,7 +6,7 @@
 |---|---|
 | 1: numbered module and native tests | Implemented in `wasm/`; not published |
 | 2: JavaScript wrapper | done |
-| 3: wrapper types and fixture gate | Planned |
+| 3: wrapper types and fixture gate | Implemented |
 | 4: wrapper guide and example | Planned |
 
 ## Module ABI
