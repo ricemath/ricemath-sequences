@@ -17,3 +17,4 @@ Go race tests and benchmarks passed; cross-target Go builds are running before P
 Cross-platform gate checks continue without reported failures; keeping task files unchanged while awaiting completion.
 Gate reached Perl: syntax and POD passed, perlcritic is checking all distribution files. Cross-target Go checks passed.
 Perl lint continues clean, including the example; awaiting the full prove run and final binding checks.
+All Perl lint and formatting checks passed. Full Perl suite is running; no task changes since focused tests passed.
