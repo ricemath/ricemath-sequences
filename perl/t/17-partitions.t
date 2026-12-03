@@ -84,3 +84,4 @@ ok( error_matches( 'Overflow', dies { mobius_transform( [ $min, 0 ], [ 0, 0 ] ) 
 ok( error_matches( 'InvalidInput:a', dies { binomial_transform( [ (0) x 129 ], [] ) } ),
     'validation order' );
 done_testing;
+1;
