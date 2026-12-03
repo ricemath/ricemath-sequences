@@ -14,3 +14,4 @@ Rust and C tests, documentation and no_std microcontroller checks passed; gate i
 Gate stopped at staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME in /tmp, so cache writes stay within the sandbox.
 Rerunning the gate with writable temporary caches; shortened new root POD prose to retain the 400-line task budget including worker notes. Functional code and focused-test results remain unchanged.
 - 2026-12-03T14:56:14Z launcher: no commit for 61 s; 700 s elapsed. Files changed so far: docs/worker-notes/demand-6b4eb744cf7b4b548fe5ef2e1b64a682.md, perl/MANIFEST, perl/lib/Math/RiceMath/Sequences.pm, perl/lib/Math/RiceMath/Sequences/Partitions.pm, perl/lib/Math/RiceMath/Sequences/Primes.pm, perl/lib/Math/RiceMath/Sequences/Transform.pm, perl/t/17-partitions.t.
+Writable-cache rerun passed staticcheck and golangci-lint with zero issues; Go race tests are running. Perl code passes focused replay, formatting and critic checks.
