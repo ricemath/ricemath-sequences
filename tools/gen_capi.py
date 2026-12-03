@@ -3,6 +3,7 @@
 import re
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = Path("capi/include/ricemath_sequences.h")
@@ -14,7 +15,7 @@ TYPES = {
 }
 
 
-def fail(item: str) -> None:
+def fail(item: str) -> NoReturn:
     """Reject an unsupported or ambiguous source item."""
     raise ValueError(item)
 
@@ -69,7 +70,7 @@ def structures(source: str, types: dict[str, str]) -> list[str]:
         unique(re.findall(r"pub (\w+):", body))
         for suffix, scalar in (("", "double"), ("_f32", "float")) if generic else (("", "double"),):
             fields = []
-            field_types = {**types, "T": scalar}
+            field_types = types | {"T": scalar}
             clean = re.sub(r"///[^\n]*", "", body)
             for field in clean.split(","):
                 if not field.strip():
