@@ -1002,4 +1002,164 @@ mod tests {
             }
         }
     }
+
+    scalar_cases!(next_prime, rm_sequences_next_prime, u64, (n: u64));
+    scalar_cases!(prev_prime, rm_sequences_prev_prime, u64, (n: u64));
+    scalar_cases!(nth_prime, rm_sequences_nth_prime, u64, (n: u32));
+
+    // Given fixture inputs, when primality is exported, then the C boolean matches the core.
+    #[test]
+    fn primality_matches_core() {
+        for args in rows("is_prime") {
+            let n = args[0].parse().unwrap();
+            let (mut out, mut detail) = (123, old_detail());
+            // SAFETY: Output and detail are separate writable objects.
+            let code = unsafe { rm_sequences_is_prime(n, &raw mut out, &raw mut detail) };
+            assert_eq!((code, out), (0, i32::from(ricemath_sequences::is_prime(n))));
+            assert_eq!(detail.code, 0);
+            // SAFETY: Output is writable; null detail is permitted.
+            assert_eq!(unsafe { rm_sequences_is_prime(n, &raw mut out, ptr::null_mut()) }, 0);
+            for with_detail in [true, false] {
+                // SAFETY: Null output is rejected before use; detail is writable or null.
+                let code = unsafe { rm_sequences_is_prime(n, ptr::null_mut(), if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(1)));
+                assert_eq!(detail.code, code);
+                assert_eq!(text(&detail.field), "out");
+                assert_eq!(text(&detail.reason), "the pointer is null");
+            }
+        }
+    }
+
+    // Given fixture lengths, when prefix exports run, then buffers match the core, including empty slices.
+    macro_rules! prefix_cases {
+        ($test:ident, $ffi:ident, $core:expr) => {
+            #[test]
+            fn $test() {
+                for args in rows(stringify!($test)) {
+                    let len: usize = args[0].parse().unwrap();
+                    let (mut out, mut want) = (std::vec![123_u64; len], std::vec![123_u64; len]);
+                    let expected = $core(&mut want);
+                    let mut detail = old_detail();
+                    // SAFETY: Output is valid for len entries and separate from detail.
+                    let code = unsafe { $ffi(out.as_mut_ptr(), len, &raw mut detail) };
+                    assert_eq!(out, want);
+                    let fault = expected.err().map(|e| fault_of(&e, &[&["out"]]));
+                    assert_eq!(code, fault.map_or(0, |f| f.code));
+                    assert_eq!(detail.code, code);
+                    assert_eq!(text(&detail.field), fault.map_or("", |f| f.field));
+                    assert_eq!(text(&detail.reason), fault.map_or("", |f| f.reason));
+                    // SAFETY: Output is valid; null detail is permitted.
+                    assert_eq!(unsafe { $ffi(out.as_mut_ptr(), len, ptr::null_mut()) }, code);
+                    for with_detail in [true, false] {
+                        // SAFETY: Null out is rejected even for length zero; detail is writable or null.
+                        let code = unsafe { $ffi(ptr::null_mut(), len, if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                        assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(0)));
+                        assert_eq!(detail.code, code);
+                        assert_eq!(text(&detail.field), "out");
+                        assert_eq!(text(&detail.reason), "the pointer is null");
+                    }
+                }
+            }
+        };
+    }
+    prefix_cases!(partitions_into, rm_sequences_partitions_into, ricemath_sequences::partitions_into::<u64>);
+    prefix_cases!(distinct_partitions_into, rm_sequences_distinct_partitions_into, ricemath_sequences::distinct_partitions_into::<u64>);
+    prefix_cases!(primes_into, rm_sequences_primes_into, |out: &mut [u64]| { ricemath_sequences::primes_into(out); Ok::<(), Error>(()) });
+
+    // Given fixture rows, when transforms run, then values and positioned errors match the core.
+    macro_rules! transform_cases {
+        ($test:ident, $ffi:ident) => {
+            #[test]
+            fn $test() {
+                for args in rows(stringify!($test)) {
+                    let a: Vec<i128> = list(args[0]);
+                    let len: usize = args[1].parse().unwrap();
+                    let (mut out, mut want) = (std::vec![123_i128; len], std::vec![123_i128; len]);
+                    let expected = ricemath_sequences::$test(&a, &mut want);
+                    let mut detail = old_detail();
+                    // SAFETY: All slices and detail are separate and valid for their lengths.
+                    let code = unsafe { $ffi(a.as_ptr(), a.len(), out.as_mut_ptr(), len, &raw mut detail) };
+                    assert_eq!(out, want);
+                    let fault = expected.err().map(|e| fault_of(&e, &[&["a"], &[], &["out"]]));
+                    assert_eq!(code, fault.map_or(0, |f| f.code));
+                    assert_eq!(detail.code, code);
+                    assert_eq!(text(&detail.field), fault.map_or("", |f| f.field));
+                    assert_eq!(text(&detail.reason), fault.map_or("", |f| f.reason));
+                    if len < a.len() { assert!(out.iter().all(|v| *v == 123)); }
+                    // SAFETY: Buffers are valid and separate; null detail is permitted.
+                    assert_eq!(unsafe { $ffi(a.as_ptr(), a.len(), out.as_mut_ptr(), len, ptr::null_mut()) }, code);
+                    for position in [0, 2] {
+                        for with_detail in [true, false] {
+                            out.fill(123);
+                            // SAFETY: Null pointers are rejected before use; remaining pointers are valid and separate.
+                            let code = unsafe { $ffi(if position == 0 { ptr::null() } else { a.as_ptr() }, a.len(), if position == 2 { ptr::null_mut() } else { out.as_mut_ptr() }, len, if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                            assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                            assert_eq!(detail.code, code);
+                            assert_eq!(text(&detail.field), if position == 0 { "a" } else { "out" });
+                            assert_eq!(text(&detail.reason), "the pointer is null");
+                            assert!(out.iter().all(|v| *v == 123));
+                        }
+                    }
+                }
+            }
+        };
+    }
+    transform_cases!(binomial_transform, rm_sequences_binomial_transform);
+    transform_cases!(inverse_binomial_transform, rm_sequences_inverse_binomial_transform);
+    transform_cases!(mobius_transform, rm_sequences_mobius_transform);
+    transform_cases!(inverse_mobius_transform, rm_sequences_inverse_mobius_transform);
+
+    // Given fixture recurrences, when scalar exports run, then bits, scratch and errors match the core.
+    macro_rules! recurrence_cases {
+        ($test:ident, $ffi:ident, $ty:ty, ($($modulus:ident),*)) => {
+            #[test]
+            fn $test() {
+                for args in rows(stringify!($test)) {
+                    let coeffs: Vec<$ty> = list(args[0]);
+                    let init: Vec<$ty> = list(args[1]);
+                    let n = args[2].parse().unwrap();
+                    let mut tail = args.iter().skip(3);
+                    $(let $modulus = tail.next().unwrap().parse().unwrap();)*
+                    let len: usize = tail.next().unwrap().parse().unwrap();
+                    let (mut work, mut want_work) = (std::vec![123; len], std::vec![123; len]);
+                    let expected = ricemath_sequences::$test(&coeffs, &init, n, $($modulus,)* &mut want_work);
+                    let (mut out, mut detail) = (123, old_detail());
+                    // SAFETY: Inputs, scratch, output and detail are valid and separate.
+                    let code = unsafe { $ffi(coeffs.as_ptr(), coeffs.len(), init.as_ptr(), init.len(), n, $($modulus,)* work.as_mut_ptr(), len, &raw mut out, &raw mut detail) };
+                    match expected {
+                        Ok(value) => { assert_eq!(code, 0); assert_eq!(out.to_ne_bytes(), value.to_ne_bytes()); }
+                        Err(e) => {
+                            let fault = fault_of(&e, &[&["coeffs"], &[], &["init"], &[], &["n"], $(&[stringify!($modulus)],)* &["work"]]);
+                            assert_eq!(code, fault.code);
+                            assert_eq!(text(&detail.field), fault.field);
+                            assert_eq!(text(&detail.reason), fault.reason);
+                            assert_eq!(out, 123);
+                        }
+                    }
+                    assert_eq!(detail.code, code);
+                    assert_eq!(work, want_work);
+                    // SAFETY: All pointers are valid and separate; null detail is permitted.
+                    assert_eq!(unsafe { $ffi(coeffs.as_ptr(), coeffs.len(), init.as_ptr(), init.len(), n, $($modulus,)* work.as_mut_ptr(), len, &raw mut out, ptr::null_mut()) }, code);
+                    let work_position = 5 + [$(stringify!($modulus)),*].len();
+                    for (position, field) in [(0, "coeffs"), (2, "init"), (work_position, "work"), (work_position + 2, "out")] {
+                        for with_detail in [true, false] {
+                            out = 123;
+                            work.fill(123);
+                            // SAFETY: Null pointers are rejected; all remaining storage is valid and separate.
+                            let code = unsafe { $ffi(if position == 0 { ptr::null() } else { coeffs.as_ptr() }, coeffs.len(), if position == 2 { ptr::null() } else { init.as_ptr() }, init.len(), n, $($modulus,)* if field == "work" { ptr::null_mut() } else { work.as_mut_ptr() }, len, if field == "out" { ptr::null_mut() } else { &raw mut out }, if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                            assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                            assert_eq!(detail.code, code);
+                            assert_eq!(text(&detail.field), field);
+                            assert_eq!(text(&detail.reason), "the pointer is null");
+                            assert_eq!(out, 123);
+                            assert!(work.iter().all(|v| *v == 123));
+                        }
+                    }
+                }
+            }
+        };
+    }
+    recurrence_cases!(linear_recurrence_nth, rm_sequences_linear_recurrence_nth, i128, ());
+    recurrence_cases!(linear_recurrence_nth_mod, rm_sequences_linear_recurrence_nth_mod, u64, (p));
+
 }
