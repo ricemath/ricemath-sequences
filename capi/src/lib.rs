@@ -265,7 +265,7 @@ pub extern "C" fn rm_sequences_version() -> *const c_char {
 }
 export!("Euler totient of a positive integer n, in integer counts.", rm_sequences_totient, (n: u64, out: u64_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
-    unsafe { put(out, ricemath_sequences::divisor_count(n)) }
+    unsafe { put(out, ricemath_sequences::totient(n)) }
 });
 export!("Moebius sign of a positive integer.", rm_sequences_mobius, (n: u64, out: i8_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
