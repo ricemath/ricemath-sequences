@@ -8,8 +8,7 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use Fixture qw(read_rows error_matches);
 use Math::BigInt;
-use Math::RiceMath::Sequences
-    qw(totient mobius divisor_count divisor_sigma omega big_omega);
+use Math::RiceMath::Sequences       qw(totient mobius divisor_count divisor_sigma omega big_omega);
 use Math::RiceMath::Sequences::Uint ();
 
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
