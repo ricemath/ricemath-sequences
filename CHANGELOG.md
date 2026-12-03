@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `capi/`: C ABI for 38 sequence functions and 3 helpers, with tests, documentation and a checked static/shared example.
+
 ## 0.1.0 (not yet published)
 
 - Repository seeded (gate with lint standard v1, rules, licences).
