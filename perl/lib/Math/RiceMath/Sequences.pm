@@ -6,10 +6,11 @@ use warnings;
 use Exporter 'import';
 
 our $VERSION   = '0.1.0';
-our @EXPORT_OK = ();
+our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
+use Math::RiceMath::Sequences::Arithmetic qw(totient mobius divisor_count divisor_sigma omega big_omega);
 
 1;
 
