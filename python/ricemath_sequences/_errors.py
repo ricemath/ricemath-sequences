@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions for a non-zero status of the C library."""
 
 from __future__ import annotations
@@ -70,6 +71,7 @@ def check(code: int, detail: Detail) -> None:
 
     Raises:
         SequencesError: The subclass of the kind of ``code``.
+
     """
     if code == 0:
         return

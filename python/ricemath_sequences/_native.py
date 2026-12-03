@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Loader and ctypes declarations for the C library built by ``capi/``."""
 
 from __future__ import annotations
@@ -117,6 +118,7 @@ def load() -> ctypes.CDLL:
 
     Raises:
         LibraryNotFoundError: The library is at neither searched place.
+
     """
     default = ROOT / "target" / "release" / _library_name()
     given = os.environ.get(ENV)
