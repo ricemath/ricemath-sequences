@@ -9,3 +9,4 @@ The gate has passed lint, workspace tests and fixture/report verification so far
 The gate reached Go checks but staticcheck could not write its default cache; rerunning with temporary cache directories, without changing repository configuration.
 - 2026-12-03T06:25:57Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: AGENTS.md, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/src/lib.rs, docs/worker-notes/demand-9a3e96fd276b40cea1ce31b50454c9ab.md.
 Rust checks and Go linters are green; the gate is still running Go race tests and cross builds. Waiting for its final result.
+Completed: five C unit tests and the no-default-features rlib build pass; the full gate exits 0 with GATE GREEN using temporary cache paths.
