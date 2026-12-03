@@ -17,3 +17,4 @@ Coverage-specific fault check also rejects a removed function after case numbers
 Full gate still running after 45s with writable cache; waiting for verification.
 Full gate still running after 90s with writable cache; waiting for verification.
 Full gate still running after 135s with writable cache; waiting for verification.
+Full gate still running after 180s with writable cache; waiting for verification.
