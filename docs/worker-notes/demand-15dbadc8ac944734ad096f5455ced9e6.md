@@ -7,3 +7,4 @@ All 125 Python tests passed in 5.63 seconds; the gate has passed fixture/lint ch
 The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ resolves the environment restriction without changing source or gate configuration.
 The rerun has passed Rust workspace tests, documentation examples and no_std host tests; Go analysis is now using the writable cache. Awaiting the remaining gate steps.
 Go analysis, race tests and cross builds passed after the cache adjustment; Perl checks are running. The two-line test fix remains the only source change.
+- 2026-12-03T23:04:16Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-15dbadc8ac944734ad096f5455ced9e6.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
