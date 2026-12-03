@@ -6,3 +6,8 @@ Added Node scripts first; both failed because the gate artifact was absent. Adde
 Fixed clippy without exceptions; documented record schema and proof. Focused clippy passes; full native/wasm replay is running.
 Removing Functions.fibonacci makes check-types exit 1 (0.092s); declaration restored.
 Swapping binomial arguments only on wasm32 makes replay exit 1 (1.739s); source restored.
+Isolated gate-step shell checks pass for missing Node and missing target: each prints SKIPPED and ends GATE GREEN without building.
+native example: 2698 R records and END 2698 (3.009s).
+types check: 3 value exports, 39 Functions members (0.065s).
+wasm replay: 2698 fixture rows with equal bits (1.933s).
+Both required mutation checks failed as expected and were restored. Skip branches pass; full gate continues through native suites.
