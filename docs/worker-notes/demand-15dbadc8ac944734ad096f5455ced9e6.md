@@ -14,3 +14,4 @@ Full gate stopped at Go staticcheck because its default cache directory is read-
 The rerun again passed core, C, documentation and no_std checks and has reached Go with the writable cache override; no source changes were needed for the environment failure.
 Go staticcheck and golangci-lint passed with zero issues after the cache override. The gate is running the existing Go race tests; all new Python checks already pass.
 Go race tests passed (53.078 s), and the benchmark pass is green. The gate has advanced to its existing cross-platform Go builds.
+Go cross-platform builds passed. The gate is now checking Perl syntax, documentation and lint before the final C/Python/WebAssembly stages.
