@@ -20,11 +20,10 @@ use Math::RiceMath::Sequences::Combinatorial   qw(binomial catalan bell stirling
 
 use Math::RiceMath::Sequences::Elementary
     qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
-use Math::RiceMath::Sequences::EulerTransform qw(euler_transform inverse_euler_transform);
-use Math::RiceMath::Sequences::Fibonacci      qw(fibonacci lucas fibonacci_into fibonacci_index);
-use Math::RiceMath::Sequences::Guess qw(guess_linear_recurrence);
-use Math::RiceMath::Sequences::LinearRecurrence
-    qw(linear_recurrence_nth linear_recurrence_nth_mod);
+use Math::RiceMath::Sequences::EulerTransform   qw(euler_transform inverse_euler_transform);
+use Math::RiceMath::Sequences::Fibonacci        qw(fibonacci lucas fibonacci_into fibonacci_index);
+use Math::RiceMath::Sequences::Guess            qw(guess_linear_recurrence);
+use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_recurrence_nth_mod);
 
 1;
 
