@@ -3,3 +3,5 @@ Read the repository plan and rules, then adjust environment construction and pub
 Run focused Python lint/tests and the declared gate to verify the changes.
 Keep the task plan and package implementation unchanged.
 Changed the subprocess environment to a dictionary union and inspected runtime exports through vars(rs); Ruff, Pyright and Refurb pass. Running the full Python suite and repository gate next.
+All 125 Python tests passed in 5.63 seconds; the gate has passed fixture/lint checks and workspace tests and is checking no_std and language bindings. No further code changes are needed so far.
+The gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME under target/ resolves the environment restriction without changing source or gate configuration.
