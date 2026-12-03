@@ -9,3 +9,4 @@ Verified the actual pytest invocation with RICEMATH_SEQUENCES_RESULTS unset fail
 Gate has passed lint and the Rust fixture integration tests so far; waiting for remaining checks. No implementation files, fixtures, gate script or dependency files were changed.
 The full gate passed workspace tests and the generated validation report comparison, and is now running the no_std host tests. Python-only checks remain green; the result stream is unchanged.
 The first gate run stopped at Go staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME redirected to a writable temporary directory.
+- 2026-12-03T18:36:54Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/worker-notes/demand-d297525a901b41fe9eb132eb59bfcedb.md, python/tests/test_replay.py.
