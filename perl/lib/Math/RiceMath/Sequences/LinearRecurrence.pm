@@ -41,10 +41,10 @@ sub _fits {
 # One term from the last L terms; every product and partial sum is checked.
 sub _step_big {
     my ( $coeffs, $window ) = @_;
-    my $last  = $#{$window};
+    my $top   = $#{$window};
     my $total = Math::BigInt->new(0);
     for my $j ( 0 .. $#{$coeffs} ) {
-        my $product = $coeffs->[$j]->copy->bmul( $window->[ $last - $j ] );
+        my $product = $coeffs->[$j]->copy->bmul( $window->[ $top - $j ] );
         _overflow() if !_fits($product);
         $total->badd($product);
         _overflow() if !_fits($total);
@@ -54,10 +54,10 @@ sub _step_big {
 
 sub _step_native {
     my ( $coeffs, $window ) = @_;
-    my $last  = $#{$window};
+    my $top   = $#{$window};
     my $total = 0;
     for my $j ( 0 .. $#{$coeffs} ) {
-        $total += $coeffs->[$j] * $window->[ $last - $j ];
+        $total += $coeffs->[$j] * $window->[ $top - $j ];
     }
     return $total;
 }
@@ -107,12 +107,12 @@ sub linear_recurrence_nth {
 }
 
 sub _mul_reduce {
-    my ( $left, $right, $coeffs, $p ) = @_;
+    my ( $fa, $fb, $coeffs, $p ) = @_;
     my $order = @{$coeffs};
     my @prod  = map { Math::BigInt->new(0) } 1 .. 2 * $order;
     for my $i ( 0 .. $order - 1 ) {
         for my $j ( 0 .. $order - 1 ) {
-            $prod[ $i + $j ]->badd( $left->[$i]->copy->bmul( $right->[$j] ) )->bmod($p);
+            $prod[ $i + $j ]->badd( $fa->[$i]->copy->bmul( $fb->[$j] ) )->bmod($p);
         }
     }
     for my $d ( reverse $order .. 2 * $order - 2 ) {
