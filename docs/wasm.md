@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: numbered module and native tests | Implemented in `wasm/`; not published |
-| 2: JavaScript wrapper | Planned |
+| 2: JavaScript wrapper | done |
 | 3: wrapper types and fixture gate | Planned |
 | 4: wrapper guide and example | Planned |
 
@@ -31,7 +31,7 @@ Call `args`, refresh memory views, write slots, call `call`, refresh views again
 
 `U` is a u64 bit pattern in one f64 slot, even for small values. `I`/`H` are signed i128/unsigned u128 in two U slots, low word first, with two's complement for I. Write/read wide slots through `DataView.setBigUint64`/`getBigUint64` (little endian), never through JavaScript floating arithmetic, which can canonicalize NaN payloads. `N` is an ordinary numeric u32 slot; booleans and i8 results are ordinary numbers. Generic unsigned core functions select u64, as in the C ABI. `T[]` input means an N element-count prefix followed by T elements; out/work arguments are N lengths for module-owned buffers. Output arrays contain all requested entries, except inferred recurrences return only the first L coefficients. An option is `[0]` for absent or `[1,value]` for present; L is N. All lists and packets are limited to 16777216 slots/elements; malformed counts, extra/missing slots, and unknown numbers return 100 (`bad_call`) with no results. Core rules and overflow are unchanged.
 
-Success is 0 with zeroed detail. Core errors use the full C status, including positions in the original **C** parameter list; see [C return codes](c-api.md#return-codes-and-details). The detail record is the C `RmSequencesErrorDetail`, 208 bytes, aligned to 8: `code:i32@0`, `set:u32@4`, `expected:u64@8`, `found:u64@16`, `index:u64@24`, `expected_value:f64@32`, `found_value:f64@40`, `field:char[32]@48`, `reason:char[128]@80`. Strings are terminated UTF-8. Status 100 sets only `code`. The linked C library also exposes its existing C symbols; use the numbered exports for this slot protocol. No wrapper is included in this part.
+Success is 0 with zeroed detail. Core errors use the full C status, including positions in the original **C** parameter list; see [C return codes](c-api.md#return-codes-and-details). The detail record is the C `RmSequencesErrorDetail`, 208 bytes, aligned to 8: `code:i32@0`, `set:u32@4`, `expected:u64@8`, `found:u64@16`, `index:u64@24`, `expected_value:f64@32`, `found_value:f64@40`, `field:char[32]@48`, `reason:char[128]@80`. Strings are terminated UTF-8. Status 100 sets only `code`. The linked C library also exposes its existing C symbols; use the numbered exports for this slot protocol. The JavaScript wrapper below implements this slot protocol.
 
 | Number | Core function | Arguments | Results |
 |---|---|---|---|
@@ -73,3 +73,94 @@ Success is 0 with zeroed detail. Core errors use the full C status, including po
 | 35 | inverse_binomial_transform | a:I[], out:N | I[out] |
 | 36 | mobius_transform | a:I[], out:N | I[out] |
 | 37 | inverse_mobius_transform | a:I[], out:N | I[out] |
+
+## JavaScript wrapper
+
+`wasm/js/sequences.js` is an ES module for Node 22 and browsers. Its only runtime
+exports are frozen `STATUS`, `SequencesError`, and async `load(source)`. The private
+package has hand-written declarations in `wasm/js/sequences.d.ts`; it needs no npm
+package, imports, network access, or wasm-bindgen.
+
+`load` accepts an `ArrayBuffer`, a typed-array view (including a subview), a
+`DataView`, or a compiled `WebAssembly.Module`. It instantiates without imports and
+returns exactly `{ version, exports, functionNames, f64 }`. `exports` gives the raw
+module exports. Function numbers are looked up in the module's `functionNames`.
+Each load creates an independent instance. All calls after loading are synchronous.
+
+`f64.call(coreName, args)` and the members below use the same metadata table.
+Arguments follow the ABI table above: `U`, `I`, and `H` are `bigint`; `N` is a
+nonnegative integer `number` fitting u32. Lists are arrays of `bigint`. `out` and
+`work` are lengths, not caller buffers. Results are exact `bigint`, numeric counts
+or mobius signs, booleans, frozen arrays, or `null` for absent membership/recurrences.
+Wide values are copied as bits, including NaN bit patterns. The `f64` name describes
+the ABI slot storage. The wrapper only marshals values; the module computes them.
+Memory views are refreshed after export calls that can grow memory, and results
+are copied before another call can overwrite them.
+
+| Member | Core function | Arguments in order |
+|---|---|---|
+| `totient` | `totient` | `n` |
+| `mobius` | `mobius` | `n` |
+| `divisorCount` | `divisor_count` | `n` |
+| `divisorSigma` | `divisor_sigma` | `k, n` |
+| `omega` | `omega` | `n` |
+| `bigOmega` | `big_omega` | `n` |
+| `binomial` | `binomial` | `n, k` |
+| `catalan` | `catalan` | `n` |
+| `bell` | `bell` | `n` |
+| `stirling2` | `stirling2` | `n, k` |
+| `stirling1` | `stirling1` | `n, k` |
+| `berlekampMassey` | `berlekamp_massey` | `seq, p, out, work` |
+| `factorial` | `factorial` | `n` |
+| `doubleFactorial` | `double_factorial` | `n` |
+| `subfactorial` | `subfactorial` | `n` |
+| `polygonal` | `polygonal` | `s, n` |
+| `pyramidal` | `pyramidal` | `s, n` |
+| `polygonalIndex` | `polygonal_index` | `s, x` |
+| `eulerTransform` | `euler_transform` | `a, out, work` |
+| `inverseEulerTransform` | `inverse_euler_transform` | `b, out, work` |
+| `fibonacci` | `fibonacci` | `n` |
+| `lucas` | `lucas` | `n` |
+| `fibonacciInto` | `fibonacci_into` | `out` |
+| `fibonacciIndex` | `fibonacci_index` | `x` |
+| `guessLinearRecurrence` | `guess_linear_recurrence` | `seq, out, work` |
+| `linearRecurrenceNth` | `linear_recurrence_nth` | `coeffs, init, n, work` |
+| `linearRecurrenceNthMod` | `linear_recurrence_nth_mod` | `coeffs, init, n, p, work` |
+| `partitionsInto` | `partitions_into` | `out` |
+| `distinctPartitionsInto` | `distinct_partitions_into` | `out` |
+| `primesInto` | `primes_into` | `out` |
+| `isPrime` | `is_prime` | `n` |
+| `nextPrime` | `next_prime` | `n` |
+| `prevPrime` | `prev_prime` | `n` |
+| `nthPrime` | `nth_prime` | `n` |
+| `binomialTransform` | `binomial_transform` | `a, out` |
+| `inverseBinomialTransform` | `inverse_binomial_transform` | `a, out` |
+| `mobiusTransform` | `mobius_transform` | `a, out` |
+| `inverseMobiusTransform` | `inverse_mobius_transform` | `a, out` |
+
+`SequencesError extends Error` has `status` (the full positioned C code), `code`
+(the C kind name), `input` (the detail field), and `reason`. Its `detail` is a frozen
+copy with the Rust `RmSequencesErrorDetail` field names, including `expected_value`
+and `found_value`; integer fields are `bigint`. Unknown core names throw
+`status: 100`, `code: "bad_call"` before invoking any module export. Invalid wrapper
+argument types/ranges/counts also throw status 100, with `detail: null`. Core errors
+retain the C parameter positions and detail; the wrapper does not retry calls.
+
+After building with the command above, run this from the repository root:
+
+```js
+// Node 22: node --input-type=module
+import { readFile } from 'node:fs/promises';
+import { load, SequencesError } from './wasm/js/sequences.js';
+const m = await load(await readFile(
+  'target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm'));
+console.log(m.f64.fibonacci(10), m.f64.factorial(10)); // 55n 3628800n
+try { m.f64.totient(0n); } catch (error) {
+  if (!(error instanceof SequencesError)) throw error;
+  console.log(error.status, error.code, error.input); // 257 invalid_input n
+}
+```
+
+In a browser, pass bytes supplied by the application to `load`; the wrapper does
+not fetch a module. The returned `functionNames` lists core names for `call`, while
+`Functions` declares exactly `call` and the 38 camelCase members above.
