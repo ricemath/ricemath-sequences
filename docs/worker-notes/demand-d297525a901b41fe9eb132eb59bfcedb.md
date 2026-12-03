@@ -3,3 +3,4 @@ Fix the reported Pyright argument types within python/tests/test_replay.py.
 Run focused Python validation and tools/gate.sh; record results here.
 Reproduced all three Pyright findings; explicit failure branches narrow END and scalar result types. Pyright and Python Ruff checks now pass; running the Python suite next.
 Python suite passed: 122 tests in 2.05 seconds, replaying 2698 R lines with END 2698. Unset-variable check failed as required and named RICEMATH_SEQUENCES_RESULTS. Full gate is running.
+The gate passed Rust checks but stopped at staticcheck's read-only default cache. Rerunning with XDG_CACHE_HOME inside target/python/cache; no source or configuration changes needed.
