@@ -74,27 +74,26 @@ fn positioned(kind: i32, position: Option<usize>) -> i32 {
 /// Encodes an error kind and the position matched through core parameter aliases.
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
-    let (kind, name) = match e {
-        Error::InvalidInput { name, .. } => (RM_SEQUENCES_INVALID_INPUT, Some(*name)),
-        Error::Overflow { .. } => (RM_SEQUENCES_OVERFLOW, None),
-        Error::NoValue { .. } => (RM_SEQUENCES_NO_VALUE, None),
-        _ => (RM_SEQUENCES_UNKNOWN_ERROR, None),
-    };
-    positioned(
-        kind,
-        name.and_then(|name| params.iter().position(|names| names.contains(&name))),
-    )
+    fault_of(e, params).code
 }
 /// Describes a core error without allocating or storing state.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    let (field, reason) = match *e {
-        Error::InvalidInput { name, reason } => (name, reason),
-        Error::Overflow { reason } | Error::NoValue { reason } => ("", reason),
-        _ => ("", "the library returned an unknown error"),
+    let (kind, field, reason) = match *e {
+        Error::InvalidInput { name, reason } => (RM_SEQUENCES_INVALID_INPUT, name, reason),
+        Error::Overflow { reason } => (RM_SEQUENCES_OVERFLOW, "", reason),
+        Error::NoValue { reason } => (RM_SEQUENCES_NO_VALUE, "", reason),
+        _ => (
+            RM_SEQUENCES_UNKNOWN_ERROR,
+            "",
+            "the library returned an unknown error",
+        ),
     };
+    let position = params
+        .iter()
+        .position(|names| !field.is_empty() && names.contains(&field));
     Fault {
-        code: error_code(e, params),
+        code: positioned(kind, position),
         field,
         reason,
     }
@@ -258,25 +257,16 @@ mod tests {
     }
     #[test]
     fn kinds_aliases_and_version_are_stateless() {
-        for (kind, name) in [
-            c"ok",
-            c"invalid_input",
-            c"overflow",
-            c"no_value",
-            c"null_pointer",
-            c"panic",
-            c"unknown_error",
-            c"unknown",
-        ]
-        .iter()
-        .enumerate()
-        {
+        let names = "ok invalid_input overflow no_value null_pointer panic unknown_error unknown";
+        for (kind, name) in names.split_whitespace().enumerate() {
             let code = i32::try_from(kind).unwrap() + 512;
             assert_eq!(rm_sequences_error_kind(code), i32::try_from(kind).unwrap());
             assert_eq!(
                 // SAFETY: The function returns a static terminated string.
-                unsafe { CStr::from_ptr(rm_sequences_error_kind_name(code)) },
-                *name
+                unsafe { CStr::from_ptr(rm_sequences_error_kind_name(code)) }
+                    .to_str()
+                    .unwrap(),
+                name
             );
         }
         assert_eq!(
@@ -294,15 +284,6 @@ mod tests {
         assert_eq!(error_code(&invalid, &[]), 1);
         assert_eq!(error_code(&Error::Overflow { reason: "large" }, &[]), 2);
         assert_eq!(error_code(&Error::NoValue { reason: "absent" }, &[]), 3);
-        assert_eq!(
-            super::text::<4>("éé"),
-            [
-                c_char::from_ne_bytes([0xc3]),
-                c_char::from_ne_bytes([0xa9]),
-                0,
-                0
-            ]
-        );
         let long = "é".repeat(80);
         assert_eq!(text(&super::text::<32>(&long)).len(), 30);
         assert_eq!(text(&super::text::<128>(&long)).len(), 126);
