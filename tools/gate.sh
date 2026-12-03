@@ -200,6 +200,9 @@ fi
 
 step "Python: pytest of python/tests over the C library"
 if have pytest; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
+  export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
   python3 -m pytest -q -p no:cacheprovider -o pythonpath=python python/tests
 else
   echo "SKIPPED: pytest is not installed on this host"
