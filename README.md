@@ -194,6 +194,7 @@ These counts describe fixture coverage, not a speed benchmark or a proof for all
 - sympy 1.14.0, BSD-3-Clause: validation values only; recorded locator: `route X values only`. Its source was not read.
 
 [PROVENANCE.md](PROVENANCE.md) records permitted sources and their use. No upstream code is ported.
+
 ## C library
 
 `capi/` exposes 38 sequence functions and 3 error/version helpers through a C99 ABI.
