@@ -9,7 +9,7 @@ import operator
 from typing import TYPE_CHECKING, Any
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, Detail
+from ._native import LIB, PROTOTYPES, U128, Detail
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,6 +21,7 @@ _TYPES = {
     "i8": (1, True),
     "i32": (4, True),
     "i128": (16, True),
+    "u128": (16, False),
     "usize": (ctypes.sizeof(ctypes.c_size_t), False),
 }
 # Public functions: name and parameter names, in C order of the inputs.
@@ -45,6 +46,24 @@ _TABLE = {
     "polygonal_index": ("s", "x"),
     "euler_transform": ("a", "out", "work"),
     "inverse_euler_transform": ("b", "out", "work"),
+    "fibonacci": ("n",),
+    "lucas": ("n",),
+    "fibonacci_into": ("out",),
+    "fibonacci_index": ("x",),
+    "guess_linear_recurrence": ("seq", "out", "work"),
+    "linear_recurrence_nth": ("coeffs", "init", "n", "work"),
+    "linear_recurrence_nth_mod": ("coeffs", "init", "n", "p", "work"),
+    "partitions_into": ("out",),
+    "distinct_partitions_into": ("out",),
+    "is_prime": ("n",),
+    "next_prime": ("n",),
+    "prev_prime": ("n",),
+    "primes_into": ("out",),
+    "nth_prime": ("n",),
+    "binomial_transform": ("a", "out"),
+    "inverse_binomial_transform": ("a", "out"),
+    "mobius_transform": ("a", "out"),
+    "inverse_mobius_transform": ("a", "out"),
 }
 
 
@@ -75,6 +94,24 @@ class _Buffer:
         ]
 
 
+def _result(
+    name: str,
+    kinds: tuple[str, ...],
+    slots: list[_Buffer],
+    buffers: list[_Buffer],
+    length: int | None,
+) -> object:
+    """Build the return value from the output slots and buffers of one call."""
+    if "found" in kinds and not slots[-1].ints()[0]:
+        return None
+    if "written" in kinds:
+        return buffers[0].ints()[: slots[0].ints()[0]] if buffers else slots[0].ints()[0]
+    if slots:
+        value = slots[0].ints()[0]
+        return bool(value) if name == "is_prime" else value
+    return buffers[0].ints()[:length]
+
+
 def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
     kinds = PROTOTYPES[name]
     function = getattr(LIB, f"rm_sequences_{name}")
@@ -87,16 +124,22 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
         cargs: list[Any] = []
         slots: list[_Buffer] = []
         buffers: list[_Buffer] = []
+        inputs: list[_Buffer] = []
         length = 0
+        has_seq = False
         for kind in kinds:
             head, _, tail = kind.partition(":")
             if head in {"u32", "u64"}:
                 cargs.append(int.from_bytes(_encode(next(values), head), "little"))
+            elif head == "u128":
+                cargs.append(U128.from_buffer_copy(_encode(next(values), head)))
             elif head == "seq":
                 items = list(next(values))
                 length = length or len(items)
+                has_seq = True
                 buffer = _Buffer(len(items), tail)
                 buffer.fill(items)
+                inputs.append(buffer)  # keep the memory alive until the C call returns
                 cargs += [buffer.address, len(items)]
             elif head == "buf":
                 count = int.from_bytes(_encode(next(values), "usize"), "little")
@@ -107,13 +150,7 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
                 cargs.append(slots[-1].address)
         detail = Detail()
         check(function(*cargs, ctypes.addressof(detail)), detail)
-        if "written" in kinds:
-            return buffers[0].ints()[: slots[0].ints()[0]]
-        if buffers:
-            return buffers[0].ints()[:length]
-        if "found" in kinds and not slots[-1].ints()[0]:
-            return None
-        return slots[0].ints()[0]
+        return _result(name, kinds, slots, buffers, length if has_seq else None)
 
     call.__name__ = call.__qualname__ = name
     call.__doc__ = f"Call ``rm_sequences_{name}``; raise ``SequencesError`` on a C error."

@@ -190,6 +190,21 @@ if have cc; then
   diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 fi
 
+step "Python: ruff check and format of python/ (ruff.toml, all rules)"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff format --config tools/lint/ruff.toml --check python
+else
+  echo "SKIPPED: ruff is not installed on this host"
+fi
+
+step "Python: pytest of python/tests over the C library"
+if have pytest; then
+  python3 -m pytest -q -p no:cacheprovider -o pythonpath=python python/tests
+else
+  echo "SKIPPED: pytest is not installed on this host"
+fi
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 if ! have node; then :
 elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
