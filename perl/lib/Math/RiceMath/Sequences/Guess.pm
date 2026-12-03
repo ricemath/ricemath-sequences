@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter 'import';
 use Math::BigInt;
-use Math::RiceMath::Sequences::Error ();
+use Math::RiceMath::Sequences::Error           ();
 use Math::RiceMath::Sequences::BerlekampMassey qw(berlekamp_massey);
 
 our @EXPORT_OK = qw(guess_linear_recurrence);
