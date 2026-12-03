@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exact integer sequences: a pure-Python ctypes package over the C library of ``capi/``."""
 
 from ._errors import (
