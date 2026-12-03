@@ -124,6 +124,7 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
         cargs: list[Any] = []
         slots: list[_Buffer] = []
         buffers: list[_Buffer] = []
+        inputs: list[_Buffer] = []
         length = 0
         has_seq = False
         for kind in kinds:
@@ -138,6 +139,7 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
                 has_seq = True
                 buffer = _Buffer(len(items), tail)
                 buffer.fill(items)
+                inputs.append(buffer)  # keep the memory alive until the C call returns
                 cargs += [buffer.address, len(items)]
             elif head == "buf":
                 count = int.from_bytes(_encode(next(values), "usize"), "little")
