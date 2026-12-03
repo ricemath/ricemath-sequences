@@ -1,0 +1,4 @@
+Implement Python fixture replay tests using the existing Rust result stream and Python API.
+Read the repository rules and result layout before writing the single authorized test module.
+Verify failures, function coverage, exact result bits and error details, then run focused checks and the project gate.
+Only the requested test module and this required worker record will be written.
