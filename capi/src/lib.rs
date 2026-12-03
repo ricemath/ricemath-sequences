@@ -272,6 +272,8 @@ mod tests {
         // SAFETY: The version function returns a static terminated string.
         let version = unsafe { CStr::from_ptr(rm_sequences_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_sequences::VERSION);
+        let invalid = ricemath_sequences::totient(0).unwrap_err();
+        assert_eq!(error_code(&invalid, &[&[], &["alias", "n"]]), 513);
         assert_eq!(error_code(&Error::Overflow { reason: "large" }, &[]), 2);
         assert_eq!(error_code(&Error::NoValue { reason: "absent" }, &[]), 3);
         let long = "é".repeat(80);
