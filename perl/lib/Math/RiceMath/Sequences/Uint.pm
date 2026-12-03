@@ -3,7 +3,7 @@ package Math::RiceMath::Sequences::Uint;
 use strict;
 use warnings;
 
-use Math::BigInt ();
+use Math::BigInt                     ();
 use Math::RiceMath::Sequences::Error ();
 
 our $VERSION = '0.1.0';
