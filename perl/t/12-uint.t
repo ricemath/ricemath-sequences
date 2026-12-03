@@ -28,7 +28,9 @@ ok( error_matches( 'Overflow', $err ), 'fit refuses 2^64 for u64 with Overflow' 
 is( "$err", 'overflow: r', 'the text of the Rust Display' );
 is( $u128->fit( '340282366920938463463374607431768211455', 'r' ) . q{},
     '340282366920938463463374607431768211455', 'fit u128 max' );
-is( $u64->max_u128->popcount, $u64->bits, 'MAX_U128 has BITS ones' );
+my $ones = $u64->max_u128->as_bin;
+$ones =~ s/\A0b//xms;
+is( $ones, '1' x $u64->bits, 'MAX_U128 has BITS ones' );
 is( $u64->to_u128(7) . q{}, '7', 'to_u128 is exact' );
 
 # Error classes.
