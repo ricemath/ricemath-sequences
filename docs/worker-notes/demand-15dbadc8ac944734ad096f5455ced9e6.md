@@ -8,3 +8,4 @@ The document tests fail as expected before docs/python.md exists. Thread coverag
 - 2026-12-03T22:52:05Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-15dbadc8ac944734ad096f5455ced9e6.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
 Wrote the Python API/error reference, setup and thread explanations, and captured the example output from execution. README, changelog and row table have only the requested additions; ruff check and format now pass.
 All 125 Python tests passed in 5.79 s; thread replay took 4.26 s. Full tools/gate.sh is running with the required CPU limits.
+Reviewed the final API tables and example capture; only named task paths and the required worker note were changed. The full gate has passed lint and is progressing through Rust tests.
