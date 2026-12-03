@@ -10,8 +10,6 @@ use Fixture qw(read_rows error_matches);
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint ();
 
-my $E = 'Math::RiceMath::Sequences::Error';
-
 # Replay: Uint has no function rows of its own; every row of the file must still parse.
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
     'tests', 'fixtures', 'values.tsv' );
@@ -38,7 +36,7 @@ my $inv = dies { Math::RiceMath::Sequences::Error::InvalidInput->throw( name => 
 is( "$inv", 'invalid input n: r', 'InvalidInput text' );
 ok( error_matches( 'InvalidInput:n', $inv ), 'InvalidInput name' );
 is( $inv->kind, 'InvalidInput', 'kind' );
-my $nv = dies { $E . '::NoValue'->throw( reason => 'r' ) };
+my $nv = dies { Math::RiceMath::Sequences::Error::NoValue->throw( reason => 'r' ) };
 is( "$nv", 'no value: r', 'NoValue text' );
 
 done_testing;
