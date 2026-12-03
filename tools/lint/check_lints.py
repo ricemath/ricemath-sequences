@@ -108,7 +108,9 @@ TSCONFIG = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True,
             "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"],
             "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
-EXPECT = re.compile(r"#!?\[\s*expect\s*\((.*?)\)\s*\]", re.DOTALL)
+EXPECT = re.compile(
+    r"#!?\[\s*(?:cfg_attr\s*\([^]]*?\b)?expect\s*\((.*?)\)\s*\)?\s*\]", re.DOTALL,
+)
 ALLOW = re.compile(r"#!?\[\s*(?:allow\s*\(|cfg_attr\s*\([^\]]*\ballow\s*\()")
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 NOQA = "# " + "noqa"
