@@ -57,4 +57,4 @@ export interface Sequences {
   readonly version: string; readonly exports: WebAssembly.Exports;
   readonly functionNames: readonly string[]; readonly f64: Functions;
 }
-export async function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sequences>;
+export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sequences>;
