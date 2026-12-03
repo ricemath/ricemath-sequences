@@ -389,19 +389,10 @@ mod tests {
     #[test]
     fn detail_has_c_layout() {
         assert_eq!(size_of::<RmSequencesErrorDetail>(), 208);
-        assert_eq!(
-            [
-                offset_of!(RmSequencesErrorDetail, code),
-                offset_of!(RmSequencesErrorDetail, set),
-                offset_of!(RmSequencesErrorDetail, expected),
-                offset_of!(RmSequencesErrorDetail, found),
-                offset_of!(RmSequencesErrorDetail, index),
-                offset_of!(RmSequencesErrorDetail, expected_value),
-                offset_of!(RmSequencesErrorDetail, found_value),
-                offset_of!(RmSequencesErrorDetail, field),
-                offset_of!(RmSequencesErrorDetail, reason)
-            ],
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
+        macro_rules! offsets {
+            ($($field:ident: $offset:literal),*) => { $(assert_eq!(offset_of!(RmSequencesErrorDetail, $field), $offset);)* };
+        }
+        offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
     }
 }
