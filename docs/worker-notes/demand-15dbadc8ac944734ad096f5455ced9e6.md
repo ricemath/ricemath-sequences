@@ -8,3 +8,5 @@ The gate stopped at Go staticcheck because its default cache is read-only; rerun
 The rerun has passed Rust workspace tests, documentation examples and no_std host tests; Go analysis is now using the writable cache. Awaiting the remaining gate steps.
 Go analysis, race tests and cross builds passed after the cache adjustment; Perl checks are running. The two-line test fix remains the only source change.
 - 2026-12-03T23:04:16Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-15dbadc8ac944734ad096f5455ced9e6.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
+All 6,667 Perl tests passed; C header, symbols and smoke checks passed. The gate is proceeding through checked examples and Python/WebAssembly checks.
+Complete: both post-check findings are fixed; Ruff, Pyright and Refurb pass, and the full gate exited 0 with GATE GREEN (125 Python tests passed). Missing microcontroller and WebAssembly targets were skipped by the gate as configured.
