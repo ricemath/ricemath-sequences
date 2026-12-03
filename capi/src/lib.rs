@@ -350,4 +350,146 @@ mod tests {
         offsets!(code: 0, set: 4, expected: 8, found: 16, index: 24,
             expected_value: 32, found_value: 40, field: 48, reason: 80);
     }
+    // Given generated fixture inputs, when each scalar export runs, then its bits and errors match the core.
+    macro_rules! scalar_cases {
+        ($test:ident, $ffi:ident, $ty:ty, ($($arg:ident: $argty:ty),+)) => {
+            #[test]
+            fn $test() {
+                let mut seen = 0;
+                for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+                    let mut cells = line.split('\t');
+                    if cells.next() != Some(stringify!($test)) { continue; }
+                    let mut args = cells.next().unwrap().split(';');
+                    $(let $arg: $argty = args.next().unwrap().parse().unwrap();)+
+                    let expected: Result<$ty, Error> = ricemath_sequences::$test($($arg),+);
+                    let mut out: $ty = 123;
+                    let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+                    // SAFETY: Output and detail are separate writable objects.
+                    let code = unsafe { $ffi($($arg,)+ &raw mut out, &raw mut detail) };
+                    match expected {
+                        Ok(value) => {
+                            seen += 1;
+                            assert_eq!(code, 0);
+                            assert_eq!(out.to_ne_bytes(), value.to_ne_bytes());
+                            assert_eq!(detail.code, 0);
+                            assert_eq!(detail.field, [0; 32]);
+                            assert_eq!(detail.reason, [0; 128]);
+                        }
+                        Err(error) => {
+                            let fault = fault_of(&error, &[$(&[stringify!($arg)]),+]);
+                            assert_eq!(code, fault.code);
+                            assert_eq!(detail.code, code);
+                            assert_eq!(text(&detail.field), fault.field);
+                            assert_eq!(text(&detail.reason), fault.reason);
+                            assert_eq!(out, 123);
+                        }
+                    }
+                    // SAFETY: Output is writable; null detail is permitted.
+                    let without_detail = unsafe { $ffi($($arg,)+ &raw mut out, ptr::null_mut()) };
+                    assert_eq!(without_detail, code);
+                    let position = [$(stringify!($arg)),+].len();
+                    // SAFETY: Null output is rejected before use; detail is writable.
+                    let null_code = unsafe { $ffi($($arg,)+ ptr::null_mut(), &raw mut detail) };
+                    assert_eq!(null_code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                    assert_eq!(detail.code, null_code);
+                    assert_eq!(text(&detail.field), "out");
+                    assert_eq!(text(&detail.reason), "the pointer is null");
+                    // SAFETY: Null output is rejected and null detail is permitted.
+                    assert_eq!(unsafe { $ffi($($arg,)+ ptr::null_mut(), ptr::null_mut()) }, null_code);
+                }
+                assert!(seen > 0);
+            }
+        };
+    }
+    scalar_cases!(mobius, rm_sequences_mobius, i8, (n: u64));
+    scalar_cases!(divisor_count, rm_sequences_divisor_count, u64, (n: u64));
+    scalar_cases!(divisor_sigma, rm_sequences_divisor_sigma, u64, (k: u32, n: u64));
+    scalar_cases!(omega, rm_sequences_omega, u32, (n: u64));
+    scalar_cases!(big_omega, rm_sequences_big_omega, u32, (n: u64));
+    scalar_cases!(binomial, rm_sequences_binomial, u64, (n: u64, k: u64));
+    scalar_cases!(catalan, rm_sequences_catalan, u64, (n: u32));
+    scalar_cases!(bell, rm_sequences_bell, u64, (n: u32));
+    scalar_cases!(stirling2, rm_sequences_stirling2, u64, (n: u32, k: u32));
+    scalar_cases!(stirling1, rm_sequences_stirling1, u64, (n: u32, k: u32));
+
+    // Given valid and invalid fixtures, when inference runs, then buffers and details match the core.
+    #[test]
+    fn berlekamp_massey_matches_fixtures_and_preserves_errors() {
+        let mut seen = 0;
+        for line in include_str!("../../tests/fixtures/values.tsv").lines() {
+            let mut cells = line.split('\t');
+            if cells.next() != Some("berlekamp_massey") { continue; }
+            let mut args = cells.next().unwrap().split(';');
+            let seq: std::vec::Vec<u64> = args.next().unwrap().trim_matches(['[', ']'])
+                .split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect();
+            let p = args.next().unwrap().parse().unwrap();
+            let out_len = args.next().unwrap().parse().unwrap();
+            let work_len = args.next().unwrap().parse().unwrap();
+            let mut out = std::vec![123; out_len];
+            let mut work = std::vec![123; work_len];
+            let mut expected_out = out.clone();
+            let mut expected_work = work.clone();
+            let expected = ricemath_sequences::berlekamp_massey(&seq, p, &mut expected_out, &mut expected_work);
+            let mut written = usize::MAX;
+            let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+            // SAFETY: Slices are live, separate, and valid for the supplied lengths; outputs are writable.
+            let code = unsafe { rm_sequences_berlekamp_massey(seq.as_ptr(), seq.len(), p,
+                out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut written, &raw mut detail) };
+            match expected {
+                Ok(length) => {
+                    seen += 1;
+                    assert_eq!(code, 0);
+                    assert_eq!(written.to_ne_bytes(), length.to_ne_bytes());
+                    assert_eq!(detail.code, 0);
+                    assert_eq!(detail.field, [0; 32]);
+                    assert_eq!(detail.reason, [0; 128]);
+                }
+                Err(error) => {
+                    let fault = fault_of(&error, &[&["seq"], &[], &["p"], &["out"], &[], &["work"]]);
+                    assert_eq!(code, fault.code);
+                    assert_eq!(detail.code, code);
+                    assert_eq!(text(&detail.field), fault.field);
+                    assert_eq!(text(&detail.reason), fault.reason);
+                    assert_eq!(written, usize::MAX);
+                }
+            }
+            assert_eq!(out, expected_out);
+            assert_eq!(work, expected_work);
+            // SAFETY: All buffers are separate and valid; null detail is permitted.
+            let without_detail = unsafe { rm_sequences_berlekamp_massey(seq.as_ptr(), seq.len(), p,
+                out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut written, ptr::null_mut()) };
+            assert_eq!(without_detail, code);
+        }
+        assert!(seen > 0);
+    }
+
+    // Given null pointers, when inference runs, then the first null position wins without buffer writes.
+    #[test]
+    fn berlekamp_massey_null_pointers_are_positioned() {
+        for position in [0, 3, 5, 7] {
+            let seq = [0];
+            let mut out = [123];
+            let mut work = [123; 4];
+            let mut written = usize::MAX;
+            let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
+            for with_detail in [true, false] {
+                // SAFETY: Non-null pointers refer to separate live objects; null pointers are rejected.
+                let code = unsafe { rm_sequences_berlekamp_massey(
+                    if position == 0 { ptr::null() } else { seq.as_ptr() }, 1, 2,
+                    if position == 3 { ptr::null_mut() } else { out.as_mut_ptr() }, 1,
+                    if position == 5 { ptr::null_mut() } else { work.as_mut_ptr() }, 4,
+                    if position == 7 { ptr::null_mut() } else { &raw mut written },
+                    if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
+                assert_eq!(detail.code, code);
+                let field = match position { 0 => "seq", 3 => "out", 5 => "work", _ => "written" };
+                assert_eq!(text(&detail.field), field);
+                assert_eq!(text(&detail.reason), "the pointer is null");
+                assert_eq!(written, usize::MAX);
+                assert_eq!(out, [123]);
+                assert_eq!(work, [123; 4]);
+            }
+        }
+    }
+
 }
