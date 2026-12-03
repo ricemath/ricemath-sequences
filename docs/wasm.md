@@ -6,8 +6,36 @@
 |---|---|
 | 1: numbered module and native tests | Implemented in `wasm/`; not published |
 | 2: JavaScript wrapper | done |
-| 3: wrapper types and fixture gate | Planned |
+| 3: wrapper types and fixture gate | Implemented |
 | 4: wrapper guide and example | Planned |
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the release module, copies it to `target/wasm/`, and runs
+`wasm/tests/check-types.mjs` and `wasm/tests/replay.mjs` using Node's standard
+library. The step prints `SKIPPED:` when Node or `wasm32-unknown-unknown` is absent.
+The type check compares explicit JavaScript value exports with the imported
+module and declarations, compares `Functions` with runtime members, and checks
+that the package is private without dependencies.
+
+The native `wasm/examples/fixture_results.rs` includes the generated fixture at
+compile time and calls the same numbered ABI for every row. It checks success
+or the fixture's error kind and field, applying the shared u64 overflow rule.
+Malformed calls fail. Its tab-separated records are
+`R f64 function-number function-name case-number argument-bits result-bits status field`,
+where slots use comma-separated, 16-digit hexadecimal words, empty slots and
+fields use `-`, and the last line is `END count`. Case numbers start at one.
+The file is written to `target/wasm/fixture_results.tsv` for other binding replays.
+
+Node checks that the module has no imports, loads it through `load`, writes
+argument words with `DataView`, and compares every result word, full status and
+detail field with native output. Integer slots that resemble NaNs are compared
+by bits, without floating-point conversion. Missing function coverage, malformed
+records and a wrong end count fail. Diagnostics stop after 20 differences.
+Three named wrapper members are also compared with `f64.call`.
+Success prints `types check:` and `wasm replay: 2698 fixture rows with equal bits`.
+This proves native/wasm agreement; the core Rust fixture tests separately prove
+agreement with the generated exact values.
 
 ## Module ABI
 
