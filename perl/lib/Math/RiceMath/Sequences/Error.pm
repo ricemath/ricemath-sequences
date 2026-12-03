@@ -1,0 +1,74 @@
+package Math::RiceMath::Sequences::Error;
+
+use strict;
+use warnings;
+
+use overload
+    q{""}    => sub { $_[0]->message },
+    fallback => 1;
+
+our $VERSION = '0.1.0';
+
+sub new {
+    my ( $class, %arg ) = @_;
+    my $self = { name => $arg{name}, reason => $arg{reason} };
+    return bless $self, $class;
+}
+
+sub throw {
+    my ( $class, %arg ) = @_;
+    die $class->new(%arg);
+}
+
+sub kind    { my ($self) = @_; return ( ref $self ) =~ /([^:]+)\z/xms ? $1 : q{} }
+sub name    { my ($self) = @_; return $self->{name} }
+sub reason  { my ($self) = @_; return $self->{reason} }
+sub message { my ($self) = @_; return $self->kind . q{: } . $self->reason }
+
+package Math::RiceMath::Sequences::Error::InvalidInput;
+
+our @ISA = ('Math::RiceMath::Sequences::Error');
+
+sub message {
+    my ($self) = @_;
+    return "invalid input $self->{name}: $self->{reason}";
+}
+
+package Math::RiceMath::Sequences::Error::Overflow;
+
+our @ISA = ('Math::RiceMath::Sequences::Error');
+
+sub message { my ($self) = @_; return "overflow: $self->{reason}" }
+
+package Math::RiceMath::Sequences::Error::NoValue;
+
+our @ISA = ('Math::RiceMath::Sequences::Error');
+
+sub message { my ($self) = @_; return "no value: $self->{reason}" }
+
+1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Sequences::Error - the error classes
+
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Error;
+    eval { Math::RiceMath::Sequences::Error::Overflow->throw( reason => 'x' ) };
+    print "$@\n";    # overflow: x
+
+=head1 DESCRIPTION
+
+The base class has the methods C<kind>, C<name>, C<reason>, C<message> and
+C<throw>. The subclasses C<InvalidInput> (fields C<name>, C<reason>),
+C<Overflow> and C<NoValue> (field C<reason>) match the Rust variants. An
+object gives the text of the Rust C<Display> when used as a string.
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
+
+=cut
