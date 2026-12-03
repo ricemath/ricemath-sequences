@@ -32,7 +32,7 @@ def test_example_matches_python_and_c_documentation() -> None:
     expected = _expected_output(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     _expect(expected == _expected_output(c_document, "capi/examples/example.c"), "C block differs")
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    environment = os.environ | {"PYTHONPATH": str(ROOT / "python")}
 
     async def run() -> tuple[int | None, bytes, bytes]:
         process = await asyncio.create_subprocess_exec(
@@ -58,5 +58,5 @@ def test_document_sections_and_all_public_names() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         _expect(f"\n## {section}\n" in document, f"missing section: {section}")
     api = document.split("\n## API\n", 1)[1].split("\n## Threads\n", 1)[0]
-    for name in rs.__all__:
+    for name in vars(rs)["__all__"]:
         _expect(f"| `{name}` |" in api, f"missing API table entry: {name}")
