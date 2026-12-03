@@ -9,3 +9,4 @@ Focused tests pass (62 assertions); lint fixes applied. A deliberate document ou
 README diff is exactly one added Perl sentence; new Perl code totals 155 lines. Gate is running; checking the complete suite and artifact cleanliness next.
 Gate has passed Rust lint, unit/integration tests and doctests. Waiting for remaining validation and language-port steps; no implementation changes needed.
 Gate stopped at existing Go staticcheck because its default cache is read-only. Re-running with XDG_CACHE_HOME in a temporary writable directory; no source changes.
+Gate rerun is progressing with the writable temporary cache; repeated Rust checks remain green. Distribution and document tests remain unchanged after the successful focused run.
