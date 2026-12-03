@@ -21,13 +21,21 @@ with tempfile.TemporaryDirectory() as directory:
 ";
     let mut child = Command::new("python3")
         .args(["-I", "-c", driver])
-        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_lints.py"))
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tools/lint/check_lints.py"
+        ))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     let output = child.wait_with_output().unwrap();
     assert!(output.status.success(), "{output:?}");
     let text = String::from_utf8(output.stdout).unwrap();
@@ -37,19 +45,27 @@ with tempfile.TemporaryDirectory() as directory:
 
 #[test]
 fn given_conditional_expect_when_counted_then_each_lint_needs_a_baseline_entry() {
-    let source = "#[cfg_attr(test, expect(dead_code, clippy::unwrap_used, reason = \"test\"))]\nfn sample() {}\n";
+    let source = concat!(
+        "#[",
+        "cfg_attr(test, expect(dead_code, clippy::unwrap_used, reason = \"test\"))]\nfn sample() {}\n"
+    );
     assert_eq!(count(source), (2, String::new()));
-    let source = "#![expect(dead_code, reason = \"test\")]\n#[expect(clippy::panic, reason = \"test\")]\n";
+    let source = concat!(
+        "#![",
+        "expect(dead_code, reason = \"test\")]\n",
+        "#[",
+        "expect(clippy::panic, reason = \"test\")]\n"
+    );
     assert_eq!(count(source), (2, String::new()));
 }
 
 #[test]
 fn given_forbidden_attributes_when_counted_then_faults_name_the_file() {
     for source in [
-        "#[allow(dead_code)]\n",
-        "#[cfg_attr(test, allow(dead_code))]\n",
-        "#[expect(dead_code)]\n",
-        "#[cfg_attr(test, expect(dead_code))]\n",
+        concat!("#[", "allow(dead_code)]\n"),
+        concat!("#[", "cfg_attr(test, allow(dead_code))]\n"),
+        concat!("#[", "expect(dead_code)]\n"),
+        concat!("#[", "cfg_attr(test, expect(dead_code))]\n"),
     ] {
         let (_, faults) = count(source);
         assert!(faults.starts_with("sample.rs:"), "{source}: {faults}");
