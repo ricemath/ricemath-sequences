@@ -191,6 +191,7 @@ macro_rules! abi {
     (u64_buf) => { *mut u64 };
     (u128) => { u128 };
     (i128_in) => { *const i128 };
+    (i128_out) => { *mut i128 };
     (i128_buf) => { *mut i128 };
     (i32_out) => { *mut i32 };
 }
@@ -405,6 +406,90 @@ export!("Shortest integer linear recurrence; found is 1 with its length in writt
     let result = ricemath_sequences::guess_linear_recurrence(seq, out, work);
     // SAFETY: run checked written and found; the caller supplies separate writable storage.
     unsafe { put_option(written, found, result) }
+});
+export!("Term of a linear recurrence, checked in i128.", rm_sequences_linear_recurrence_nth,
+    (coeffs: i128_in, coeffs_len: usize, init: i128_in, init_len: usize, n: u64, work: i128_buf, work_len: usize, out: i128_out), {
+    // SAFETY: run checked coeffs; the caller supplies a valid input slice of coeffs_len entries.
+    let coeffs = unsafe { core::slice::from_raw_parts(coeffs, coeffs_len) };
+    // SAFETY: run checked init; the caller supplies a valid input slice of init_len entries.
+    let init = unsafe { core::slice::from_raw_parts(init, init_len) };
+    // SAFETY: run checked work; the caller supplies separate writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let result = ricemath_sequences::linear_recurrence_nth(coeffs, init, n, work);
+    // SAFETY: run checked out; the caller supplies writable output storage separate from the slices.
+    unsafe { put(out, result) }
+});
+export!("Term of a linear recurrence modulo p.", rm_sequences_linear_recurrence_nth_mod,
+    (coeffs: u64_in, coeffs_len: usize, init: u64_in, init_len: usize, n: u64, p: u64, work: u64_buf, work_len: usize, out: u64_out), {
+    // SAFETY: run checked coeffs; the caller supplies a valid input slice of coeffs_len entries.
+    let coeffs = unsafe { core::slice::from_raw_parts(coeffs, coeffs_len) };
+    // SAFETY: run checked init; the caller supplies a valid input slice of init_len entries.
+    let init = unsafe { core::slice::from_raw_parts(init, init_len) };
+    // SAFETY: run checked work; the caller supplies separate writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let result = ricemath_sequences::linear_recurrence_nth_mod(coeffs, init, n, p, work);
+    // SAFETY: run checked out; the caller supplies writable output storage separate from the slices.
+    unsafe { put(out, result) }
+});
+export!("Fills out with a prefix of partitions.", rm_sequences_partitions_into, (out: u64_buf, out_len: usize), {
+    // SAFETY: run checked out; the caller supplies writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::partitions_into::<u64>(out)
+});
+export!("Fills out with a prefix of distinct partitions.", rm_sequences_distinct_partitions_into, (out: u64_buf, out_len: usize), {
+    // SAFETY: run checked out; the caller supplies writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::distinct_partitions_into::<u64>(out)
+});
+export!("Fills out with a prefix of primes.", rm_sequences_primes_into, (out: u64_buf, out_len: usize), {
+    // SAFETY: run checked out; the caller supplies writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::primes_into(out);
+    Ok(())
+});
+export!("Primality as int32_t zero or one.", rm_sequences_is_prime, (n: u64, out: i32_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, Ok(i32::from(ricemath_sequences::is_prime(n)))) }
+});
+export!("Smallest prime strictly greater than n.", rm_sequences_next_prime, (n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::next_prime(n)) }
+});
+export!("Largest prime strictly less than n.", rm_sequences_prev_prime, (n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::prev_prime(n)) }
+});
+export!("Prime at the one-based index n.", rm_sequences_nth_prime, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::nth_prime(n)) }
+});
+export!("Binomial transform of a; writes a_len values to out.", rm_sequences_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::binomial_transform(a, out)
+});
+export!("Inverse binomial transform of a; writes a_len values to out.", rm_sequences_inverse_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::inverse_binomial_transform(a, out)
+});
+export!("Mobius transform of a; writes a_len values to out.", rm_sequences_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::mobius_transform(a, out)
+});
+export!("Inverse mobius transform of a; writes a_len values to out.", rm_sequences_inverse_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::inverse_mobius_transform(a, out)
 });
 #[cfg(test)]
 mod tests {
@@ -1140,7 +1225,7 @@ mod tests {
                     assert_eq!(work, want_work);
                     // SAFETY: All pointers are valid and separate; null detail is permitted.
                     assert_eq!(unsafe { $ffi(coeffs.as_ptr(), coeffs.len(), init.as_ptr(), init.len(), n, $($modulus,)* work.as_mut_ptr(), len, &raw mut out, ptr::null_mut()) }, code);
-                    let work_position = 5 + [$(stringify!($modulus)),*].len();
+                    let work_position = 5 $(+ { let _ = stringify!($modulus); 1 })*;
                     for (position, field) in [(0, "coeffs"), (2, "init"), (work_position, "work"), (work_position + 2, "out")] {
                         for with_detail in [true, false] {
                             out = 123;
