@@ -13,3 +13,4 @@ The gate passed Rust/C tests, documentation examples, validation report equality
 Full gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME set to a writable /tmp cache.
 The rerun again passed core, C, documentation and no_std checks and has reached Go with the writable cache override; no source changes were needed for the environment failure.
 Go staticcheck and golangci-lint passed with zero issues after the cache override. The gate is running the existing Go race tests; all new Python checks already pass.
+Go race tests passed (53.078 s), and the benchmark pass is green. The gate has advanced to its existing cross-platform Go builds.
