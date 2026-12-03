@@ -12,3 +12,5 @@ types check: 3 value exports, 39 Functions members (0.065s).
 wasm replay: 2698 fixture rows with equal bits (1.933s).
 Both required mutation checks failed as expected and were restored. Skip branches pass; full gate continues through native suites.
 Replay edge checks reject wrong END, missing function records, records after END, wrong status, wrong detail field, and a changed NaN result payload.
+Full gate reached Go staticcheck, then failed because its default cache is read-only. Rerun with XDG_CACHE_HOME under target/gate-cache.
+Coverage-specific fault check also rejects a removed function after case numbers and END are adjusted consistently.
