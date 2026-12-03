@@ -447,7 +447,7 @@ export!("Fills out with a prefix of primes.", rm_sequences_primes_into, (out: u6
     ricemath_sequences::primes_into(out);
     Ok(())
 });
-export!("Primality as int32_t zero or one.", rm_sequences_is_prime, (n: u64, out: i32_out), {
+export!("Primality as `int32_t` zero or one.", rm_sequences_is_prime, (n: u64, out: i32_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, Ok(i32::from(ricemath_sequences::is_prime(n)))) }
 });
@@ -463,28 +463,28 @@ export!("Prime at the one-based index n.", rm_sequences_nth_prime, (n: u32, out:
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::nth_prime(n)) }
 });
-export!("Binomial transform of a; writes a_len values to out.", rm_sequences_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+export!("Binomial transform of a; writes `a_len` values to `out`.", rm_sequences_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
     // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
     // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
     let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
     ricemath_sequences::binomial_transform(a, out)
 });
-export!("Inverse binomial transform of a; writes a_len values to out.", rm_sequences_inverse_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+export!("Inverse binomial transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
     // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
     // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
     let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
     ricemath_sequences::inverse_binomial_transform(a, out)
 });
-export!("Mobius transform of a; writes a_len values to out.", rm_sequences_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+export!("Mobius transform of a; writes `a_len` values to `out`.", rm_sequences_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
     // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
     // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
     let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
     ricemath_sequences::mobius_transform(a, out)
 });
-export!("Inverse mobius transform of a; writes a_len values to out.", rm_sequences_inverse_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+export!("Inverse mobius transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
     // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
     // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
@@ -1102,11 +1102,24 @@ mod tests {
             let code = unsafe { rm_sequences_is_prime(n, &raw mut out, &raw mut detail) };
             assert_eq!((code, out), (0, i32::from(ricemath_sequences::is_prime(n))));
             assert_eq!(detail.code, 0);
-            // SAFETY: Output is writable; null detail is permitted.
-            assert_eq!(unsafe { rm_sequences_is_prime(n, &raw mut out, ptr::null_mut()) }, 0);
+            assert_eq!(
+                // SAFETY: Output is writable; null detail is permitted.
+                unsafe { rm_sequences_is_prime(n, &raw mut out, ptr::null_mut()) },
+                0
+            );
             for with_detail in [true, false] {
                 // SAFETY: Null output is rejected before use; detail is writable or null.
-                let code = unsafe { rm_sequences_is_prime(n, ptr::null_mut(), if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                let code = unsafe {
+                    rm_sequences_is_prime(
+                        n,
+                        ptr::null_mut(),
+                        if with_detail {
+                            &raw mut detail
+                        } else {
+                            ptr::null_mut()
+                        },
+                    )
+                };
                 assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(1)));
                 assert_eq!(detail.code, code);
                 assert_eq!(text(&detail.field), "out");
@@ -1147,9 +1160,24 @@ mod tests {
             }
         };
     }
-    prefix_cases!(partitions_into, rm_sequences_partitions_into, ricemath_sequences::partitions_into::<u64>);
-    prefix_cases!(distinct_partitions_into, rm_sequences_distinct_partitions_into, ricemath_sequences::distinct_partitions_into::<u64>);
-    prefix_cases!(primes_into, rm_sequences_primes_into, |out: &mut [u64]| { ricemath_sequences::primes_into(out); Ok::<(), Error>(()) });
+    prefix_cases!(
+        partitions_into,
+        rm_sequences_partitions_into,
+        ricemath_sequences::partitions_into::<u64>
+    );
+    prefix_cases!(
+        distinct_partitions_into,
+        rm_sequences_distinct_partitions_into,
+        ricemath_sequences::distinct_partitions_into::<u64>
+    );
+    prefix_cases!(
+        primes_into,
+        rm_sequences_primes_into,
+        |out: &mut [u64]| {
+            ricemath_sequences::primes_into(out);
+            Ok::<(), Error>(())
+        }
+    );
 
     // Given fixture rows, when transforms run, then values and positioned errors match the core.
     macro_rules! transform_cases {
@@ -1190,9 +1218,15 @@ mod tests {
         };
     }
     transform_cases!(binomial_transform, rm_sequences_binomial_transform);
-    transform_cases!(inverse_binomial_transform, rm_sequences_inverse_binomial_transform);
+    transform_cases!(
+        inverse_binomial_transform,
+        rm_sequences_inverse_binomial_transform
+    );
     transform_cases!(mobius_transform, rm_sequences_mobius_transform);
-    transform_cases!(inverse_mobius_transform, rm_sequences_inverse_mobius_transform);
+    transform_cases!(
+        inverse_mobius_transform,
+        rm_sequences_inverse_mobius_transform
+    );
 
     // Given fixture recurrences, when scalar exports run, then bits, scratch and errors match the core.
     macro_rules! recurrence_cases {
@@ -1244,7 +1278,16 @@ mod tests {
             }
         };
     }
-    recurrence_cases!(linear_recurrence_nth, rm_sequences_linear_recurrence_nth, i128, ());
-    recurrence_cases!(linear_recurrence_nth_mod, rm_sequences_linear_recurrence_nth_mod, u64, (p));
-
+    recurrence_cases!(
+        linear_recurrence_nth,
+        rm_sequences_linear_recurrence_nth,
+        i128,
+        ()
+    );
+    recurrence_cases!(
+        linear_recurrence_nth_mod,
+        rm_sequences_linear_recurrence_nth_mod,
+        u64,
+        (p)
+    );
 }
