@@ -11,3 +11,4 @@ Gate has passed Rust lint, unit/integration tests and doctests. Waiting for rema
 Gate stopped at existing Go staticcheck because its default cache is read-only. Re-running with XDG_CACHE_HOME in a temporary writable directory; no source changes.
 Gate rerun is progressing with the writable temporary cache; repeated Rust checks remain green. Distribution and document tests remain unchanged after the successful focused run.
 Writable cache resolved staticcheck; Go staticcheck and golangci-lint passed. Gate is now running Go race tests before Perl checks.
+Go race-test stage still running without failures reported; no source edits while awaiting the gate.
