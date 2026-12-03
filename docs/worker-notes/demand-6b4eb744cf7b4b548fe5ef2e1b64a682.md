@@ -7,3 +7,4 @@ Read Rust definitions and existing Perl helpers; wrote the eleven-function repla
 Implemented all modules and exports; the focused replay is running. Partition products use exact native limbs bounded by the Rust u128 prefix limits; signed transforms check product, negation and sum separately.
 The first prime walk exceeded the runtime budget due to repeated BigInt work; switched small candidates to exact native trial division. Formatting initially lacked PERL5LIB; restored the files and reran tools with the gate environment.
 Replaced cross-module private helper calls with local argument, primality and Moebius helpers to satisfy perlcritic. The base test failed on missing exports as required; the optimized focused replay is running.
+Focused test passed: 317 fixture rows, 857 assertions, 22 seconds; all five changed Perl source/test files pass perlcritic. Full gate running; replay count for the launcher commit message is 317.
