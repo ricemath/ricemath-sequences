@@ -1,6 +1,10 @@
 .perlcriticrc
 .perltidyrc
 lib/Math/RiceMath/Sequences.pm
+lib/Math/RiceMath/Sequences/Error.pm
+lib/Math/RiceMath/Sequences/Uint.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+t/12-uint.t
+t/lib/Fixture.pm
