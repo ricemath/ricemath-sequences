@@ -142,6 +142,7 @@ the method used. The owner then decides on a new generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -8 | C library for 38 sequence functions and 3 helpers, generated header, tests and `docs/c-api.md` with a checked example | release 0.1 rows |
 | WASM-1 to -4 | WebAssembly module for 38 sequence functions, private JavaScript wrapper, types, fixture replay and `docs/wasm.md` with a checked Node example | C-LIBRARY-1 to -8 |
+| PYTHON-1 to -4 | Standard-library ctypes package for 38 sequence functions, errors, exact fixture replay, thread tests and `docs/python.md` with a checked example | C-LIBRARY-1 to -8 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the nine rows without a dependency run in parallel without conflicts.
