@@ -77,26 +77,31 @@ sub linear_recurrence_nth {
     _invalid( 'coeffs', 'empty' ) if !@{$coeffs};
     my $order = @{$coeffs};
     _invalid( 'init', 'length differs from the coefficients' ) if @{$init} != $order;
-    _invalid( 'work', 'buffer is too short' ) if @{$work} < $order;
-    my @c = map { _parse( $_, 1 ) } @{$coeffs};
-    my @w = map { _parse( $_, 1 ) } @{$init};
+    _invalid( 'work', 'buffer is too short' )                  if @{$work} < $order;
+    my @c     = map { _parse( $_, 1 ) } @{$coeffs};
+    my @w     = map { _parse( $_, 1 ) } @{$init};
     my $count = _parse( $n, 0 );
     _invalid( 'n', 'not a u64' )
-        if $count->is_nan || $count->bcmp($U64_MAX) > 0
+        if $count->is_nan
+        || $count->bcmp($U64_MAX) > 0
         || grep { $_->is_nan || !_fits($_) } @c, @w;
     return $w[ $count->numify ]->bstr if $count->bcmp($order) < 0;
-    my $steps = $count->bsub($order)->binc->numify;
+    my $steps    = $count->bsub($order)->binc->numify;
     my @native_c = map { $_->bstr } @c;
     my $max_c    = _max_abs( \@native_c );
     my @window   = map { $_->bstr } @w;
     my $native   = 1;
+
     for ( 1 .. $steps ) {
         my $next;
         if ( $native && $order * $max_c * _max_abs( \@window ) < $NATIVE ) {
             $next = _step_native( \@native_c, \@window );
         }
         else {
-            if ($native) { $native = 0; @c = map { Math::BigInt->new($_) } @native_c }
+            if ($native) {
+                $native = 0;
+                @c      = map { Math::BigInt->new($_) } @native_c;
+            }
             my @big = map { Math::BigInt->new($_) } @window;
             $next = _step_big( \@c, \@big )->bstr;
         }
@@ -146,7 +151,7 @@ sub linear_recurrence_nth_mod {
     my $exponent = _parse( $n, 0 );
     _invalid( 'n', 'not a u64' ) if $exponent->is_nan || $exponent->bcmp($U64_MAX) > 0;
     my @zero   = map { Math::BigInt->new(0) } 1 .. $order;
-    my $result = [ @zero ];
+    my $result = [@zero];
     $result->[0] = Math::BigInt->new(1);
     my $base = [ map { $_->copy } @zero ];
     if   ( $order == 1 ) { $base->[0] = $c->[0]->copy }
@@ -154,7 +159,7 @@ sub linear_recurrence_nth_mod {
 
     while ( !$exponent->is_zero ) {
         $result = _mul_reduce( $result, $base, $c, $p ) if $exponent->is_odd;
-        $base = _mul_reduce( $base, $base, $c, $p );
+        $base   = _mul_reduce( $base,   $base, $c, $p );
         $exponent->brsft(1);
     }
     my $total = Math::BigInt->new(0);
