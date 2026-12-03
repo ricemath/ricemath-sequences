@@ -1,0 +1,3 @@
+Review the existing header generator and the reported static-analysis findings.
+Fix only the identified typing and dictionary-merge issues while preserving generated output.
+Run focused generator checks and the declared project gate; record results here.
