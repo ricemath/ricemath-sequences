@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `wasm/`: WebAssembly module for 38 sequence functions, private JavaScript wrapper, types, fixture replay and a checked Node example in `docs/wasm.md`.
 - `capi/`: C ABI for 38 sequence functions and 3 helpers, with tests, documentation and a checked static/shared example.
 
 ## 0.1.0 (not yet published)
