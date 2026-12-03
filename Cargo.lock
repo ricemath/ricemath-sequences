@@ -12,3 +12,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-sequences",
 ]
+
+[[package]]
+name = "ricemath-sequences-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-sequences",
+ "ricemath-sequences-capi",
+]
