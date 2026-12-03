@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "ricemath-sequences"
 version = "0.1.0"
+
+[[package]]
+name = "ricemath-sequences-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-sequences",
+]
