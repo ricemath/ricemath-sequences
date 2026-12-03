@@ -54,3 +54,38 @@ sub within_rel {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Fixture - read fixture files and compare values in the tests
+
+=head1 SYNOPSIS
+
+    use Fixture qw(read_rows within_abs);
+    my $rows = read_rows('tests/fixtures/values.tsv');
+
+=head1 FUNCTIONS
+
+=head2 read_rows
+
+Returns the rows of a fixture file as hash references.
+
+=head2 parse_num
+
+Parses a number, C<nan> or C<inf>; returns nothing for C<->.
+
+=head2 error_matches
+
+True when an error object has the class named by a fixture column.
+
+=head2 within_abs
+
+True when two numbers differ by at most an absolute tolerance.
+
+=head2 within_rel
+
+True when two numbers differ by at most a relative tolerance.
+
+=cut
