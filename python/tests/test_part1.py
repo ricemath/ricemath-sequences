@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Part 1 tests: loader, errors and 20 functions of the ctypes package (plain pytest).
 
@@ -18,10 +17,12 @@ from pathlib import Path
 
 import pytest
 import ricemath_sequences as rs
+from ricemath_sequences._functions import _TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
-FUNCTIONS = [n for n in rs.__all__ if inspect.isfunction(getattr(rs, n))]
 PUBLIC_COUNT = 20
+# Part 1 owns the first 20 functions of the table; later parts add their own after them.
+FUNCTIONS = [n for n in _TABLE if inspect.isfunction(getattr(rs, n))][:PUBLIC_COUNT]
 KEEP = 2  # valid rows per function
 BOUND = 2**63  # the fixture rows that fit every C type of this row
 
@@ -79,9 +80,9 @@ def test_every_function_has_cases() -> None:
 ERRORS = [
     (rs.totient, (0,), rs.InvalidInputError, "n", 0),
     (rs.berlekamp_massey, ([1, 2, 3], 4, 3, 8), rs.InvalidInputError, "p", 2),
-    (rs.catalan, (1000,), rs.SequencesOverflowError, "", 0),
+    (rs.catalan, (1000,), rs.SequencesOverflowError, "", None),
     (rs.polygonal_index, (1, 5), rs.InvalidInputError, "s", 0),
-    (rs.factorial, (100,), rs.SequencesOverflowError, "", 0),
+    (rs.factorial, (100,), rs.SequencesOverflowError, "", None),
     (rs.euler_transform, ([1, 2], 1, 5), rs.InvalidInputError, "out", 2),
 ]
 
@@ -92,7 +93,7 @@ def test_error_carries_the_c_status_and_detail(
     args: tuple[object, ...],
     cls: type,
     name: str,
-    position: int,
+    position: int | None,
 ) -> None:
     """An error input raises the class with the status, name and position of the C call."""
     with pytest.raises(cls) as caught:
@@ -101,7 +102,8 @@ def test_error_carries_the_c_status_and_detail(
     invalid = cls is rs.InvalidInputError
     _expect(isinstance(error, ValueError if invalid else ArithmeticError))
     _expect(error.position == position, f"position {error.position}")
-    _expect(error.status == error.kind + 256 * (position + 1), f"status {error.status}")
+    shift = 0 if position is None else 256 * (position + 1)
+    _expect(error.status == error.kind + shift, f"status {error.status}")
     _expect(error.kind_name == ("invalid_input" if invalid else "overflow"))
     _expect(error.name == name, f"name {error.name!r}")
     _expect(error.reason or not invalid)
