@@ -74,7 +74,7 @@ def _cases() -> list[object]:
         for args, _, out, line in dict.fromkeys(picked):
             want = _value(out.split(";", 1)[1] if ";" in out else out)
             cases.append(
-                pytest.param(name, [_value(a) for a in args.split(";")], want, id=line[:60])
+                pytest.param(name, [_value(a) for a in args.split(";")], want, id=line[:60]),
             )
     return cases
 
