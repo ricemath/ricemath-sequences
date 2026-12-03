@@ -356,7 +356,7 @@ export!("Index of x among s-gonal numbers; found is 1 with the index in out, els
     // SAFETY: run checked out and found; the caller promises separate writable storage.
     unsafe { put_option(out, found, ricemath_sequences::polygonal_index(s, x)) }
 });
-export!("Euler transform of a; writes a.len() values to out.", rm_sequences_euler_transform,
+export!("Euler transform of a; writes `a.len()` values to `out`.", rm_sequences_euler_transform,
     (a: i128_in, a_len: usize, out: i128_buf, out_len: usize, work: i128_buf, work_len: usize), {
     // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
     let a = unsafe { core::slice::from_raw_parts(a, a_len) };
@@ -366,7 +366,7 @@ export!("Euler transform of a; writes a.len() values to out.", rm_sequences_eule
     let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
     ricemath_sequences::euler_transform(a, out, work)
 });
-export!("Inverse Euler transform of b; writes b.len() values to out.", rm_sequences_inverse_euler_transform,
+export!("Inverse Euler transform of b; writes `b.len()` values to `out`.", rm_sequences_inverse_euler_transform,
     (b: i128_in, b_len: usize, out: i128_buf, out_len: usize, work: i128_buf, work_len: usize), {
     // SAFETY: run checked b; the caller supplies a valid input slice of b_len entries.
     let b = unsafe { core::slice::from_raw_parts(b, b_len) };
@@ -384,7 +384,7 @@ export!("Lucas number, checked in u64.", rm_sequences_lucas, (n: u32, out: u64_o
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::lucas::<u64>(n)) }
 });
-export!("Fills out with the first out_len Fibonacci numbers.", rm_sequences_fibonacci_into, (out: u64_buf, out_len: usize), {
+export!("Fills `out` with the first `out_len` Fibonacci numbers.", rm_sequences_fibonacci_into, (out: u64_buf, out_len: usize), {
     // SAFETY: run checked out; the caller supplies writable storage of out_len entries.
     let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
     ricemath_sequences::fibonacci_into::<u64>(out)
