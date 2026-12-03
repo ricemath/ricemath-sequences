@@ -88,7 +88,9 @@ function slots(value, type, input) {
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
  * @returns {Promise<import('./sequences.d.ts').Sequences>} */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const bytes = ArrayBuffer.isView(source)
+    ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const { exports } = await WebAssembly.instantiate(module, {});
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
   /** @param {string} name @param {...number} args @returns {number} */
