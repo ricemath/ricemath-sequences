@@ -140,6 +140,7 @@ the method used. The owner then decides on a new generator run.
 | GUESS-LINEAR-RECURRENCE | `guess`: `guess_linear_recurrence` | BERLEKAMP-MASSEY |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -8 | C library for 38 sequence functions and 3 helpers, generated header, tests and `docs/c-api.md` with a checked example | release 0.1 rows |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the nine rows without a dependency run in parallel without conflicts.
