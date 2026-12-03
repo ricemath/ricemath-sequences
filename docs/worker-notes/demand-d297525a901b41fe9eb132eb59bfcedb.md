@@ -11,3 +11,4 @@ The full gate passed workspace tests and the generated validation report compari
 The first gate run stopped at Go staticcheck because its default cache is read-only in the sandbox. Retrying the unchanged gate with XDG_CACHE_HOME redirected to a writable temporary directory.
 - 2026-12-03T18:36:54Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: docs/worker-notes/demand-d297525a901b41fe9eb132eb59bfcedb.md, python/tests/test_replay.py.
 The gate retry has again passed the Rust and no_std test suites; writable-cache configuration is supplied only in the command environment. Waiting for Go lint and the binding checks.
+Go staticcheck and golangci-lint pass with the temporary cache; the gate is still running the existing Go race-test stage. No additional changes are needed for the Python replay tests.
