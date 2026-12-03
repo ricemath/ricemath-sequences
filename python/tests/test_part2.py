@@ -71,8 +71,7 @@ def test_function_returns_the_core_value(name: str, args: list[object], want: ob
 def test_every_function_has_cases() -> None:
     """All 18 functions of this row are covered."""
     _expect({case.values[0] for case in _cases()} == set(PART2))  # type: ignore[attr-defined]
-    _expect(len(PART2) == 18)  # noqa-free count: lucas and fibonacci share one module
-
+    _expect(len(PART2) == 18)
 
 # Function, arguments, class, C argument name, zero-based C parameter position, kind name.
 ERRORS = [
@@ -88,8 +87,7 @@ ERRORS = [
 
 
 @pytest.mark.parametrize(("function", "args", "cls", "name", "position", "kind"), ERRORS)
-def test_error_carries_the_c_status_and_detail(  # noqa-free: many parameters are the table
-    function: object,
+def test_error_carries_the_c_status_and_detail(    function: object,
     args: tuple[object, ...],
     cls: type,
     name: str,
