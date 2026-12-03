@@ -26,7 +26,7 @@ sub name    { my ($self) = @_; return $self->{name} }
 sub reason  { my ($self) = @_; return $self->{reason} }
 sub message { my ($self) = @_; return $self->kind . q{: } . $self->reason }
 
-package Math::RiceMath::Sequences::Error::InvalidInput; ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
+package Math::RiceMath::Sequences::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
@@ -35,13 +35,13 @@ sub message {
     return "invalid input $self->{name}: $self->{reason}";
 }
 
-package Math::RiceMath::Sequences::Error::Overflow; ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
+package Math::RiceMath::Sequences::Error::Overflow;        ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
 sub message { my ($self) = @_; return "overflow: $self->{reason}" }
 
-package Math::RiceMath::Sequences::Error::NoValue; ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
+package Math::RiceMath::Sequences::Error::NoValue;         ## no critic (Modules::ProhibitMultiplePackages) -- one class per error kind
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
