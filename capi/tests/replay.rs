@@ -321,7 +321,6 @@ functions! {
     berlekamp_massey: massey, core_api::berlekamp_massey, c_api::rm_sequences_berlekamp_massey, u64, [];
     guess_linear_recurrence: guess, core_api::guess_linear_recurrence, c_api::rm_sequences_guess_linear_recurrence, i128, [];
 }
-
 #[test]
 fn fixture_replay() {
     let (mut used, mut skipped) = (0, 0);
@@ -350,12 +349,11 @@ fn fixture_replay() {
         differences.len(),
         differences
             .into_iter()
-            .take(20)
+            .take(19)
             .collect::<Vec<_>>()
             .join("\n")
     );
 }
-
 #[test]
 fn four_threads_match_serial() {
     let cases: Vec<_> = rows()
