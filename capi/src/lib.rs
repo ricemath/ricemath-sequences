@@ -170,19 +170,36 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmSequencesErrorDetail)
     }
     fault.code
 }
+/// C argument rules: `f64` is `double`; integers retain their width (`u64` is
+/// `uint64_t`, `i64` is `int64_t`, `usize` is `size_t`, `u32` is `uint32_t`,
+/// and `i8` is `int8_t`). Generic unsigned results use `uint64_t`.
+/// A `bool` is `int32_t` zero or one. A slice is a pointer and a `size_t` length;
+/// even an empty slice requires a non-null pointer. A result struct is a
+/// `#[repr(C)]` mirror with `From` of the core struct. An `Option` uses a value
+/// and an `int32_t` flag. A `Vec` uses a caller buffer, capacity and written count.
+/// A callback is a C function pointer with `void *ctx`; a fieldless enum is an
+/// `int32_t` code. Outputs come last, followed by the optional detail pointer.
 macro_rules! abi {
     (u64) => { u64 };
     (u64_out) => { *mut u64 };
+    (i8_out) => { *mut i8 };
+    (u32_out) => { *mut u32 };
+    (usize_out) => { *mut usize };
+    (u32) => { u32 };
+    (usize) => { usize };
+    (u64_in) => { *const u64 };
+    (u64_buf) => { *mut u64 };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, u64) => { None };
-    ($p:ident, u64_out) => { $p.is_null().then_some(stringify!($p)) };
+    ($p:ident, u32) => { None };
+    ($p:ident, usize) => { None };
+    ($p:ident, $kind:ident) => { $p.is_null().then_some(stringify!($p)) };
 }
 #[rustfmt::skip]
 macro_rules! names {
-    ($p:ident, u64) => { &[stringify!($p)] };
-    ($p:ident, u64_out) => { &[stringify!($p)] };
+    ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $name:ident, ($($p:ident: $kind:ident),*), $body:expr) => {
@@ -190,7 +207,9 @@ macro_rules! export {
         ///
         /// # Safety
         /// Non-null pointers must be aligned, valid for their parameter types and writable
-        /// for outputs. Output and detail storage must not overlap or be accessed concurrently.
+        /// for outputs. Slice pointers must cover their lengths, with byte sizes at most
+        /// `isize::MAX`. Mutable buffers, outputs and detail must not overlap each other
+        /// or input slices. Storage must not be accessed concurrently during this call.
         /// The optional detail pointer may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($p: abi!($kind),)* detail: *mut RmSequencesErrorDetail) -> i32 {
@@ -241,6 +260,59 @@ pub extern "C" fn rm_sequences_version() -> *const c_char {
 export!("Euler totient of a positive integer n, in integer counts.", rm_sequences_totient, (n: u64, out: u64_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::totient(n)) }
+});
+export!("Moebius sign of a positive integer.", rm_sequences_mobius, (n: u64, out: i8_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::mobius(n)) }
+});
+export!("Number of positive divisors.", rm_sequences_divisor_count, (n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::divisor_count(n)) }
+});
+export!("Sum of k-th powers of positive divisors, checked in u64.", rm_sequences_divisor_sigma, (k: u32, n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::divisor_sigma(k, n)) }
+});
+export!("Number of distinct prime factors.", rm_sequences_omega, (n: u64, out: u32_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::omega(n)) }
+});
+export!("Number of prime factors with multiplicity.", rm_sequences_big_omega, (n: u64, out: u32_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::big_omega(n)) }
+});
+export!("Binomial coefficient, checked in u64.", rm_sequences_binomial, (n: u64, k: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::binomial(n, k)) }
+});
+export!("Catalan number, checked in u64.", rm_sequences_catalan, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::catalan(n)) }
+});
+export!("Bell number, checked in u64.", rm_sequences_bell, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::bell(n)) }
+});
+export!("Stirling number of the second kind, checked in u64.", rm_sequences_stirling2, (n: u32, k: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::stirling2(n, k)) }
+});
+export!("Unsigned Stirling number of the first kind, checked in u64.", rm_sequences_stirling1, (n: u32, k: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::stirling1(n, k)) }
+});
+export!("Shortest recurrence over GF(p); writes coefficients to out and its length to written.", rm_sequences_berlekamp_massey,
+    (seq: u64_in, seq_len: usize, p: u64, out: u64_buf, out_len: usize,
+     work: u64_buf, work_len: usize, written: usize_out), {
+    // SAFETY: run checked seq; the caller supplies a valid input slice of seq_len entries.
+    let seq = unsafe { core::slice::from_raw_parts(seq, seq_len) };
+    // SAFETY: run checked out; the caller supplies disjoint writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    // SAFETY: run checked work; the caller supplies disjoint writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let result = ricemath_sequences::berlekamp_massey(seq, p, out, work);
+    // SAFETY: run checked written; the caller supplies writable storage separate from the slices.
+    unsafe { put(written, result) }
 });
 #[cfg(test)]
 mod tests {
@@ -418,10 +490,18 @@ mod tests {
         let mut seen = 0;
         for line in include_str!("../../tests/fixtures/values.tsv").lines() {
             let mut cells = line.split('\t');
-            if cells.next() != Some("berlekamp_massey") { continue; }
+            if cells.next() != Some("berlekamp_massey") {
+                continue;
+            }
             let mut args = cells.next().unwrap().split(';');
-            let seq: std::vec::Vec<u64> = args.next().unwrap().trim_matches(['[', ']'])
-                .split(',').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap()).collect();
+            let seq: Vec<u64> = args
+                .next()
+                .unwrap()
+                .trim_matches(['[', ']'])
+                .split(',')
+                .filter(|s| !s.is_empty())
+                .map(|s| s.parse().unwrap())
+                .collect();
             let p = args.next().unwrap().parse().unwrap();
             let out_len = args.next().unwrap().parse().unwrap();
             let work_len = args.next().unwrap().parse().unwrap();
@@ -429,12 +509,28 @@ mod tests {
             let mut work = std::vec![123; work_len];
             let mut expected_out = out.clone();
             let mut expected_work = work.clone();
-            let expected = ricemath_sequences::berlekamp_massey(&seq, p, &mut expected_out, &mut expected_work);
+            let expected = ricemath_sequences::berlekamp_massey(
+                &seq,
+                p,
+                &mut expected_out,
+                &mut expected_work,
+            );
             let mut written = usize::MAX;
             let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
             // SAFETY: Slices are live, separate, and valid for the supplied lengths; outputs are writable.
-            let code = unsafe { rm_sequences_berlekamp_massey(seq.as_ptr(), seq.len(), p,
-                out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut written, &raw mut detail) };
+            let code = unsafe {
+                rm_sequences_berlekamp_massey(
+                    seq.as_ptr(),
+                    seq.len(),
+                    p,
+                    out.as_mut_ptr(),
+                    out.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut written,
+                    &raw mut detail,
+                )
+            };
             match expected {
                 Ok(length) => {
                     seen += 1;
@@ -445,7 +541,8 @@ mod tests {
                     assert_eq!(detail.reason, [0; 128]);
                 }
                 Err(error) => {
-                    let fault = fault_of(&error, &[&["seq"], &[], &["p"], &["out"], &[], &["work"]]);
+                    let fault =
+                        fault_of(&error, &[&["seq"], &[], &["p"], &["out"], &[], &["work"]]);
                     assert_eq!(code, fault.code);
                     assert_eq!(detail.code, code);
                     assert_eq!(text(&detail.field), fault.field);
@@ -456,8 +553,19 @@ mod tests {
             assert_eq!(out, expected_out);
             assert_eq!(work, expected_work);
             // SAFETY: All buffers are separate and valid; null detail is permitted.
-            let without_detail = unsafe { rm_sequences_berlekamp_massey(seq.as_ptr(), seq.len(), p,
-                out.as_mut_ptr(), out.len(), work.as_mut_ptr(), work.len(), &raw mut written, ptr::null_mut()) };
+            let without_detail = unsafe {
+                rm_sequences_berlekamp_massey(
+                    seq.as_ptr(),
+                    seq.len(),
+                    p,
+                    out.as_mut_ptr(),
+                    out.len(),
+                    work.as_mut_ptr(),
+                    work.len(),
+                    &raw mut written,
+                    ptr::null_mut(),
+                )
+            };
             assert_eq!(without_detail, code);
         }
         assert!(seen > 0);
@@ -474,15 +582,47 @@ mod tests {
             let mut detail = fault_of(&Error::Overflow { reason: "old" }, &[]).detail();
             for with_detail in [true, false] {
                 // SAFETY: Non-null pointers refer to separate live objects; null pointers are rejected.
-                let code = unsafe { rm_sequences_berlekamp_massey(
-                    if position == 0 { ptr::null() } else { seq.as_ptr() }, 1, 2,
-                    if position == 3 { ptr::null_mut() } else { out.as_mut_ptr() }, 1,
-                    if position == 5 { ptr::null_mut() } else { work.as_mut_ptr() }, 4,
-                    if position == 7 { ptr::null_mut() } else { &raw mut written },
-                    if with_detail { &raw mut detail } else { ptr::null_mut() }) };
+                let code = unsafe {
+                    rm_sequences_berlekamp_massey(
+                        if position == 0 {
+                            ptr::null()
+                        } else {
+                            seq.as_ptr()
+                        },
+                        1,
+                        2,
+                        if position == 3 {
+                            ptr::null_mut()
+                        } else {
+                            out.as_mut_ptr()
+                        },
+                        1,
+                        if position == 5 {
+                            ptr::null_mut()
+                        } else {
+                            work.as_mut_ptr()
+                        },
+                        4,
+                        if position == 7 {
+                            ptr::null_mut()
+                        } else {
+                            &raw mut written
+                        },
+                        if with_detail {
+                            &raw mut detail
+                        } else {
+                            ptr::null_mut()
+                        },
+                    )
+                };
                 assert_eq!(code, positioned(RM_SEQUENCES_NULL_POINTER, Some(position)));
                 assert_eq!(detail.code, code);
-                let field = match position { 0 => "seq", 3 => "out", 5 => "work", _ => "written" };
+                let field = match position {
+                    0 => "seq",
+                    3 => "out",
+                    5 => "work",
+                    _ => "written",
+                };
                 assert_eq!(text(&detail.field), field);
                 assert_eq!(text(&detail.reason), "the pointer is null");
                 assert_eq!(written, usize::MAX);
@@ -491,5 +631,4 @@ mod tests {
             }
         }
     }
-
 }
