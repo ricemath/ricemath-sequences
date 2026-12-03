@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Part 1 tests: loader, errors and 20 functions of the ctypes package (plain pytest).
 
