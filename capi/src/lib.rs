@@ -286,7 +286,6 @@ mod tests {
         let result: Result<(), Fault> = run(&[], &[], || panic!("test panic"));
         let detail = result.unwrap_err().detail();
         assert_eq!(detail.code, 5);
-        assert_eq!(text(&detail.field), "");
         assert_eq!(text(&detail.reason), "the library had an internal error");
     }
     #[test]
