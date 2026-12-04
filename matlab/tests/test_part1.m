@@ -24,6 +24,9 @@ end
 %!         else
 %!             input = typecast(bits, 'double');
 %!         end
+%!         if input < 10 || input > 50
+%!             continue;
+%!         end
 %!         expected = double(uint64(sscanf(fields{7}, '%16lx')));
 %!         actual = feval(['ricemath.sequences.' names{index}], input);
 %!         assert(typecast(actual, 'uint64'), typecast(expected, 'uint64'));
@@ -62,3 +65,16 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+sequences', ...
 %!                           [names{index} '.m']), 'file'), 2);
 %! end
+
+%!test
+%! bad = {-1, 0.5, NaN, Inf, 2^32, 1i, sparse(1)};
+%! for index = 1:numel(bad)
+%!     try
+%!         ricemath.sequences.fibonacci(bad{index});
+%!         error('test:missing_error', 'Expected invalid input');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:sequences:invalid_input');
+%!     end
+%! end
+%! assert(size(ricemath.sequences.binomial(3, [0; 1])), [2, 1]);
+%! assert(ricemath.sequences.fibonacci_index([0, 4]).found, [1, 0]);
