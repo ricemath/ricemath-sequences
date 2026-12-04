@@ -7,3 +7,4 @@ Reproduced the exact pytest inipath assertion. Added a Node regression that fail
 All 40 Node checks passed, including the new config-free import regression in a path containing spaces. Full gate passed fixtures, specs, rustdoc checks, formatting, Clippy, and C lint; continuing the remaining gate stages.
 The full gate passed Rust workspace/no_std tests and target builds, then staticcheck hit the sandbox's read-only home cache. Retrying with XDG_CACHE_HOME redirected into the checkout's ignored target directory; no source workaround needed.
 The rerun passed staticcheck and golangci-lint with the writable cache (zero issues). Go race tests and the remaining binding checks are running; the invocation fix and regression remain unchanged.
+Continued monitoring the full gate after the Go checks; no further source changes made.
