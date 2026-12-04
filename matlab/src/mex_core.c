@@ -43,7 +43,7 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
         values[field] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
                                             mxGetDimensions(prhs[1]), mxDOUBLE_CLASS, mxREAL);
     }
-    for (mwIndex index = 0; index < mxGetNumberOfElements(prhs[1]); ++index) {
+    for (size_t index = 0; index < mxGetNumberOfElements(prhs[1]); ++index) {
         double args[2] = {0, 0};
         for (int arg = 0; arg < binding->inputs; ++arg) {
             args[arg] = mxGetPr(prhs[arg + 1])[index];
