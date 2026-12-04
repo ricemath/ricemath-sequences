@@ -3,3 +3,5 @@ Preserve the authorized branch and existing task scope; do not alter the plan.
 Fix the invocation or its regression coverage, then run focused checks and tools/gate.sh.
 Record findings and validation here throughout the run.
 Found the branch gate's Python-binding pytest invocation; investigating config-free pythonpath handling while preserving the deleted workflow.
+Reproduced the exact pytest inipath assertion. Added a Node regression that fails on the original invocation; replaced the pytest override with an absolute, command-scoped PYTHONPATH that preserves existing entries.
+All 40 Node checks passed, including the new config-free import regression in a path containing spaces. Full gate passed fixtures, specs, rustdoc checks, formatting, Clippy, and C lint; continuing the remaining gate stages.
