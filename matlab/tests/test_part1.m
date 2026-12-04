@@ -90,5 +90,5 @@ end
 %! fclose(file);
 %! [status, difference] = system('python3 -I tools/matlab/gen_mex.py --check');
 %! assert(status, 1);
-%! assert(~isempty(strfind(difference, '+%% deliberate drift')));
+%! assert(~isempty(strfind(difference, '+% deliberate drift')));
 %! clear restore;
