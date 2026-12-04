@@ -79,3 +79,16 @@ end
 %! assert(size(ricemath.sequences.binomial(3, [0; 1])), [2, 1]);
 %! membership = ricemath.sequences.fibonacci_index([0, 4]);
 %! assert(membership.found, [1, 0]);
+
+%!test
+%! path = 'matlab/generated/+ricemath/+sequences/fibonacci.m';
+%! original = fileread(path);
+%! restore = onCleanup(@() system('python3 -I tools/matlab/gen_mex.py'));
+%! file = fopen(path, 'w');
+%! assert(file >= 0);
+%! fprintf(file, '%s\n%% deliberate drift\n', original);
+%! fclose(file);
+%! [status, difference] = system('python3 -I tools/matlab/gen_mex.py --check');
+%! assert(status, 1);
+%! assert(~isempty(strfind(difference, '+%% deliberate drift')));
+%! clear restore;
