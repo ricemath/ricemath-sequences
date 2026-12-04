@@ -111,3 +111,26 @@ test("Given the gate source, when skip paths are checked, then only repository f
   assert.ok(skips.every((line) => /SKIPPED: no (C|JavaScript) files/.test(line)));
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|if.*command -v cc|if.*rustup target list/);
 });
+
+test("Given no pytest config, when the gate runs Python tests, then the binding source is importable", () => {
+  const invocation = gate.split("\n").find((line) => line.includes("python3 -m pytest "));
+  assert.ok(invocation, "the gate must run the Python binding tests");
+  const root = mkdtempSync(join(tmpdir(), "gate python import-"));
+  try {
+    mkdirSync(join(root, "python/tests"), { recursive: true });
+    writeFileSync(join(root, "python/gate_import_probe.py"), "VALUE = 42\n");
+    writeFileSync(join(root, "python/tests/test_import.py"),
+      "from gate_import_probe import VALUE\n\ndef test_import():\n    assert VALUE == 42\n");
+    const result = spawnSync("/bin/bash", ["-c", invocation], {
+      cwd: root,
+      env: { ...process.env, PYTHONPATH: "", PYTEST_ADDOPTS: "", PYTEST_PLUGINS: "", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1" },
+      encoding: "utf8",
+      timeout: 10_000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /1 passed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
