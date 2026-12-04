@@ -30,7 +30,7 @@ static void validate(const Binding *binding, int nrhs, const mxArray *prhs[])
         }
         if (mxGetNumberOfDimensions(prhs[arg]) != mxGetNumberOfDimensions(prhs[1]) ||
             memcmp(mxGetDimensions(prhs[arg]), mxGetDimensions(prhs[1]),
-                   mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
+                   (size_t) mxGetNumberOfDimensions(prhs[1]) * sizeof(mwSize)) != 0) {
             mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Input shapes differ");
         }
     }
@@ -39,13 +39,13 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
 {
     validate(binding, nrhs, prhs);
     mxArray *values[2] = {NULL, NULL};
-    for (int field = 0; field < binding->outputs; ++field) {
+    for (int field = 0; field < binding->outputs && field < 2; ++field) {
         values[field] = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
                                             mxGetDimensions(prhs[1]), mxDOUBLE_CLASS, mxREAL);
     }
     for (size_t index = 0; index < mxGetNumberOfElements(prhs[1]); ++index) {
         double args[2] = {0, 0};
-        for (int arg = 0; arg < binding->inputs; ++arg) {
+        for (int arg = 0; arg < binding->inputs && arg < 2; ++arg) {
             args[arg] = mxGetPr(prhs[arg + 1])[index];
         }
         double output[2] = {0, 0};
@@ -57,7 +57,7 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
                             rm_sequences_error_kind_name(status));
             mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
         }
-        for (int field = 0; field < binding->outputs; ++field) {
+        for (int field = 0; field < binding->outputs && field < 2; ++field) {
             mxGetPr(values[field])[index] = output[field];
         }
     }
@@ -79,11 +79,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_sequences_version());
     } else if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        result = mxCreateCellMatrix(1, binding_count + 1);
+        result = mxCreateCellMatrix(1, (mwSize) (binding_count + 1));
         for (size_t index = 0; index < binding_count; ++index) {
-            mxSetCell(result, index, mxCreateString(bindings[index].name));
+            mxSetCell(result, (mwIndex) index, mxCreateString(bindings[index].name));
         }
-        mxSetCell(result, binding_count, mxCreateString("version"));
+        mxSetCell(result, (mwIndex) binding_count, mxCreateString("version"));
     } else {
         for (size_t index = 0; index < binding_count; ++index) {
             if (strcmp(name, bindings[index].name) == 0) {
