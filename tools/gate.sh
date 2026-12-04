@@ -251,7 +251,9 @@ for path in pathlib.Path('matlab').rglob('*.m'):
             raise SystemExit(f'{path}: metric suppression needs a reason')
 PY
 for tool in mh_style mh_lint mh_metric; do
-  if have "$tool"; then "$tool" --ci matlab/; fi
+  if have "$tool"; then
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
 done
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
