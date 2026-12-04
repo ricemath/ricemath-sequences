@@ -252,7 +252,7 @@ for path in pathlib.Path('matlab').rglob('*.m'):
 PY
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then "$tool" --ci matlab/; fi
- done
+done
 step "MATLAB: MEX gateway C lint"
 if have mkoctfile; then
   OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
@@ -260,7 +260,7 @@ if have mkoctfile; then
   M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
   if have gcc; then gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null; fi
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -isystem "$OCT_INC" matlab/src/mex_core.c; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -isystem "$OCT_INC" '-D__has_builtin(x)=0' matlab/src/mex_core.c; fi
 fi
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if ! have octave; then :
