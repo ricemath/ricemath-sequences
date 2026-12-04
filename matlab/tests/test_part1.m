@@ -77,4 +77,5 @@ end
 %!     end
 %! end
 %! assert(size(ricemath.sequences.binomial(3, [0; 1])), [2, 1]);
-%! assert(ricemath.sequences.fibonacci_index([0, 4]).found, [1, 0]);
+%! membership = ricemath.sequences.fibonacci_index([0, 4]);
+%! assert(membership.found, [1, 0]);
