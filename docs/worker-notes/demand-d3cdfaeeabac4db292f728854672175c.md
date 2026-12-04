@@ -9,3 +9,5 @@ The full gate passed Rust workspace/no_std tests and target builds, then staticc
 The rerun passed staticcheck and golangci-lint with the writable cache (zero issues). Go race tests and the remaining binding checks are running; the invocation fix and regression remain unchanged.
 Continued monitoring the full gate after the Go checks; no further source changes made.
 Go race tests passed; the gate continued through cross builds toward the Perl and binding stages. Waiting for the final gate result before handoff.
+The full gate has reached Perl formatting/tests after successful Go cross builds and Perl lint. No additional fix has been needed.
+Completed: full tools/gate.sh exited 0 with GATE GREEN using XDG_CACHE_HOME under target for this sandbox. Python bindings: 125 passed; Node regressions: 40 passed; Perl: 6667 passed; C smoke: 766 checks; WebAssembly replay: 2698 rows. Final change is the command-scoped PYTHONPATH fix plus its Node regression; the deleted workflow stays deleted.
