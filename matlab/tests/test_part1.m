@@ -35,7 +35,6 @@ end
 %!     end
 %!     assert(matched);
 %! end
-
 %!test
 %! actual = ricemath.sequences.binomial([3; 4], [0, 1, 2]);
 %! assert(size(actual), [2, 3]);
@@ -44,7 +43,6 @@ end
 %! option = ricemath.sequences.polygonal_index(3, [3, 4]);
 %! assert(option.found, [1, 0]);
 %! assert(option.out, [2, 0]);
-
 %!test
 %! try
 %!     ricemath.sequences.totient(0);
@@ -53,7 +51,6 @@ end
 %!     assert(fault.identifier, 'ricemath:sequences:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'n')));
 %! end
-
 %!test
 %! version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.sequences.version(), version{1});
@@ -65,7 +62,6 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+sequences', ...
 %!                           [names{index} '.m']), 'file'), 2);
 %! end
-
 %!test
 %! bad = {-1, 0.5, NaN, Inf, 2^32, 1i, sparse(1)};
 %! for index = 1:numel(bad)
@@ -79,7 +75,6 @@ end
 %! assert(size(ricemath.sequences.binomial(3, [0; 1])), [2, 1]);
 %! membership = ricemath.sequences.fibonacci_index([0, 4]);
 %! assert(membership.found, [1, 0]);
-
 %!test
 %! path = 'matlab/generated/+ricemath/+sequences/fibonacci.m';
 %! original = fileread(path);
