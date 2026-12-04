@@ -26,7 +26,13 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
       if (tool === "rustup") {
         body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
       } else if (tool === "cargo") {
-        body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != "${component ?? "none"}" ]]\n  exit $?\nfi\nprintf "%s\\n" "unexpected cargo invocation" >&2\nexit 73`;
+        const allowVersions = !missing && !rustupFails && !module;
+        body = `if [[ "$2" == --version && ${allowVersions} == true ]]; then
+  [[ "$1" != "${component ?? "none"}" ]]
+  exit $?
+fi
+printf "%s\\n" "unexpected cargo invocation" >&2
+exit 73`;
       } else if ((tool === "perl" && module === "perl") || (tool === "python3" && module === "python")) {
         body = "exit 1";
       }
@@ -78,9 +84,17 @@ for (const component of ["fmt", "clippy"]) {
     assertFailure({ component }, `required Rust component ${component === "fmt" ? "rustfmt" : component} is not installed`);
   });
 }
-test("Given an unpinned action, when the gate runs, then workflow validation fails", () => {
-  assertFailure({ workflow: "steps:\n  - uses: actions/checkout@v4\n" }, "workflow action is not pinned by full commit hash");
-});
+for (const action of [
+  "actions/checkout@v4",
+  `actions/checkout@${"a".repeat(39)} # v4`,
+  `actions/checkout@${"a".repeat(41)} # v4`,
+  `actions/checkout@${"g".repeat(40)} # v4`,
+  `actions/checkout@${"a".repeat(40)}`,
+]) {
+  test(`Given invalid action ${action}, when the gate runs, then workflow validation fails`, () => {
+    assertFailure({ workflow: `steps:\n  - uses: ${action}\n` }, "workflow action is not pinned by full commit hash");
+  });
+}
 for (const workflow of [undefined, `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`, `steps:\n  - uses: owner/repo/path@${"B".repeat(40)} # v1\n`]) {
   test(`Given ${workflow === undefined ? "no workflows" : "a pinned action"}, when the gate runs, then workflow validation passes`, () => {
     const result = runGate({ workflow });
