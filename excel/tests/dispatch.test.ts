@@ -141,7 +141,7 @@ await test("Given malformed lint suppression, when gate scans, then file and lin
     [`// ${directive}-next-line rule`, 1],
     [`// ${directive}-next-line rule -- justified`, 0],
   ] as const) {
-    const script = `
+    const script: string = `
 class Sample:
     suffix = '.ts'
     def read_text(self): return ${JSON.stringify(comment)}
