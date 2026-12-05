@@ -9,3 +9,4 @@ Added edge cases for malformed metadata, explicit empty fields, and CI triggers 
 Expanded Node suite and shell syntax checks are running; the full gate passed Rust tests and reached no_std validation.
 All 61 Node tests and shell syntax checks pass; reviewed the base diff: only requested release paths plus the mandatory worker note, below 400 added lines.
 Gate stopped at Go staticcheck because its home cache is read-only; rerun with XDG_CACHE_HOME in a temporary writable directory.
+Rerun uses a writable temporary cache and passed all 61 prerequisite tests; runner installation is syntax-checked but not executed locally because downloads are disallowed.
