@@ -5,7 +5,7 @@ function test_shapes()
 end
 
 %!test
-%! % Expected bits are supplied by one Rust fixture_results run in the gate.
+%! % Given the generated API, all fourteen buffer/slice wrappers must exist.
 %! names = {'berlekamp_massey', 'euler_transform', 'inverse_euler_transform', ...
 %!          'fibonacci_into', 'guess_linear_recurrence', 'linear_recurrence_nth', ...
 %!          'linear_recurrence_nth_mod', 'partitions_into', 'distinct_partitions_into', ...
@@ -97,4 +97,34 @@ end
 %!     catch fault
 %!         assert(fault.identifier, 'ricemath:sequences:invalid_input');
 %!     end
+%! end
+%!test
+%! % Given absence, conversion boundaries and C errors, preserve the result contract.
+%! guess = ricemath.sequences.guess_linear_recurrence([2, 3, 5, 7, 11, 13, 17, 19]);
+%! assert(guess.found, 0);
+%! assert(size(guess.out), [0, 1]);
+%! assert(ricemath.sequences.binomial_transform(-2^127), -2^127);
+%! for bad = {1i, sparse(1), NaN, Inf, 0.5, -2^128}
+%!     try
+%!         ricemath.sequences.binomial_transform(bad{1});
+%!         error('test:missing_error', 'Expected invalid input');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:sequences:invalid_input');
+%!     end
+%! end
+%! calls = {@() ricemath.sequences.fibonacci_into(95), ...
+%!          @() ricemath.sequences.linear_recurrence_nth(2, 2^126, 1)};
+%! for index = 1:numel(calls)
+%!     try
+%!         calls{index}();
+%!         error('test:missing_error', 'Expected overflow');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:sequences:overflow');
+%!     end
+%! end
+%! try
+%!     ricemath_sequences_mex('linear_recurrence_nth', [1, 1]);
+%!     error('test:missing_error', 'Expected argument count error');
+%! catch fault
+%!     assert(fault.identifier, 'ricemath:sequences:invalid_input');
 %! end

@@ -8,3 +8,4 @@ Captured all fourteen reference results directly from native Rust; expanded test
 Focused Octave tests pass (five blocks); full gate found formatting issues, now correcting those before a fresh gate run.
 All new wrapper behavior passes; split generator argument mapping to meet strict complexity lint and fixed MATLAB continuation formatting.
 Strict Python lint and MATLAB style now pass; removed the redundant cast identified by clang-tidy. Gate rerun is underway.
+Expanded boundary tests cover absent guesses, minimum signed i128, invalid numeric forms, overflow identifiers and direct MEX argument counts; gate is still running.
