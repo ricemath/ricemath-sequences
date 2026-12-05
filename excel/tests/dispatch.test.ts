@@ -26,6 +26,9 @@ await test("Given valid integers, when dispatched, then wrapper results agree ex
       assert.equal(BigInt(divisor_sigma(k, n)), wrapper.f64.divisorSigma(k, BigInt(n)));
     }
   }
+  assert.equal(totient(2 ** 54), 2 ** 53);
+  assert.equal(typeof totient(2 ** 55), "string");
+  assert.equal(BigInt(totient(2 ** 63)), wrapper.f64.totient(2n ** 63n));
   assert.equal(typeof divisor_sigma(60, 2), "string");
   assert.equal(BigInt(divisor_sigma(60, 2)), wrapper.f64.divisorSigma(60, 2n));
 });
