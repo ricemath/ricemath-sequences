@@ -8,3 +8,4 @@ All 54 prerequisite tests passed; the full gate passed release validation and cl
 Added edge cases for malformed metadata, explicit empty fields, and CI triggers and ordered steps.
 Expanded Node suite and shell syntax checks are running; the full gate passed Rust tests and reached no_std validation.
 All 61 Node tests and shell syntax checks pass; reviewed the base diff: only requested release paths plus the mandatory worker note, below 400 added lines.
+Gate stopped at Go staticcheck because its home cache is read-only; rerun with XDG_CACHE_HOME in a temporary writable directory.
