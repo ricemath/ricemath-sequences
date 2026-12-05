@@ -11,3 +11,4 @@ All 61 Node tests and shell syntax checks pass; reviewed the base diff: only req
 Gate stopped at Go staticcheck because its home cache is read-only; rerun with XDG_CACHE_HOME in a temporary writable directory.
 Rerun uses a writable temporary cache and passed all 61 prerequisite tests; runner installation is syntax-checked but not executed locally because downloads are disallowed.
 Temporary cache resolved the environment failure; Go staticcheck and golangci-lint pass with zero issues. Waiting for race and binding checks.
+- 2026-12-05T00:34:50Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-80bea9d10aae482fa0fd2996d73ec995.md, tools/gate.sh.
