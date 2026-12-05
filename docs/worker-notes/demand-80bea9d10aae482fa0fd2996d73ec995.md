@@ -13,3 +13,4 @@ Rerun uses a writable temporary cache and passed all 61 prerequisite tests; runn
 Temporary cache resolved the environment failure; Go staticcheck and golangci-lint pass with zero issues. Waiting for race and binding checks.
 - 2026-12-05T00:34:50Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .zenodo.json, docs/worker-notes/demand-80bea9d10aae482fa0fd2996d73ec995.md, tools/gate.sh.
 Go race step remains running without failure output; waiting for the full gate to finish.
+Go race tests pass (44.296 seconds); cross-platform Go builds are running. No repository code changes were needed for the cache issue.
