@@ -10,3 +10,4 @@ All new wrapper behavior passes; split generator argument mapping to meet strict
 Strict Python lint and MATLAB style now pass; removed the redundant cast identified by clang-tidy. Gate rerun is underway.
 Expanded boundary tests cover absent guesses, minimum signed i128, invalid numeric forms, overflow identifiers and direct MEX argument counts; gate is still running.
 All six shape blocks pass in 0.185 seconds; core Rust and C API unit tests passed in the full gate, which continues through replay and language checks.
+Default and no_std Rust tests and doctests are green; MATLAB lint and generator zero-byte skipped output are verified. Waiting for the remaining gate steps.
