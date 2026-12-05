@@ -21,3 +21,4 @@ The full gate remains in Go cross-build validation; no code changes since all MA
 Go cross builds passed; the gate has advanced to Perl syntax, documentation and lint checks.
 Go cross-platform builds and Perl syntax/static analysis are green; remaining gate work is formatting, language tests and final MATLAB steps.
 Perl formatting passed; arithmetic, Berlekamp-Massey and elementary tests pass. Full gate continues through the remaining Perl tests.
+All 6,667 Perl tests and C ABI/header/smoke/example checks passed; gate is now checking the Python bindings before WebAssembly and MATLAB.
