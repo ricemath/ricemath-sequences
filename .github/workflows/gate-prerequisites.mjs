@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+
+const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const tools = [
+  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
+  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
+  "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
+  "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc",
+];
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
+
+function runGate({ missing, rustupFails = false, workflow, module, component } = {}) {
+  const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
+  try {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    mkdirSync(join(root, "tools"));
+    writeFileSync(join(root, "tools/gate.sh"), gate);
+    for (const tool of tools) {
+      if (tool === missing) continue;
+      let body = "exit 0";
+      if (tool === "rustup") {
+        body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
+      } else if (tool === "cargo") {
+        const allowVersions = !missing && !rustupFails && !module;
+        body = `if [[ "$2" == --version && ${allowVersions} == true ]]; then
+  [[ "$1" != "${component ?? "none"}" ]]
+  exit $?
+fi
+printf "%s\\n" "unexpected cargo invocation" >&2
+exit 73`;
+      } else if ((tool === "perl" && module === "perl") || (tool === "python3" && module === "python")) {
+        body = "exit 1";
+      }
+      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    }
+    if (workflow !== undefined) {
+      mkdirSync(join(root, ".github/workflows"), { recursive: true });
+      writeFileSync(join(root, ".github/workflows/ci.yml"), workflow);
+    }
+    return spawnSync("/bin/bash", ["tools/gate.sh"], {
+      cwd: root,
+      env: { HOME: root, PATH: bin },
+      encoding: "utf8",
+      timeout: 5_000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function assertFailure(options, message) {
+  const result = runGate(options);
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`Given no ${tool}, when the gate runs, then it fails before builds`, () => {
+    assertFailure({ missing: tool }, `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`Given no ${target}, when the gate runs, then it fails before builds`, () => {
+    assertFailure({ missing: target }, `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test("Given failing rustup, when the gate runs, then it reports target discovery failure", () => {
+  assertFailure({ rustupFails: true }, "cannot list installed Rust targets");
+});
+for (const [module, message] of [["perl", "required Perl module Test2::V0 is missing"], ["python", "required Python module pytest is missing"]]) {
+  test(`Given missing ${module} module, when the gate runs, then it fails before builds`, () => {
+    assertFailure({ module }, message);
+  });
+}
+for (const component of ["fmt", "clippy"]) {
+  test(`Given missing ${component}, when the gate runs, then it fails before builds`, () => {
+    assertFailure({ component }, `required Rust component ${component === "fmt" ? "rustfmt" : component} is not installed`);
+  });
+}
+for (const action of [
+  "actions/checkout@v4",
+  `actions/checkout@${"a".repeat(39)} # v4`,
+  `actions/checkout@${"a".repeat(41)} # v4`,
+  `actions/checkout@${"g".repeat(40)} # v4`,
+  `actions/checkout@${"a".repeat(40)}`,
+]) {
+  test(`Given invalid action ${action}, when the gate runs, then workflow validation fails`, () => {
+    assertFailure({ workflow: `steps:\n  - uses: ${action}\n` }, "workflow action is not pinned by full commit hash");
+  });
+}
+for (const workflow of [undefined, `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`, `steps:\n  - uses: owner/repo/path@${"B".repeat(40)} # v1\n`]) {
+  test(`Given ${workflow === undefined ? "no workflows" : "a pinned action"}, when the gate runs, then workflow validation passes`, () => {
+    const result = runGate({ workflow });
+    assert.ifError(result.error);
+    assert.equal(result.status, 73, result.stdout + result.stderr);
+    assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
+    assert.match(result.stderr, /unexpected cargo invocation/);
+    assert.doesNotMatch(result.stdout + result.stderr, /gate: ERROR:|SKIPPED|GATE GREEN/);
+  });
+}
+test("Given the gate source, when skip paths are checked, then only repository file guards remain", () => {
+  const skips = gate.split("\n").filter((line) => line.includes("SKIPPED"));
+  assert.equal(skips.length, 2);
+  assert.ok(skips.every((line) => /SKIPPED: no (C|JavaScript) files/.test(line)));
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|if.*command -v cc|if.*rustup target list/);
+});
+
+test("Given no pytest config, when the gate runs Python tests, then the binding source is importable", () => {
+  const invocation = gate.split("\n").find((line) => line.includes("python3 -m pytest "));
+  assert.ok(invocation, "the gate must run the Python binding tests");
+  const root = mkdtempSync(join(tmpdir(), "gate python import-"));
+  try {
+    mkdirSync(join(root, "python/tests"), { recursive: true });
+    writeFileSync(join(root, "python/gate_import_probe.py"), "VALUE = 42\n");
+    writeFileSync(join(root, "python/tests/test_import.py"),
+      "from gate_import_probe import VALUE\n\ndef test_import():\n    assert VALUE == 42\n");
+    const result = spawnSync("/bin/bash", ["-c", invocation], {
+      cwd: root,
+      env: { ...process.env, PYTHONPATH: "", PYTEST_ADDOPTS: "", PYTEST_PLUGINS: "", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1" },
+      encoding: "utf8",
+      timeout: 10_000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /1 passed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
