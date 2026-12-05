@@ -5,3 +5,4 @@ Keep generated outputs synchronized and record validation limits here.
 Shape test fails on the base as intended; added generated vector dispatch, checked conversions and private C buffers.
 Generator coverage is complete; corrected initial C naming/initializer issues and am validating native Rust reference outputs before extending shape/error tests.
 Captured all fourteen reference results directly from native Rust; expanded tests for both vector orientations, empty buffers and per-wrapper length errors.
+Focused Octave tests pass (five blocks); full gate found formatting issues, now correcting those before a fresh gate run.

@@ -3,9 +3,8 @@ function result = ricemath_sequences_call(name, varargin)
     % Usage: result = ricemath_sequences_call(name, inputs...); inputs have integer units.
     % Output: double array or C-field struct. Errors: ricemath:sequences:invalid_input.
     % Copyright (c) 2026 Kevin J. Rice
-    vector_form = ~isempty(regexp(name, ...
-        '(_into$|_transform$|^berlekamp_massey$|^guess_linear_recurrence$|^linear_recurrence_)', ...
-        'once'));
+    pattern = '(_into$|_transform$|^berlekamp_massey$|^guess_|^linear_recurrence_)';
+    vector_form = ~isempty(regexp(name, pattern, 'once'));
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};
