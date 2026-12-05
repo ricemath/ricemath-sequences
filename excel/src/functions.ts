@@ -41,7 +41,9 @@ export function divisor_count(n: number): number | string {
  * @returns Integer sum of divisor powers; digit text above 2^53.
  */
 export function divisor_sigma(k: number, n: number): number | string {
-  return call(() => result(engine().f64.divisorSigma(
-    integer(k, "k", 2 ** 32 - 1), BigInt(integer(n, "n", MAX_N, 1)),
-  )));
+  return call(() =>
+    result(
+      engine().f64.divisorSigma(integer(k, "k", 2 ** 32 - 1), BigInt(integer(n, "n", MAX_N, 1))),
+    ),
+  );
 }
