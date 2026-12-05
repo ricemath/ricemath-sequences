@@ -52,6 +52,46 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY'
+import json
+import pathlib
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit(f'release files: {message}')
+
+
+try:
+    citation = pathlib.Path('CITATION.cff').read_text(encoding='utf-8')
+    zenodo = json.loads(pathlib.Path('.zenodo.json').read_text(encoding='utf-8'))
+    fields = dict(re.findall(r'^([a-z-]+):\s*([^\n]*)$', citation, re.MULTILINE))
+    require(fields.get('cff-version') == '1.2.0', 'cff-version must be 1.2.0')
+    require(fields.get('license') == '"MIT OR Apache-2.0"', 'citation license differs')
+    title = fields.get('title', '')
+    if title.startswith('"'):
+        title = json.loads(title)
+    require(isinstance(title, str) and bool(title.strip()), 'citation title is missing')
+    for field, value in re.findall(
+        r'^\s*(?:-\s*)?(orcid|doi|date-released)\s*:\s*([^\n]*)$',
+        citation, re.MULTILINE,
+    ):
+        require(value.strip() == '""', f'citation {field} must be empty')
+    require(zenodo['title'] == title, 'titles differ')
+    require(zenodo['license'] == 'MIT OR Apache-2.0', 'Zenodo license differs')
+    for field in ('doi', 'publication_date'):
+        require(zenodo[field] == '', f'Zenodo {field} must be empty')
+    creators = zenodo['creators']
+    require(isinstance(creators, list) and bool(creators), 'Zenodo creators are missing')
+    for creator in creators:
+        require(creator['orcid'] == '', 'creator orcid must be empty')
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f'release files: {error}')
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
