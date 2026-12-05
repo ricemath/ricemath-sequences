@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, SequencesError, STATUS } from "../../wasm/js/sequences.js";
@@ -75,5 +76,79 @@ await test("Given wrapper faults, when mapped, then Excel codes and factory are 
     );
   } finally {
     setErrorFactory();
+  }
+});
+
+await test("Given missing tools, when Excel gate runs, then checks skip without writes", async (): Promise<void> => {
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const block = gate.slice(
+    gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
+    gate.lastIndexOf("printf"),
+  );
+  assert.ok(block.includes('step "Excel: add-in build"'));
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  const skipped = spawnSync(
+    "bash",
+    [
+      "-euo",
+      "pipefail",
+      "-c",
+      `
+    step() { printf '\n== %s\n' "$*"; }
+    have() { printf 'SKIPPED: %s is not installed\n' "$1"; return 1; }
+    ${block}
+    printf 'GATE GREEN\n'
+  `,
+    ],
+    {
+      cwd: new URL("../../", import.meta.url),
+      encoding: "utf8",
+      env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-ricemath-js-tools" },
+    },
+  );
+  assert.equal(skipped.status, 0, skipped.stderr);
+  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
+    assert.ok(skipped.stdout.includes(`SKIPPED: ${tool}`), tool);
+  }
+  assert.ok(skipped.stdout.endsWith("GATE GREEN\n"));
+  const after = await Promise.all(
+    files.map((file: string): Promise<string> =>
+      readFile(new URL(`../${file}`, import.meta.url), "utf8"),
+    ),
+  );
+  assert.deepEqual(after, before);
+});
+
+await test("Given malformed lint suppression, when gate scans, then file and line fail", async (): Promise<void> => {
+  const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+  const scanner = gate.split("<<'PY_EXCEL'\n")[1]?.split("\nPY_EXCEL")[0];
+  assert.ok(scanner);
+  const directive = ["eslint", "disable"].join("-");
+  for (const [comment, status] of [
+    [`// ${directive}`, 1],
+    [`// ${directive}-next-line rule`, 1],
+    [`// ${directive}-next-line rule -- justified`, 0],
+  ] as const) {
+    const script = `
+class Sample:
+    suffix = '.ts'
+    def read_text(self): return ${JSON.stringify(comment)}
+    def __str__(self): return 'excel/tests/sample.ts'
+${scanner.replace("pathlib.Path('excel').rglob('*')", "[Sample()]")}`;
+    const checked = spawnSync("python3", ["-I", "-c", script], { encoding: "utf8" });
+    assert.equal(checked.status, status, checked.stderr);
+    if (status !== 0) assert.match(checked.stderr, /excel\/tests\/sample.ts:1:/);
   }
 });
