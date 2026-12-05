@@ -105,7 +105,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
         names.append(name)
         code.append(
-            f"static int32_t call_{name}(const double *a, double *z, "
+            f"static int32_t call_{name}(const double *values, double *z, "
             "RmSequencesErrorDetail *detail)\n{"
         )
         for index, (kind, arg) in enumerate(inputs):
