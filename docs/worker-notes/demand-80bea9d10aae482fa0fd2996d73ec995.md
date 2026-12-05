@@ -4,3 +4,5 @@ Run prerequisite tests and the declared gate; preserve the task plan.
 Read repository rules and existing prerequisite tests; CI and Zenodo files are absent.
 The gate also requires Octave and MISS_HIT; setup will cover these prerequisites.
 New release tests failed first because Zenodo metadata was missing; added metadata, CI, setup, and the standard-library gate step.
+All 54 prerequisite tests passed; the full gate passed release validation and clippy.
+Added edge cases for malformed metadata, explicit empty fields, and CI triggers and ordered steps.

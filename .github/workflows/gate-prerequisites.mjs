@@ -61,6 +61,61 @@ for (const field of ["doi", "publication_date", "orcid", "title", "license"]) {
   });
 }
 
+test("Given explicit empty citation owner fields, when the release step runs, then it passes", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  const result = checkRelease(`${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`, zenodo);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const invalid of ["malformed JSON", "missing title", "wrong version", "wrong license", "second creator orcid"]) {
+  test(`Given ${invalid}, when the release step runs, then it fails`, () => {
+    let citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    let zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+    if (invalid === "malformed JSON") zenodo = "{";
+    if (invalid === "missing title") citation = citation.replace(/^title:.*\n/m, "");
+    if (invalid === "wrong version") citation = citation.replace("cff-version: 1.2.0", "cff-version: 1.1.0");
+    if (invalid === "wrong license") citation = citation.replace('license: "MIT OR Apache-2.0"', 'license: "MIT"');
+    if (invalid === "second creator orcid") {
+      const data = JSON.parse(zenodo);
+      data.creators.push({ name: "", orcid: "filled" });
+      zenodo = JSON.stringify(data);
+    }
+    const result = checkRelease(citation, zenodo);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test("Given CI, when its triggers, steps and actions are checked, then both events run the gate with pinned actions", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^    runs-on: ubuntu-24\.04$/m);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  const commands = [
+    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
+    "rustup default 1.100.1",
+    "bash .github/workflows/gate-setup.sh",
+    "node --test .github/workflows/gate-prerequisites.mjs",
+    "nice -n 10 tools/gate.sh",
+  ];
+  let previous = -1;
+  for (const command of commands) {
+    const position = workflow.indexOf(command);
+    assert.ok(position > previous, `missing or unordered command: ${command}`);
+    previous = position;
+  }
+  const result = runGate({ workflow });
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
 function runGate({ missing, rustupFails = false, workflow, module, component } = {}) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
   try {
