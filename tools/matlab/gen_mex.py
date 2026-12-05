@@ -24,22 +24,22 @@ def buffer_binding(name, params):
             "guess_linear_recurrence": "5 * seq_len + 2",
             "linear_recurrence_nth": "coeffs_len",
             "linear_recurrence_nth_mod": "4 * coeffs_len"}.get(name, size)
-    code = [f"static mxArray *vector_{name}(const mxArray **a)", "{"]
+    code = [f"static mxArray *vector_{name}(const mxArray **values)", "{"]
     allocated = []
     for index, (kind, arg) in enumerate(inputs):
         if "const" in kind:
             base = kind.replace("const ", "").replace(" *", "")
             signed = base == "rm_sequences_i128"
-            code.extend([f"    const size_t {arg}_len = vector_length(a[{index}]);",
+            code.extend([f"    const size_t {arg}_len = vector_length(values[{index}]);",
                          f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));",
                          f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
-                         f'        {arg}[i] = ({base}) integer_value(mxGetPr(a[{index}])[i], '
+                         f'        {arg}[i] = ({base}) integer_value(mxGetPr(values[{index}])[i], '
                          f'{128 if signed else 64}, {int(signed)}, "{arg}");', "    }"])
             allocated.append(arg)
         else:
             bits = "(int) (sizeof(size_t) * 8)" if kind == "size_t" else BITS[kind]
             code.append(f'    const {kind} {arg} = ({kind}) integer_value('
-                        f'scalar_value(a[{index}]), {bits}, 0, "{arg}");')
+                        f'scalar_value(values[{index}]), {bits}, 0, "{arg}");')
     for kind, arg in params:
         if "*" not in kind or "const" in kind:
             continue
@@ -110,7 +110,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         )
         for index, (kind, arg) in enumerate(inputs):
             code.append(
-                f'    const {kind} {arg} = ({kind}) checked(a[{index}], {BITS[kind]}, "{arg}");'
+                f'    const {kind} {arg} = ({kind}) checked(values[{index}], {BITS[kind]}, "{arg}");'
             )
         code.extend(f"    {kind} {arg} = 0;" for kind, arg in outputs)
         args = [arg if "*" not in kind else f"&{arg}" for kind, arg in params]
