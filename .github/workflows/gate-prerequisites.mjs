@@ -14,6 +14,53 @@ const tools = [
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
 
+function checkRelease(citation, zenodo) {
+  const step = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\n([\s\S]*?)\n(?=step ")/);
+  assert.ok(step, "the gate must validate the release files");
+  const root = mkdtempSync(join(tmpdir(), "gate-release-"));
+  try {
+    writeFileSync(join(root, "CITATION.cff"), citation);
+    writeFileSync(join(root, ".zenodo.json"), zenodo);
+    return spawnSync("/bin/bash", ["-euc", step[1]], {
+      cwd: root, encoding: "utf8", timeout: 5_000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test("Given real release files, when the release step runs, then empty owner fields pass", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  const result = checkRelease(citation, zenodo);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ["doi", "orcid", "date-released"]) {
+  test(`Given filled citation ${field}, when the release step runs, then it fails`, () => {
+    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+    const result = checkRelease(`${citation}\n${field}: "filled"\n`, zenodo);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+for (const field of ["doi", "publication_date", "orcid", "title", "license"]) {
+  test(`Given invalid Zenodo ${field}, when the release step runs, then it fails`, () => {
+    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const zenodo = JSON.parse(readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"));
+    if (field === "orcid") zenodo.creators[0].orcid = "filled";
+    else zenodo[field] = "filled";
+    const result = checkRelease(citation, JSON.stringify(zenodo));
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
 function runGate({ missing, rustupFails = false, workflow, module, component } = {}) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
   try {
