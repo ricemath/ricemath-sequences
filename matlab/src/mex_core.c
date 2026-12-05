@@ -34,7 +34,7 @@ static size_t vector_length(const mxArray *value)
         (mxGetNumberOfElements(value) != 0 && mxGetM(value) != 1 && mxGetN(value) != 1)) {
         mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected a full real vector");
     }
-    return (size_t) mxGetNumberOfElements(value);
+    return mxGetNumberOfElements(value);
 }
 static double scalar_value(const mxArray *value)
 {

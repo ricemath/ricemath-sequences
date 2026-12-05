@@ -11,7 +11,10 @@ COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 BITS = {"uint32_t": 32, "uint64_t": 64, "rm_sequences_u128": 128}
 
 
-def buffer_binding(name, params):
+def buffer_binding(
+    name: str,
+    params: list[list[str]],
+) -> tuple[list[tuple[str, str]], list[str]]:
     """Render vector conversion and caller-owned buffers using the C length rules."""
     inputs = [
         (kind, arg)
@@ -40,8 +43,10 @@ def buffer_binding(name, params):
                     f"    const size_t {arg}_len = vector_length(values[{index}]);",
                     f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));",
                     f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
-                    f"        {arg}[i] = ({base}) integer_value(mxGetPr(values[{index}])[i], "
-                    f'{128 if signed else 64}, {int(signed)}, "{arg}");',
+                    (
+                        f"        {arg}[i] = ({base}) integer_value(mxGetPr(values[{index}])[i], "
+                        f'{128 if signed else 64}, {int(signed)}, "{arg}");'
+                    ),
                     "    }",
                 ]
             )
@@ -62,16 +67,8 @@ def buffer_binding(name, params):
             length = work if arg == "work" else size
             code.append(f"    {base} *{arg} = storage({length}, sizeof(*{arg}));")
             allocated.append(arg)
-    args = []
-    for kind, arg in params:
-        if arg == "work_len":
-            args.append(work)
-        elif arg == "out_len":
-            args.append(size)
-        elif arg in ("written", "found"):
-            args.append(f"&{arg}")
-        else:
-            args.append(arg)
+    replacements = {"work_len": work, "out_len": size, "written": "&written", "found": "&found"}
+    args = [replacements.get(arg, arg) for _, arg in params]
     code.extend(
         [
             "    RmSequencesErrorDetail detail = {0};",
@@ -126,26 +123,19 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
         names.append(name)
         code.append(
-            f"static int32_t call_{name}(const double *values, double *z, "
+            f"static int32_t call_{name}(const double *a, double *z, "
             "RmSequencesErrorDetail *detail)\n{"
         )
         for index, (kind, arg) in enumerate(inputs):
             code.append(
-                f'    const {kind} {arg} = ({kind}) checked(values[{index}], {BITS[kind]}, "{arg}");'
+                f'    const {kind} {arg} = ({kind}) checked(a[{index}], {BITS[kind]}, "{arg}");'
             )
         code.extend(f"    {kind} {arg} = 0;" for kind, arg in outputs)
         args = [arg if "*" not in kind else f"&{arg}" for kind, arg in params]
-        code.append(
-            f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, detail);"
-        )
-        code.extend(
-            f"    z[{index}] = (double) {arg};"
-            for index, (_, arg) in enumerate(outputs)
-        )
+        code.append(f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, detail);")
+        code.extend(f"    z[{index}] = (double) {arg};" for index, (_, arg) in enumerate(outputs))
         code.extend(["    return status;", "}"])
-        entries.append(
-            f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL}},'
-        )
+        entries.append(f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL}},')
         args = ", ".join(arg for _, arg in inputs)
         files[f"+ricemath/+sequences/{name}.m"] = (
             f"function result = {name}({args})\n    % {name.upper()} {help_text}\n"
@@ -187,9 +177,7 @@ def main() -> None:
         if selected:
             print("\n".join(selected))
         return
-    existing = {
-        str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()
-    }
+    existing = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()}
     changed = False
     for name in sorted(existing | files.keys()):
         path = DEST / name
