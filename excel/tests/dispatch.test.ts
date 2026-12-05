@@ -54,14 +54,25 @@ await test("Given wrapper faults, when mapped, then Excel codes and factory are 
   try {
     for (const [status, code] of cases) {
       assert.throws(
-        (): never => call((): never => { throw new SequencesError(status, "fault", "n", "reason"); }),
+        (): never =>
+          call((): never => {
+            throw new SequencesError(status, "fault", "n", "reason");
+          }),
         (error: unknown): boolean => error instanceof Error && error.message.includes(`${code}: n`),
       );
     }
     const original = new TypeError("unrelated");
-    assert.throws((): never => call((): never => { throw original; }),
-      (error: unknown): boolean => error === original);
-    assert.equal(call((): number => 7), 7);
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw original;
+        }),
+      (error: unknown): boolean => error === original,
+    );
+    assert.equal(
+      call((): number => 7),
+      7,
+    );
   } finally {
     setErrorFactory();
   }
