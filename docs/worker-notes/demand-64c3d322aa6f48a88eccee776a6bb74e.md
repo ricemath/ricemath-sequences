@@ -19,3 +19,4 @@ Final scope and whitespace checks pass: only assigned MATLAB/generator paths plu
 Go race tests passed (80.332 seconds); gate is now checking cross-platform builds. MATLAB code and focused tests are complete.
 The full gate remains in Go cross-build validation; no code changes since all MATLAB tests and lint passed.
 Go cross builds passed; the gate has advanced to Perl syntax, documentation and lint checks.
+Go cross-platform builds and Perl syntax/static analysis are green; remaining gate work is formatting, language tests and final MATLAB steps.
