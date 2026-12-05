@@ -188,10 +188,21 @@ ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: pytest of python/tests over the C library"
+<<<<<<< HEAD
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
 export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -q -p no:cacheprovider python/tests
+=======
+if have pytest; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
+  export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
+  python3 -m pytest -c /dev/null -q -p no:cacheprovider -o pythonpath=python python/tests
+else
+  echo "SKIPPED: pytest is not installed on this host"
+fi
+>>>>>>> origin/dev-001
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm
@@ -211,5 +222,42 @@ awk '
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
 diff -u target/wasm/example-expected.txt target/wasm/example.txt
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'PY'
+import pathlib
+import re
+for path in pathlib.Path('matlab').rglob('*.m'):
+    for line in path.read_text().splitlines():
+        if 'mh:ignore_style' in line and not re.search(r'mh:ignore_style\s+--\s+\S', line):
+            raise SystemExit(f'{path}: style suppression needs a reason')
+        if 'pragma Justify' in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"\s*[^"\s][^"]*"\)', line):
+            raise SystemExit(f'{path}: metric suppression needs a reason')
+PY
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+  if have gcc; then gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave; then :
+elif have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-sequences-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_sequences_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_sequences_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_SEQUENCES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
 
 printf '\nGATE GREEN\n'
