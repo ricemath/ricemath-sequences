@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load, SequencesError, STATUS } from "../../wasm/js/sequences.js";
@@ -141,13 +142,15 @@ await test("Given malformed lint suppression, when gate scans, then file and lin
     [`// ${directive}-next-line rule`, 1],
     [`// ${directive}-next-line rule -- justified`, 0],
   ] as const) {
-    const script: string = `
+    const script = `
 class Sample:
     suffix = '.ts'
     def read_text(self): return ${JSON.stringify(comment)}
     def __str__(self): return 'excel/tests/sample.ts'
 ${scanner.replace("pathlib.Path('excel').rglob('*')", "[Sample()]")}`;
-    const checked = spawnSync("python3", ["-I", "-c", script], { encoding: "utf8" });
+    const checked: SpawnSyncReturns<string> = spawnSync("python3", ["-I", "-c", script], {
+      encoding: "utf8",
+    });
     assert.equal(checked.status, status, checked.stderr);
     if (status !== 0) assert.match(checked.stderr, /excel\/tests\/sample.ts:1:/);
   }
