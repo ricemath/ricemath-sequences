@@ -16,3 +16,4 @@ Gate stopped at unrelated Go staticcheck because its default cache is read-only.
 The rebuilt MEX passes the full Octave runner and clang-tidy; complete gate rerun continues with writable caches.
 Writable cache resolved the Go staticcheck failure; Go static analysis reports zero issues. Gate is running race tests before remaining bindings.
 Final scope and whitespace checks pass: only assigned MATLAB/generator paths plus mandated worker notes changed; additions remain below 400 lines. Go race tests are still running.
+Go race tests passed (80.332 seconds); gate is now checking cross-platform builds. MATLAB code and focused tests are complete.
