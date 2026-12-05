@@ -91,6 +91,29 @@ static int32_t call_stirling1(const double *a, double *z, RmSequencesErrorDetail
     z[0] = (double) out;
     return status;
 }
+static mxArray *vector_berlekamp_massey(const mxArray **values)
+{
+    const size_t seq_len = vector_length(values[0]);
+    uint64_t *seq = storage(seq_len, sizeof(*seq));
+    for (size_t i = 0; i < seq_len; ++i) {
+        seq[i] = (uint64_t) integer_value(mxGetPr(values[0])[i], 64, 0, "seq");
+    }
+    const uint64_t p = (uint64_t) integer_value(scalar_value(values[1]), 64, 0, "p");
+    uint64_t *out = storage(seq_len, sizeof(*out));
+    uint64_t *work = storage(2 * seq_len + 2, sizeof(*work));
+    size_t written = 0;
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_berlekamp_massey(seq, seq_len, p, out, seq_len, work, 2 * seq_len + 2, &written, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (written), 1, mxREAL);
+    for (size_t i = 0; i < written; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(seq);
+    mxFree(out);
+    mxFree(work);
+    return result;
+}
 static int32_t call_factorial(const double *a, double *z, RmSequencesErrorDetail *detail)
 {
     const uint32_t n = (uint32_t) checked(a[0], 32, "n");
@@ -144,6 +167,48 @@ static int32_t call_polygonal_index(const double *a, double *z, RmSequencesError
     z[1] = (double) found;
     return status;
 }
+static mxArray *vector_euler_transform(const mxArray **values)
+{
+    const size_t a_len = vector_length(values[0]);
+    rm_sequences_i128 *a = storage(a_len, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "a");
+    }
+    rm_sequences_i128 *out = storage(a_len, sizeof(*out));
+    rm_sequences_i128 *work = storage(a_len, sizeof(*work));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_euler_transform(a, a_len, out, a_len, work, a_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (a_len), 1, mxREAL);
+    for (size_t i = 0; i < a_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(a);
+    mxFree(out);
+    mxFree(work);
+    return result;
+}
+static mxArray *vector_inverse_euler_transform(const mxArray **values)
+{
+    const size_t b_len = vector_length(values[0]);
+    rm_sequences_i128 *b = storage(b_len, sizeof(*b));
+    for (size_t i = 0; i < b_len; ++i) {
+        b[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "b");
+    }
+    rm_sequences_i128 *out = storage(b_len, sizeof(*out));
+    rm_sequences_i128 *work = storage(b_len, sizeof(*work));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_inverse_euler_transform(b, b_len, out, b_len, work, b_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (b_len), 1, mxREAL);
+    for (size_t i = 0; i < b_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(b);
+    mxFree(out);
+    mxFree(work);
+    return result;
+}
 static int32_t call_fibonacci(const double *a, double *z, RmSequencesErrorDetail *detail)
 {
     const uint32_t n = (uint32_t) checked(a[0], 32, "n");
@@ -160,6 +225,20 @@ static int32_t call_lucas(const double *a, double *z, RmSequencesErrorDetail *de
     z[0] = (double) out;
     return status;
 }
+static mxArray *vector_fibonacci_into(const mxArray **values)
+{
+    const size_t out_len = (size_t) integer_value(scalar_value(values[0]), (int) (sizeof(size_t) * 8), 0, "out_len");
+    uint64_t *out = storage(out_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_fibonacci_into(out, out_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (out_len), 1, mxREAL);
+    for (size_t i = 0; i < out_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(out);
+    return result;
+}
 static int32_t call_fibonacci_index(const double *a, double *z, RmSequencesErrorDetail *detail)
 {
     const rm_sequences_u128 x = (rm_sequences_u128) checked(a[0], 128, "x");
@@ -169,6 +248,129 @@ static int32_t call_fibonacci_index(const double *a, double *z, RmSequencesError
     z[0] = (double) out;
     z[1] = (double) found;
     return status;
+}
+static mxArray *vector_guess_linear_recurrence(const mxArray **values)
+{
+    const size_t seq_len = vector_length(values[0]);
+    rm_sequences_i128 *seq = storage(seq_len, sizeof(*seq));
+    for (size_t i = 0; i < seq_len; ++i) {
+        seq[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "seq");
+    }
+    rm_sequences_i128 *out = storage(seq_len, sizeof(*out));
+    uint64_t *work = storage(5 * seq_len + 2, sizeof(*work));
+    size_t written = 0;
+    int32_t found = 0;
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_guess_linear_recurrence(seq, seq_len, out, seq_len, work, 5 * seq_len + 2, &written, &found, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (written), 1, mxREAL);
+    for (size_t i = 0; i < written; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(seq);
+    mxFree(out);
+    mxFree(work);
+    result = option_result(result, (double) found);
+    return result;
+}
+static mxArray *vector_linear_recurrence_nth(const mxArray **values)
+{
+    const size_t coeffs_len = vector_length(values[0]);
+    rm_sequences_i128 *coeffs = storage(coeffs_len, sizeof(*coeffs));
+    for (size_t i = 0; i < coeffs_len; ++i) {
+        coeffs[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "coeffs");
+    }
+    const size_t init_len = vector_length(values[1]);
+    rm_sequences_i128 *init = storage(init_len, sizeof(*init));
+    for (size_t i = 0; i < init_len; ++i) {
+        init[i] = (rm_sequences_i128) integer_value(mxGetPr(values[1])[i], 128, 1, "init");
+    }
+    const uint64_t n = (uint64_t) integer_value(scalar_value(values[2]), 64, 0, "n");
+    rm_sequences_i128 *work = storage(coeffs_len, sizeof(*work));
+    rm_sequences_i128 *out = storage(1, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_linear_recurrence_nth(coeffs, coeffs_len, init, init_len, n, work, coeffs_len, out, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (1), 1, mxREAL);
+    for (size_t i = 0; i < 1; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(coeffs);
+    mxFree(init);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_linear_recurrence_nth_mod(const mxArray **values)
+{
+    const size_t coeffs_len = vector_length(values[0]);
+    uint64_t *coeffs = storage(coeffs_len, sizeof(*coeffs));
+    for (size_t i = 0; i < coeffs_len; ++i) {
+        coeffs[i] = (uint64_t) integer_value(mxGetPr(values[0])[i], 64, 0, "coeffs");
+    }
+    const size_t init_len = vector_length(values[1]);
+    uint64_t *init = storage(init_len, sizeof(*init));
+    for (size_t i = 0; i < init_len; ++i) {
+        init[i] = (uint64_t) integer_value(mxGetPr(values[1])[i], 64, 0, "init");
+    }
+    const uint64_t n = (uint64_t) integer_value(scalar_value(values[2]), 64, 0, "n");
+    const uint64_t p = (uint64_t) integer_value(scalar_value(values[3]), 64, 0, "p");
+    uint64_t *work = storage(4 * coeffs_len, sizeof(*work));
+    uint64_t *out = storage(1, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_linear_recurrence_nth_mod(coeffs, coeffs_len, init, init_len, n, p, work, 4 * coeffs_len, out, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (1), 1, mxREAL);
+    for (size_t i = 0; i < 1; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(coeffs);
+    mxFree(init);
+    mxFree(work);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_partitions_into(const mxArray **values)
+{
+    const size_t out_len = (size_t) integer_value(scalar_value(values[0]), (int) (sizeof(size_t) * 8), 0, "out_len");
+    uint64_t *out = storage(out_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_partitions_into(out, out_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (out_len), 1, mxREAL);
+    for (size_t i = 0; i < out_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_distinct_partitions_into(const mxArray **values)
+{
+    const size_t out_len = (size_t) integer_value(scalar_value(values[0]), (int) (sizeof(size_t) * 8), 0, "out_len");
+    uint64_t *out = storage(out_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_distinct_partitions_into(out, out_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (out_len), 1, mxREAL);
+    for (size_t i = 0; i < out_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_primes_into(const mxArray **values)
+{
+    const size_t out_len = (size_t) integer_value(scalar_value(values[0]), (int) (sizeof(size_t) * 8), 0, "out_len");
+    uint64_t *out = storage(out_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_primes_into(out, out_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (out_len), 1, mxREAL);
+    for (size_t i = 0; i < out_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(out);
+    return result;
 }
 static int32_t call_is_prime(const double *a, double *z, RmSequencesErrorDetail *detail)
 {
@@ -202,29 +404,119 @@ static int32_t call_nth_prime(const double *a, double *z, RmSequencesErrorDetail
     z[0] = (double) out;
     return status;
 }
+static mxArray *vector_binomial_transform(const mxArray **values)
+{
+    const size_t a_len = vector_length(values[0]);
+    rm_sequences_i128 *a = storage(a_len, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "a");
+    }
+    rm_sequences_i128 *out = storage(a_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_binomial_transform(a, a_len, out, a_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (a_len), 1, mxREAL);
+    for (size_t i = 0; i < a_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(a);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_inverse_binomial_transform(const mxArray **values)
+{
+    const size_t a_len = vector_length(values[0]);
+    rm_sequences_i128 *a = storage(a_len, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "a");
+    }
+    rm_sequences_i128 *out = storage(a_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_inverse_binomial_transform(a, a_len, out, a_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (a_len), 1, mxREAL);
+    for (size_t i = 0; i < a_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(a);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_mobius_transform(const mxArray **values)
+{
+    const size_t a_len = vector_length(values[0]);
+    rm_sequences_i128 *a = storage(a_len, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "a");
+    }
+    rm_sequences_i128 *out = storage(a_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_mobius_transform(a, a_len, out, a_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (a_len), 1, mxREAL);
+    for (size_t i = 0; i < a_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(a);
+    mxFree(out);
+    return result;
+}
+static mxArray *vector_inverse_mobius_transform(const mxArray **values)
+{
+    const size_t a_len = vector_length(values[0]);
+    rm_sequences_i128 *a = storage(a_len, sizeof(*a));
+    for (size_t i = 0; i < a_len; ++i) {
+        a[i] = (rm_sequences_i128) integer_value(mxGetPr(values[0])[i], 128, 1, "a");
+    }
+    rm_sequences_i128 *out = storage(a_len, sizeof(*out));
+    RmSequencesErrorDetail detail = {0};
+    const int32_t status = rm_sequences_inverse_mobius_transform(a, a_len, out, a_len, &detail);
+    check_status(status, &detail);
+    mxArray *result = mxCreateDoubleMatrix((mwSize) (a_len), 1, mxREAL);
+    for (size_t i = 0; i < a_len; ++i) {
+        mxGetPr(result)[i] = (double) out[i];
+    }
+    mxFree(a);
+    mxFree(out);
+    return result;
+}
 static const Binding bindings[] = {
-    {"totient", 1, 1, call_totient},
-    {"mobius", 1, 1, call_mobius},
-    {"divisor_count", 1, 1, call_divisor_count},
-    {"divisor_sigma", 2, 1, call_divisor_sigma},
-    {"omega", 1, 1, call_omega},
-    {"big_omega", 1, 1, call_big_omega},
-    {"binomial", 2, 1, call_binomial},
-    {"catalan", 1, 1, call_catalan},
-    {"bell", 1, 1, call_bell},
-    {"stirling2", 2, 1, call_stirling2},
-    {"stirling1", 2, 1, call_stirling1},
-    {"factorial", 1, 1, call_factorial},
-    {"double_factorial", 1, 1, call_double_factorial},
-    {"subfactorial", 1, 1, call_subfactorial},
-    {"polygonal", 2, 1, call_polygonal},
-    {"pyramidal", 2, 1, call_pyramidal},
-    {"polygonal_index", 2, 2, call_polygonal_index},
-    {"fibonacci", 1, 1, call_fibonacci},
-    {"lucas", 1, 1, call_lucas},
-    {"fibonacci_index", 1, 2, call_fibonacci_index},
-    {"is_prime", 1, 1, call_is_prime},
-    {"next_prime", 1, 1, call_next_prime},
-    {"prev_prime", 1, 1, call_prev_prime},
-    {"nth_prime", 1, 1, call_nth_prime},
+    {"totient", 1, 1, call_totient, NULL},
+    {"mobius", 1, 1, call_mobius, NULL},
+    {"divisor_count", 1, 1, call_divisor_count, NULL},
+    {"divisor_sigma", 2, 1, call_divisor_sigma, NULL},
+    {"omega", 1, 1, call_omega, NULL},
+    {"big_omega", 1, 1, call_big_omega, NULL},
+    {"binomial", 2, 1, call_binomial, NULL},
+    {"catalan", 1, 1, call_catalan, NULL},
+    {"bell", 1, 1, call_bell, NULL},
+    {"stirling2", 2, 1, call_stirling2, NULL},
+    {"stirling1", 2, 1, call_stirling1, NULL},
+    {"berlekamp_massey", 2, 0, NULL, vector_berlekamp_massey},
+    {"factorial", 1, 1, call_factorial, NULL},
+    {"double_factorial", 1, 1, call_double_factorial, NULL},
+    {"subfactorial", 1, 1, call_subfactorial, NULL},
+    {"polygonal", 2, 1, call_polygonal, NULL},
+    {"pyramidal", 2, 1, call_pyramidal, NULL},
+    {"polygonal_index", 2, 2, call_polygonal_index, NULL},
+    {"euler_transform", 1, 0, NULL, vector_euler_transform},
+    {"inverse_euler_transform", 1, 0, NULL, vector_inverse_euler_transform},
+    {"fibonacci", 1, 1, call_fibonacci, NULL},
+    {"lucas", 1, 1, call_lucas, NULL},
+    {"fibonacci_into", 1, 0, NULL, vector_fibonacci_into},
+    {"fibonacci_index", 1, 2, call_fibonacci_index, NULL},
+    {"guess_linear_recurrence", 1, 0, NULL, vector_guess_linear_recurrence},
+    {"linear_recurrence_nth", 3, 0, NULL, vector_linear_recurrence_nth},
+    {"linear_recurrence_nth_mod", 4, 0, NULL, vector_linear_recurrence_nth_mod},
+    {"partitions_into", 1, 0, NULL, vector_partitions_into},
+    {"distinct_partitions_into", 1, 0, NULL, vector_distinct_partitions_into},
+    {"primes_into", 1, 0, NULL, vector_primes_into},
+    {"is_prime", 1, 1, call_is_prime, NULL},
+    {"next_prime", 1, 1, call_next_prime, NULL},
+    {"prev_prime", 1, 1, call_prev_prime, NULL},
+    {"nth_prime", 1, 1, call_nth_prime, NULL},
+    {"binomial_transform", 1, 0, NULL, vector_binomial_transform},
+    {"inverse_binomial_transform", 1, 0, NULL, vector_inverse_binomial_transform},
+    {"mobius_transform", 1, 0, NULL, vector_mobius_transform},
+    {"inverse_mobius_transform", 1, 0, NULL, vector_inverse_mobius_transform},
 };
