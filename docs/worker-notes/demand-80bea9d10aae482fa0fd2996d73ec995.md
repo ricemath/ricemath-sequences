@@ -15,3 +15,5 @@ Temporary cache resolved the environment failure; Go staticcheck and golangci-li
 Go race step remains running without failure output; waiting for the full gate to finish.
 Go race tests pass (44.296 seconds); cross-platform Go builds are running. No repository code changes were needed for the cache issue.
 Go cross builds passed; Perl syntax and critic checks passed. Remaining gate steps cover Perl tests and the C, Python, WebAssembly, and MATLAB bindings.
+Perl passed 6667 tests; C smoke passed 766 checks. Python binding lint and formatting passed; binding tests are running.
+Completed: full gate exited 0 with final line GATE GREEN using a temporary writable cache; 61 prerequisite tests pass. CI setup downloads remain unexecuted locally under the network restriction.
