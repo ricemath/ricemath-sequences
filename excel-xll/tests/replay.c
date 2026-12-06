@@ -1,3 +1,5 @@
+#ifndef RM_XLL_REPLAY_C
+#define RM_XLL_REPLAY_C
 /* Replay of the native fixture results (R lines) through the UDFs of the loaded XLL.
  * Included by harness.c, so one object holds both. Slot codecs of the results file:
  * N is a numeric double, U is the bits of a u64, H is two u64 words of a u128. */
@@ -64,12 +66,12 @@ static size_t replay_split(char *line, char **fields) {
 }
 
 /* Comma separated 16-digit hex words; "-" is none. Returns the count or -1. */
-static int replay_slots(char *text, double *slots) {
+static int replay_slots(const char *text, double *slots) {
   if (strcmp(text, "-") == 0) {
     return 0;
   }
   int n = 0;
-  char *cursor = text;
+  const char *cursor = text;
   for (;;) {
     char *end = NULL;
     uint64_t bits = strtoull(cursor, &end, 16);
@@ -183,7 +185,7 @@ static void replay_row(const ReplaySpec *spec, char **fields, ReplayCount *count
     count->inexact++;
     return;
   }
-  XLOPER12 *got = replay_call(spec, udf, args);
+  const XLOPER12 *got = replay_call(spec, udf, args);
   count->replayed++;
   replay_compare(spec, fields, count, got, want, out_count);
 }
@@ -252,3 +254,5 @@ static int replay_results(HMODULE xll, const char *path) {
          count.differences);
   return count.differences;
 }
+
+#endif
