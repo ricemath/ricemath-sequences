@@ -1,17 +1,10 @@
-import {
-  readFileSync,
-  writeFileSync,
-  mkdirSync,
-  readdirSync,
-  copyFileSync,
-  existsSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = resolve(excel, "..");
-const read = (path) => readFileSync(join(excel, path), "utf8");
+const read = (path) => fs.readFileSync(join(excel, path), "utf8");
 const fail = (message) => {
   throw new Error(message);
 };
@@ -21,7 +14,8 @@ const shape = (type) => ({
 });
 function metadata() {
   const functions = [];
-  for (const file of readdirSync(join(excel, "src"))
+  for (const file of fs
+    .readdirSync(join(excel, "src"))
     .filter((name) => name.endsWith(".ts"))
     .sort()) {
     const source = read(`src/${file}`);
@@ -52,8 +46,7 @@ function metadata() {
   return { functions };
 }
 function functionsJson(check) {
-  const data = metadata();
-  const expected = `${JSON.stringify(data, null, 2)}\n`;
+  const expected = `${JSON.stringify(metadata(), null, 2)}\n`;
   if (check) {
     const actual = read("generated/functions.json");
     if (actual !== expected) {
@@ -66,8 +59,8 @@ function functionsJson(check) {
       fail(`${id}: functions.json differs at line ${index + 1}`);
     }
   } else {
-    mkdirSync(join(excel, "generated"), { recursive: true });
-    writeFileSync(join(excel, "generated/functions.json"), expected);
+    fs.mkdirSync(join(excel, "generated"), { recursive: true });
+    fs.writeFileSync(join(excel, "generated/functions.json"), expected);
   }
 }
 // Validate the manifest's XML subset without a parser dependency; reject DTDs and entities.
@@ -134,7 +127,7 @@ function checkManifest() {
     if (!url?.startsWith("https://localhost:3000/")) fail(`invalid resource URL ${url}`);
     const path = url.replace("https://localhost:3000/", "");
     const source = resources.get(path);
-    if (!source || !existsSync(join(excel, source))) fail(`missing build resource ${url}`);
+    if (!source || !fs.existsSync(join(excel, source))) fail(`missing build resource ${url}`);
   }
 }
 function build(out) {
@@ -150,8 +143,8 @@ function build(out) {
   if (compiled.error || compiled.status !== 0) fail(compiled.error?.message ?? "tsc failed");
   const copy = (from, to) => {
     const dest = join(output, to);
-    mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(join(root, from), dest);
+    fs.mkdirSync(dirname(dest), { recursive: true });
+    fs.copyFileSync(join(root, from), dest);
   };
   for (const path of [
     "wasm/js/sequences.js",
@@ -163,7 +156,7 @@ function build(out) {
   ])
     copy(path, path);
   const wasm = "target/wasm/ricemath_sequences_wasm.wasm";
-  if (!existsSync(join(root, wasm))) fail(`required wasm module missing: ${wasm}`);
+  if (!fs.existsSync(join(root, wasm))) fail(`required wasm module missing: ${wasm}`);
   copy(wasm, "excel/src/ricemath_sequences_wasm.wasm");
 }
 try {
