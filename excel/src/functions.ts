@@ -7,14 +7,10 @@ function call<T>(fn: () => T): T {
     try {
       return fn();
     } catch (error: unknown) {
-      if (error instanceof SequencesError)
-        throw new SequencesError(
-          error.status & 255,
-          error.code,
-          error.input,
-          error.reason,
-          error.detail,
-        );
+      if (error instanceof SequencesError) {
+        const { status, code, input, reason, detail } = error;
+        throw new SequencesError(status & 255, code, input, reason, detail);
+      }
       throw error;
     }
   });

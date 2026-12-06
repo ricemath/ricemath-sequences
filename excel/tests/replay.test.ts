@@ -21,6 +21,17 @@ function outputBits(value: Cell | Cell[][], name: string): bigint[] {
   if (["mobius", "omega", "big_omega"].includes(name)) return [numberBits(Number(value))];
   return name === "polygonal_index" ? [numberBits(1), scalar(value)] : [scalar(value)];
 }
+function abiArgs(name: string, args: (bigint | bigint[])[]): Argument[] {
+  return args.map((arg, i): Argument => {
+    if (Array.isArray(arg)) return arg;
+    // Numeric u32 arguments remain numbers; integer ABI slots use bigint.
+    const wide =
+      ["totient", "mobius", "divisor_count", "omega", "big_omega", "binomial"].includes(name) ||
+      (name === "divisor_sigma" && i === 1) ||
+      (["polygonal", "pyramidal", "polygonal_index", "berlekamp_massey"].includes(name) && i === 1);
+    return wide ? arg : Number(arg);
+  });
+}
 await test("Given native fixture rows, when bound functions run, then bits and Excel faults agree", async (): Promise<void> => {
   const rows = await fixtures();
   const path = process.env.RICEMATH_SEQUENCES_WASM;
@@ -41,18 +52,6 @@ await test("Given native fixture rows, when bound functions run, then bits and E
     const exact = row.args.every((arg): boolean =>
       (Array.isArray(arg) ? arg : [arg]).every((x): boolean => BigInt(Number(x)) === x),
     );
-    const abiArgs = row.args.map((arg, i): Argument => {
-      if (Array.isArray(arg)) return arg;
-      // Numeric u32 arguments remain numbers; integer ABI slots use bigint.
-      const wide =
-        ["totient", "mobius", "divisor_count", "omega", "big_omega", "binomial"].includes(
-          row.name,
-        ) ||
-        (row.name === "divisor_sigma" && i === 1) ||
-        (["polygonal", "pyramidal", "polygonal_index", "berlekamp_massey"].includes(row.name) &&
-          i === 1);
-      return wide ? arg : Number(arg);
-    });
     setEngine(wrapper);
     if (!exact) {
       // Replay exact ABI inputs through the output adapter; Excel cannot express these inputs.
@@ -69,7 +68,7 @@ await test("Given native fixture rows, when bound functions run, then bits and E
                 c.toUpperCase(),
               ),
             );
-            return (): Result => wrapper.f64.call(row.name, abiArgs);
+            return (): Result => wrapper.f64.call(row.name, abiArgs(row.name, row.args));
           },
         },
       );
