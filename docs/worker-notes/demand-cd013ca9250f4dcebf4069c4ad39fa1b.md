@@ -6,3 +6,4 @@ Refurb passed. Gate stopped at staticcheck because its default cache is read-onl
 Repository-configured formatter and generator freshness checks pass; direct refurb passes with no findings. Gate rerun is progressing through core tests.
 Gate rerun passed Rust tests, documentation and no_std checks and reached Go lint with writable caches; no code changes remain.
 Go lint passed with zero issues after cache relocation; gate now runs binding tests.
+Go race tests passed (49.524 s); gate advanced through cross builds into Perl validation.
