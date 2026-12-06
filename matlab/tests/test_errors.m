@@ -11,11 +11,12 @@ end
 %!          @() ricemath.sequences.prev_prime(2), ...
 %!          @() ricemath.sequences.linear_recurrence_nth([1, 1], 0, 3)};
 %! kinds = {'invalid_input', 'overflow', 'no_value', 'invalid_input'};
+%! codes = [1, 2, 3, 1];
 %! for index = 1:numel(calls)
 %!     [result, fault] = calls{index}();
 %!     assert(isempty(result));
 %!     assert(fault.kind_name, kinds{index});
-%!     assert(mod(fault.status, 256), [1, 2, 3, 1](index));
+%!     assert(mod(fault.status, 256), codes(index));
 %!     assert(fault.code, fault.status);
 %!     assert(fault.set, 0);
 %!     assert(isfield(fault, 'field') && isfield(fault, 'reason'));

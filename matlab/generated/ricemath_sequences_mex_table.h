@@ -70,7 +70,7 @@ static int32_t call_divisor_count(const double *a, double *z, RmSequencesErrorDe
 }
 static mxArray *exact_divisor_sigma(Reader *reader, CallError *error)
 {
-    const uint32_t k = (uint32_t) read_number(reader);
+    const uint32_t k = (uint32_t) checked(read_number(reader), 32, "slot");
     const uint64_t n = read_word(reader);
     uint64_t out = 0;
     reader_end(reader);
@@ -166,7 +166,7 @@ static int32_t call_binomial(const double *a, double *z, RmSequencesErrorDetail 
 }
 static mxArray *exact_catalan(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_catalan(n, &out, &error->detail);
@@ -189,7 +189,7 @@ static int32_t call_catalan(const double *a, double *z, RmSequencesErrorDetail *
 }
 static mxArray *exact_bell(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_bell(n, &out, &error->detail);
@@ -212,8 +212,8 @@ static int32_t call_bell(const double *a, double *z, RmSequencesErrorDetail *det
 }
 static mxArray *exact_stirling2(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
-    const uint32_t k = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    const uint32_t k = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_stirling2(n, k, &out, &error->detail);
@@ -237,8 +237,8 @@ static int32_t call_stirling2(const double *a, double *z, RmSequencesErrorDetail
 }
 static mxArray *exact_stirling1(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
-    const uint32_t k = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    const uint32_t k = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_stirling1(n, k, &out, &error->detail);
@@ -321,7 +321,7 @@ static mxArray *vector_berlekamp_massey(const mxArray **values, CallError *error
 }
 static mxArray *exact_factorial(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_factorial(n, &out, &error->detail);
@@ -344,7 +344,7 @@ static int32_t call_factorial(const double *a, double *z, RmSequencesErrorDetail
 }
 static mxArray *exact_double_factorial(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_double_factorial(n, &out, &error->detail);
@@ -367,7 +367,7 @@ static int32_t call_double_factorial(const double *a, double *z, RmSequencesErro
 }
 static mxArray *exact_subfactorial(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_subfactorial(n, &out, &error->detail);
@@ -390,7 +390,7 @@ static int32_t call_subfactorial(const double *a, double *z, RmSequencesErrorDet
 }
 static mxArray *exact_polygonal(Reader *reader, CallError *error)
 {
-    const uint32_t s = (uint32_t) read_number(reader);
+    const uint32_t s = (uint32_t) checked(read_number(reader), 32, "slot");
     const uint64_t n = read_word(reader);
     uint64_t out = 0;
     reader_end(reader);
@@ -415,7 +415,7 @@ static int32_t call_polygonal(const double *a, double *z, RmSequencesErrorDetail
 }
 static mxArray *exact_pyramidal(Reader *reader, CallError *error)
 {
-    const uint32_t s = (uint32_t) read_number(reader);
+    const uint32_t s = (uint32_t) checked(read_number(reader), 32, "slot");
     const uint64_t n = read_word(reader);
     uint64_t out = 0;
     reader_end(reader);
@@ -440,7 +440,7 @@ static int32_t call_pyramidal(const double *a, double *z, RmSequencesErrorDetail
 }
 static mxArray *exact_polygonal_index(Reader *reader, CallError *error)
 {
-    const uint32_t s = (uint32_t) read_number(reader);
+    const uint32_t s = (uint32_t) checked(read_number(reader), 32, "slot");
     const uint64_t x = read_word(reader);
     uint64_t out = 0;
     int32_t found = 0;
@@ -582,7 +582,7 @@ static mxArray *vector_inverse_euler_transform(const mxArray **values, CallError
 }
 static mxArray *exact_fibonacci(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_fibonacci(n, &out, &error->detail);
@@ -605,7 +605,7 @@ static int32_t call_fibonacci(const double *a, double *z, RmSequencesErrorDetail
 }
 static mxArray *exact_lucas(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_lucas(n, &out, &error->detail);
@@ -1070,7 +1070,7 @@ static int32_t call_prev_prime(const double *a, double *z, RmSequencesErrorDetai
 }
 static mxArray *exact_nth_prime(Reader *reader, CallError *error)
 {
-    const uint32_t n = (uint32_t) read_number(reader);
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
     uint64_t out = 0;
     reader_end(reader);
     error->status = rm_sequences_nth_prime(n, &out, &error->detail);

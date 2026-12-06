@@ -19,7 +19,7 @@ function test_replay(text)
         if strncmp(lines{line}, 'END ', 4)
             assert(isempty(ending), 'Duplicate END');
             ending = str2double(lines{line}(5:end));
-            continue;
+            continue
         end
         assert(isempty(ending), 'Record after END');
         fields = strsplit(lines{line}, '\t');
@@ -69,13 +69,15 @@ function result = words(text)
     % WORDS Decode raw uint64 words, treating '-' as an empty result.
     if strcmp(text, '-')
         result = zeros(0, 1, 'uint64');
-        return;
+        return
     end
     tokens = strsplit(text, ',');
     result = zeros(numel(tokens), 1, 'uint64');
     for index = 1:numel(tokens)
         assert(~isempty(regexp(tokens{index}, '^[0-9a-f]{16}$', 'once')));
-        result(index) = uint64(sscanf(tokens{index}, '%16lx'));
+        token = tokens{index};
+        result(index) = bitor(bitshift(uint64(hex2dec(token(1:8))), 32), ...
+                              uint64(hex2dec(token(9:16))));
     end
 end
 
@@ -90,7 +92,7 @@ end
 %! fail('test_replay()', 'RICEMATH_SEQUENCES_RESULTS');
 %!test
 %! % Given an absent result marker, decode none; validate NaN payload words by bits.
-%! raw = uint64(sscanf('fff8000000000001', '%16lx'));
+%! raw = bitor(bitshift(uint64(hex2dec('fff80000')), 32), uint64(1));
 %! [out, fault] = ricemath.sequences.is_prime(struct('slots', raw));
 %! assert(isempty(fault));
 %! assert(out, typecast(double(0), 'uint64'));
