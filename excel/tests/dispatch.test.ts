@@ -83,7 +83,7 @@ await test("Given wrapper faults, when mapped, then Excel codes and factory are 
   }
 });
 
-await test("Given missing tools, when Excel gate runs, then checks skip without writes", async (): Promise<void> => {
+await test("Given required tools, when Excel gate runs, then checks execute and failures stop it", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(
     gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
@@ -103,30 +103,41 @@ await test("Given missing tools, when Excel gate runs, then checks skip without 
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
     ),
   );
-  const skipped = spawnSync(
-    "bash",
-    [
-      "-euo",
-      "pipefail",
-      "-c",
-      `
-    step() { printf '\n== %s\n' "$*"; }
-    have() { printf 'SKIPPED: %s is not installed\n' "$1"; return 1; }
+  for (const status of [0, 73]) {
+    const checked = spawnSync(
+      "bash",
+      [
+        "-euo",
+        "pipefail",
+        "-c",
+        `
+    step() { printf '\\n== %s\\n' "$*"; }
+    require_tool() { command -v "$1" >/dev/null; }
+    tsc() { printf 'CHECK: tsc\\n'; return ${String(status)}; }
+    eslint() { printf 'CHECK: eslint\\n'; }
+    prettier() { printf 'CHECK: prettier\\n'; }
+    node() { printf 'CHECK: node\\n'; }
     ${block}
-    printf 'GATE GREEN\n'
+    printf 'GATE GREEN\\n'
   `,
-    ],
-    {
-      cwd: new URL("../../", import.meta.url),
-      encoding: "utf8",
-      env: { ...process.env, RICEMATH_JS_TOOLS: "/nonexistent-ricemath-js-tools" },
-    },
-  );
-  assert.equal(skipped.status, 0, skipped.stderr);
-  for (const tool of ["tsc", "typescript-eslint", "prettier", "node"]) {
-    assert.ok(skipped.stdout.includes(`SKIPPED: ${tool}`), tool);
+      ],
+      {
+        cwd: new URL("../../", import.meta.url),
+        encoding: "utf8",
+      },
+    );
+    assert.equal(checked.status, status, checked.stderr);
+    assert.ok(checked.stdout.includes("CHECK: tsc"));
+    assert.doesNotMatch(checked.stdout, /SKIPPED/);
+    if (status === 0) {
+      for (const tool of ["eslint", "prettier", "node"]) {
+        assert.ok(checked.stdout.includes(`CHECK: ${tool}`), tool);
+      }
+      assert.ok(checked.stdout.endsWith("GATE GREEN\n"));
+    } else {
+      assert.doesNotMatch(checked.stdout, /CHECK: eslint|CHECK: prettier|GATE GREEN/);
+    }
   }
-  assert.ok(skipped.stdout.endsWith("GATE GREEN\n"));
   const after = await Promise.all(
     files.map((file: string): Promise<string> =>
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
