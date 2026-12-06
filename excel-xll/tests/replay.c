@@ -5,7 +5,7 @@
  * N is a numeric double, U is the bits of a u64, H is two u64 words of a u128. */
 #include <stdlib.h>
 
-#define REPLAY_LINE 4096U
+#define REPLAY_LINE 32768U
 #define REPLAY_FIELDS 12U
 #define REPLAY_SLOTS 8U
 #define REPLAY_SHOWN 10
