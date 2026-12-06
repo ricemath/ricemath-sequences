@@ -3,3 +3,4 @@ Read repository scope and provenance before editing.
 Keep generated output unchanged and validate with the project gate.
 Replaced both reported append sequences with tuple-based extend; generator --check and diff whitespace check passed. Full gate is running.
 Refurb passed. Gate stopped at staticcheck because its default cache is read-only; rerun uses writable /tmp caches. Corrected generator string indentation for repository formatter.
+Repository-configured formatter and generator freshness checks pass; direct refurb passes with no findings. Gate rerun is progressing through core tests.
