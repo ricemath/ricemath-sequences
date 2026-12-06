@@ -444,6 +444,39 @@ static XLOPER12 *run_lrnm(FnLRNM fn, XLOPER12 *coeffs, XLOPER12 *init, double n,
   XLL_EXPORT XLOPER12 *xll_##name(double k, double n) { \
     return run_kn_u64(rm_sequences_##name, k, n); \
   }
+/* One UDF of a shape: signature text (parameters) and the call of the helper. */
+#define DEFINE_UDF(name, params, call) \
+  XLL_EXPORT XLOPER12 *xll_##name params; \
+  XLL_EXPORT XLOPER12 *xll_##name params { return call; }
+#define DEFINE_N_U32(name) DEFINE_UDF(name, (double n), run_n_u32(rm_sequences_##name, n))
+#define DEFINE_N_BOOL(name) DEFINE_UDF(name, (double n), run_n_bool(rm_sequences_##name, n))
+#define DEFINE_N32_U64(name) DEFINE_UDF(name, (double n), run_n32_u64(rm_sequences_##name, n))
+#define DEFINE_NN_U64(name) \
+  DEFINE_UDF(name, (double n, double k), run_nn_u64(rm_sequences_##name, n, k))
+#define DEFINE_KK_U64(name) \
+  DEFINE_UDF(name, (double n, double k), run_kk_u64(rm_sequences_##name, n, k))
+#define DEFINE_KN_FOUND(name) \
+  DEFINE_UDF(name, (double s, double x), run_kn_found(rm_sequences_##name, s, x))
+#define DEFINE_N128_FOUND(name) \
+  DEFINE_UDF(name, (double x), run_wide_found(rm_sequences_##name, x))
+#define DEFINE_OUT_U64(name) DEFINE_UDF(name, (double out), run_out_u64(rm_sequences_##name, out))
+#define DEFINE_AO_I128(name) \
+  DEFINE_UDF(name, (XLOPER12 * a, double out), run_ao(rm_sequences_##name, a, out))
+#define DEFINE_AOW_I128(name) \
+  DEFINE_UDF(name, (XLOPER12 * a, double out, double work), \
+             run_aow(rm_sequences_##name, a, out, work))
+#define DEFINE_BM(name) \
+  DEFINE_UDF(name, (XLOPER12 * seq, double p, double out, double work), \
+             run_bm(rm_sequences_##name, seq, p, out, work))
+#define DEFINE_GUESS(name) \
+  DEFINE_UDF(name, (XLOPER12 * seq, double out, double work), \
+             run_guess(rm_sequences_##name, seq, out, work))
+#define DEFINE_LRN(name) \
+  DEFINE_UDF(name, (XLOPER12 * coeffs, XLOPER12 * init, double n, double work), \
+             run_lrn(rm_sequences_##name, coeffs, init, n, work))
+#define DEFINE_LRNM(name) \
+  DEFINE_UDF(name, (XLOPER12 * coeffs, XLOPER12 * init, double n, double p, double work), \
+             run_lrnm(rm_sequences_##name, coeffs, init, n, p, work))
 #define X(name, NAME, shape, types, args, help) DEFINE_##shape(name)
 #include "udf_list.h"
 #undef X
