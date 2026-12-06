@@ -155,7 +155,7 @@ def read_exact(kind: str) -> str:
         return f"({kind}) read_wide(reader)"
     if kind == "uint64_t":
         return "read_word(reader)"
-    return f"({kind}) read_number(reader)"
+    return f"({kind}) checked(read_number(reader), 32, \"slot\")"
 
 
 def write_exact(kind: str, value: str) -> str:
