@@ -5,3 +5,4 @@ Preserve exact value bits and C detail fields; leave fixtures and gate unchanged
 Error tests written first; existing wrappers reject two outputs as expected. Exact replay also needs lossless integer transport and fixture buffer capacities, which the numeric-only wrappers cannot express.
 Implementing generated lossless slot calls through every public wrapper, alongside existing numeric forms; C error records will remain per-call with no shared state.
 Generated wrappers and MEX now support two outputs and exact slot records. Focused error and replay tests are running; replay checks every native R status, field, result word, function coverage and END count.
+First replay exposed Octave sscanf hex conversion rounding via double; replaced it with exact 32-bit-half parsing. Both output-form tests pass; full gate and corrected replay are running.
