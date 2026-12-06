@@ -127,6 +127,47 @@ static int replay_args(const ReplaySpec *spec, const double *slots, int count, d
   return used == count;
 }
 
+static XLOPER12 *replay_call(const ReplaySpec *spec, void *udf, const double *args) {
+  if (strlen(spec->args) == 1U) {
+    XLOPER12 *(*udf1)(double) = NULL;
+    memcpy((void *)&udf1, (const void *)&udf, sizeof udf);
+    return udf1(args[0]);
+  }
+  XLOPER12 *(*udf2)(double, double) = NULL;
+  memcpy((void *)&udf2, (const void *)&udf, sizeof udf);
+  return udf2(args[0], args[1]);
+}
+
+/* The mapped Excel error for a status; a found flag of zero is "no value". */
+static int32_t replay_error(long status, int none) {
+  long kind = status & 255;
+  return (none || kind == RM_SEQUENCES_INVALID_INPUT || kind == RM_SEQUENCES_NO_VALUE)
+             ? xlerrNum
+             : xlerrValue;
+}
+
+static void replay_compare(const ReplaySpec *spec, char **fields, ReplayCount *count,
+                           const XLOPER12 *got, const double *want, int out_count) {
+  long status = strtol(fields[7], NULL, 10);
+  int found = spec->result == 'F' || spec->result == 'G';
+  int none = status == 0 && found && out_count == 1 && want[0] == 0.0;
+  if (status != 0 || none) {
+    if (got == NULL || got->xltype != xltypeErr || got->val.err != replay_error(status, none)) {
+      replay_difference(count, spec->name, fields[4], "expected the mapped error");
+    }
+    return;
+  }
+  double value = want[0];
+  if (spec->result == 'U') {
+    value = (double)replay_word(want[0]);
+  } else if (found) {
+    value = spec->result == 'F' ? (double)replay_word(want[1]) : want[1];
+  }
+  if (got == NULL || got->xltype != xltypeNum || replay_word(got->val.num) != replay_word(value)) {
+    replay_difference(count, spec->name, fields[4], "result bits differ");
+  }
+}
+
 static void replay_row(const ReplaySpec *spec, char **fields, ReplayCount *count, void *udf) {
   double slots[REPLAY_SLOTS] = {0};
   double want[REPLAY_SLOTS] = {0};
@@ -142,39 +183,9 @@ static void replay_row(const ReplaySpec *spec, char **fields, ReplayCount *count
     count->inexact++;
     return;
   }
-  XLOPER12 *got = NULL;
-  if (strlen(spec->args) == 1U) {
-    XLOPER12 *(*udf1)(double) = NULL;
-    memcpy((void *)&udf1, &udf, sizeof udf);
-    got = udf1(args[0]);
-  } else {
-    XLOPER12 *(*udf2)(double, double) = NULL;
-    memcpy((void *)&udf2, &udf, sizeof udf);
-    got = udf2(args[0], args[1]);
-  }
+  XLOPER12 *got = replay_call(spec, udf, args);
   count->replayed++;
-  int status = atoi(fields[7]);
-  int32_t kind = status & 255;
-  int none = status == 0 && (spec->result == 'F' || spec->result == 'G') && out_count == 1 &&
-             want[0] == 0.0;
-  if (status != 0 || none) {
-    int32_t code = (none || kind == RM_SEQUENCES_INVALID_INPUT || kind == RM_SEQUENCES_NO_VALUE)
-                       ? xlerrNum
-                       : xlerrValue;
-    if (got == NULL || got->xltype != xltypeErr || got->val.err != code) {
-      replay_difference(count, spec->name, fields[4], "expected the mapped error");
-    }
-    return;
-  }
-  double value = want[0];
-  if (spec->result == 'U') {
-    value = (double)replay_word(want[0]);
-  } else if (spec->result == 'F' || spec->result == 'G') {
-    value = spec->result == 'F' ? (double)replay_word(want[1]) : want[1];
-  }
-  if (got == NULL || got->xltype != xltypeNum || replay_word(got->val.num) != replay_word(value)) {
-    replay_difference(count, spec->name, fields[4], "result bits differ");
-  }
+  replay_compare(spec, fields, count, got, want, out_count);
 }
 
 /* Returns the number of differences; a missing results file counts as one. */
