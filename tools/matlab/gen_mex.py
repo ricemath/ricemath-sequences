@@ -109,8 +109,12 @@ def exact_declarations(name: str, params: list[list[str]]) -> tuple[list[str], l
             and arg not in ("written", "found")
             and (vector and not (arg == "out" and name.startswith("linear_recurrence_")))
         ):
-            code.append(f"    const size_t {arg}_len = read_length(reader);")
-            code.append(f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));")
+            code.extend(
+                (
+                    f"    const size_t {arg}_len = read_length(reader);",
+                    f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));",
+                )
+            )
             allocated.append(arg)
             if "const" in kind:
                 code.extend(
@@ -136,9 +140,13 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     code.extend(declarations)
     code.append("    reader_end(reader);")
     args = [f"&{arg}" if "*" in kind and arg not in allocated else arg for kind, arg in params]
-    code.append(f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);")
-    code.append("    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);")
-    code.append("    if (error->status == 0) {")
+    code.extend(
+        (
+            f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);",
+            "    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);",
+            "    if (error->status == 0) {",
+        )
+    )
     vector = any(arg == "out_len" for _, arg in params)
     optional = any(arg == "found" for _, arg in params)
     out_kind = next(kind.replace(" *", "") for kind, arg in params if arg == "out")
