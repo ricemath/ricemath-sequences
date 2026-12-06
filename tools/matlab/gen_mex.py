@@ -101,9 +101,10 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     """Render the lossless slot form used for native cross-language replay."""
     code = [f"static mxArray *exact_{name}(Reader *reader, CallError *error)", "{"]
     allocated = []
+    vector = any(arg.endswith("_len") for _, arg in params)
     for kind, arg in params:
         base = kind.replace("const ", "").replace(" *", "")
-        if "*" in kind and arg not in ("written", "found"):
+        if "*" in kind and arg not in ("written", "found") and (vector and not (arg == "out" and name.startswith("linear_recurrence_"))):
             code.append(f"    const size_t {arg}_len = read_length(reader);")
             code.append(f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));")
             allocated.append(arg)
@@ -117,7 +118,8 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
         else:
             code.append(f"    const {kind} {arg} = {read_exact(kind)};")
     code.append("    reader_end(reader);")
-    args = [f"&{arg}" if arg in ("written", "found") else arg for _, arg in params]
+    args = [f"&{arg}" if "*" in kind and arg not in allocated else arg
+            for kind, arg in params]
     code.append(f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);")
     code.append("    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);")
     code.append("    if (error->status == 0) {")
