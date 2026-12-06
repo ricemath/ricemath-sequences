@@ -1,4 +1,4 @@
-"""Generate scalar MEX dispatch and namespace wrappers from the C header."""
+"""Generate MEX dispatch and namespace wrappers from the C header."""
 
 import argparse
 import difflib
@@ -11,8 +11,89 @@ COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 BITS = {"uint32_t": 32, "uint64_t": 64, "rm_sequences_u128": 128}
 
 
+def buffer_binding(
+    name: str,
+    params: list[list[str]],
+) -> tuple[list[tuple[str, str]], list[str]]:
+    """Render vector conversion and caller-owned buffers using the C length rules."""
+    inputs = [
+        (kind, arg)
+        for kind, arg in params
+        if "const" in kind or ("*" not in kind and not arg.endswith("_len"))
+    ]
+    prefix = not any("const" in kind for kind, _ in params)
+    if prefix:
+        inputs = [("size_t", "out_len")]
+    recurrence = name.startswith("linear_recurrence_nth")
+    size = "1" if recurrence else "out_len" if prefix else f"{inputs[0][1]}_len"
+    work = {
+        "berlekamp_massey": "2 * seq_len + 2",
+        "guess_linear_recurrence": "5 * seq_len + 2",
+        "linear_recurrence_nth": "coeffs_len",
+        "linear_recurrence_nth_mod": "4 * coeffs_len",
+    }.get(name, size)
+    code = [f"static mxArray *vector_{name}(const mxArray **values)", "{"]
+    allocated = []
+    for index, (kind, arg) in enumerate(inputs):
+        if "const" in kind:
+            base = kind.replace("const ", "").replace(" *", "")
+            signed = base == "rm_sequences_i128"
+            code.extend(
+                [
+                    f"    const size_t {arg}_len = vector_length(values[{index}]);",
+                    f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));",
+                    f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
+                    (
+                        f"        {arg}[i] = ({base}) integer_value(mxGetPr(values[{index}])[i], "
+                        f'{128 if signed else 64}, {int(signed)}, "{arg}");'
+                    ),
+                    "    }",
+                ]
+            )
+            allocated.append(arg)
+        else:
+            bits = "(int) (sizeof(size_t) * 8)" if kind == "size_t" else BITS[kind]
+            code.append(
+                f"    const {kind} {arg} = ({kind}) integer_value("
+                f'scalar_value(values[{index}]), {bits}, 0, "{arg}");'
+            )
+    for kind, arg in params:
+        if "*" not in kind or "const" in kind:
+            continue
+        base = kind.replace(" *", "")
+        if arg in ("written", "found"):
+            code.append(f"    {base} {arg} = 0;")
+        else:
+            length = work if arg == "work" else size
+            code.append(f"    {base} *{arg} = storage({length}, sizeof(*{arg}));")
+            allocated.append(arg)
+    replacements = {"work_len": work, "out_len": size, "written": "&written", "found": "&found"}
+    args = [replacements.get(arg, arg) for _, arg in params]
+    code.extend(
+        [
+            "    RmSequencesErrorDetail detail = {0};",
+            f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, &detail);",
+            "    check_status(status, &detail);",
+        ]
+    )
+    length = "written" if any(arg == "written" for _, arg in params) else size
+    code.extend(
+        [
+            f"    mxArray *result = mxCreateDoubleMatrix((mwSize) ({length}), 1, mxREAL);",
+            f"    for (size_t i = 0; i < {length}; ++i) {{",
+            "        mxGetPr(result)[i] = (double) out[i];",
+            "    }",
+        ]
+    )
+    code.extend(f"    mxFree({arg});" for arg in allocated)
+    if name == "guess_linear_recurrence":
+        code.append("    result = option_result(result, (double) found);")
+    code.extend(["    return result;", "}"])
+    return inputs, code
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
-    """Render the header's scalar functions; identify all deferred buffer forms."""
+    """Render all sequence functions from the header."""
     header = (ROOT / "capi/include/ricemath_sequences.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
     names, skipped, code, entries = [], [], [], []
@@ -22,7 +103,21 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         params = [part.strip().rsplit(" ", 1) for part in signature.split(",")][:-1]
         if any("const" in kind or arg.endswith("_len") for kind, arg in params):
-            skipped.append(name)
+            inputs, body = buffer_binding(name, params)
+            code.extend(body)
+            entries.append(f'    {{"{name}", {len(inputs)}, 0, NULL, vector_{name}}},')
+            names.append(name)
+            args = ", ".join(arg for _, arg in inputs)
+            files[f"+ricemath/+sequences/{name}.m"] = (
+                f"function result = {name}({args})\n    % {name.upper()} {help_text}\n"
+                f"    % Usage: result = ricemath.sequences.{name}({args});\n"
+                "    % Inputs: real integer vectors; prefix functions take a scalar length.\n"
+                "    % Output: double column; guess returns a struct with out and found.\n"
+                "    % Double conversion rounds integers beyond flintmax.\n"
+                "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
+                f"    % {COPYRIGHT}\n"
+                f"    result = ricemath_sequences_call('{name}', {args});\nend\n"
+            )
             continue
         inputs = [(kind, arg) for kind, arg in params if "*" not in kind]
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
@@ -40,7 +135,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         code.append(f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, detail);")
         code.extend(f"    z[{index}] = (double) {arg};" for index, (_, arg) in enumerate(outputs))
         code.extend(["    return status;", "}"])
-        entries.append(f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}}},')
+        entries.append(f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL}},')
         args = ", ".join(arg for _, arg in inputs)
         files[f"+ricemath/+sequences/{name}.m"] = (
             f"function result = {name}({args})\n    % {name.upper()} {help_text}\n"
@@ -78,7 +173,9 @@ def main() -> None:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        selected = skipped if options.list_skipped else names
+        if selected:
+            print("\n".join(selected))
         return
     existing = {str(path.relative_to(DEST)) for path in DEST.rglob("*") if path.is_file()}
     changed = False
