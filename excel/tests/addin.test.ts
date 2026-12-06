@@ -111,11 +111,12 @@ await test("Given a wasm build, when assembled, then the runtime loads and regis
     let ready; const associated = new Map();
     globalThis.Office = { onReady: (callback) => { ready = callback(); } };
     globalThis.CustomFunctions = { associate: (id, fn) => associated.set(id, fn),
-      Error: class extends Error {}, ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" } };
+      Error: class extends Error { constructor(code, message) { super(message); this.code = code; } }, ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" } };
     globalThis.fetch = async (url) => ({ ok: true, arrayBuffer: async () => readFileSync(url) });
     await import("./dist/excel/src/register.js"); await ready;
     assert.equal(associated.size, 38); assert.equal(associated.get("FIBONACCI")(10), 55);
-    assert.throws(() => associated.get("TOTIENT")(0), globalThis.CustomFunctions.Error);
+    assert.throws(() => associated.get("TOTIENT")(0), (error) => error.code === "NUM");
+    assert.throws(() => associated.get("DIVISOR_SIGMA")(128, 2), (error) => error.code === "VALUE");
   `,
     ],
     { cwd: sandbox, encoding: "utf8" },
