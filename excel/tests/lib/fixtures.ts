@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-
 export interface Row {
   name: string;
   args: (bigint | bigint[])[];
@@ -8,7 +7,6 @@ export interface Row {
   status: number;
   field: string;
 }
-
 export function words(text: string): bigint[] {
   return text === "-"
     ? []
@@ -17,19 +15,16 @@ export function words(text: string): bigint[] {
         return BigInt(`0x${word}`);
       });
 }
-
 export function numberBits(value: number): bigint {
   const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value, true);
   return view.getBigUint64(0, true);
 }
-
 export function bitsNumber(value: bigint): number {
   const view = new DataView(new ArrayBuffer(8));
   view.setBigUint64(0, value, true);
   return view.getFloat64(0, true);
 }
-
 export async function fixtures(): Promise<Row[]> {
   const path = process.env.RICEMATH_SEQUENCES_RESULTS;
   assert.ok(path, "RICEMATH_SEQUENCES_RESULTS must name the native results file");
