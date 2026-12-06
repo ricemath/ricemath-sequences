@@ -104,13 +104,22 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     vector = any(arg.endswith("_len") for _, arg in params)
     for kind, arg in params:
         base = kind.replace("const ", "").replace(" *", "")
-        if "*" in kind and arg not in ("written", "found") and (vector and not (arg == "out" and name.startswith("linear_recurrence_"))):
+        if (
+            "*" in kind
+            and arg not in ("written", "found")
+            and (vector and not (arg == "out" and name.startswith("linear_recurrence_")))
+        ):
             code.append(f"    const size_t {arg}_len = read_length(reader);")
             code.append(f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));")
             allocated.append(arg)
             if "const" in kind:
-                code.extend([f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
-                             f"        {arg}[i] = {read_exact(base)};", "    }"])
+                code.extend(
+                    [
+                        f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
+                        f"        {arg}[i] = {read_exact(base)};",
+                        "    }",
+                    ]
+                )
         elif "*" in kind:
             code.append(f"    {base} {arg} = 0;")
         elif arg.endswith("_len"):
@@ -118,8 +127,7 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
         else:
             code.append(f"    const {kind} {arg} = {read_exact(kind)};")
     code.append("    reader_end(reader);")
-    args = [f"&{arg}" if "*" in kind and arg not in allocated else arg
-            for kind, arg in params]
+    args = [f"&{arg}" if "*" in kind and arg not in allocated else arg for kind, arg in params]
     code.append(f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);")
     code.append("    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);")
     code.append("    if (error->status == 0) {")
@@ -127,11 +135,17 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     optional = any(arg == "found" for _, arg in params)
     out_kind = next(kind.replace(" *", "") for kind, arg in params if arg == "out")
     width = 2 if "128" in out_kind else 1
-    length = "written" if any(arg == "written" for _, arg in params) else "out_len" if vector else "1"
+    length = (
+        "written" if any(arg == "written" for _, arg in params) else "out_len" if vector else "1"
+    )
     size = f"({length}) * {width}" + (" + 1" if optional else "")
-    code.extend(["        mxDestroyArray(result);",
-                 f"        result = mxCreateNumericMatrix((mwSize) ({size}), 1, mxUINT64_CLASS, mxREAL);",
-                 "        Writer writer = {mxGetData(result), 0};"])
+    code.extend(
+        [
+            "        mxDestroyArray(result);",
+            f"        result = mxCreateNumericMatrix((mwSize) ({size}), 1, mxUINT64_CLASS, mxREAL);",
+            "        Writer writer = {mxGetData(result), 0};",
+        ]
+    )
     if optional:
         code.append("        write_number(&writer, (double) found);")
     if not vector:
@@ -141,8 +155,13 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
         if optional:
             code.extend(["        }", "        mxSetM(result, (mwSize) writer.used);"])
     else:
-        code.extend([f"        for (size_t i = 0; i < {length}; ++i) {{",
-                     f"            {write_exact(out_kind, 'out[i]')}", "        }"])
+        code.extend(
+            [
+                f"        for (size_t i = 0; i < {length}; ++i) {{",
+                f"            {write_exact(out_kind, 'out[i]')}",
+                "        }",
+            ]
+        )
     code.append("    }")
     code.extend(f"    mxFree({arg});" for arg in allocated)
     code.extend(["    return result;", "}"])
@@ -155,7 +174,7 @@ def read_exact(kind: str) -> str:
         return f"({kind}) read_wide(reader)"
     if kind == "uint64_t":
         return "read_word(reader)"
-    return f"({kind}) checked(read_number(reader), 32, \"slot\")"
+    return f'({kind}) checked(read_number(reader), 32, "slot")'
 
 
 def write_exact(kind: str, value: str) -> str:
@@ -181,7 +200,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             inputs, body = buffer_binding(name, params)
             code.extend(exact_binding(name, params))
             code.extend(body)
-            entries.append(f'    {{"{name}", {len(inputs)}, 0, NULL, vector_{name}, exact_{name}}},')
+            entries.append(
+                f'    {{"{name}", {len(inputs)}, 0, NULL, vector_{name}, exact_{name}}},'
+            )
             names.append(name)
             args = ", ".join(arg for _, arg in inputs)
             files[f"+ricemath/+sequences/{name}.m"] = (
@@ -214,7 +235,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         code.append(f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, detail);")
         code.extend(f"    z[{index}] = (double) {arg};" for index, (_, arg) in enumerate(outputs))
         code.extend(["    return status;", "}"])
-        entries.append(f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL, exact_{name}}},')
+        entries.append(
+            f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL, exact_{name}}},'
+        )
         args = ", ".join(arg for _, arg in inputs)
         files[f"+ricemath/+sequences/{name}.m"] = (
             f"function [result, err] = {name}(varargin)\n    % {name.upper()} {help_text}\n"
@@ -222,8 +245,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"    % Inputs ({args}): real integer counts/indices, dimensionless; broadcast.\n"
             "    % Output: double array, or struct with C fields out and found.\n"
             "    % Double conversion rounds integers beyond flintmax.\n"
-                "    % A single struct with uint64 slots uses the exact numbered ABI form.\n"
-                "    % Two outputs return an empty result and C error detail on failure.\n"
+            "    % A single struct with uint64 slots uses the exact numbered ABI form.\n"
+            "    % Two outputs return an empty result and C error detail on failure.\n"
             "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
             f"    % {COPYRIGHT}\n"
             f"    [result, err] = ricemath_sequences_call(nargout, '{name}', varargin{{:}});\nend\n"
