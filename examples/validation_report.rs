@@ -243,12 +243,11 @@ mod common {
         }
     }
 
-    /// Reads every row of `tests/fixtures/values.tsv` (the header lines `#` are skipped). Each
-    /// list argument must parse as a list of `i128`.
     fn invalid(message: impl Into<String>) -> std::io::Error {
         std::io::Error::new(std::io::ErrorKind::InvalidData, message.into())
     }
 
+    /// Reads the generated fixture and validates its columns and list syntax.
     fn read() -> std::io::Result<Vec<Case>> {
         let path: PathBuf = [
             env!("CARGO_MANIFEST_DIR"),
@@ -370,7 +369,7 @@ mod common {
         }
     }
 
-    /// Replays every row of `function` through `f(case)`. The rules are in the module doc.
+    /// Replays route O, route X, error rows, and output-type overflow checks.
     pub(crate) fn replay<R, F>(function: &str, f: F) -> std::io::Result<Report>
     where
         R: Out + core::fmt::Debug,
@@ -427,5 +426,33 @@ mod common {
             )));
         }
         Ok(report)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{common, first_half, second_half};
+
+    #[test]
+    fn given_fixture_rows_when_report_is_rendered_then_committed_bytes_match() {
+        let mut lines = Vec::new();
+        first_half(&mut lines).unwrap();
+        second_half(&mut lines).unwrap();
+        let text = format!("[\n{}\n]\n", lines.join(",\n"));
+        assert_eq!(text, include_str!("../docs/validation-report.json"));
+    }
+
+    #[test]
+    fn given_wrong_results_when_replayed_then_report_rejects_them() {
+        let error = common::replay("fibonacci", |_| Ok(false)).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("failed rows"));
+    }
+
+    #[test]
+    fn given_missing_function_when_replayed_then_report_rejects_empty_coverage() {
+        let error = common::replay("missing_function", |_| Ok(false)).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("no rows"));
     }
 }
