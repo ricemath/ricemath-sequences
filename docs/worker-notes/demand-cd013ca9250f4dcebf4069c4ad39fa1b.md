@@ -2,3 +2,4 @@ Implement MATLAB two-output errors and fixture replay using the authorized bindi
 Read the plan, provenance, wrapper generator, MEX boundary, and native replay format first.
 Write error tests before implementation, then validate focused Octave tests and the full gate.
 Preserve exact value bits and C detail fields; leave fixtures and gate unchanged.
+Error tests written first; existing wrappers reject two outputs as expected. Exact replay also needs lossless integer transport and fixture buffer capacities, which the numeric-only wrappers cannot express.
