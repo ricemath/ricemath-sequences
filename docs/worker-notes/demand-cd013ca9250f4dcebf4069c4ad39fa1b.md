@@ -8,3 +8,4 @@ Gate rerun passed Rust tests, documentation and no_std checks and reached Go lin
 Go lint passed with zero issues after cache relocation; gate now runs binding tests.
 Go race tests passed (49.524 s); gate advanced through cross builds into Perl validation.
 Perl syntax, lint and formatting checks passed; remaining gate tests continue.
+Perl tests (6667), C smoke (766), Python tests (125), wasm replay (2698 rows), MATLAB generation/style/lint/metrics and MEX lint passed; Octave tests running.
