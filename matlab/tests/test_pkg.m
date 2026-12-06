@@ -22,7 +22,7 @@ function test_pkg(folder)
     uninstall = onCleanup(@() uninstall_package());
     pkg('install', '-local', archive);
     rmpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
-            fileparts(mex_file));
+           fileparts(mex_file));
     clear ricemath_sequences_mex;
     pkg('load', 'ricemath-sequences');
     installed = which('ricemath_sequences_mex');
