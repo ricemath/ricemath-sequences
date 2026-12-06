@@ -39,13 +39,9 @@ await test("Given native fixture rows, when bound functions run, then bits and E
   const wrapper = await load(await readFile(path));
   let replayed = 0;
   let injected = 0;
-  let unbound = 0;
   for (const row of rows) {
     const fn = Reflect.get(functions, row.name) as ExcelFunction | undefined;
-    if (!fn) {
-      unbound++;
-      continue;
-    }
+    if (!fn) continue;
     const args = row.args.map((arg): number | number[][] =>
       Array.isArray(arg) ? [arg.map(Number)] : Number(arg),
     );
@@ -89,7 +85,6 @@ await test("Given native fixture rows, when bound functions run, then bits and E
   assert.equal(Object.keys(functions).length, 21);
   console.log(
     `Excel replay: ${String(replayed)} bound rows with equal bits or mapped errors (${String(injected)} exact-input injections); ${String(rows.length - replayed)} not bound`,
-    { unbound },
   );
 });
 await test("Given Excel ranges and invalid numbers, when dispatched, then row order and input checks hold", (): void => {

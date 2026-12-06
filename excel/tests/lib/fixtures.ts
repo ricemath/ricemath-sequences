@@ -15,13 +15,12 @@ export function words(text: string): bigint[] {
         return BigInt(`0x${word}`);
       });
 }
+const view = new DataView(new ArrayBuffer(8));
 export function numberBits(value: number): bigint {
-  const view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value, true);
   return view.getBigUint64(0, true);
 }
 export function bitsNumber(value: bigint): number {
-  const view = new DataView(new ArrayBuffer(8));
   view.setBigUint64(0, value, true);
   return view.getFloat64(0, true);
 }
