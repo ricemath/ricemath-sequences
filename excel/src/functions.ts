@@ -1,6 +1,24 @@
 import { SequencesError, STATUS } from "../../wasm/js/sequences.js";
-import { call, engine, integer, result } from "./engine.ts";
+import { call as excelCall, engine, integer, result } from "./engine.ts";
 
+// Core statuses include an argument position above the low-byte error kind.
+function call<T>(fn: () => T): T {
+  return excelCall(() => {
+    try {
+      return fn();
+    } catch (error: unknown) {
+      if (error instanceof SequencesError)
+        throw new SequencesError(
+          error.status & 255,
+          error.code,
+          error.input,
+          error.reason,
+          error.detail,
+        );
+      throw error;
+    }
+  });
+}
 // The greatest double below 2^64; 2^64 - 1 rounds out of the u64 domain.
 const MAX_N = 2 ** 64 - 2048;
 
