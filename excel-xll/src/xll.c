@@ -118,7 +118,7 @@ static int set_text(XLOPER12 *op, XCHAR *buffer, const char *text) {
   return 1;
 }
 
-static int register_row(XLOPER12 *dll, const char *proc, const char *types, const char *name,
+static int register_row(const XLOPER12 *dll, const char *proc, const char *types, const char *name,
                         const char *args, const char *help) {
   enum { fixed = 10 };
   static XCHAR buffers[fixed][STR_CAP];
