@@ -425,7 +425,10 @@ static void check_exports(const char *dir, const char *const *procs, size_t rows
   check(seen > 0, "the header lists exports");
 }
 
-#include "replay.c"
+/* The gate builds one translation unit; select its replay implementation explicitly. */
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
+#undef XLL_REPLAY_SOURCE
 
 static void check_registration(const char *dir) {
   static const char *const procs[] = {
