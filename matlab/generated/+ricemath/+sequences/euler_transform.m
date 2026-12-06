@@ -1,0 +1,10 @@
+function result = euler_transform(a)
+    % EULER_TRANSFORM Euler transform of a; writes `a.len()` values to `out`.
+    % Usage: result = ricemath.sequences.euler_transform(a);
+    % Inputs: real integer vectors; prefix functions take a scalar length.
+    % Output: double column; guess returns a struct with out and found.
+    % Double conversion rounds integers beyond flintmax.
+    % Errors: ricemath:sequences:<C kind name>, with C detail text.
+    % Copyright (c) 2026 Kevin J. Rice
+    result = ricemath_sequences_call('euler_transform', a);
+end
