@@ -425,7 +425,7 @@ static void check_exports(const char *dir, const char *const *procs, size_t rows
   check(seen > 0, "the header lists exports");
 }
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds one translation unit.
+#include "replay.c"
 
 static void check_registration(const char *dir) {
   static const char *const procs[] = {
