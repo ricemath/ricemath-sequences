@@ -12,13 +12,40 @@ from __future__ import annotations
 import argparse
 import importlib
 import pathlib
-import random
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATE = "2026-12-06"
 PER_FUNCTION = 6
-rng = random.Random(20261206)  # noqa: S311 (fixed seed, not a secret)
+
+
+class Rng:
+    """A small deterministic generator (64-bit xorshift), so a run is repeatable."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def next(self) -> int:
+        """Return the next 64-bit number."""
+        x = self.state
+        x ^= (x << 13) & (2**64 - 1)
+        x ^= x >> 7
+        x ^= (x << 17) & (2**64 - 1)
+        self.state = x
+        return x
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Return an integer in [lo, hi]."""
+        wide = self.next() << 64 | self.next()
+        return lo + wide % (hi - lo + 1)
+
+    def choice(self, items: list) -> object:
+        """Return one item."""
+        return items[self.randint(0, len(items) - 1)]
+
+
+rng = Rng(20261206)
 r = rng.randint
 PRIMES = [2, 3, 5, 101, 65537, 1000003, 2**31 - 1, 2**61 - 1, 18446744073709551557]
 EDGES = [2**32, 2**53, 2**63, 2**64 - 10000]
