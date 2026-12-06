@@ -3,3 +3,4 @@ I will keep fixes within the assigned Excel task scope and preserve the merged b
 I will run focused checks followed by the declared project gate.
 No fixture values, remote services, or git metadata will be changed.
 Reproduced the reported failure: gate prerequisite test expects two repository-file skips but finds eight after the merge. The Excel block also references removed have helpers; align it with mandatory tools and update its obsolete skip regression.
+Updated the Excel gate to execute required checks directly, retaining guards only for add-in files absent from this row. Replaced the obsolete tool-skip test with execution and fail-fast checks; focused prerequisite tests and the full gate are running.
