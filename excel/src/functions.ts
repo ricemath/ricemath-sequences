@@ -283,7 +283,9 @@ export function fibonacci_index(x: number): number {
 export function guess_linear_recurrence(seq: number[][], out: number, work: number): Cell[][] {
   return call(() => {
     const coefficients = engine().f64.guessLinearRecurrence(
-      range(seq, "seq", true), length(out, "out"), length(work, "work"),
+      range(seq, "seq", true),
+      length(out, "out"),
+      length(work, "work"),
     );
     if (coefficients === null) throw new SequencesError(STATUS.NO_VALUE, "no_value", "seq");
     return column(coefficients);
@@ -296,11 +298,22 @@ export function guess_linear_recurrence(seq: number[][], out: number, work: numb
  * @param n Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048.
  * @param work Integer scratch length, at least L, at most 16777216.
  * @returns Integer term; digit text above magnitude 2^53. */
-export function linear_recurrence_nth(coeffs: number[][], init: number[][], n: number, work: number): Cell {
-  return call(() => signedResult(engine().f64.linearRecurrenceNth(
-    range(coeffs, "coeffs", true), range(init, "init", true),
-    BigInt(integer(n, "n", MAX_N)), length(work, "work"),
-  )));
+export function linear_recurrence_nth(
+  coeffs: number[][],
+  init: number[][],
+  n: number,
+  work: number,
+): Cell {
+  return call(() =>
+    signedResult(
+      engine().f64.linearRecurrenceNth(
+        range(coeffs, "coeffs", true),
+        range(init, "init", true),
+        BigInt(integer(n, "n", MAX_N)),
+        length(work, "work"),
+      ),
+    ),
+  );
 }
 /** Evaluate a linear recurrence modulo p, which need not be prime.
  * @customfunction LINEAR_RECURRENCE_NTH_MOD
@@ -310,11 +323,24 @@ export function linear_recurrence_nth(coeffs: number[][], init: number[][], n: n
  * @param p Integer modulus, 2 through u64::MAX; largest Excel input 2^64 - 2048.
  * @param work Integer scratch length, at least 4 L, at most 16777216.
  * @returns Integer residue; digit text above 2^53. */
-export function linear_recurrence_nth_mod(coeffs: number[][], init: number[][], n: number, p: number, work: number): Cell {
-  return call(() => result(engine().f64.linearRecurrenceNthMod(
-    range(coeffs, "coeffs"), range(init, "init"), BigInt(integer(n, "n", MAX_N)),
-    BigInt(integer(p, "p", MAX_N, 2)), length(work, "work"),
-  )));
+export function linear_recurrence_nth_mod(
+  coeffs: number[][],
+  init: number[][],
+  n: number,
+  p: number,
+  work: number,
+): Cell {
+  return call(() =>
+    result(
+      engine().f64.linearRecurrenceNthMod(
+        range(coeffs, "coeffs"),
+        range(init, "init"),
+        BigInt(integer(n, "n", MAX_N)),
+        BigInt(integer(p, "p", MAX_N, 2)),
+        length(work, "work"),
+      ),
+    ),
+  );
 }
 /** List partition counts starting at p(0) = 1.
  * @customfunction PARTITIONS_INTO
@@ -371,7 +397,9 @@ export function nth_prime(n: number): Cell {
  * @param out Integer output length, at least the input length, at most 16777216.
  * @returns Column of integer terms; digit text above magnitude 2^53. */
 export function binomial_transform(a: number[][], out: number): Cell[][] {
-  return call(() => column(engine().f64.binomialTransform(range(a, "a", true), length(out, "out"))));
+  return call(() =>
+    column(engine().f64.binomialTransform(range(a, "a", true), length(out, "out"))),
+  );
 }
 /** Invert the binomial transform of terms indexed from zero.
  * @customfunction INVERSE_BINOMIAL_TRANSFORM
@@ -379,7 +407,9 @@ export function binomial_transform(a: number[][], out: number): Cell[][] {
  * @param out Integer output length, at least the input length, at most 16777216.
  * @returns Column of integer terms; digit text above magnitude 2^53. */
 export function inverse_binomial_transform(a: number[][], out: number): Cell[][] {
-  return call(() => column(engine().f64.inverseBinomialTransform(range(a, "a", true), length(out, "out"))));
+  return call(() =>
+    column(engine().f64.inverseBinomialTransform(range(a, "a", true), length(out, "out"))),
+  );
 }
 /** Apply the Moebius transform to terms indexed from one.
  * @customfunction MOBIUS_TRANSFORM
@@ -395,5 +425,7 @@ export function mobius_transform(a: number[][], out: number): Cell[][] {
  * @param out Integer output length, at least the input length, at most 16777216.
  * @returns Column of integer terms; digit text above magnitude 2^53. */
 export function inverse_mobius_transform(a: number[][], out: number): Cell[][] {
-  return call(() => column(engine().f64.inverseMobiusTransform(range(a, "a", true), length(out, "out"))));
+  return call(() =>
+    column(engine().f64.inverseMobiusTransform(range(a, "a", true), length(out, "out"))),
+  );
 }

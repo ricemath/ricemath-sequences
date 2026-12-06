@@ -10,13 +10,24 @@ type Cell = number | string;
 type ExcelFunction = (...args: (number | number[][])[]) => Cell | boolean | Cell[][];
 function outputBits(value: Cell | boolean | Cell[][], name: string): bigint[] {
   const scalar = (cell: Cell): bigint => BigInt(cell);
-  const wide = (cell: bigint): bigint[] => [BigInt.asUintN(64, cell), BigInt.asUintN(64, cell >> 64n)];
+  const wide = (cell: bigint): bigint[] => [
+    BigInt.asUintN(64, cell),
+    BigInt.asUintN(64, cell >> 64n),
+  ];
   if (typeof value === "boolean") return [numberBits(Number(value))];
   if (Array.isArray(value)) {
     const cells = value.flat().map(scalar);
     if (name === "berlekamp_massey") return [numberBits(cells.length), ...cells];
-    if (name === "guess_linear_recurrence") return [numberBits(1), numberBits(cells.length), ...cells.flatMap(wide)];
-    return ["fibonacci_into", "partitions_into", "distinct_partitions_into", "primes_into"].includes(name) ? cells : cells.flatMap(wide);
+    if (name === "guess_linear_recurrence")
+      return [numberBits(1), numberBits(cells.length), ...cells.flatMap(wide)];
+    return [
+      "fibonacci_into",
+      "partitions_into",
+      "distinct_partitions_into",
+      "primes_into",
+    ].includes(name)
+      ? cells
+      : cells.flatMap(wide);
   }
   if (["mobius", "omega", "big_omega"].includes(name)) return [numberBits(Number(value))];
   if (name === "fibonacci_index") return [numberBits(1), numberBits(Number(value))];
@@ -73,7 +84,9 @@ await test("Given native fixture rows, when bound functions run, then bits and E
       injected++;
     }
     const none =
-      ["polygonal_index", "fibonacci_index", "guess_linear_recurrence"].includes(row.name) && row.status === 0 && bitsNumber(row.bits[0] ?? 0n) === 0;
+      ["polygonal_index", "fibonacci_index", "guess_linear_recurrence"].includes(row.name) &&
+      row.status === 0 &&
+      bitsNumber(row.bits[0] ?? 0n) === 0;
     if (row.status !== 0 || none) {
       const code =
         (row.status & 255) === 1 || (row.status & 255) === 3 || none ? "#NUM!" : "#VALUE!";
@@ -106,18 +119,31 @@ await test("Given Excel ranges and invalid numbers, when dispatched, then row or
 function bindings(members: readonly string[], available: object, source: string): void {
   for (const member of members.filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/gu, (c): string => `_${c.toLowerCase()}`);
-    assert.equal(typeof Reflect.get(available, name), "function", `missing custom function: ${member}`);
-    assert.equal(source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "gu"))?.length, 1, `missing or duplicate custom function: ${member}`);
+    assert.equal(
+      typeof Reflect.get(available, name),
+      "function",
+      `missing custom function: ${member}`,
+    );
+    assert.equal(
+      source.match(new RegExp(`@customfunction ${name.toUpperCase()}\\b`, "gu"))?.length,
+      1,
+      `missing or duplicate custom function: ${member}`,
+    );
   }
 }
 await test("Given a wrapper member, when checking bindings, then each has one custom function or a named failure", async (): Promise<void> => {
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const members = Object.keys((await load(await readFile(process.env.RICEMATH_SEQUENCES_WASM ?? ""))).f64);
+  const members = Object.keys(
+    (await load(await readFile(process.env.RICEMATH_SEQUENCES_WASM ?? ""))).f64,
+  );
   bindings(members, functions, source);
   for (const member of members.filter((name): boolean => name !== "call")) {
     const name = member.replace(/[A-Z]/gu, (c): string => `_${c.toLowerCase()}`);
     const missing = { ...functions, [name]: undefined };
-    assert.throws(() => bindings(members, missing, source), (error: unknown): boolean => error instanceof Error && error.message.includes(member));
+    assert.throws(
+      () => bindings(members, missing, source),
+      (error: unknown): boolean => error instanceof Error && error.message.includes(member),
+    );
   }
   assert.throws(() => bindings(["futureMember"], functions, source), /futureMember/);
 });
