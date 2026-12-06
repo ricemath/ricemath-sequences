@@ -24,13 +24,14 @@ Prints `check_lints: <path>: <fault>` per fault and exits 1; else
 
 from __future__ import annotations
 
+import asyncio
 import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
+from typing import NamedTuple
 
 SKIP = {"target", ".git", "node_modules"}
 
@@ -218,6 +219,27 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
     return out
 
 
+class Ran(NamedTuple):
+    """The captured output of one ruff run."""
+
+    stdout: str
+    stderr: str
+
+
+def run_ruff(ruff: str, root: pathlib.Path, py: list[str]) -> Ran:
+    """Run ruff on the files `py` with the standard config; keep its output."""
+
+    async def go() -> Ran:
+        proc = await asyncio.create_subprocess_exec(
+            ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
+            "--exit-zero", *py, cwd=root, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE)
+        out, err = await proc.communicate()
+        return Ran(out.decode(), err.decode())
+
+    return asyncio.run(go())
+
+
 def check_r5(root: pathlib.Path) -> list[str]:
     """R5: the ruff baseline form, and its pairs when ruff is installed."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -235,9 +257,7 @@ def check_r5(root: pathlib.Path) -> list[str]:
           if p.relative_to(root).parts[0] in ("tools", "tests")]
     if not ruff or not py:
         return []
-    run = subprocess.run([ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format",
-                          "json", "--exit-zero", *py], cwd=root, capture_output=True, text=True,
-                         check=False)
+    run = run_ruff(ruff, root, py)
     try:
         found = {(str(pathlib.Path(d["filename"]).resolve().relative_to(root.resolve())), d["code"])
                  for d in json.loads(run.stdout or "[]")}
