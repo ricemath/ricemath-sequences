@@ -425,6 +425,7 @@ static void check_exports(const char *dir, const char *const *procs, size_t rows
   check(seen > 0, "the header lists exports");
 }
 
+// NOLINTNEXTLINE(bugprone-suspicious-include): The fixed gate builds the harness as one translation unit.
 #include "replay.c"
 
 static void check_registration(const char *dir) {
@@ -453,6 +454,12 @@ static void check_registration(const char *dir) {
   }
 }
 
+/* Keep each generated UDF check independent, including its branches and loops. */
+#define X(name, NAME, shape, types, args, help) \
+  static void check_##name(HMODULE xll) { CALL_##shape(name, xll) }
+#include "udf_list.h"
+#undef X
+
 int main(int argc, char **argv) {
   if (argc < 4) {
     printf("usage: harness xll fixture_results.tsv fixtures_dir\n");
@@ -468,7 +475,7 @@ int main(int argc, char **argv) {
   int (*open_proc)(void) = NULL;
   check(load_proc(xll, "xlAutoOpen", (void *)&open_proc) && open_proc() == 1, "xlAutoOpen");
   check_registration(argv[3]);
-#define X(name, NAME, shape, types, args, help) CALL_##shape(name, xll)
+#define X(name, NAME, shape, types, args, help) check_##name(xll);
 #include "udf_list.h"
 #undef X
   g_failures += replay_results(xll, argv[2]);
