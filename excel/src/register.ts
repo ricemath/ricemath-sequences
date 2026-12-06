@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/sequences.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (typeof functions)[keyof typeof functions]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   TOTIENT: functions.totient,
   MOBIUS: functions.mobius,
@@ -49,7 +47,6 @@ export const registrations = {
   MOBIUS_TRANSFORM: functions.mobius_transform,
   INVERSE_MOBIUS_TRANSFORM: functions.inverse_mobius_transform,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_sequences_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Module fetch failed: ${String(response.status)}`);

@@ -5,7 +5,6 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-
 const sandbox = mkdtempSync(join(tmpdir(), "sequences-addin-"));
 cpSync(new URL("../", import.meta.url), join(sandbox, "excel"), { recursive: true });
 function run(...args: string[]): SpawnSyncReturns<string> {
@@ -16,7 +15,6 @@ function run(...args: string[]): SpawnSyncReturns<string> {
 }
 const source = join(sandbox, "excel/src/functions.ts");
 const manifest = join(sandbox, "excel/manifest.xml");
-
 await test("Given JSDoc, when generated and checked, then 38 typed functions match", (): void => {
   assert.equal(run("functions-json").status, 0);
   assert.equal(run("functions-json", "--check").status, 0);
@@ -40,7 +38,6 @@ await test("Given JSDoc, when generated and checked, then 38 typed functions mat
     readFileSync(join(sandbox, "excel/generated/functions.json"), "utf8"),
   );
 });
-
 await test("Given changed or missing parameter text, when checked, then function is named without writes", (): void => {
   const original = readFileSync(source, "utf8");
   const generated = join(sandbox, "excel/generated/functions.json");
@@ -59,7 +56,6 @@ await test("Given changed or missing parameter text, when checked, then function
   assert.match(run("functions-json", "--check").stderr, /TOTIENT/);
   writeFileSync(source, original);
 });
-
 await test("Given a manifest, when checked, then invalid XML, namespace, version and resources fail", (): void => {
   const original = readFileSync(manifest, "utf8");
   assert.equal(run("check-manifest").status, 0);
@@ -74,7 +70,6 @@ await test("Given a manifest, when checked, then invalid XML, namespace, version
   }
   writeFileSync(manifest, original);
 });
-
 await test("Given registration, when ids are read, then each metadata id occurs exactly once", (): void => {
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -83,7 +78,6 @@ await test("Given registration, when ids are read, then each metadata id occurs 
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((match) => match[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
-
 await test("Given a wasm build, when assembled, then the runtime loads and registers working functions", (): void => {
   const root = new URL("../../", import.meta.url);
   cpSync(new URL("wasm/js", root), join(sandbox, "wasm/js"), { recursive: true });
