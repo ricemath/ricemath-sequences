@@ -49,7 +49,7 @@ function test_replay(text)
             end
             assert(actual_status, status);
             assert(field, fields{9});
-            assert(result(:), expected(:));
+            assert(isequal(result(:), expected(:)), 'Result bits differ');
         catch fault
             differences = differences + 1;
             if differences <= 10
@@ -71,14 +71,11 @@ function result = words(text)
         result = zeros(0, 1, 'uint64');
         return
     end
-    tokens = strsplit(text, ',');
-    result = zeros(numel(tokens), 1, 'uint64');
-    for index = 1:numel(tokens)
-        assert(~isempty(regexp(tokens{index}, '^[0-9a-f]{16}$', 'once')));
-        token = tokens{index};
-        result(index) = bitor(bitshift(uint64(hex2dec(token(1:8))), 32), ...
-                              uint64(hex2dec(token(9:16))));
-    end
+    tokens = char(strsplit(text, ','));
+    assert(size(tokens, 2), 16);
+    assert(all(ismember(tokens(:), '0123456789abcdef')));
+    result = bitor(bitshift(uint64(hex2dec(tokens(:, 1:8))), 32), ...
+                   uint64(hex2dec(tokens(:, 9:16))));
 end
 
 %!test
