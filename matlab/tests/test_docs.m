@@ -15,7 +15,7 @@ function test_docs(document)
     block = regexp(document(start:end), '```text\n([\s\S]*?)\n```', 'tokens', 'once');
     assert(~isempty(block) && ~isempty(block{1}), 'Missing example output');
     expected = strsplit([block{1} sprintf('\n')], sprintf('\n'));
-    actual = strsplit(evalc("run('matlab/examples/example.m')"), sprintf('\n'));
+    actual = strsplit(evalc(script), sprintf('\n'));
     assert(numel(actual), numel(expected), 'Example output line count differs');
     for line = 1:numel(expected)
         assert(strcmp(actual{line}, expected{line}), ...

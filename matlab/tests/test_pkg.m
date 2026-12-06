@@ -1,4 +1,4 @@
-function test_pkg(folder)
+function test_pkg(folder, mex_file)
     % TEST_PKG Build and install the binary package in isolated temporary storage.
     % Usage: test_pkg(); no inputs or outputs; asserts installed calls work.
     % Copyright (c) 2026 Kevin J. Rice
@@ -6,16 +6,22 @@ function test_pkg(folder)
         folder = tempname();
         mkdir(folder);
         remove_folder = onCleanup(@() rmdir(folder, 's'));
+        mex_file = which('ricemath_sequences_mex');
         command = sprintf(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
-                           '"addpath(''matlab/tests''); test_pkg(''%s'')"'], folder);
+                           '"addpath(fullfile(pwd(), ''matlab/tests'')); ' ...
+                           'test_pkg(''%s'', ''%s'')"'], ...
+                          folder, mex_file);
         [status, output] = system(command);
         assert(status == 0, 'Package subprocess failed: %s', output);
         return
     end
     addpath(fullfile(pwd(), 'matlab/pkg'));
-    mex_file = which('ricemath_sequences_mex');
+    addpath(fullfile(pwd(), 'matlab/src'), fullfile(pwd(), 'matlab/generated'), ...
+            fileparts(mex_file));
+    fail('build_pkg(pwd(), mex_file)', 'outside the checkout');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    assert(numel(dir(fullfile(folder, 'build'))), 3, 'Only the tarball should remain');
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'local_packages'));
     pkg('global_list', fullfile(folder, 'global_packages'));
