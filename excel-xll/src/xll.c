@@ -244,7 +244,8 @@ static XLOPER12 *run_n_u32(FnNU32 fn, double n) {
   if (!to_u64(n, UINT64_MAX, &arg)) {
     return set_err(xlerrNum);
   }
-  return num_or(fn(arg, &out, NULL), (double)out);
+  int32_t status = fn(arg, &out, NULL);
+  return num_or(status, (double)out);
 }
 
 static XLOPER12 *run_n_bool(FnNBool fn, double n) {
@@ -253,7 +254,8 @@ static XLOPER12 *run_n_bool(FnNBool fn, double n) {
   if (!to_u64(n, UINT64_MAX, &arg)) {
     return set_err(xlerrNum);
   }
-  return num_or(fn(arg, &out, NULL), (double)out);
+  int32_t status = fn(arg, &out, NULL);
+  return num_or(status, (double)out);
 }
 
 static XLOPER12 *run_n32_u64(FnN32U64 fn, double n) {
@@ -262,7 +264,8 @@ static XLOPER12 *run_n32_u64(FnN32U64 fn, double n) {
   if (!to_u64(n, UINT32_MAX, &arg)) {
     return set_err(xlerrNum);
   }
-  return num_or(fn((uint32_t)arg, &out, NULL), (double)out);
+  int32_t status = fn((uint32_t)arg, &out, NULL);
+  return num_or(status, (double)out);
 }
 
 static XLOPER12 *run_nn_u64(FnNNU64 fn, double n, double k) {
@@ -272,7 +275,8 @@ static XLOPER12 *run_nn_u64(FnNNU64 fn, double n, double k) {
   if (!to_u64(n, UINT64_MAX, &narg) || !to_u64(k, UINT64_MAX, &karg)) {
     return set_err(xlerrNum);
   }
-  return num_or(fn(narg, karg, &out, NULL), (double)out);
+  int32_t status = fn(narg, karg, &out, NULL);
+  return num_or(status, (double)out);
 }
 
 static XLOPER12 *run_kk_u64(FnKKU64 fn, double n, double k) {
@@ -282,7 +286,8 @@ static XLOPER12 *run_kk_u64(FnKKU64 fn, double n, double k) {
   if (!to_u64(n, UINT32_MAX, &narg) || !to_u64(k, UINT32_MAX, &karg)) {
     return set_err(xlerrNum);
   }
-  return num_or(fn((uint32_t)narg, (uint32_t)karg, &out, NULL), (double)out);
+  int32_t status = fn((uint32_t)narg, (uint32_t)karg, &out, NULL);
+  return num_or(status, (double)out);
 }
 
 static XLOPER12 *run_kn_found(FnKNFound fn, double s, double x) {
