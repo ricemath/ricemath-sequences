@@ -14,3 +14,4 @@ Waiting for the full gate; Go analyzers reported zero issues, and the remaining 
 Waiting for the full gate; Go analyzers reported zero issues, and the remaining cross-language checks continue. No source edits since the successful focused Excel tests.
 Waiting for the full gate; Go analyzers reported zero issues, and the remaining cross-language checks continue. No source edits since the successful focused Excel tests.
 Waiting for the full gate; Go analyzers reported zero issues, and the remaining cross-language checks continue. No source edits since the successful focused Excel tests.
+Go race tests and all cross builds passed; full gate continues through Perl and remaining bindings. Awaiting the final gate result; no new source changes.
