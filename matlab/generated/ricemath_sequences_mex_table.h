@@ -278,11 +278,13 @@ static mxArray *exact_berlekamp_massey(Reader *reader, CallError *error)
     mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
     if (error->status == 0) {
         mxDestroyArray(result);
-        result = mxCreateNumericMatrix((mwSize) ((written) * 1), 1, mxUINT64_CLASS, mxREAL);
+        result = mxCreateNumericMatrix((mwSize) ((written) * 1 + 1), 1, mxUINT64_CLASS, mxREAL);
         Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) written);
         for (size_t i = 0; i < written; ++i) {
             write_word(&writer, out[i]);
         }
+        mxSetM(result, (mwSize) writer.used);
     }
     mxFree(seq);
     mxFree(out);
@@ -665,7 +667,7 @@ static mxArray *vector_fibonacci_into(const mxArray **values, CallError *error)
 }
 static mxArray *exact_fibonacci_index(Reader *reader, CallError *error)
 {
-    const rm_sequences_u128 x = (rm_sequences_u128) read_wide(reader);
+    const rm_sequences_u128 x = read_wide(reader);
     uint32_t out = 0;
     int32_t found = 0;
     reader_end(reader);
@@ -711,12 +713,14 @@ static mxArray *exact_guess_linear_recurrence(Reader *reader, CallError *error)
     mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
     if (error->status == 0) {
         mxDestroyArray(result);
-        result = mxCreateNumericMatrix((mwSize) ((written) * 2 + 1), 1, mxUINT64_CLASS, mxREAL);
+        result = mxCreateNumericMatrix((mwSize) ((written) * 2 + 1 + 1), 1, mxUINT64_CLASS, mxREAL);
         Writer writer = {mxGetData(result), 0};
         write_number(&writer, (double) found);
+        if (found != 0) { write_number(&writer, (double) written); }
         for (size_t i = 0; i < written; ++i) {
             write_wide(&writer, (rm_sequences_u128) out[i]);
         }
+        mxSetM(result, (mwSize) writer.used);
     }
     mxFree(seq);
     mxFree(out);

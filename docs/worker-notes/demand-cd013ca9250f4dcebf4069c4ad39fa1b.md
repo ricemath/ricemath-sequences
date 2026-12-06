@@ -7,3 +7,4 @@ Implementing generated lossless slot calls through every public wrapper, alongsi
 Generated wrappers and MEX now support two outputs and exact slot records. Focused error and replay tests are running; replay checks every native R status, field, result word, function coverage and END count.
 First replay exposed Octave sscanf hex conversion rounding via double; replaced it with exact 32-bit-half parsing. Both output-form tests pass; full gate and corrected replay are running.
 The first gate stopped at lint standard v1 because generator formatting introduced long lines and quoting lint. Correcting these without changing lint configuration; C lint checks run separately.
+Separated generator input declarations from result encoding to satisfy the fixed Python complexity lint. No fixture, gate, core, or C ABI changes are needed.

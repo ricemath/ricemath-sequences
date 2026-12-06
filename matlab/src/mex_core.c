@@ -156,23 +156,9 @@ static void validate(const Binding *binding, int nrhs, const mxArray *prhs[])
         }
     }
 }
-static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[],
+static mxArray *evaluate_scalar(const Binding *binding, int nrhs, const mxArray *prhs[],
                          CallError *error)
 {
-    if (nrhs == 2 && mxIsStruct(prhs[1])) {
-        const mxArray *slots = mxGetField(prhs[1], 0, "slots");
-        if (slots == NULL || !mxIsUint64(slots) || mxIsComplex(slots) || mxIsSparse(slots)) {
-            mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected uint64 exact slots");
-        }
-        Reader reader = {mxGetData(slots), 0, mxGetNumberOfElements(slots)};
-        return binding->exact_call(&reader, error);
-    }
-    if (binding->vector_call != NULL) {
-        if (nrhs != binding->inputs + 1) {
-            mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Incorrect argument count");
-        }
-        return binding->vector_call(prhs + 1, error);
-    }
     validate(binding, nrhs, prhs);
     mxArray *values[2] = {NULL, NULL};
     for (int field = 0; field < binding->outputs && field < 2; ++field) {
@@ -206,6 +192,36 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
     mxSetField(result, 0, "found", values[1]);
     return result;
 }
+static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[],
+                         CallError *error)
+{
+    if (nrhs == 2 && mxIsStruct(prhs[1])) {
+        const mxArray *slots = mxGetField(prhs[1], 0, "slots");
+        if (slots == NULL || !mxIsUint64(slots) || mxIsComplex(slots) || mxIsSparse(slots)) {
+            mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected uint64 exact slots");
+        }
+        Reader reader = {mxGetData(slots), 0, mxGetNumberOfElements(slots)};
+        return binding->exact_call(&reader, error);
+    }
+    if (binding->vector_call != NULL) {
+        if (nrhs != binding->inputs + 1) {
+            mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Incorrect argument count");
+        }
+        return binding->vector_call(prhs + 1, error);
+    }
+    return evaluate_scalar(binding, nrhs, prhs, error);
+}
+static void throw_status(const CallError *error)
+{
+    char identifier[80];
+    const int32_t kind = rm_sequences_error_kind(error->status);
+    const char *prefix = rm_sequences_error_kind_name(error->status);
+    if (kind == 1) { prefix = "invalid input "; }
+    if (kind == 3) { prefix = "no value"; }
+    (void) snprintf(identifier, sizeof(identifier), "ricemath:sequences:%s",
+                    rm_sequences_error_kind_name(error->status));
+    mexErrMsgIdAndTxt(identifier, "%s%s: %s", prefix, error->detail.field, error->detail.reason);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[80];
@@ -235,14 +251,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Unknown function or invalid command");
     }
     if (error.status != 0 && nlhs < 2) {
-        char identifier[80];
-        const int32_t kind = rm_sequences_error_kind(error.status);
-        const char *prefix = kind == 1 ? "invalid input " : kind == 3 ? "no value" :
-                             rm_sequences_error_kind_name(error.status);
-        (void) snprintf(identifier, sizeof(identifier), "ricemath:sequences:%s",
-                        rm_sequences_error_kind_name(error.status));
         mxDestroyArray(result);
-        mexErrMsgIdAndTxt(identifier, "%s%s: %s", prefix, error.detail.field, error.detail.reason);
+        throw_status(&error);
     }
     if (nlhs == 2) { plhs[1] = error_result(&error); }
     if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
