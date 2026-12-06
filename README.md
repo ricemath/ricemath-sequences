@@ -211,4 +211,6 @@ The package is private and not published; build instructions and a checked Node 
 `python/ricemath_sequences/` provides all 38 sequence functions through standard-library ctypes.
 The package is not published and has no wheel; setup and a checked example are in [docs/python.md](docs/python.md).
 
+- MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
+
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
