@@ -54,9 +54,11 @@ const MAX_I128 = 2 ** 127 - 2 ** 74;
 type Cell = number | string;
 
 function range(values: number[][], name: string, signed = false): bigint[] {
-  return values.flat().map((value) =>
-    BigInt(integer(value, name, signed ? MAX_I128 : MAX_N, signed ? -(2 ** 127) : 0)),
-  );
+  return values
+    .flat()
+    .map((value) =>
+      BigInt(integer(value, name, signed ? MAX_I128 : MAX_N, signed ? -(2 ** 127) : 0)),
+    );
 }
 
 function column(values: readonly bigint[]): Cell[][] {
@@ -91,7 +93,9 @@ export function big_omega(n: number): number {
  * @returns Exact integer count or term; digit text above 2^53.
  */
 export function binomial(n: number, k: number): Cell {
-  return call(() => result(engine().f64.binomial(BigInt(integer(n, "n", MAX_N)), BigInt(integer(k, "k", MAX_N)))));
+  return call(() =>
+    result(engine().f64.binomial(BigInt(integer(n, "n", MAX_N)), BigInt(integer(k, "k", MAX_N)))),
+  );
 }
 
 /**
@@ -122,7 +126,9 @@ export function bell(n: number): Cell {
  * @returns Exact integer count or term; digit text above 2^53.
  */
 export function stirling2(n: number, k: number): Cell {
-  return call(() => result(engine().f64.stirling2(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))));
+  return call(() =>
+    result(engine().f64.stirling2(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
+  );
 }
 
 /**
@@ -133,7 +139,9 @@ export function stirling2(n: number, k: number): Cell {
  * @returns Exact integer count or term; digit text above 2^53.
  */
 export function stirling1(n: number, k: number): Cell {
-  return call(() => result(engine().f64.stirling1(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))));
+  return call(() =>
+    result(engine().f64.stirling1(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
+  );
 }
 
 /**
@@ -174,7 +182,9 @@ export function subfactorial(n: number): Cell {
  * @returns Exact integer count or term; digit text above 2^53.
  */
 export function polygonal(s: number, n: number): Cell {
-  return call(() => result(engine().f64.polygonal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))));
+  return call(() =>
+    result(engine().f64.polygonal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
+  );
 }
 
 /**
@@ -185,7 +195,9 @@ export function polygonal(s: number, n: number): Cell {
  * @returns Exact integer count or term; digit text above 2^53.
  */
 export function pyramidal(s: number, n: number): Cell {
-  return call(() => result(engine().f64.pyramidal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))));
+  return call(() =>
+    result(engine().f64.pyramidal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
+  );
 }
 
 /**
@@ -207,7 +219,10 @@ export function fibonacci(n: number): Cell {
  */
 export function polygonal_index(s: number, x: number): Cell {
   return call(() => {
-    const index = engine().f64.polygonalIndex(integer(s, "s", MAX_U32, 3), BigInt(integer(x, "x", MAX_N)));
+    const index = engine().f64.polygonalIndex(
+      integer(s, "s", MAX_U32, 3),
+      BigInt(integer(x, "x", MAX_N)),
+    );
     if (index === null) throw new SequencesError(STATUS.NO_VALUE, "no_value", "x");
     return result(index);
   });
@@ -223,10 +238,16 @@ export function polygonal_index(s: number, x: number): Cell {
  * @returns Column of integer recurrence coefficients; digit text above 2^53.
  */
 export function berlekamp_massey(seq: number[][], p: number, out: number, work: number): Cell[][] {
-  return call(() => column(engine().f64.berlekampMassey(
-    range(seq, "seq"), BigInt(integer(p, "p", MAX_N, 2)),
-    integer(out, "out", 16777216), integer(work, "work", 16777216),
-  )));
+  return call(() =>
+    column(
+      engine().f64.berlekampMassey(
+        range(seq, "seq"),
+        BigInt(integer(p, "p", MAX_N, 2)),
+        integer(out, "out", 16777216),
+        integer(work, "work", 16777216),
+      ),
+    ),
+  );
 }
 
 /**
@@ -238,9 +259,15 @@ export function berlekamp_massey(seq: number[][], p: number, out: number, work: 
  * @returns Column of exact integer terms; digit text for magnitudes above 2^53.
  */
 export function euler_transform(a: number[][], out: number, work: number): Cell[][] {
-  return call(() => column(engine().f64.eulerTransform(
-    range(a, "a", true), integer(out, "out", 16777216), integer(work, "work", 16777216),
-  )));
+  return call(() =>
+    column(
+      engine().f64.eulerTransform(
+        range(a, "a", true),
+        integer(out, "out", 16777216),
+        integer(work, "work", 16777216),
+      ),
+    ),
+  );
 }
 
 /**
@@ -252,7 +279,13 @@ export function euler_transform(a: number[][], out: number, work: number): Cell[
  * @returns Column of exact integer terms; digit text for magnitudes above 2^53.
  */
 export function inverse_euler_transform(b: number[][], out: number, work: number): Cell[][] {
-  return call(() => column(engine().f64.inverseEulerTransform(
-    range(b, "b", true), integer(out, "out", 16777216), integer(work, "work", 16777216),
-  )));
+  return call(() =>
+    column(
+      engine().f64.inverseEulerTransform(
+        range(b, "b", true),
+        integer(out, "out", 16777216),
+        integer(work, "work", 16777216),
+      ),
+    ),
+  );
 }
