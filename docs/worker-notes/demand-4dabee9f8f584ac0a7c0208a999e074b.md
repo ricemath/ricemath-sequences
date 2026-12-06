@@ -7,3 +7,4 @@ Updated the Excel gate to execute required checks directly, retaining guards onl
 All 61 gate prerequisite regressions pass. The direct Excel test attempt needs the wasm artifact, which the full gate is building; Rust lint, fixture/spec checks and JavaScript checks passed so far.
 Excel strict typing and typed lint pass. The full gate passed core Rust tests and C API unit tests and is continuing through bindings and platform checks; no additional source changes are needed so far.
 The gate passed Rust/C/no_std validation but staticcheck could not write its default cache in this sandbox. Rerun with XDG_CACHE_HOME under /tmp, without changing project configuration; build wasm first to complete focused Excel tests.
+All six focused Excel tests pass against the newly built wasm module (under one second total), including required-tool execution and fail-fast behavior. Full gate rerun uses a writable analyzer cache and is progressing normally.
