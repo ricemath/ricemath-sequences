@@ -183,7 +183,7 @@ Python ctypes (python/ricemath_sequences/). A binding that is absent from the ba
 | D6.6 | No citation locator is invented: each spec citation with `read: none` has `locator: missing` (not a page number) | CLAUDE.md citation rule | CMD `grep -n 'locator' spec/*.yaml` |
 | D6.7 | A-numbers in docs are named as references only; no OEIS data or text is in the repository | AGENTS.md 1.3 | CMD grep of A-number lines and READ of 10 sampled doc comments |
 | D6.8 | PROVENANCE.md lists every source the specs cite (sympy, standard library, OEIS, Massey 1969, Fiduccia 1985, math-prime-util) | PROVENANCE.md | READ |
-| D6.9 | Docs and sources name no build machine, no development branch and no absolute path | AGENTS.md 1.6, task text | CMD grep for `/home/` and branch names |
+| D6.9 | Docs and sources name no build machine, no development branch and no absolute path | AGENTS.md 1.6, task text | CMD grep for an absolute path prefix and for branch names |
 | D6.10 | docs/c-api.md, wasm.md, go.md, python.md list the same 38 functions as the code; an outdated PLAN.md sentence on later bindings is at most a doc finding | docs/ files, owner decision | CMD grep of names; READ |
 
 ## D7 Tests mean what they say
