@@ -206,11 +206,10 @@ The package is not published; build, link and call examples are in [docs/c-api.m
 `wasm/` exposes all 38 sequence functions through a JavaScript wrapper and a WebAssembly module.
 The package is private and not published; build instructions and a checked Node example are in [docs/wasm.md](docs/wasm.md).
 
+- MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
 ## Python
 
 `python/ricemath_sequences/` provides all 38 sequence functions through standard-library ctypes.
 The package is not published and has no wheel; setup and a checked example are in [docs/python.md](docs/python.md).
-
-- MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
