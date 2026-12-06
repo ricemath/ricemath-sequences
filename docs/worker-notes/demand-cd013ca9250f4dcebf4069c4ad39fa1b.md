@@ -7,3 +7,4 @@ Repository-configured formatter and generator freshness checks pass; direct refu
 Gate rerun passed Rust tests, documentation and no_std checks and reached Go lint with writable caches; no code changes remain.
 Go lint passed with zero issues after cache relocation; gate now runs binding tests.
 Go race tests passed (49.524 s); gate advanced through cross builds into Perl validation.
+Perl syntax, lint and formatting checks passed; remaining gate tests continue.
