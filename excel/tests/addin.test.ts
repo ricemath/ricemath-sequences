@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 const sandbox = mkdtempSync(join(tmpdir(), "sequences-addin-"));
+after((): void => {
+  rmSync(sandbox, { recursive: true, force: true });
+});
 cpSync(new URL("../", import.meta.url), join(sandbox, "excel"), { recursive: true });
 function run(...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [join(sandbox, "excel/tools/addin.mjs"), ...args], {
@@ -82,7 +85,8 @@ await test("Given a wasm build, when assembled, then the runtime loads and regis
   const root = new URL("../../", import.meta.url);
   cpSync(new URL("wasm/js", root), join(sandbox, "wasm/js"), { recursive: true });
   const wasm = "target/wasm/ricemath_sequences_wasm.wasm";
-  cpSync(new URL("target/wasm", root), join(sandbox, "target/wasm"), { recursive: true });
+  mkdirSync(join(sandbox, "target/wasm"), { recursive: true });
+  cpSync(new URL(wasm, root), join(sandbox, wasm));
   const built = run("build", "dist");
   assert.equal(built.status, 0, built.stderr);
   for (const path of [
