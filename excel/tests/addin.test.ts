@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-const root = new URL("../../", import.meta.url);
 const sandbox = mkdtempSync(join(tmpdir(), "sequences-addin-"));
 cpSync(new URL("../", import.meta.url), join(sandbox, "excel"), { recursive: true });
-function run(...args: string[]): ReturnType<typeof spawnSync<string>> {
+function run(...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [join(sandbox, "excel/tools/addin.mjs"), ...args], {
     cwd: sandbox,
     encoding: "utf8",
@@ -82,5 +82,4 @@ await test("Given registration, when ids are read, then each metadata id occurs 
   const register = readFileSync(new URL("../src/register.ts", import.meta.url), "utf8");
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((match) => match[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
-  assert.ok(root);
 });
