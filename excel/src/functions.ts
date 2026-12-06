@@ -79,16 +79,14 @@ function column(values: readonly bigint[]): Cell[][] {
 /** Count distinct prime factors.
  * @customfunction OMEGA
  * @param n Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Integer count of distinct prime factors.
- */
+ * @returns Integer count of distinct prime factors. */
 export function omega(n: number): number {
   return call(() => engine().f64.omega(BigInt(integer(n, "n", MAX_N, 1))));
 }
 /** Count prime factors with multiplicity.
  * @customfunction BIG_OMEGA
  * @param n Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Integer count of prime factors.
- */
+ * @returns Integer count of prime factors. */
 export function big_omega(n: number): number {
   return call(() => engine().f64.bigOmega(BigInt(integer(n, "n", MAX_N, 1))));
 }
@@ -96,8 +94,7 @@ export function big_omega(n: number): number {
  * @customfunction BINOMIAL
  * @param n Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.
  * @param k Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function binomial(n: number, k: number): Cell {
   return call(() =>
     result(engine().f64.binomial(BigInt(integer(n, "n", MAX_N)), BigInt(integer(k, "k", MAX_N)))),
@@ -106,16 +103,14 @@ export function binomial(n: number, k: number): Cell {
 /** Return the n-th Catalan number.
  * @customfunction CATALAN
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function catalan(n: number): Cell {
   return call(() => result(engine().f64.catalan(integer(n, "n", MAX_U32))));
 }
 /** Count partitions of an n-element set.
  * @customfunction BELL
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function bell(n: number): Cell {
   return call(() => result(engine().f64.bell(integer(n, "n", MAX_U32))));
 }
@@ -123,8 +118,7 @@ export function bell(n: number): Cell {
  * @customfunction STIRLING2
  * @param n Integer element count, 0 through 65535.
  * @param k Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function stirling2(n: number, k: number): Cell {
   return call(() =>
     result(engine().f64.stirling2(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
@@ -134,8 +128,7 @@ export function stirling2(n: number, k: number): Cell {
  * @customfunction STIRLING1
  * @param n Integer element count, 0 through 65535.
  * @param k Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function stirling1(n: number, k: number): Cell {
   return call(() =>
     result(engine().f64.stirling1(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
@@ -144,24 +137,21 @@ export function stirling1(n: number, k: number): Cell {
 /** Count permutations of n elements.
  * @customfunction FACTORIAL
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function factorial(n: number): Cell {
   return call(() => result(engine().f64.factorial(integer(n, "n", MAX_U32))));
 }
 /** Multiply every second integer through n.
  * @customfunction DOUBLE_FACTORIAL
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function double_factorial(n: number): Cell {
   return call(() => result(engine().f64.doubleFactorial(integer(n, "n", MAX_U32))));
 }
 /** Count permutations with no fixed points.
  * @customfunction SUBFACTORIAL
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function subfactorial(n: number): Cell {
   return call(() => result(engine().f64.subfactorial(integer(n, "n", MAX_U32))));
 }
@@ -169,8 +159,7 @@ export function subfactorial(n: number): Cell {
  * @customfunction POLYGONAL
  * @param s Integer side count, 3 through u32::MAX (4294967295).
  * @param n Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function polygonal(s: number, n: number): Cell {
   return call(() =>
     result(engine().f64.polygonal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
@@ -180,8 +169,7 @@ export function polygonal(s: number, n: number): Cell {
  * @customfunction PYRAMIDAL
  * @param s Integer side count, 3 through u32::MAX (4294967295).
  * @param n Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function pyramidal(s: number, n: number): Cell {
   return call(() =>
     result(engine().f64.pyramidal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
@@ -190,8 +178,7 @@ export function pyramidal(s: number, n: number): Cell {
 /** Return the Fibonacci number with F(0) = 0 and F(1) = 1.
  * @customfunction FIBONACCI
  * @param n Integer index or count, 0 through u32::MAX (4294967295).
- * @returns Exact integer count or term; digit text above 2^53.
- */
+ * @returns Exact integer count or term; digit text above 2^53. */
 export function fibonacci(n: number): Cell {
   return call(() => result(engine().f64.fibonacci(integer(n, "n", MAX_U32))));
 }
@@ -199,8 +186,7 @@ export function fibonacci(n: number): Cell {
  * @customfunction POLYGONAL_INDEX
  * @param s Integer side count, 3 through u32::MAX (4294967295).
  * @param x Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.
- * @returns Integer index; NUM error when no index exists; digit text above 2^53.
- */
+ * @returns Integer index; NUM error when no index exists; digit text above 2^53. */
 export function polygonal_index(s: number, x: number): Cell {
   return call(() => {
     const index = engine().f64.polygonalIndex(
@@ -217,8 +203,7 @@ export function polygonal_index(s: number, x: number): Cell {
  * @param p Integer prime, 2 through u64::MAX; largest Excel input 2^64 - 2048.
  * @param out Integer buffer length, at least the number N of residues, at most 16777216.
  * @param work Integer scratch length, at least 2 N + 2, at most 16777216.
- * @returns Column of integer recurrence coefficients; digit text above 2^53.
- */
+ * @returns Column of integer recurrence coefficients; digit text above 2^53. */
 export function berlekamp_massey(seq: number[][], p: number, out: number, work: number): Cell[][] {
   return call(() =>
     column(
@@ -236,8 +221,7 @@ export function berlekamp_massey(seq: number[][], p: number, out: number, work: 
  * @param a Integer range in i128, row by row, indexed from one.
  * @param out Integer output length, at least the input length, at most 16777216.
  * @param work Integer scratch length, at least the input length, at most 16777216.
- * @returns Column of exact integer terms; digit text for magnitudes above 2^53.
- */
+ * @returns Column of exact integer terms; digit text for magnitudes above 2^53. */
 export function euler_transform(a: number[][], out: number, work: number): Cell[][] {
   return call(() =>
     column(
@@ -250,8 +234,7 @@ export function euler_transform(a: number[][], out: number, work: number): Cell[
  * @param b Integer range in i128, row by row, indexed from one.
  * @param out Integer output length, at least the input length, at most 16777216.
  * @param work Integer scratch length, at least the input length, at most 16777216.
- * @returns Column of exact integer terms; digit text for magnitudes above 2^53.
- */
+ * @returns Column of exact integer terms; digit text for magnitudes above 2^53. */
 export function inverse_euler_transform(b: number[][], out: number, work: number): Cell[][] {
   return call(() =>
     column(
