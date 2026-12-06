@@ -65,7 +65,9 @@ function functionsJson(check) {
     const actual = read("generated/functions.json");
     if (actual !== expected) {
       const lines = actual.split("\n");
-      const index = expected.split("\n").findIndex((line, i) => line !== lines[i]);
+      const expectedLines = expected.split("\n");
+      const difference = expectedLines.findIndex((line, i) => line !== lines[i]);
+      const index = difference < 0 ? expectedLines.length : difference;
       const offset = expected
         .split("\n")
         .slice(0, index + 1)
@@ -82,7 +84,9 @@ function functionsJson(check) {
 function xmlTree(xml) {
   const stack = [];
   const nodes = [];
-  for (const token of xml.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = xml.match(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join("") !== xml) fail("invalid XML token");
+  for (const token of tokens) {
     if (token.startsWith("<!--") || token.startsWith("<?")) continue;
     if (!token.startsWith("<")) {
       if (token.includes("&") || (!stack.length && token.trim())) fail("invalid XML text");
@@ -136,7 +140,8 @@ function checkManifest() {
     if (node.attrs.resid && !ids.has(node.attrs.resid))
       fail(`missing resource ${node.attrs.resid}`);
     const url = node.attrs.DefaultValue ?? node.attrs.Default;
-    if (!url?.startsWith("https://")) continue;
+    if (node.name !== "bt:Url" && node.name !== "SourceLocation") continue;
+    if (!url?.startsWith("https://localhost:3000/")) fail(`invalid resource URL ${url}`);
     const path = url.replace("https://localhost:3000/", "");
     const source = resources.get(path);
     if (!source || !existsSync(join(excel, source))) fail(`missing build resource ${url}`);
@@ -161,6 +166,7 @@ function build(out) {
   for (const path of [
     "wasm/js/sequences.js",
     "wasm/js/package.json",
+    "excel/package.json",
     "excel/src/functions.html",
     "excel/generated/functions.json",
     "excel/manifest.xml",
