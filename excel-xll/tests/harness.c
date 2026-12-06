@@ -73,7 +73,13 @@ typedef XLOPER12 *(*Udf1)(double);
 typedef XLOPER12 *(*Udf2)(double, double);
 
 
-static int same_bits(double a, double b) { return memcmp(&a, &b, sizeof a) == 0; }
+static int same_bits(double a, double b) {
+  uint64_t x = 0;
+  uint64_t y = 0;
+  memcpy(&x, &a, sizeof x);
+  memcpy(&y, &b, sizeof y);
+  return x == y;
+}
 
 static void check_value(const XLOPER12 *got, double want, const char *name) {
   check(got != NULL && got->xltype == xltypeNum && same_bits(got->val.num, want), name);
@@ -90,7 +96,7 @@ static int load_proc(HMODULE xll, const char *name, void *slot) {
   if (address == NULL) {
     return 0;
   }
-  memcpy(slot, &address, sizeof address);
+  memcpy(slot, (const void *)&address, sizeof address);
   return 1;
 }
 
@@ -118,7 +124,7 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
 #define CALL_N_U64(name, xll) \
   do { \
     Udf1 udf = NULL; \
-    if (load_proc(xll, "xll_" #name, &udf)) { \
+    if (load_proc(xll, "xll_" #name, (void *)&udf)) { \
       check_value(udf(360.0), expect_n_u64(rm_sequences_##name, 360U), #name " valid"); \
       check_error(udf(0.0), #name " invalid"); \
     } \
@@ -126,7 +132,7 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
 #define CALL_N_I8(name, xll) \
   do { \
     Udf1 udf = NULL; \
-    if (load_proc(xll, "xll_" #name, &udf)) { \
+    if (load_proc(xll, "xll_" #name, (void *)&udf)) { \
       check_value(udf(30.0), expect_n_i8(rm_sequences_##name, 30U), #name " valid"); \
       check_error(udf(0.0), #name " invalid"); \
     } \
@@ -134,7 +140,7 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
 #define CALL_KN_U64(name, xll) \
   do { \
     Udf2 udf = NULL; \
-    if (load_proc(xll, "xll_" #name, &udf)) { \
+    if (load_proc(xll, "xll_" #name, (void *)&udf)) { \
       check_value(udf(1.0, 360.0), expect_kn_u64(rm_sequences_##name, 1U, 360U), #name " valid"); \
       check_error(udf(1.0, 0.0), #name " invalid"); \
     } \
@@ -178,7 +184,7 @@ int main(int argc, char **argv) {
     return 1;
   }
   int (*open_proc)(void) = NULL;
-  check(load_proc(xll, "xlAutoOpen", &open_proc) && open_proc() == 1, "xlAutoOpen");
+  check(load_proc(xll, "xlAutoOpen", (void *)&open_proc) && open_proc() == 1, "xlAutoOpen");
   check_registration();
 #define X(name, NAME, shape, types, args, help) CALL_##shape(name, xll)
 #include "udf_list.h"

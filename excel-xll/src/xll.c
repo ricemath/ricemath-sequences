@@ -23,7 +23,7 @@ static int excel12v(int xlfn, int count, XLOPER12 **opers, XLOPER12 *result) {
     if (address == NULL) {
       return -1;
     }
-    memcpy(&proc, &address, sizeof proc);
+    memcpy((void *)&proc, (const void *)&address, sizeof proc);
   }
   return proc(xlfn, count, opers, result);
 }
