@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { display } from "../examples/example.ts";
 
 const documentUrl = new URL("../../docs/excel.md", import.meta.url);
@@ -39,18 +40,32 @@ await test("Given the document, when the Node example runs, then its output matc
     process.execPath,
     [
       "--experimental-strip-types",
-      new URL("../examples/example.ts", import.meta.url).pathname,
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       wasm,
     ],
     { encoding: "utf8", timeout: 10000 },
   );
   assert.equal(checked.status, 0, checked.stderr);
   compareOutput(document, checked.stdout);
-  const changed = document.replace(
-    block(document, "text"),
-    `changed output\n${block(document, "text").split("\n").slice(1).join("\n")}`,
-  );
-  assert.throws(() => compareOutput(changed, checked.stdout), /docs\/excel\.md:\d+/);
+});
+
+await test("Given one changed output line, when compared, then the diagnostic names that line", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const expected = block(document, "text");
+  const lines = expected.trimEnd().split("\n");
+  for (const [index, line] of lines.entries()) {
+    const changed = document.replace(expected, expected.replace(line, `changed ${line}`));
+    const start = changed.indexOf(`changed ${line}`);
+    const lineNumber = changed.slice(0, start).split("\n").length;
+    assert.throws(
+      (): void => {
+        compareOutput(changed, expected);
+      },
+      (error: unknown): boolean =>
+        error instanceof Error && error.message.includes(`docs/excel.md:${String(lineNumber)}`),
+      `changed output line ${String(index + 1)}`,
+    );
+  }
 });
 
 await test("Given the example source, when the ts block is read, then it is an exact copy", async (): Promise<void> => {
