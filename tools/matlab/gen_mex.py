@@ -281,7 +281,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
             f"    % {COPYRIGHT}\n"
             f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
-                "varargin{:});\nend\n"
+            "varargin{:});\nend\n"
         )
     names.append("version")
     files["+ricemath/+sequences/version.m"] = (
