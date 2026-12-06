@@ -12,3 +12,5 @@ Corrected counted-result ABI headers for Berlekamp–Massey and recurrence guess
 C lint and generator lint now pass. Vectorized exact hex parsing to keep the full fixture replay below one minute instead of decoding each output word in an interpreted loop.
 Complete Octave suite passed: 2698 fixture rows, 674 error rows, 38 functions, zero differences, 42.885 seconds before parser vectorization. Full gate has passed repository lint and is progressing through Rust tests.
 Vectorized replay still matches all 2698 rows; a concurrent gate run increased measured replay time to 58.799 seconds. Will measure the complete Octave step without competing tests after the gate completes.
+Scope review against the original checkout confirms only authorized MATLAB/generator files plus this required notes file changed. The gate has passed Rust tests in std/no_std, docs and microcontroller build and reached the Go binding checks.
+Full gate stopped in the existing Go staticcheck/golangci-lint step with exit 1. Rerunning that step directly to expose the diagnostic; no Go files were changed by this row.
