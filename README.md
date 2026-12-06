@@ -207,6 +207,7 @@ The package is not published; build, link and call examples are in [docs/c-api.m
 The package is private and not published; build instructions and a checked Node example are in [docs/wasm.md](docs/wasm.md).
 
 - MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
+- [Excel add-in](docs/excel.md)
 ## Python
 
 `python/ricemath_sequences/` provides all 38 sequence functions through standard-library ctypes.
