@@ -283,4 +283,39 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_SEQUENCES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PY_EXCEL'
+import pathlib
+import re
+for path in sorted(pathlib.Path('excel').rglob('*')):
+    if path.suffix not in {'.ts', '.js', '.mjs'}:
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if 'eslint-disable' in line and not re.fullmatch(
+            r'\s*// eslint-disable-next-line [@\w/-]+(?:,\s*[@\w/-]+)* -- \S.*', line
+        ):
+            raise SystemExit(f'{path}:{number}: eslint-disable needs a rule and -- reason')
+PY_EXCEL
+require_tool eslint
+require_tool prettier
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; fi
+step "Excel: custom functions under Node over the wasm module"
+RICEMATH_SEQUENCES_WASM="$PWD/target/wasm/ricemath_sequences_wasm.wasm" \
+  RICEMATH_SEQUENCES_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; fi
+
 printf '\nGATE GREEN\n'
