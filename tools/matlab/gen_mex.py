@@ -97,9 +97,9 @@ def buffer_binding(
     return inputs, code
 
 
-def exact_binding(name: str, params: list[list[str]]) -> list[str]:
-    """Render the lossless slot form used for native cross-language replay."""
-    code = [f"static mxArray *exact_{name}(Reader *reader, CallError *error)", "{"]
+def exact_declarations(name: str, params: list[list[str]]) -> tuple[list[str], list[str]]:
+    """Decode typed inputs and allocate the caller-specified exact buffers."""
+    code: list[str] = []
     allocated = []
     vector = any(arg.endswith("_len") for _, arg in params)
     for kind, arg in params:
@@ -126,6 +126,14 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
             continue
         else:
             code.append(f"    const {kind} {arg} = {read_exact(kind)};")
+    return code, allocated
+
+
+def exact_binding(name: str, params: list[list[str]]) -> list[str]:
+    """Render the lossless slot form used for native cross-language replay."""
+    code = [f"static mxArray *exact_{name}(Reader *reader, CallError *error)", "{"]
+    declarations, allocated = exact_declarations(name, params)
+    code.extend(declarations)
     code.append("    reader_end(reader);")
     args = [f"&{arg}" if "*" in kind and arg not in allocated else arg for kind, arg in params]
     code.append(f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);")
@@ -138,17 +146,26 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     length = (
         "written" if any(arg == "written" for _, arg in params) else "out_len" if vector else "1"
     )
+    counted = length == "written"
     size = f"({length}) * {width}" + (" + 1" if optional else "")
+    size += " + 1" if counted else ""
     code.extend(
         [
             "        mxDestroyArray(result);",
-            f"        result = mxCreateNumericMatrix((mwSize) ({size}), "
-            "1, mxUINT64_CLASS, mxREAL);",
+            (
+                f"        result = mxCreateNumericMatrix((mwSize) ({size}), "
+                "1, mxUINT64_CLASS, mxREAL);"
+            ),
             "        Writer writer = {mxGetData(result), 0};",
         ]
     )
     if optional:
         code.append("        write_number(&writer, (double) found);")
+    if counted:
+        if optional:
+            code.append("        if (found != 0) { write_number(&writer, (double) written); }")
+        else:
+            code.append("        write_number(&writer, (double) written);")
     if not vector:
         if optional:
             code.append("        if (found != 0) {")
@@ -163,6 +180,8 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
                 "        }",
             ]
         )
+    if counted:
+        code.append("        mxSetM(result, (mwSize) writer.used);")
     code.append("    }")
     code.extend(f"    mxFree({arg});" for arg in allocated)
     code.extend(["    return result;", "}"])
@@ -171,8 +190,10 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
 
 def read_exact(kind: str) -> str:
     """Decode an ABI slot without floating conversion of wide integers."""
-    if "128" in kind:
-        return f"({kind}) read_wide(reader)"
+    if kind == "rm_sequences_u128":
+        return "read_wide(reader)"
+    if kind == "rm_sequences_i128":
+        return "(rm_sequences_i128) read_wide(reader)"
     if kind == "uint64_t":
         return "read_word(reader)"
     return f'({kind}) checked(read_number(reader), 32, "slot")'
