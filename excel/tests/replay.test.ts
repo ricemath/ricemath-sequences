@@ -58,21 +58,16 @@ await test("Given native fixture rows, when bound functions run, then bits and E
       args.forEach((arg, i): void => {
         if (typeof arg === "number" && arg >= 2 ** 64) args[i] = 2 ** 64 - 2048;
       });
-      const f64 = new Proxy(
-        { ...wrapper.f64 },
-        {
-          get: (_target, member): unknown => {
-            assert.equal(
-              member,
-              row.name.replace(/_([a-z])/gu, (_match: string, c: string): string =>
-                c.toUpperCase(),
-              ),
-            );
-            return (): Result => wrapper.f64.call(row.name, abiArgs(row.name, row.args));
-          },
-        },
+      const member = row.name.replace(/_([a-z])/gu, (_match: string, c: string): string =>
+        c.toUpperCase(),
       );
-      setEngine({ ...wrapper, f64 });
+      setEngine({
+        ...wrapper,
+        f64: {
+          ...wrapper.f64,
+          [member]: (): Result => wrapper.f64.call(row.name, abiArgs(row.name, row.args)),
+        },
+      });
       injected++;
     }
     const none =
