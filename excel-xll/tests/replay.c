@@ -188,6 +188,34 @@ static void replay_row(const ReplaySpec *spec, char **fields, ReplayCount *count
   replay_compare(spec, fields, count, got, want, out_count);
 }
 
+static void replay_line(HMODULE xll, char *line, ReplayCount *count) {
+  char *fields[REPLAY_FIELDS];
+  if (replay_split(line, fields) < 9U || strcmp(fields[0], "R") != 0 ||
+      strcmp(fields[1], "f64") != 0) {
+    replay_difference(count, "line", "-", "not an R record");
+    return;
+  }
+  count->lines++;
+  const ReplaySpec *spec = NULL;
+  for (size_t i = 0; i < sizeof k_specs / sizeof k_specs[0]; i++) {
+    if (strcmp(k_specs[i].name, fields[3]) == 0) {
+      spec = &k_specs[i];
+    }
+  }
+  char proc[TEXT_CAP];
+  (void)snprintf(proc, sizeof proc, "xll_%s", fields[3]);
+  FARPROC address = GetProcAddress(xll, proc);
+  if (address == NULL) {
+    count->unregistered++;
+  } else if (spec == NULL) {
+    count->slices++;
+  } else {
+    void *udf = NULL;
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
+    replay_row(spec, fields, count, udf);
+  }
+}
+
 /* Returns the number of differences; a missing results file counts as one. */
 static int replay_results(HMODULE xll, const char *path) {
   FILE *file = fopen(path, "r");
@@ -205,35 +233,12 @@ static int replay_results(HMODULE xll, const char *path) {
         c = fgetc(file);
       }
     }
-    line[strcspn(line, "\r\n")] = '\0';
+    size_t stop = strcspn(line, "\r\n");
+    line[stop % sizeof line] = '\0';
     if (strncmp(line, "END ", 4) == 0) {
-      end = atol(line + 4);
-      continue;
-    }
-    char *fields[REPLAY_FIELDS];
-    size_t n = replay_split(line, fields);
-    if (n < 9U || strcmp(fields[0], "R") != 0 || strcmp(fields[1], "f64") != 0) {
-      replay_difference(&count, "line", "-", "not an R record");
-      continue;
-    }
-    count.lines++;
-    const ReplaySpec *spec = NULL;
-    for (size_t i = 0; i < sizeof k_specs / sizeof k_specs[0]; i++) {
-      if (strcmp(k_specs[i].name, fields[3]) == 0) {
-        spec = &k_specs[i];
-      }
-    }
-    char proc[TEXT_CAP];
-    (void)snprintf(proc, sizeof proc, "xll_%s", fields[3]);
-    FARPROC address = GetProcAddress(xll, proc);
-    if (address == NULL) {
-      count.unregistered++;
-    } else if (spec == NULL) {
-      count.slices++;
+      end = strtol(line + 4, NULL, 10);
     } else {
-      void *udf = NULL;
-      memcpy(&udf, (const void *)&address, sizeof udf);
-      replay_row(spec, fields, &count, udf);
+      replay_line(xll, line, &count);
     }
   }
   (void)fclose(file);
