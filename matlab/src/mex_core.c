@@ -4,13 +4,65 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+typedef struct { int32_t status; RmSequencesErrorDetail detail; } CallError;
+typedef struct { const uint64_t *words; size_t used; size_t length; } Reader;
+typedef struct { uint64_t *words; size_t used; } Writer;
 typedef struct {
     const char *name;
     int inputs;
     int outputs;
     int32_t (*call)(const double *, double *, RmSequencesErrorDetail *);
-    mxArray *(*vector_call)(const mxArray **);
+    mxArray *(*vector_call)(const mxArray **, CallError *);
+    mxArray *(*exact_call)(Reader *, CallError *);
 } Binding;
+static uint64_t read_word(Reader *reader)
+{
+    if (reader->used >= reader->length) {
+        mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Missing exact slot");
+    }
+    return reader->words[reader->used++];
+}
+static double read_number(Reader *reader)
+{
+    const uint64_t word = read_word(reader);
+    double value = 0;
+    memcpy(&value, &word, sizeof(value));
+    return value;
+}
+static size_t read_length(Reader *reader)
+{
+    const double value = read_number(reader);
+    if (!isfinite(value) || value < 0 || value > 16777216 || floor(value) != value) {
+        mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Invalid exact buffer length");
+    }
+    return (size_t) value;
+}
+static rm_sequences_u128 read_wide(Reader *reader)
+{
+    const rm_sequences_u128 low = read_word(reader);
+    return low | ((rm_sequences_u128) read_word(reader) << 64);
+}
+static void reader_end(const Reader *reader)
+{
+    if (reader->used != reader->length) {
+        mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Extra exact slots");
+    }
+}
+static void write_word(Writer *writer, uint64_t value)
+{
+    writer->words[writer->used++] = value;
+}
+static void write_number(Writer *writer, double value)
+{
+    uint64_t word = 0;
+    memcpy(&word, &value, sizeof(word));
+    write_word(writer, word);
+}
+static void write_wide(Writer *writer, rm_sequences_u128 value)
+{
+    write_word(writer, (uint64_t) value);
+    write_word(writer, (uint64_t) (value >> 64));
+}
 static double checked(double value, int bits, const char *field)
 {
     if (!isfinite(value) || value < 0 || value >= ldexp(1.0, bits) || floor(value) != value) {
@@ -50,14 +102,33 @@ static void *storage(size_t length, size_t width)
     }
     return mxCalloc(length == 0 ? 1 : length, width);
 }
-static void check_status(int32_t status, const RmSequencesErrorDetail *detail)
+static mxArray *error_result(const CallError *error)
 {
-    if (status != 0) {
-        char identifier[80];
-        (void) snprintf(identifier, sizeof(identifier), "ricemath:sequences:%s",
-                        rm_sequences_error_kind_name(status));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    if (error->status == 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    const RmSequencesErrorDetail *detail = &error->detail;
+    const char *fields[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 6, fields);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double) error->status));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_sequences_error_kind_name(error->status)));
+    mxSetField(result, 0, "code", mxCreateDoubleScalar((double) detail->code));
+    mxSetField(result, 0, "set", mxCreateDoubleScalar((double) detail->set));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {detail->expected, detail->found, detail->index};
+    for (unsigned int index = 0; index < 5; ++index) {
+        if ((detail->set & (UINT32_C(1) << index)) == 0) { continue; }
+        (void) mxAddField(result, numeric[index]);
+        mxArray *value = NULL;
+        if (index < 3) {
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            memcpy(mxGetData(value), &integers[index], sizeof(uint64_t));
+        } else {
+            value = mxCreateDoubleScalar(index == 3 ? detail->expected_value : detail->found_value);
+        }
+        mxSetField(result, 0, numeric[index], value);
     }
+    return result;
 }
 static mxArray *option_result(mxArray *out, double found)
 {
@@ -85,13 +156,22 @@ static void validate(const Binding *binding, int nrhs, const mxArray *prhs[])
         }
     }
 }
-static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[])
+static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[],
+                         CallError *error)
 {
+    if (nrhs == 2 && mxIsStruct(prhs[1])) {
+        const mxArray *slots = mxGetField(prhs[1], 0, "slots");
+        if (slots == NULL || !mxIsUint64(slots) || mxIsComplex(slots) || mxIsSparse(slots)) {
+            mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected uint64 exact slots");
+        }
+        Reader reader = {mxGetData(slots), 0, mxGetNumberOfElements(slots)};
+        return binding->exact_call(&reader, error);
+    }
     if (binding->vector_call != NULL) {
         if (nrhs != binding->inputs + 1) {
             mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Incorrect argument count");
         }
-        return binding->vector_call(prhs + 1);
+        return binding->vector_call(prhs + 1, error);
     }
     validate(binding, nrhs, prhs);
     mxArray *values[2] = {NULL, NULL};
@@ -108,10 +188,12 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
         RmSequencesErrorDetail detail = {0};
         const int32_t status = binding->call(args, output, &detail);
         if (status != 0) {
-            char identifier[80];
-            (void) snprintf(identifier, sizeof(identifier), "ricemath:sequences:%s",
-                            rm_sequences_error_kind_name(status));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
+            error->status = status;
+            error->detail = detail;
+            for (int field = 0; field < binding->outputs && field < 2; ++field) {
+                mxDestroyArray(values[field]);
+            }
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         for (int field = 0; field < binding->outputs && field < 2; ++field) {
             mxGetPr(values[field])[index] = output[field];
@@ -127,11 +209,12 @@ static mxArray *evaluate(const Binding *binding, int nrhs, const mxArray *prhs[]
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[80];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) {
-        mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected a function name and one output");
+        mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Expected a function name and at most two outputs");
     }
     mxArray *result = NULL;
+    CallError error = {0};
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_sequences_version());
     } else if (strcmp(name, "functions") == 0 && nrhs == 1) {
@@ -143,7 +226,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else {
         for (size_t index = 0; index < binding_count; ++index) {
             if (strcmp(name, bindings[index].name) == 0) {
-                result = evaluate(&bindings[index], nrhs, prhs);
+                result = evaluate(&bindings[index], nrhs, prhs, &error);
                 break;
             }
         }
@@ -151,5 +234,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (result == NULL) {
         mexErrMsgIdAndTxt("ricemath:sequences:invalid_input", "Unknown function or invalid command");
     }
+    if (error.status != 0 && nlhs < 2) {
+        char identifier[80];
+        const int32_t kind = rm_sequences_error_kind(error.status);
+        const char *prefix = kind == 1 ? "invalid input " : kind == 3 ? "no value" :
+                             rm_sequences_error_kind_name(error.status);
+        (void) snprintf(identifier, sizeof(identifier), "ricemath:sequences:%s",
+                        rm_sequences_error_kind_name(error.status));
+        mxDestroyArray(result);
+        mexErrMsgIdAndTxt(identifier, "%s%s: %s", prefix, error.detail.field, error.detail.reason);
+    }
+    if (nlhs == 2) { plhs[1] = error_result(&error); }
     if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
 }
