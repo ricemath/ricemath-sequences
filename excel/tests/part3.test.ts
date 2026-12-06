@@ -63,7 +63,18 @@ await test("Given two valid inputs per new function, when Excel calls wasm, then
   for (const [name, args, abi] of cases) {
     const fn = Reflect.get(functions, name) as ((...args: Input[]) => Output) | undefined;
     assert.ok(fn, `missing custom function: ${name}`);
-    assert.deepEqual(encoded(fn(...args)), encoded(wrapper.f64.call(name, abi)), name);
+    const member = name.replace(/_([a-z])/gu, (_match: string, c: string): string =>
+      c.toUpperCase(),
+    );
+    const native = Reflect.get(wrapper.f64, member) as (...args: Argument[]) => Result;
+    const actual = fn(...args);
+    const expected = native(...abi);
+    if (Array.isArray(actual))
+      assert.ok(
+        actual.every((row): boolean => Array.isArray(row) && row.length === 1),
+        name,
+      );
+    assert.deepEqual(encoded(actual), encoded(expected), name);
   }
 });
 await test("Given an error input per module, when dispatched, then Excel reports its mapped fault", (): void => {
