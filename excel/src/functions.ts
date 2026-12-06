@@ -246,3 +246,151 @@ export function inverse_euler_transform(b: number[][], out: number, work: number
     ),
   );
 }
+/** Return the Lucas number with L(0) = 2 and L(1) = 1.
+ * @customfunction LUCAS
+ * @param n Integer index, 0 through u32::MAX (4294967295).
+ * @returns Integer term; digit text above 2^53. */
+export function lucas(n: number): Cell {
+  return call(() => result(engine().f64.lucas(integer(n, "n", MAX_U32))));
+}
+/** List Fibonacci numbers starting at F(0) = 0.
+ * @customfunction FIBONACCI_INTO
+ * @param out Integer term count, 0 through 16777216; u64 holds at most 94 terms.
+ * @returns Column of integer terms; digit text above 2^53. */
+export function fibonacci_into(out: number): Cell[][] {
+  return call(() => column(engine().f64.fibonacciInto(length(out, "out"))));
+}
+/** Find the smallest Fibonacci index for a value.
+ * @customfunction FIBONACCI_INDEX
+ * @param x Integer value, 0 through u128::MAX; largest Excel input 2^128 - 2^75.
+ * @returns Integer index; NUM error when no index exists. */
+export function fibonacci_index(x: number): number {
+  return call(() => {
+    const index = engine().f64.fibonacciIndex(BigInt(integer(x, "x", 2 ** 128 - 2 ** 75)));
+    if (index === null) throw new SequencesError(STATUS.NO_VALUE, "no_value", "x");
+    return index;
+  });
+}
+/** Infer an integer linear recurrence from a sequence prefix.
+ * @customfunction GUESS_LINEAR_RECURRENCE
+ * @param seq Integer range in i128, row by row.
+ * @param out Integer coefficient buffer length, at least N terms, at most 16777216.
+ * @param work Integer scratch length, at least 5 N + 2, at most 16777216.
+ * @returns Column of integer coefficients; digit text above magnitude 2^53; NUM if absent. */
+export function guess_linear_recurrence(seq: number[][], out: number, work: number): Cell[][] {
+  return call(() => {
+    const coefficients = engine().f64.guessLinearRecurrence(
+      range(seq, "seq", true), length(out, "out"), length(work, "work"),
+    );
+    if (coefficients === null) throw new SequencesError(STATUS.NO_VALUE, "no_value", "seq");
+    return column(coefficients);
+  });
+}
+/** Evaluate a linear recurrence with checked i128 products and partial sums.
+ * @customfunction LINEAR_RECURRENCE_NTH
+ * @param coeffs Nonempty integer coefficient range in i128, row by row, length L.
+ * @param init Integer initial term range in i128, row by row, exactly L terms.
+ * @param n Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @param work Integer scratch length, at least L, at most 16777216.
+ * @returns Integer term; digit text above magnitude 2^53. */
+export function linear_recurrence_nth(coeffs: number[][], init: number[][], n: number, work: number): Cell {
+  return call(() => column([engine().f64.linearRecurrenceNth(
+    range(coeffs, "coeffs", true), range(init, "init", true),
+    BigInt(integer(n, "n", MAX_N)), length(work, "work"),
+  )]).flat()[0] ?? 0);
+}
+/** Evaluate a linear recurrence modulo p, which need not be prime.
+ * @customfunction LINEAR_RECURRENCE_NTH_MOD
+ * @param coeffs Nonempty integer residue range, row by row, 0 through p - 1, length L.
+ * @param init Integer residue range, row by row, 0 through p - 1, exactly L terms.
+ * @param n Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @param p Integer modulus, 2 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @param work Integer scratch length, at least 4 L, at most 16777216.
+ * @returns Integer residue; digit text above 2^53. */
+export function linear_recurrence_nth_mod(coeffs: number[][], init: number[][], n: number, p: number, work: number): Cell {
+  return call(() => result(engine().f64.linearRecurrenceNthMod(
+    range(coeffs, "coeffs"), range(init, "init"), BigInt(integer(n, "n", MAX_N)),
+    BigInt(integer(p, "p", MAX_N, 2)), length(work, "work"),
+  )));
+}
+/** List partition counts starting at p(0) = 1.
+ * @customfunction PARTITIONS_INTO
+ * @param out Integer term count, 0 through 16777216; u64 holds at most 417 terms.
+ * @returns Column of integer counts; digit text above 2^53. */
+export function partitions_into(out: number): Cell[][] {
+  return call(() => column(engine().f64.partitionsInto(length(out, "out"))));
+}
+/** List counts of partitions into distinct parts starting at q(0) = 1.
+ * @customfunction DISTINCT_PARTITIONS_INTO
+ * @param out Integer term count, 0 through 16777216; u64 holds at most 792 terms.
+ * @returns Column of integer counts; digit text above 2^53. */
+export function distinct_partitions_into(out: number): Cell[][] {
+  return call(() => column(engine().f64.distinctPartitionsInto(length(out, "out"))));
+}
+/** Test primality deterministically for a u64 integer.
+ * @customfunction IS_PRIME
+ * @param n Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @returns TRUE for a prime, FALSE otherwise. */
+export function is_prime(n: number): boolean {
+  return call(() => engine().f64.isPrime(BigInt(integer(n, "n", MAX_N))));
+}
+/** Find the smallest prime strictly above n.
+ * @customfunction NEXT_PRIME
+ * @param n Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @returns Integer prime; digit text above 2^53; VALUE error on overflow. */
+export function next_prime(n: number): Cell {
+  return call(() => result(engine().f64.nextPrime(BigInt(integer(n, "n", MAX_N)))));
+}
+/** Find the largest prime strictly below n.
+ * @customfunction PREV_PRIME
+ * @param n Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @returns Integer prime; digit text above 2^53; NUM error for n at most 2. */
+export function prev_prime(n: number): Cell {
+  return call(() => result(engine().f64.prevPrime(BigInt(integer(n, "n", MAX_N)))));
+}
+/** List primes starting at 2.
+ * @customfunction PRIMES_INTO
+ * @param out Integer prime count, 0 through 16777216.
+ * @returns Column of integer primes; digit text above 2^53. */
+export function primes_into(out: number): Cell[][] {
+  return call(() => column(engine().f64.primesInto(length(out, "out"))));
+}
+/** Return the n-th prime, with prime 1 equal to 2.
+ * @customfunction NTH_PRIME
+ * @param n Integer index, 1 through u32::MAX (4294967295).
+ * @returns Integer prime; digit text above 2^53. */
+export function nth_prime(n: number): Cell {
+  return call(() => result(engine().f64.nthPrime(integer(n, "n", MAX_U32, 1))));
+}
+/** Apply the binomial transform to terms indexed from zero.
+ * @customfunction BINOMIAL_TRANSFORM
+ * @param a Integer range in i128, row by row, at most 128 terms.
+ * @param out Integer output length, at least the input length, at most 16777216.
+ * @returns Column of integer terms; digit text above magnitude 2^53. */
+export function binomial_transform(a: number[][], out: number): Cell[][] {
+  return call(() => column(engine().f64.binomialTransform(range(a, "a", true), length(out, "out"))));
+}
+/** Invert the binomial transform of terms indexed from zero.
+ * @customfunction INVERSE_BINOMIAL_TRANSFORM
+ * @param a Integer range in i128, row by row, at most 128 terms.
+ * @param out Integer output length, at least the input length, at most 16777216.
+ * @returns Column of integer terms; digit text above magnitude 2^53. */
+export function inverse_binomial_transform(a: number[][], out: number): Cell[][] {
+  return call(() => column(engine().f64.inverseBinomialTransform(range(a, "a", true), length(out, "out"))));
+}
+/** Apply the Moebius transform to terms indexed from one.
+ * @customfunction MOBIUS_TRANSFORM
+ * @param a Integer range in i128, row by row, indexed from one.
+ * @param out Integer output length, at least the input length, at most 16777216.
+ * @returns Column of integer terms; digit text above magnitude 2^53. */
+export function mobius_transform(a: number[][], out: number): Cell[][] {
+  return call(() => column(engine().f64.mobiusTransform(range(a, "a", true), length(out, "out"))));
+}
+/** Invert the Moebius transform by summing over divisors.
+ * @customfunction INVERSE_MOBIUS_TRANSFORM
+ * @param a Integer range in i128, row by row, indexed from one.
+ * @param out Integer output length, at least the input length, at most 16777216.
+ * @returns Column of integer terms; digit text above magnitude 2^53. */
+export function inverse_mobius_transform(a: number[][], out: number): Cell[][] {
+  return call(() => column(engine().f64.inverseMobiusTransform(range(a, "a", true), length(out, "out"))));
+}
