@@ -32,7 +32,7 @@ def buffer_binding(
         "linear_recurrence_nth": "coeffs_len",
         "linear_recurrence_nth_mod": "4 * coeffs_len",
     }.get(name, size)
-    code = [f"static mxArray *vector_{name}(const mxArray **values)", "{"]
+    code = [f"static mxArray *vector_{name}(const mxArray **values, CallError *error)", "{"]
     allocated = []
     for index, (kind, arg) in enumerate(inputs):
         if "const" in kind:
@@ -73,12 +73,17 @@ def buffer_binding(
         [
             "    RmSequencesErrorDetail detail = {0};",
             f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, &detail);",
-            "    check_status(status, &detail);",
+            "    error->status = status;",
+            "    error->detail = detail;",
         ]
     )
     length = "written" if any(arg == "written" for _, arg in params) else size
     code.extend(
         [
+            "    if (status != 0) {",
+            *[f"        mxFree({arg});" for arg in allocated],
+            "        return mxCreateDoubleMatrix(0, 0, mxREAL);",
+            "    }",
             f"    mxArray *result = mxCreateDoubleMatrix((mwSize) ({length}), 1, mxREAL);",
             f"    for (size_t i = 0; i < {length}; ++i) {{",
             "        mxGetPr(result)[i] = (double) out[i];",
@@ -90,6 +95,125 @@ def buffer_binding(
         code.append("    result = option_result(result, (double) found);")
     code.extend(["    return result;", "}"])
     return inputs, code
+
+
+def exact_declarations(name: str, params: list[list[str]]) -> tuple[list[str], list[str]]:
+    """Decode typed inputs and allocate the caller-specified exact buffers."""
+    code: list[str] = []
+    allocated = []
+    vector = any(arg.endswith("_len") for _, arg in params)
+    for kind, arg in params:
+        base = kind.replace("const ", "").replace(" *", "")
+        if (
+            "*" in kind
+            and arg not in ("written", "found")
+            and (vector and not (arg == "out" and name.startswith("linear_recurrence_")))
+        ):
+            code.extend(
+                (
+                    f"    const size_t {arg}_len = read_length(reader);",
+                    f"    {base} *{arg} = storage({arg}_len, sizeof(*{arg}));",
+                )
+            )
+            allocated.append(arg)
+            if "const" in kind:
+                code.extend(
+                    [
+                        f"    for (size_t i = 0; i < {arg}_len; ++i) {{",
+                        f"        {arg}[i] = {read_exact(base)};",
+                        "    }",
+                    ]
+                )
+        elif "*" in kind:
+            code.append(f"    {base} {arg} = 0;")
+        elif arg.endswith("_len"):
+            continue
+        else:
+            code.append(f"    const {kind} {arg} = {read_exact(kind)};")
+    return code, allocated
+
+
+def exact_binding(name: str, params: list[list[str]]) -> list[str]:
+    """Render the lossless slot form used for native cross-language replay."""
+    code = [f"static mxArray *exact_{name}(Reader *reader, CallError *error)", "{"]
+    declarations, allocated = exact_declarations(name, params)
+    code.extend(declarations)
+    code.append("    reader_end(reader);")
+    args = [f"&{arg}" if "*" in kind and arg not in allocated else arg for kind, arg in params]
+    code.extend(
+        (
+            f"    error->status = rm_sequences_{name}({', '.join(args)}, &error->detail);",
+            "    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);",
+            "    if (error->status == 0) {",
+        )
+    )
+    vector = any(arg == "out_len" for _, arg in params)
+    optional = any(arg == "found" for _, arg in params)
+    out_kind = next(kind.replace(" *", "") for kind, arg in params if arg == "out")
+    width = 2 if "128" in out_kind else 1
+    length = (
+        "written" if any(arg == "written" for _, arg in params) else "out_len" if vector else "1"
+    )
+    counted = length == "written"
+    size = f"({length}) * {width}" + (" + 1" if optional else "")
+    size += " + 1" if counted else ""
+    code.extend(
+        [
+            "        mxDestroyArray(result);",
+            (
+                f"        result = mxCreateNumericMatrix((mwSize) ({size}), "
+                "1, mxUINT64_CLASS, mxREAL);"
+            ),
+            "        Writer writer = {mxGetData(result), 0};",
+        ]
+    )
+    if optional:
+        code.append("        write_number(&writer, (double) found);")
+    if counted:
+        if optional:
+            code.append("        if (found != 0) { write_number(&writer, (double) written); }")
+        else:
+            code.append("        write_number(&writer, (double) written);")
+    if not vector:
+        if optional:
+            code.append("        if (found != 0) {")
+        code.append(f"        {write_exact(out_kind, 'out')}")
+        if optional:
+            code.extend(["        }", "        mxSetM(result, (mwSize) writer.used);"])
+    else:
+        code.extend(
+            [
+                f"        for (size_t i = 0; i < {length}; ++i) {{",
+                f"            {write_exact(out_kind, 'out[i]')}",
+                "        }",
+            ]
+        )
+    if counted:
+        code.append("        mxSetM(result, (mwSize) writer.used);")
+    code.append("    }")
+    code.extend(f"    mxFree({arg});" for arg in allocated)
+    code.extend(["    return result;", "}"])
+    return code
+
+
+def read_exact(kind: str) -> str:
+    """Decode an ABI slot without floating conversion of wide integers."""
+    if kind == "rm_sequences_u128":
+        return "read_wide(reader)"
+    if kind == "rm_sequences_i128":
+        return "(rm_sequences_i128) read_wide(reader)"
+    if kind == "uint64_t":
+        return "read_word(reader)"
+    return f'({kind}) checked(read_number(reader), 32, "slot")'
+
+
+def write_exact(kind: str, value: str) -> str:
+    """Encode results in the same slots as the numbered native ABI."""
+    if "128" in kind:
+        return f"write_wide(&writer, (rm_sequences_u128) {value});"
+    if kind == "uint64_t":
+        return f"write_word(&writer, {value});"
+    return f"write_number(&writer, (double) {value});"
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -104,21 +228,28 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         params = [part.strip().rsplit(" ", 1) for part in signature.split(",")][:-1]
         if any("const" in kind or arg.endswith("_len") for kind, arg in params):
             inputs, body = buffer_binding(name, params)
+            code.extend(exact_binding(name, params))
             code.extend(body)
-            entries.append(f'    {{"{name}", {len(inputs)}, 0, NULL, vector_{name}}},')
+            entries.append(
+                f'    {{"{name}", {len(inputs)}, 0, NULL, vector_{name}, exact_{name}}},'
+            )
             names.append(name)
             args = ", ".join(arg for _, arg in inputs)
             files[f"+ricemath/+sequences/{name}.m"] = (
-                f"function result = {name}({args})\n    % {name.upper()} {help_text}\n"
+                f"function [result, err] = {name}(varargin)\n    % {name.upper()} {help_text}\n"
                 f"    % Usage: result = ricemath.sequences.{name}({args});\n"
                 "    % Inputs: real integer vectors; prefix functions take a scalar length.\n"
                 "    % Output: double column; guess returns a struct with out and found.\n"
                 "    % Double conversion rounds integers beyond flintmax.\n"
+                "    % A single struct with uint64 slots uses the exact numbered ABI form.\n"
+                "    % Two outputs return an empty result and C error detail on failure.\n"
                 "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
                 f"    % {COPYRIGHT}\n"
-                f"    result = ricemath_sequences_call('{name}', {args});\nend\n"
+                f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
+                "varargin{:});\nend\n"
             )
             continue
+        code.extend(exact_binding(name, params))
         inputs = [(kind, arg) for kind, arg in params if "*" not in kind]
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
         names.append(name)
@@ -135,24 +266,29 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         code.append(f"    const int32_t status = rm_sequences_{name}({', '.join(args)}, detail);")
         code.extend(f"    z[{index}] = (double) {arg};" for index, (_, arg) in enumerate(outputs))
         code.extend(["    return status;", "}"])
-        entries.append(f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL}},')
+        entries.append(
+            f'    {{"{name}", {len(inputs)}, {len(outputs)}, call_{name}, NULL, exact_{name}}},'
+        )
         args = ", ".join(arg for _, arg in inputs)
         files[f"+ricemath/+sequences/{name}.m"] = (
-            f"function result = {name}({args})\n    % {name.upper()} {help_text}\n"
+            f"function [result, err] = {name}(varargin)\n    % {name.upper()} {help_text}\n"
             f"    % Usage: result = ricemath.sequences.{name}({args});\n"
             f"    % Inputs ({args}): real integer counts/indices, dimensionless; broadcast.\n"
             "    % Output: double array, or struct with C fields out and found.\n"
             "    % Double conversion rounds integers beyond flintmax.\n"
+            "    % A single struct with uint64 slots uses the exact numbered ABI form.\n"
+            "    % Two outputs return an empty result and C error detail on failure.\n"
             "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
             f"    % {COPYRIGHT}\n"
-            f"    result = ricemath_sequences_call('{name}', {args});\nend\n"
+            f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
+            "varargin{:});\nend\n"
         )
     names.append("version")
     files["+ricemath/+sequences/version.m"] = (
-        "function result = version()\n    % VERSION Return the core crate version string.\n"
+        "function [result, err] = version()\n    % VERSION Return the core crate version string.\n"
         "    % Usage: result = ricemath.sequences.version(); no inputs or units.\n"
         f"    % Output: version text. Errors: MEX loading failures.\n    % {COPYRIGHT}\n"
-        "    result = ricemath_sequences_mex('version');\nend\n"
+        "    [result, err] = ricemath_sequences_call(nargout, 'version');\nend\n"
     )
     files["ricemath_sequences_mex_table.h"] = (
         "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"
