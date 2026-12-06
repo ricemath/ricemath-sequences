@@ -14,3 +14,5 @@ Complete Octave suite passed: 2698 fixture rows, 674 error rows, 38 functions, z
 Vectorized replay still matches all 2698 rows; a concurrent gate run increased measured replay time to 58.799 seconds. Will measure the complete Octave step without competing tests after the gate completes.
 Scope review against the original checkout confirms only authorized MATLAB/generator files plus this required notes file changed. The gate has passed Rust tests in std/no_std, docs and microcontroller build and reached the Go binding checks.
 Full gate stopped in the existing Go staticcheck/golangci-lint step with exit 1. Rerunning that step directly to expose the diagnostic; no Go files were changed by this row.
+Gate failure diagnosed as staticcheck cache writes to a read-only home cache; golangci-lint reports zero issues. Rerunning unchanged gate with XDG_CACHE_HOME inside target/ so sandbox writes remain authorized.
+The final unchanged gate is running with a writable cache override. Existing fixture integrity checks remain green; generated MATLAB files match the generator and miss_hit style/metrics pass without exceptions.
