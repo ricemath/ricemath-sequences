@@ -10,3 +10,5 @@ The first gate stopped at lint standard v1 because generator formatting introduc
 Separated generator input declarations from result encoding to satisfy the fixed Python complexity lint. No fixture, gate, core, or C ABI changes are needed.
 Corrected counted-result ABI headers for Berlekamp–Massey and recurrence guessing. Split C evaluation/error formatting helpers to meet complexity limits; rerunning the complete Octave suite with elapsed timing.
 C lint and generator lint now pass. Vectorized exact hex parsing to keep the full fixture replay below one minute instead of decoding each output word in an interpreted loop.
+Complete Octave suite passed: 2698 fixture rows, 674 error rows, 38 functions, zero differences, 42.885 seconds before parser vectorization. Full gate has passed repository lint and is progressing through Rust tests.
+Vectorized replay still matches all 2698 rows; a concurrent gate run increased measured replay time to 58.799 seconds. Will measure the complete Octave step without competing tests after the gate completes.
