@@ -9,3 +9,4 @@ First replay exposed Octave sscanf hex conversion rounding via double; replaced 
 The first gate stopped at lint standard v1 because generator formatting introduced long lines and quoting lint. Correcting these without changing lint configuration; C lint checks run separately.
 Separated generator input declarations from result encoding to satisfy the fixed Python complexity lint. No fixture, gate, core, or C ABI changes are needed.
 Corrected counted-result ABI headers for Berlekamp–Massey and recurrence guessing. Split C evaluation/error formatting helpers to meet complexity limits; rerunning the complete Octave suite with elapsed timing.
+C lint and generator lint now pass. Vectorized exact hex parsing to keep the full fixture replay below one minute instead of decoding each output word in an interpreted loop.
