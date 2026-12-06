@@ -1,0 +1,31 @@
+# Draft only; not an active spec or an implemented API.
+name: binomial_row
+module: combinatorial
+status: proposed
+row: EXPANSION-C2
+functions: [binomial_row]
+signatures: |
+  pub fn binomial_row<T: Uint>(n: u32, out: &mut [T]) -> Result<(), Error>
+summary: "All coefficients C(n,k), k=0 through n, in one caller-owned row."
+fixture: values.tsv
+oeis: []
+formula: "Start C(n,0)=1; advance by C(n,k+1)=C(n,k)*(n-k)/(k+1) through the midpoint, mirror by symmetry. Reduce denominator by gcd before checked multiplication, using checked_mul_div. O(n) time, constant extra space."
+range_note: "First require out.len() equals the mathematical n+1, using checked length conversion; an unrepresentable or unequal length gives InvalidInput out before writes. Then compute in u128 and convert to T; Overflow iff a row entry exceeds T. Contents unspecified on Overflow. n=0 requires one output slot; an empty out is invalid."
+citations:
+  - source: "The binomial definition and symmetry; repository spec/combinatorial.yaml; no external source text read"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0, BSD-3-Clause; binomial already named by spec/combinatorial.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated rows at n=0 and ordinary and type-boundary n, when replayed, then equal an independent exact Pascal triangle or Overflow; no handwritten fixture values."
+    test: tests/combinatorial.rs
+  - route: X
+    what: "Given fitting rows, when compared with sympy binomial(n,k), then every entry agrees exactly."
+    test: tests/combinatorial.rs
+  - route: P
+    what: "Given fitting rows, when checked against scalar binomial, symmetry, adjacent Pascal rows and row sums where the sum fits, then all identities hold for both types. Given short or long buffers, when called, then InvalidInput out occurs before writes; cancellation cases must not spuriously overflow."
+    test: tests/combinatorial.rs
+types: [u64, u128]
