@@ -142,7 +142,8 @@ def exact_binding(name: str, params: list[list[str]]) -> list[str]:
     code.extend(
         [
             "        mxDestroyArray(result);",
-            f"        result = mxCreateNumericMatrix((mwSize) ({size}), 1, mxUINT64_CLASS, mxREAL);",
+            f"        result = mxCreateNumericMatrix((mwSize) ({size}), "
+            "1, mxUINT64_CLASS, mxREAL);",
             "        Writer writer = {mxGetData(result), 0};",
         ]
     )
@@ -215,7 +216,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 "    % Two outputs return an empty result and C error detail on failure.\n"
                 "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
                 f"    % {COPYRIGHT}\n"
-                f"    [result, err] = ricemath_sequences_call(nargout, '{name}', varargin{{:}});\nend\n"
+                f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
+                "varargin{:});\nend\n"
             )
             continue
         code.extend(exact_binding(name, params))
@@ -249,7 +251,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             "    % Two outputs return an empty result and C error detail on failure.\n"
             "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
             f"    % {COPYRIGHT}\n"
-            f"    [result, err] = ricemath_sequences_call(nargout, '{name}', varargin{{:}});\nend\n"
+            f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
+                "varargin{:});\nend\n"
         )
     names.append("version")
     files["+ricemath/+sequences/version.m"] = (
