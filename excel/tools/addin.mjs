@@ -9,7 +9,6 @@ import {
 import { resolve, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = resolve(excel, "..");
 const read = (path) => readFileSync(join(excel, path), "utf8");
@@ -31,13 +30,7 @@ function metadata() {
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.join("\n").match(/@customfunction\s+(\w+)/)?.[1];
       if (!id) continue;
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const description = lines.join(" ").split("@")[0].trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = signature
         .split(",")
@@ -68,10 +61,7 @@ function functionsJson(check) {
       const expectedLines = expected.split("\n");
       const difference = expectedLines.findIndex((line, i) => line !== lines[i]);
       const index = difference < 0 ? expectedLines.length : difference;
-      const offset = expected
-        .split("\n")
-        .slice(0, index + 1)
-        .join("\n");
+      const offset = expectedLines.slice(0, index + 1).join("\n");
       const id = [...offset.matchAll(/"id": "([^"]+)"/g)].at(-1)?.[1] ?? "metadata";
       fail(`${id}: functions.json differs at line ${index + 1}`);
     }
@@ -140,7 +130,7 @@ function checkManifest() {
     if (node.attrs.resid && !ids.has(node.attrs.resid))
       fail(`missing resource ${node.attrs.resid}`);
     const url = node.attrs.DefaultValue ?? node.attrs.Default;
-    if (node.name !== "bt:Url" && node.name !== "SourceLocation") continue;
+    if (node.attrs.resid || (node.name !== "bt:Url" && node.name !== "SourceLocation")) continue;
     if (!url?.startsWith("https://localhost:3000/")) fail(`invalid resource URL ${url}`);
     const path = url.replace("https://localhost:3000/", "");
     const source = resources.get(path);
