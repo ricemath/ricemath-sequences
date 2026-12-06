@@ -13,7 +13,10 @@ import argparse
 import importlib
 import pathlib
 import sys
+from types import ModuleType
+from typing import TypeVar
 
+T = TypeVar("T")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATE = "2026-12-06"
 PER_FUNCTION = 6
@@ -40,7 +43,7 @@ class Rng:
         wide = self.next() << 64 | self.next()
         return lo + wide % (hi - lo + 1)
 
-    def choice(self, items: list) -> object:
+    def choice(self, items: list[T]) -> T:
         """Return one item."""
         return items[self.randint(0, len(items) - 1)]
 
@@ -86,7 +89,8 @@ def _recurrence(kind: str) -> list:
     if kind == "rec_mod":
         return [small, init, r(0, 2**64 - 1), r(2, 2**61), 4 * order]
     if kind == "bm":
-        p, m = rng.choice(PRIMES), r(2, 12)
+        p: int = rng.choice(PRIMES)
+        m = r(2, 12)
         return [[r(0, p - 1) for _ in range(m)], p, m, 2 * m + 2]
     seq = init.copy()  # "guess": terms of a known recurrence
     while len(seq) < 2 * order + r(0, 6):
@@ -107,18 +111,18 @@ def _pair(a: list) -> list:
     return [m, r(0, m + a[2])]
 
 
-def _fib_index(f: object) -> list:
+def _fib_index(f: ModuleType) -> list:
     """Argument of fibonacci_index: a Fibonacci number, its neighbour, or a wide integer."""
     return [rng.choice([f.fib_o(r(2, 186)), f.fib_o(r(2, 186)) + 1, r(1, 2**128 - 1)])]
 
 
-def _poly_index(f: object) -> list:
+def _poly_index(f: ModuleType) -> list:
     """Arguments of polygonal_index: a polygonal number or its successor."""
     s = r(3, 40)
     return [s, f.polygonal_o(s, r(1, 10**6))[0] + r(0, 1)]
 
 
-def mk(f: object, spec: tuple) -> list:
+def mk(f: ModuleType, spec: tuple) -> list:
     """Draw the arguments of one call: inside the range, near range ends, around regime changes."""
     kind, *a = spec
     simple = {
@@ -152,7 +156,7 @@ def fixture_keys() -> set:
     return keys
 
 
-def draw(g: object, f: object, name: str, spec: tuple, fixture: set) -> list[str]:
+def draw(g: ModuleType, f: ModuleType, name: str, spec: tuple, fixture: set) -> list[str]:
     """Draw up to PER_FUNCTION fresh rows of one function."""
     seen: set[str] = set()
     rows: list[str] = []
