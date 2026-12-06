@@ -5,3 +5,4 @@ No fixture values, remote services, or git metadata will be changed.
 Reproduced the reported failure: gate prerequisite test expects two repository-file skips but finds eight after the merge. The Excel block also references removed have helpers; align it with mandatory tools and update its obsolete skip regression.
 Updated the Excel gate to execute required checks directly, retaining guards only for add-in files absent from this row. Replaced the obsolete tool-skip test with execution and fail-fast checks; focused prerequisite tests and the full gate are running.
 All 61 gate prerequisite regressions pass. The direct Excel test attempt needs the wasm artifact, which the full gate is building; Rust lint, fixture/spec checks and JavaScript checks passed so far.
+Excel strict typing and typed lint pass. The full gate passed core Rust tests and C API unit tests and is continuing through bindings and platform checks; no additional source changes are needed so far.
