@@ -228,10 +228,8 @@ static int replay_results(HMODULE xll, const char *path) {
   char line[REPLAY_LINE];
   while (fgets(line, (int)sizeof line, file) != NULL) {
     if (strchr(line, '\n') == NULL && !feof(file)) {
-      int c = 0;
-      while (c != '\n' && c != EOF) {
-        c = fgetc(file);
-      }
+      replay_difference(&count, "line", "-", "record exceeds the line buffer");
+      break;
     }
     size_t stop = strcspn(line, "\r\n");
     line[stop % sizeof line] = '\0';
@@ -240,6 +238,9 @@ static int replay_results(HMODULE xll, const char *path) {
     } else {
       replay_line(xll, line, &count);
     }
+  }
+  if (ferror(file)) {
+    replay_difference(&count, "file", "-", "results read failed");
   }
   (void)fclose(file);
   if (end != (long)count.lines) {
