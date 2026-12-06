@@ -43,6 +43,8 @@ static void narrow(const XLOPER12 *op, char *out) {
   out[length] = '\0';
 }
 
+__declspec(dllexport) int MdCallBack12(int xlfn, int coper, XLOPER12 **opers, XLOPER12 *result);
+
 __declspec(dllexport) int MdCallBack12(int xlfn, int coper, XLOPER12 **opers, XLOPER12 *result) {
   if (xlfn == xlfRegister && coper >= 10) {
     if (g_count < MAX_ROWS) {
@@ -81,14 +83,15 @@ static void check_error(const XLOPER12 *got, const char *name) {
   check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum, name);
 }
 
-static void *proc_of(HMODULE xll, const char *name) {
+/* Store the exported function in *slot (a function pointer); true when found. */
+static int load_proc(HMODULE xll, const char *name, void *slot) {
   FARPROC address = GetProcAddress(xll, name);
-  void *out = NULL;
   check(address != NULL, name);
-  if (address != NULL) {
-    memcpy(&out, &address, sizeof out);
+  if (address == NULL) {
+    return 0;
   }
-  return out;
+  memcpy(slot, &address, sizeof address);
+  return 1;
 }
 
 /* The expected bits come from the C function linked into the harness. */
@@ -114,24 +117,24 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
 
 #define CALL_N_U64(name, xll) \
   do { \
-    Udf1 udf = (Udf1)proc_of(xll, "xll_" #name); \
-    if (udf != NULL) { \
+    Udf1 udf = NULL; \
+    if (load_proc(xll, "xll_" #name, &udf)) { \
       check_value(udf(360.0), expect_n_u64(rm_sequences_##name, 360U), #name " valid"); \
       check_error(udf(0.0), #name " invalid"); \
     } \
   } while (0);
 #define CALL_N_I8(name, xll) \
   do { \
-    Udf1 udf = (Udf1)proc_of(xll, "xll_" #name); \
-    if (udf != NULL) { \
+    Udf1 udf = NULL; \
+    if (load_proc(xll, "xll_" #name, &udf)) { \
       check_value(udf(30.0), expect_n_i8(rm_sequences_##name, 30U), #name " valid"); \
       check_error(udf(0.0), #name " invalid"); \
     } \
   } while (0);
 #define CALL_KN_U64(name, xll) \
   do { \
-    Udf2 udf = (Udf2)proc_of(xll, "xll_" #name); \
-    if (udf != NULL) { \
+    Udf2 udf = NULL; \
+    if (load_proc(xll, "xll_" #name, &udf)) { \
       check_value(udf(1.0, 360.0), expect_kn_u64(rm_sequences_##name, 1U, 360U), #name " valid"); \
       check_error(udf(1.0, 0.0), #name " invalid"); \
     } \
@@ -174,12 +177,12 @@ int main(int argc, char **argv) {
   if (xll == NULL) {
     return 1;
   }
-  int (*open_proc)(void) = (int (*)(void))proc_of(xll, "xlAutoOpen");
-  check(open_proc != NULL && open_proc() == 1, "xlAutoOpen");
+  int (*open_proc)(void) = NULL;
+  check(load_proc(xll, "xlAutoOpen", &open_proc) && open_proc() == 1, "xlAutoOpen");
   check_registration();
 #define X(name, NAME, shape, types, args, help) CALL_##shape(name, xll)
 #include "udf_list.h"
 #undef X
-  printf("harness: %zu rows registered, %d failures\n", g_count, g_failures);
+  printf("harness: %u rows registered, %d failures\n", (unsigned)g_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }

@@ -89,10 +89,13 @@ static XLOPER12 *run_kn_u64(FnKNU64 fn, double k, double n) {
 }
 
 #define DEFINE_N_U64(name) \
+  XLL_EXPORT XLOPER12 *xll_##name(double n); \
   XLL_EXPORT XLOPER12 *xll_##name(double n) { return run_n_u64(rm_sequences_##name, n); }
 #define DEFINE_N_I8(name) \
+  XLL_EXPORT XLOPER12 *xll_##name(double n); \
   XLL_EXPORT XLOPER12 *xll_##name(double n) { return run_n_i8(rm_sequences_##name, n); }
 #define DEFINE_KN_U64(name) \
+  XLL_EXPORT XLOPER12 *xll_##name(double k, double n); \
   XLL_EXPORT XLOPER12 *xll_##name(double k, double n) { \
     return run_kn_u64(rm_sequences_##name, k, n); \
   }
@@ -144,6 +147,10 @@ static int register_row(XLOPER12 *dll, const char *proc, const char *types, cons
   (void)excel12v(xlFree, 1, &freed, NULL);
   return code == xlretSuccess;
 }
+
+XLL_EXPORT int xlAutoOpen(void);
+XLL_EXPORT int xlAutoClose(void);
+XLL_EXPORT XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
 
 XLL_EXPORT int xlAutoOpen(void) {
   XLOPER12 dll;
