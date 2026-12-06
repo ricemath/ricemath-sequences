@@ -15,3 +15,4 @@ Waiting for the full gate; Go analyzers reported zero issues, and the remaining 
 Waiting for the full gate; Go analyzers reported zero issues, and the remaining cross-language checks continue. No source edits since the successful focused Excel tests.
 Waiting for the full gate; Go analyzers reported zero issues, and the remaining cross-language checks continue. No source edits since the successful focused Excel tests.
 Go race tests and all cross builds passed; full gate continues through Perl and remaining bindings. Awaiting the final gate result; no new source changes.
+Completed: full gate ended GATE GREEN with XDG_CACHE_HOME=/tmp/ricemath-seq-excel-cache. All 61 prerequisite regressions and all six Excel tests pass; strict typing, ESLint and Prettier pass. The fix aligns Excel checks with mandatory prerequisites and tests fail-fast behavior; no fixtures changed.
