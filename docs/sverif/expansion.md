@@ -53,7 +53,7 @@ All other estimates are provisional planning splits, not approval for dependenci
 For each later implementation, Given generated ordinary and boundary cases, When replayed in
 its named Rust test file and chosen bindings, Then results equal the independent oracle exactly.
 Given empty, invalid and overflow inputs, When called, Then domain checks precede arithmetic,
-errors follow C3/C5, empty prefixes succeed and overflow leaves slice contents unspecified (C7).
+errors follow C3/C5, valid empty prefixes succeed and overflow leaves slice contents unspecified (C7).
 Given both Uint types, When a value fits u64, Then the values agree (C1).
 Given the proposed change, When checks run, Then new tests take under one minute each, no
 whole-board reads or Petri changes occur, and the project gate ends with GATE GREEN.
