@@ -83,3 +83,48 @@ await test("Given registration, when ids are read, then each metadata id occurs 
   const ids = [...register.matchAll(/^  ([A-Z_0-9]+): functions\./gm)].map((match) => match[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
+
+await test("Given a wasm build, when assembled, then the runtime loads and registers working functions", (): void => {
+  const root = new URL("../../", import.meta.url);
+  cpSync(new URL("wasm/js", root), join(sandbox, "wasm/js"), { recursive: true });
+  const wasm = "target/wasm/ricemath_sequences_wasm.wasm";
+  cpSync(new URL("target/wasm", root), join(sandbox, "target/wasm"), { recursive: true });
+  const built = run("build", "dist");
+  assert.equal(built.status, 0, built.stderr);
+  for (const path of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/sequences.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(join(sandbox, "dist", path)).length, path);
+  }
+  assert.deepEqual(
+    readFileSync(join(sandbox, "dist/excel/src/ricemath_sequences_wasm.wasm")),
+    readFileSync(join(sandbox, wasm)),
+  );
+  const checked = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+    import assert from "node:assert/strict";
+    import { readFileSync } from "node:fs";
+    let ready; const associated = new Map();
+    globalThis.Office = { onReady: (callback) => { ready = callback(); } };
+    globalThis.CustomFunctions = { associate: (id, fn) => associated.set(id, fn),
+      Error: class extends Error {}, ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" } };
+    globalThis.fetch = async (url) => ({ ok: true, arrayBuffer: async () => readFileSync(url) });
+    await import("./dist/excel/src/register.js"); await ready;
+    assert.equal(associated.size, 38); assert.equal(associated.get("FIBONACCI")(10), 55);
+    assert.throws(() => associated.get("TOTIENT")(0), globalThis.CustomFunctions.Error);
+  `,
+    ],
+    { cwd: sandbox, encoding: "utf8" },
+  );
+  assert.equal(checked.status, 0, checked.stderr);
+});
