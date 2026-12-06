@@ -97,3 +97,12 @@ await test("Given native fixture rows, when bound functions run, then bits and E
     { unbound },
   );
 });
+await test("Given Excel ranges and invalid numbers, when dispatched, then row order and input checks hold", (): void => {
+  assert.deepEqual(functions.euler_transform([[1, 1], [1]], 3, 3), [[1], [2], [3]]);
+  for (const n of [NaN, Infinity, -1, 0.5, 2 ** 32]) {
+    assert.throws(() => functions.factorial(n), /#NUM!.*n/);
+    assert.throws(() => functions.fibonacci(n), /#NUM!.*n/);
+  }
+  assert.throws(() => functions.euler_transform([[Infinity]], 1, 1), /#NUM!.*a/);
+  assert.throws(() => functions.berlekamp_massey([[0]], 4, 1, 4), /#NUM!.*p/);
+});
