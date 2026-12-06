@@ -7,6 +7,7 @@
 
 #include "ricemath_sequences.h"
 #include "xll_abi.h"
+#include "docs.c"
 
 #define MAX_ROWS 64U
 #define TEXT_CAP 256U
@@ -732,6 +733,7 @@ int main(int argc, char **argv) {
 #include "udf_list.h"
 #undef X
   g_failures += replay_results(xll, argv[2]);
+  g_failures += docs_check(xll);
   printf("harness: %u rows registered, %d failures\n", (unsigned)g_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
