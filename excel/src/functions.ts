@@ -53,6 +53,10 @@ const MAX_U32 = 2 ** 32 - 1;
 const MAX_I128 = 2 ** 127 - 2 ** 74;
 type Cell = number | string;
 
+function length(value: number, name: string): number {
+  return integer(value, name, 16777216);
+}
+
 function range(values: number[][], name: string, signed = false): bigint[] {
   return values
     .flat()
@@ -243,8 +247,8 @@ export function berlekamp_massey(seq: number[][], p: number, out: number, work: 
       engine().f64.berlekampMassey(
         range(seq, "seq"),
         BigInt(integer(p, "p", MAX_N, 2)),
-        integer(out, "out", 16777216),
-        integer(work, "work", 16777216),
+        length(out, "out"),
+        length(work, "work"),
       ),
     ),
   );
@@ -261,11 +265,7 @@ export function berlekamp_massey(seq: number[][], p: number, out: number, work: 
 export function euler_transform(a: number[][], out: number, work: number): Cell[][] {
   return call(() =>
     column(
-      engine().f64.eulerTransform(
-        range(a, "a", true),
-        integer(out, "out", 16777216),
-        integer(work, "work", 16777216),
-      ),
+      engine().f64.eulerTransform(range(a, "a", true), length(out, "out"), length(work, "work")),
     ),
   );
 }
@@ -283,8 +283,8 @@ export function inverse_euler_transform(b: number[][], out: number, work: number
     column(
       engine().f64.inverseEulerTransform(
         range(b, "b", true),
-        integer(out, "out", 16777216),
-        integer(work, "work", 16777216),
+        length(out, "out"),
+        length(work, "work"),
       ),
     ),
   );

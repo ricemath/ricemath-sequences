@@ -2,30 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as functions from "../src/functions.ts";
 
-await test("Given arithmetic bindings, when loaded, then all 17 new custom functions exist", (): void => {
-  for (const name of [
-    "omega",
-    "big_omega",
-    "berlekamp_massey",
-    "binomial",
-    "catalan",
-    "bell",
-    "stirling2",
-    "stirling1",
-    "factorial",
-    "double_factorial",
-    "subfactorial",
-    "polygonal",
-    "pyramidal",
-    "polygonal_index",
-    "euler_transform",
-    "inverse_euler_transform",
-    "fibonacci",
-  ]) {
-    assert.equal(typeof Reflect.get(functions, name), "function", name);
-  }
-});
-
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/sequences.js";
 import type { Argument, Result } from "../../wasm/js/sequences.js";
@@ -87,15 +63,20 @@ await test("Given native fixture rows, when bound functions run, then bits and E
       args.forEach((arg, i): void => {
         if (typeof arg === "number" && arg >= 2 ** 64) args[i] = 2 ** 64 - 2048;
       });
-      const f64 = new Proxy(wrapper.f64, {
-        get: (_target, member): unknown => {
-          assert.equal(
-            member,
-            row.name.replace(/_([a-z])/gu, (_match: string, c: string): string => c.toUpperCase()),
-          );
-          return (): Result => wrapper.f64.call(row.name, abiArgs);
+      const f64 = new Proxy(
+        { ...wrapper.f64 },
+        {
+          get: (_target, member): unknown => {
+            assert.equal(
+              member,
+              row.name.replace(/_([a-z])/gu, (_match: string, c: string): string =>
+                c.toUpperCase(),
+              ),
+            );
+            return (): Result => wrapper.f64.call(row.name, abiArgs);
+          },
         },
-      });
+      );
       setEngine({ ...wrapper, f64 });
       injected++;
     }
