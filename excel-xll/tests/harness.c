@@ -127,7 +127,7 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
     Udf1 udf = NULL; \
     if (load_proc(xll, "xll_" #name, (void *)&udf)) { \
       check_value(udf(360.0), expect_n_u64(rm_sequences_##name, 360U), #name " valid"); \
-      check_error(udf(0.0), #name " invalid"); \
+      check_error(udf(-1.0), #name " invalid"); \
     } \
   } while (0);
 #define CALL_N_I8(name, xll) \
@@ -142,8 +142,8 @@ static double expect_kn_u64(int32_t (*fn)(uint32_t, uint64_t, uint64_t *, RmSequ
   do { \
     Udf2 udf = NULL; \
     if (load_proc(xll, "xll_" #name, (void *)&udf)) { \
-      check_value(udf(1.0, 360.0), expect_kn_u64(rm_sequences_##name, 1U, 360U), #name " valid"); \
-      check_error(udf(1.0, 0.0), #name " invalid"); \
+      check_value(udf(3.0, 10.0), expect_kn_u64(rm_sequences_##name, 3U, 10U), #name " valid"); \
+      check_error(udf(3.0, -1.0), #name " invalid"); \
     } \
   } while (0);
 
