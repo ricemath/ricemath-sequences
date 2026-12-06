@@ -27,12 +27,11 @@ require_target() {
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
   golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff \
-  rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
-require_target x86_64-pc-windows-gnu
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
@@ -104,6 +103,12 @@ python3 -I tools/lint/check_fn_docs.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
+
+# Check XLL prerequisites before compilation, after the common preflight checks.
+for tool in x86_64-w64-mingw32-gcc wine; do
+  require_tool "$tool"
+done
+require_target x86_64-pc-windows-gnu
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
