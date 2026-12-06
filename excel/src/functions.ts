@@ -52,11 +52,9 @@ export function divisor_sigma(k: number, n: number): number | string {
 const MAX_U32 = 2 ** 32 - 1;
 const MAX_I128 = 2 ** 127 - 2 ** 74;
 type Cell = number | string;
-
 function length(value: number, name: string): number {
   return integer(value, name, 16777216);
 }
-
 function range(values: number[][], name: string, signed = false): bigint[] {
   return values
     .flat()
@@ -64,11 +62,9 @@ function range(values: number[][], name: string, signed = false): bigint[] {
       BigInt(integer(value, name, signed ? MAX_I128 : MAX_N, signed ? -(2 ** 127) : 0)),
     );
 }
-
 function column(values: readonly bigint[]): Cell[][] {
   return values.map((value) => [value < -(2n ** 53n) ? value.toString() : result(value)]);
 }
-
 /**
  * Count distinct prime factors.
  * @customfunction OMEGA
@@ -78,7 +74,6 @@ function column(values: readonly bigint[]): Cell[][] {
 export function omega(n: number): number {
   return call(() => engine().f64.omega(BigInt(integer(n, "n", MAX_N, 1))));
 }
-
 /**
  * Count prime factors with multiplicity.
  * @customfunction BIG_OMEGA
@@ -88,7 +83,6 @@ export function omega(n: number): number {
 export function big_omega(n: number): number {
   return call(() => engine().f64.bigOmega(BigInt(integer(n, "n", MAX_N, 1))));
 }
-
 /**
  * Count k-element subsets of n elements.
  * @customfunction BINOMIAL
@@ -101,7 +95,6 @@ export function binomial(n: number, k: number): Cell {
     result(engine().f64.binomial(BigInt(integer(n, "n", MAX_N)), BigInt(integer(k, "k", MAX_N)))),
   );
 }
-
 /**
  * Return the n-th Catalan number.
  * @customfunction CATALAN
@@ -111,7 +104,6 @@ export function binomial(n: number, k: number): Cell {
 export function catalan(n: number): Cell {
   return call(() => result(engine().f64.catalan(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Count partitions of an n-element set.
  * @customfunction BELL
@@ -121,7 +113,6 @@ export function catalan(n: number): Cell {
 export function bell(n: number): Cell {
   return call(() => result(engine().f64.bell(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Count partitions into k nonempty sets.
  * @customfunction STIRLING2
@@ -134,7 +125,6 @@ export function stirling2(n: number, k: number): Cell {
     result(engine().f64.stirling2(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
   );
 }
-
 /**
  * Count permutations with k cycles (unsigned).
  * @customfunction STIRLING1
@@ -147,7 +137,6 @@ export function stirling1(n: number, k: number): Cell {
     result(engine().f64.stirling1(integer(n, "n", MAX_U32), integer(k, "k", MAX_U32))),
   );
 }
-
 /**
  * Count permutations of n elements.
  * @customfunction FACTORIAL
@@ -157,7 +146,6 @@ export function stirling1(n: number, k: number): Cell {
 export function factorial(n: number): Cell {
   return call(() => result(engine().f64.factorial(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Multiply every second integer through n.
  * @customfunction DOUBLE_FACTORIAL
@@ -167,7 +155,6 @@ export function factorial(n: number): Cell {
 export function double_factorial(n: number): Cell {
   return call(() => result(engine().f64.doubleFactorial(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Count permutations with no fixed points.
  * @customfunction SUBFACTORIAL
@@ -177,7 +164,6 @@ export function double_factorial(n: number): Cell {
 export function subfactorial(n: number): Cell {
   return call(() => result(engine().f64.subfactorial(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Return the n-th s-gonal number.
  * @customfunction POLYGONAL
@@ -190,7 +176,6 @@ export function polygonal(s: number, n: number): Cell {
     result(engine().f64.polygonal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
   );
 }
-
 /**
  * Sum s-gonal numbers through index n.
  * @customfunction PYRAMIDAL
@@ -203,7 +188,6 @@ export function pyramidal(s: number, n: number): Cell {
     result(engine().f64.pyramidal(integer(s, "s", MAX_U32, 3), BigInt(integer(n, "n", MAX_N)))),
   );
 }
-
 /**
  * Return the Fibonacci number with F(0) = 0 and F(1) = 1.
  * @customfunction FIBONACCI
@@ -213,7 +197,6 @@ export function pyramidal(s: number, n: number): Cell {
 export function fibonacci(n: number): Cell {
   return call(() => result(engine().f64.fibonacci(integer(n, "n", MAX_U32))));
 }
-
 /**
  * Find the index of an s-gonal number.
  * @customfunction POLYGONAL_INDEX
@@ -231,7 +214,6 @@ export function polygonal_index(s: number, x: number): Cell {
     return result(index);
   });
 }
-
 /**
  * Find the shortest linear recurrence over the prime field GF(p).
  * @customfunction BERLEKAMP_MASSEY
@@ -253,7 +235,6 @@ export function berlekamp_massey(seq: number[][], p: number, out: number, work: 
     ),
   );
 }
-
 /**
  * Apply the Euler transform to an integer sequence indexed from one.
  * @customfunction EULER_TRANSFORM
@@ -269,7 +250,6 @@ export function euler_transform(a: number[][], out: number, work: number): Cell[
     ),
   );
 }
-
 /**
  * Recover the integer sequence from its Euler transform, indexed from one.
  * @customfunction INVERSE_EULER_TRANSFORM

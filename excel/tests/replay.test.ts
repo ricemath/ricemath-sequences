@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as functions from "../src/functions.ts";
-
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/sequences.js";
 import type { Argument, Result } from "../../wasm/js/sequences.js";
 import { setEngine } from "../src/engine.ts";
 import { bitsNumber, fixtures, numberBits } from "./lib/fixtures.ts";
-
 type Cell = number | string;
 type ExcelFunction = (...args: (number | number[][])[]) => Cell | Cell[][];
-
 function outputBits(value: Cell | Cell[][], name: string): bigint[] {
   const scalar = (cell: Cell): bigint => BigInt(cell);
   if (Array.isArray(value)) {
@@ -24,7 +21,6 @@ function outputBits(value: Cell | Cell[][], name: string): bigint[] {
   if (["mobius", "omega", "big_omega"].includes(name)) return [numberBits(Number(value))];
   return name === "polygonal_index" ? [numberBits(1), scalar(value)] : [scalar(value)];
 }
-
 await test("Given native fixture rows, when bound functions run, then bits and Excel faults agree", async (): Promise<void> => {
   const rows = await fixtures();
   const path = process.env.RICEMATH_SEQUENCES_WASM;
