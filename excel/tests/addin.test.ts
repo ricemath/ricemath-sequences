@@ -4,9 +4,9 @@ import type { SpawnSyncReturns } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 const sandbox = mkdtempSync(join(tmpdir(), "sequences-addin-"));
-after((): void => {
+process.once("exit", (): void => {
   rmSync(sandbox, { recursive: true, force: true });
 });
 cpSync(new URL("../", import.meta.url), join(sandbox, "excel"), { recursive: true });
