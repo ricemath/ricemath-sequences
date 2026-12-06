@@ -73,8 +73,11 @@ function range(values: number[][], name: string, signed = false): bigint[] {
       BigInt(integer(value, name, signed ? MAX_I128 : MAX_N, signed ? -(2 ** 127) : 0)),
     );
 }
+function signedResult(value: bigint): Cell {
+  return value < -(2n ** 53n) ? value.toString() : result(value);
+}
 function column(values: readonly bigint[]): Cell[][] {
-  return values.map((value) => [value < -(2n ** 53n) ? value.toString() : result(value)]);
+  return values.map((value) => [signedResult(value)]);
 }
 /** Count distinct prime factors.
  * @customfunction OMEGA
@@ -294,10 +297,10 @@ export function guess_linear_recurrence(seq: number[][], out: number, work: numb
  * @param work Integer scratch length, at least L, at most 16777216.
  * @returns Integer term; digit text above magnitude 2^53. */
 export function linear_recurrence_nth(coeffs: number[][], init: number[][], n: number, work: number): Cell {
-  return call(() => column([engine().f64.linearRecurrenceNth(
+  return call(() => signedResult(engine().f64.linearRecurrenceNth(
     range(coeffs, "coeffs", true), range(init, "init", true),
     BigInt(integer(n, "n", MAX_N)), length(work, "work"),
-  )]).flat()[0] ?? 0);
+  )));
 }
 /** Evaluate a linear recurrence modulo p, which need not be prime.
  * @customfunction LINEAR_RECURRENCE_NTH_MOD
