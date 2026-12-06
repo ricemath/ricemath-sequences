@@ -141,9 +141,13 @@ await test("Given a wrapper member, when checking bindings, then each has one cu
     const name = member.replace(/[A-Z]/gu, (c): string => `_${c.toLowerCase()}`);
     const missing = { ...functions, [name]: undefined };
     assert.throws(
-      () => bindings(members, missing, source),
+      () => {
+        bindings(members, missing, source);
+      },
       (error: unknown): boolean => error instanceof Error && error.message.includes(member),
     );
   }
-  assert.throws(() => bindings(["futureMember"], functions, source), /futureMember/);
+  assert.throws(() => {
+    bindings(["futureMember"], functions, source);
+  }, /futureMember/);
 });
