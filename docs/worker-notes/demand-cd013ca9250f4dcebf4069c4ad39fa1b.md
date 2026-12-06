@@ -17,3 +17,4 @@ Full gate stopped in the existing Go staticcheck/golangci-lint step with exit 1.
 Gate failure diagnosed as staticcheck cache writes to a read-only home cache; golangci-lint reports zero issues. Rerunning unchanged gate with XDG_CACHE_HOME inside target/ so sandbox writes remain authorized.
 The final unchanged gate is running with a writable cache override. Existing fixture integrity checks remain green; generated MATLAB files match the generator and miss_hit style/metrics pass without exceptions.
 Final complete Octave suite passes in 40.757 seconds: 2698 rows, 674 errors, all 38 functions, zero differences. Gate rerun continues with the writable cache override; no further code changes are pending.
+Confirmed all 46 changed paths are authorized, including regenerated wrappers. Final gate rerun has reached Go lint with the cache override; the full Octave suite remains green at 40.757 seconds.
