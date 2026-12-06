@@ -324,6 +324,8 @@ RICEMATH_SEQUENCES_WASM="$PWD/target/wasm/ricemath_sequences_wasm.wasm" \
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; fi
 
+# End the Excel block before the independent native XLL checks.
+printf '\n'
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
@@ -359,4 +361,5 @@ if true; then
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sequences.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 
-printf '\nGATE GREEN\n'
+echo
+echo 'GATE GREEN'
