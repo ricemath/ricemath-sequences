@@ -7,7 +7,7 @@
 
 #include "ricemath_sequences.h"
 #include "xll_abi.h"
-#include "docs.c"
+
 
 #define MAX_ROWS 64U
 #define TEXT_CAP 256U
@@ -681,6 +681,8 @@ static int replay_results(HMODULE xll, const char *path) {
   return count.differences;
 }
 
+
+int docs_check(HMODULE xll);
 
 static void check_registration(const char *dir) {
   static const char *const procs[] = {
