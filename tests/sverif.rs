@@ -1,5 +1,5 @@
-//! SVERIF check: fresh oracle points (tests/sverif/generated/fresh_points.tsv, made by
-//! tools/sverif/fresh_points.py) and the edge statements of docs/sverif/dod.md that had no test.
+//! SVERIF check: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
+//! `tools/sverif/fresh_points.py`) and the edge statements of docs/sverif/dod.md that had no test.
 //! Every comparison is exact (no tolerance: the crate is integer-only, PLAN.md C9). A test
 //! with `#[ignore]` names a finding of docs/sverif/report.md.
 mod common;
@@ -184,6 +184,8 @@ fn fresh_partitions_primes_arithmetic() {
     replay_fresh("big_omega", |c| big_omega(c.arg(0)));
 }
 
+type Euler = fn(&[i128], &mut [i128], &mut [i128]) -> Result<(), Error>;
+
 type Transform = fn(&[i128], &mut [i128]) -> Result<(), Error>;
 
 fn fresh_transform(name: &str, f: Transform) {
@@ -203,7 +205,6 @@ fn fresh_transforms_and_recurrences() {
     fresh_transform("inverse_binomial_transform", inverse_binomial_transform);
     fresh_transform("mobius_transform", mobius_transform);
     fresh_transform("inverse_mobius_transform", inverse_mobius_transform);
-    type Euler = fn(&[i128], &mut [i128], &mut [i128]) -> Result<(), Error>;
     let pair: [(&str, Euler); 2] = [
         ("euler_transform", euler_transform),
         ("inverse_euler_transform", inverse_euler_transform),
@@ -243,16 +244,15 @@ fn fresh_transforms_and_recurrences() {
 }
 
 fn invalid<R>(r: Result<R, Error>, want: &str) {
-    match r {
-        Err(Error::InvalidInput { name, .. }) => assert_eq!(name, want),
-        Err(e) => panic!("expected InvalidInput {want}, got {e:?}"),
-        Ok(_) => panic!("expected InvalidInput {want}, got Ok"),
+    match r.err().expect("expected InvalidInput, got Ok") {
+        Error::InvalidInput { name, .. } => assert_eq!(name, want),
+        e => panic!("expected InvalidInput {want}, got {e:?}"),
     }
 }
 
 fn overflow<R>(r: Result<R, Error>) {
     assert!(
-        matches!(r, Err(Error::Overflow { .. })),
+        matches!(r.err(), Some(Error::Overflow { .. })),
         "expected Overflow"
     );
 }
@@ -406,7 +406,7 @@ fn doubling_recurrence_overflow_boundary() {
     overflow(linear_recurrence_nth(&[2], &[1], 128, &mut [0; 1]));
 }
 
-/// D3.31, D3.32: every variant is reachable; InvalidInput comes before Overflow.
+/// D3.31, D3.32: every variant is reachable; `InvalidInput` comes before `Overflow`.
 #[test]
 fn error_variants_reachable() {
     invalid(nth_prime(0), "n");
