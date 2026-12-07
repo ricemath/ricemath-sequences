@@ -76,8 +76,23 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
         }
     }
     assert!(rows >= 3, "{name}: fewer than 3 fresh rows");
-    assert!(successes > 0, "{name}: no successful fresh rows");
+    assert!(
+        successes > 0 || fixture_exhausts_successes(name),
+        "{name}: no successful fresh rows"
+    );
     rows
+}
+
+/// True when the fixture already holds every successful input `0..=max` of a one-argument
+/// family, so no fresh (non-fixture) successful input exists.
+fn fixture_exhausts_successes(name: &str) -> bool {
+    let ok: Vec<u32> = common::read()
+        .iter()
+        .filter(|c| c.function == name && c.error == "-" && c.args.len() == 1)
+        .map(|c| c.arg::<u32>(0))
+        .collect();
+    let max = ok.iter().copied().max().map_or(0, |m| m as usize + 1);
+    !ok.is_empty() && ok.len() == max
 }
 
 #[test]
