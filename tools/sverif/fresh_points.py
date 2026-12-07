@@ -92,8 +92,11 @@ def _recurrence(kind: str) -> list:
         return [small, init, r(0, 2**64 - 1), r(2, 2**61), 4 * order]
     if kind == "bm":
         p: int = rng.choice(PRIMES)
-        m = r(2, 12)
-        return [[r(0, p - 1) for _ in range(m)], p, m, 2 * m + 2]
+        seq = [r(0, p - 1) for _ in range(order)]  # a known recurrence, so 2L <= len holds
+        coef = [r(0, p - 1) for _ in range(order)]
+        for _ in range(order + r(0, 4)):
+            seq.append(sum(c * seq[-1 - i] for i, c in enumerate(coef)) % p)
+        return [seq, p, len(seq), 2 * len(seq) + 2]
     seq = init.copy()  # "guess": terms of a known recurrence
     while len(seq) < 2 * order + r(0, 6):
         seq.append(sum(c * seq[-1 - i] for i, c in enumerate(small)))
