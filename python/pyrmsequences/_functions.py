@@ -152,11 +152,23 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
         check(function(*cargs, ctypes.addressof(detail)), detail)
         return _result(name, kinds, slots, buffers, length if has_seq else None)
 
-    call.__name__ = call.__qualname__ = name
-    call.__doc__ = f"Call ``rm_sequences_{name}``; raise ``SequencesError`` on a C error."
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    doc = f"Call ``rm_sequences_{name}``; raise ``SequencesError`` on a C error."
+    for attribute, value in (
+        ("__name__", name),
+        ("__qualname__", name),
+        ("__doc__", doc),
+        ("__signature__", signature),
+    ):
+        setattr(call, attribute, value)
     return call
 
 
-for _name, _params in _TABLE.items():
-    globals()[_name] = _make(_name, _params)
+def __getattr__(name: str) -> Callable[..., object]:
+    """Make the public function ``name`` from the table on first use (PEP 562)."""
+    params = _TABLE.get(name)
+    if params is None:
+        message = f"module {__name__!r} has no attribute {name!r}"
+        raise AttributeError(message)
+    function = _make(name, params)
+    globals()[name] = function
+    return function
