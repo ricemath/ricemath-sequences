@@ -394,49 +394,41 @@ fn four_threads_match_serial() {
     });
     println!("thread rows: {}, threads: 4, repeats: 3", cases.len());
 }
-/// Calls one exported single-`u32` scalar function and returns its status code and output.
-macro_rules! c_scalar {
-    ($c:path, $n:expr) => {{
+type CScalar = unsafe extern "C" fn(u32, *mut u64, *mut RmSequencesErrorDetail) -> i32;
+/// Finds the first Overflow of `core`, then checks the C function at the two sides of it.
+fn c_limit(rust_fn: fn(u32) -> Result<u64, Error>, c: CScalar) -> u32 {
+    let first = (0_u32..2000)
+        .find(|&n| matches!(rust_fn(n), Err(Error::Overflow { .. })))
+        .expect("an overflow limit exists");
+    assert!(first > 0);
+    for (n, want) in [
+        (first - 1, (0, rust_fn(first - 1).unwrap(), 0)),
+        (first, (2, 99, 2)),
+    ] {
         let mut out = 99_u64;
         let mut d = detail();
         // SAFETY: Outputs are separate writable objects of the exported types.
-        let code = unsafe { $c($n, &raw mut out, &raw mut d) };
-        (code, out, d.code)
-    }};
+        let status = unsafe { c(n, &raw mut out, &raw mut d) };
+        assert_eq!((status, out, d.code), want, "n = {n}");
+    }
+    first
 }
 /// D3.1, D3.5, D3.9: the u64 Overflow limit through the C surface equals the Rust limit.
 #[test]
 fn c_overflow_limits_equal_rust_limits() {
-    macro_rules! limit {
-        ($core:expr, $c:path) => {{
-            let first = (0_u32..2000)
-                .find(|&n| matches!(($core)(n), Err(Error::Overflow { .. })))
-                .expect("an overflow limit exists");
-            assert!(first > 0);
-            let (code, out, detail_code) = c_scalar!($c, first - 1);
-            let want: u64 = ($core)(first - 1).unwrap();
-            assert_eq!((code, out, detail_code), (0, want, 0), "{}", stringify!($c));
-            let (code, out, detail_code) = c_scalar!($c, first);
-            assert_eq!((code, out, detail_code), (2, 99, 2), "{}", stringify!($c));
-            first
-        }};
-    }
     assert_eq!(
-        limit!(core_api::fibonacci::<u64>, c_api::rm_sequences_fibonacci),
+        c_limit(core_api::fibonacci, c_api::rm_sequences_fibonacci),
         94
     );
-    limit!(core_api::lucas::<u64>, c_api::rm_sequences_lucas);
-    limit!(core_api::catalan::<u64>, c_api::rm_sequences_catalan);
-    limit!(core_api::bell::<u64>, c_api::rm_sequences_bell);
-    limit!(core_api::factorial::<u64>, c_api::rm_sequences_factorial);
-    limit!(
-        core_api::double_factorial::<u64>,
-        c_api::rm_sequences_double_factorial
+    c_limit(core_api::lucas, c_api::rm_sequences_lucas);
+    c_limit(core_api::catalan, c_api::rm_sequences_catalan);
+    c_limit(core_api::bell, c_api::rm_sequences_bell);
+    c_limit(core_api::factorial, c_api::rm_sequences_factorial);
+    c_limit(
+        core_api::double_factorial,
+        c_api::rm_sequences_double_factorial,
     );
-    limit!(
-        core_api::subfactorial::<u64>,
-        c_api::rm_sequences_subfactorial
-    );
+    c_limit(core_api::subfactorial, c_api::rm_sequences_subfactorial);
 }
 /// D3.10: the u64 prefix length limit of both partition tables equals the Rust limit.
 #[test]
@@ -472,7 +464,6 @@ fn c_partition_limits_equal_rust_limits() {
 /// D5: every exported function has fixture rows; the error kinds 1 to 4 are reached by calls.
 #[test]
 fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
-    let names: std::collections::BTreeSet<_> = rows().iter().map(|r| r.name).collect();
     let called = rows()
         .iter()
         .filter(|r| run(r).is_some())
