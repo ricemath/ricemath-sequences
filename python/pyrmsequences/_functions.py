@@ -163,12 +163,5 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
     return call
 
 
-def __getattr__(name: str) -> Callable[..., object]:
-    """Make the public function ``name`` from the table on first use (PEP 562)."""
-    params = _TABLE.get(name)
-    if params is None:
-        message = f"module {__name__!r} has no attribute {name!r}"
-        raise AttributeError(message)
-    function = _make(name, params)
-    globals()[name] = function
-    return function
+# Make each public function from the table once, at import.
+globals().update({name: _make(name, params) for name, params in _TABLE.items()})
