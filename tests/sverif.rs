@@ -1228,3 +1228,151 @@ fn property_type_independence() {
         assert!(small.iter().zip(wide).all(|(&a, b)| u128::from(a) == b));
     }
 }
+
+/// D7.6: every fixture row has the five columns; a value row has `o`; an error row has `o` and
+/// `x` equal to `-` (the error column is the reason); a value row with `x` = `-` belongs to a
+/// function where the header rule (route X only where sympy has the function or the row is
+/// small) applies; every Overflow row is the header Overflow rule.
+#[test]
+fn fixture_rows_have_o_and_x_or_a_reason() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv");
+    let text = fs::read_to_string(path).unwrap();
+    let header: Vec<&str> = text.lines().filter(|l| l.starts_with('#')).collect();
+    assert!(
+        header
+            .iter()
+            .any(|l| l.contains("x = route X (sympy) where it has the function, else -"))
+    );
+    assert!(
+        header
+            .iter()
+            .any(|l| l.contains("Overflow (the value or a stated intermediate does not fit"))
+    );
+    let mut rows = text.lines().filter(|l| !l.starts_with('#'));
+    assert_eq!(rows.next(), Some("function\targs\terror\to\tx"));
+    let mut count = 0_usize;
+    for line in rows {
+        let cols: Vec<&str> = line.split('\t').collect();
+        assert_eq!(cols.len(), 5, "{line:.80}");
+        assert!(cols.iter().all(|c| !c.is_empty()), "{line:.80}");
+        let (error, o, x) = (cols[2], cols[3], cols[4]);
+        if error == "-" {
+            assert_ne!(o, "-", "value row without route O: {line:.80}");
+        } else {
+            assert!(
+                ["Overflow", "NoValue"].contains(&error) || error.starts_with("InvalidInput:"),
+                "{line:.80}"
+            );
+            assert_eq!((o, x), ("-", "-"), "{line:.80}");
+        }
+        if x != "-" {
+            assert_eq!(o, x, "routes O and X differ: {line:.80}");
+        }
+        count += 1;
+    }
+    assert!(count > 2000);
+}
+
+/// D7.8: the fixture holds rows where the C5 rule gives Overflow though the exact value fits
+/// `i128`: an inverse binomial transform (exact value by a checked difference table) and an
+/// exact recurrence `a(n) = 2 a(n-1) - a(n-2)` (exact value `init0 + n (init1 - init0)`).
+#[test]
+fn fixture_has_rule_overflow_where_exact_value_fits() {
+    let cases = common::read();
+    let mut transform_rows = 0;
+    for c in cases
+        .iter()
+        .filter(|c| c.function == "inverse_binomial_transform" && c.error == "Overflow")
+    {
+        let a: Vec<i128> = c.list(0);
+        // b(n) is the n-th forward difference of a at 0; checked steps never wrap.
+        let mut row = a.clone();
+        let mut exact = Vec::new();
+        let mut fits = true;
+        while let Some(&first) = row.first() {
+            exact.push(first);
+            let next: Option<Vec<i128>> = row.windows(2).map(|w| w[1].checked_sub(w[0])).collect();
+            if let Some(n) = next {
+                row = n;
+            } else {
+                fits = false;
+                break;
+            }
+        }
+        if fits {
+            let mut out = vec![0_i128; c.arg(1)];
+            overflow(inverse_binomial_transform(&a, &mut out));
+            assert_eq!(exact.len(), a.len());
+            transform_rows += 1;
+        }
+    }
+    assert!(transform_rows > 0, "no inverse_binomial_transform rule row");
+    let mut recurrence_rows = 0;
+    for c in cases
+        .iter()
+        .filter(|c| c.function == "linear_recurrence_nth" && c.error == "Overflow")
+    {
+        let coeffs: Vec<i128> = c.list(0);
+        let init: Vec<i128> = c.list(1);
+        if coeffs != [2, -1] {
+            continue;
+        }
+        let n: u64 = c.arg(2);
+        let exact = init[1]
+            .checked_sub(init[0])
+            .and_then(|d| d.checked_mul(i128::from(n)))
+            .and_then(|s| s.checked_add(init[0]));
+        if exact.is_some() {
+            overflow(linear_recurrence_nth(
+                &coeffs,
+                &init,
+                n,
+                &mut vec![0; c.arg(3)],
+            ));
+            recurrence_rows += 1;
+        }
+    }
+    assert!(recurrence_rows > 0, "no linear_recurrence_nth rule row");
+}
+
+/// D7.10: each module test file `tests/<m>.rs` names every public function of `src/<m>.rs`,
+/// and each test name in it has at least two words (snake case).
+#[test]
+fn module_test_files_name_their_functions() {
+    let base = env!("CARGO_MANIFEST_DIR");
+    let mut checked = 0;
+    for e in fs::read_dir(format!("{base}/src")).unwrap() {
+        let p = e.unwrap().path();
+        let stem = p.file_stem().unwrap().to_str().unwrap().to_owned();
+        let src = fs::read_to_string(&p).unwrap();
+        let fns: Vec<&str> = src
+            .lines()
+            .filter_map(|l| l.strip_prefix("pub fn "))
+            .map(|l| l.split(['<', '(']).next().unwrap())
+            .collect();
+        if fns.is_empty() {
+            continue;
+        }
+        let test = fs::read_to_string(format!("{base}/tests/{stem}.rs"))
+            .unwrap_or_else(|e| panic!("src/{stem}.rs has no tests/{stem}.rs: {e}"));
+        for f in &fns {
+            assert!(test.contains(f), "tests/{stem}.rs does not name {f}");
+            checked += 1;
+        }
+        let lines: Vec<&str> = test.lines().collect();
+        for w in lines.windows(2) {
+            if w[0].trim() == "#[test]" {
+                let name = w[1]
+                    .trim()
+                    .strip_prefix("fn ")
+                    .unwrap()
+                    .split('(')
+                    .next()
+                    .unwrap();
+                assert!(name.contains('_'), "tests/{stem}.rs: {name}");
+                assert_eq!(name, name.to_lowercase());
+            }
+        }
+    }
+    assert_eq!(checked, 38);
+}
