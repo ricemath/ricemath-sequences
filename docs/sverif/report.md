@@ -132,27 +132,27 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D5.21 | SKIPPED | F2: no independent check recorded. |
 | D5.22 | yes | Only the four surfaces named in dod.md are assessed; absent chains are excluded as requested. |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; the gate runs cargo doc. |
-| D6.2 | SKIPPED | F2: read src/fibonacci.rs:1-66 (Usage, Errors, Examples sections with range and errors); the other 37 function docs are not read one by one, so range and error order are not confirmed for each.
- || D6.3 | SKIPPED | F2: read src/fibonacci.rs:7 (method named) and spec/fibonacci.yaml:19-23 (locator missing, read none); the other 37 functions are not compared with their spec citations.
- || D6.4 | yes | The gate ran 40 doctests, with examples for all 38 functions plus two crate examples. |
-| D6.5 | no | `rg -c "not applicable" src/*.rs` and `rg -c "exact integer" src/*.rs` matches only src/guess.rs: the D45 sentence "not applicable; exact integer" is absent from the other modules. Generic docs use `T: Uint` (src/fibonacci.rs:66). A doc finding; src/ is outside this row.
- || D6.6 | no | F1: criterion defect: spec/linear_recurrence.yaml has locator "route X values only" with read:none, a descriptive route and not an invented page. |
-| D6.7 | yes | `rg -n "A[0-9]{6}" src`: 47 lines; every one of them contains "OEIS" or "reference" (an inverted case-free search for both words leaves none), so each A-number is named as an OEIS reference (for example src/partitions.rs:7 "A-numbers only; no OEIS data is used"). The 10-comment sample read is replaced by this full scan.
- || D6.8 | yes | Read PROVENANCE.md: sympy, stdlib, OEIS reference policy, Massey, Fiduccia and math-prime-util are listed. |
-| D6.9 | yes | `rg -n` for each of "/home/", "/Users/", "/tmp/", "dev-001" and "task/" over src and docs/*.md: no match.
- || D6.10 | yes | For each of docs/c-api.md, wasm.md, go.md, python.md, every one of the 38 `pub fn` names of src/ is found as a word (0 missing in each file).
- || D7.1 | yes | `sverif::oracle_does_not_call_the_crate`. |
+| D6.2 | SKIPPED | F2: read src/fibonacci.rs:1-66 (Usage, Errors, Examples sections with range and errors); the other 37 function docs are not read one by one, so range and error order are not confirmed for each. |
+| D6.3 | SKIPPED | F2: read src/fibonacci.rs:7 (method named) and spec/fibonacci.yaml:19-23 (locator missing, read none); the other 37 functions are not compared with their spec citations. |
+| D6.4 | yes | The gate ran 40 doctests, with examples for all 38 functions plus two crate examples. |
+| D6.5 | no | `rg -c "not applicable" src/*.rs` and `rg -c "exact integer" src/*.rs` matches only src/guess.rs: the D45 sentence "not applicable; exact integer" is absent from the other modules. Generic docs use `T: Uint` (src/fibonacci.rs:66). A doc finding; src/ is outside this row. |
+| D6.6 | no | F1: criterion defect: spec/linear_recurrence.yaml has locator "route X values only" with read:none, a descriptive route and not an invented page. |
+| D6.7 | yes | `rg -n "A[0-9]{6}" src`: 47 lines; every one of them contains "OEIS" or "reference" (an inverted case-free search for both words leaves none), so each A-number is named as an OEIS reference (for example src/partitions.rs:7 "A-numbers only; no OEIS data is used"). The 10-comment sample read is replaced by this full scan. |
+| D6.8 | yes | Read PROVENANCE.md: sympy, stdlib, OEIS reference policy, Massey, Fiduccia and math-prime-util are listed. |
+| D6.9 | yes | `rg -n` for each of "/home/", "/Users/", "/tmp/", "dev-001" and "task/" over src and docs/*.md: no match. |
+| D6.10 | yes | For each of docs/c-api.md, wasm.md, go.md, python.md, every one of the 38 `pub fn` names of src/ is found as a word (0 missing in each file). |
+| D7.1 | yes | `sverif::oracle_does_not_call_the_crate`. |
 | D7.2 | yes | `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST. |
 | D7.3 | yes | `sverif::fixture_header_names_versions` and the values.tsv header. |
 | D7.4 | yes | `sverif::no_tolerance_no_allow_and_ignore_has_reason` scans tests/ for tolerance words. |
 | D7.5 | yes | Same test, plus `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. |
-| D7.6 | yes | `sverif::fixture_rows_have_o_and_x_or_a_reason`: every row has 5 non-empty columns; value rows have o; error rows have o = x = - with the error as reason; x equals o where present. Value rows with x = - follow the header rule "route X (sympy) where it has the function, else -" and the generator rule `pick` (tools/oracle/gen_fixtures.py:62, sympy only on small rows: stirling1, stirling2, guess). Overflow rows follow header line 4.
- || D7.7 | no | F1: criterion defect: is_prime and primes_into are infallible, so an error row per function is inapplicable. |
-| D7.8 | yes | `sverif::fixture_has_rule_overflow_where_exact_value_fits`: an inverse_binomial_transform Overflow row whose checked difference table fits i128, and a linear_recurrence_nth [2,-1] Overflow row whose exact value init0 + n(init1 - init0) fits i128; the crate gives Overflow on both.
- || D7.9 | SKIPPED | F2: cargo-mutants is not run; five fresh mutation probes not made. |
-| D7.10 | yes | `sverif::module_test_files_name_their_functions`: each src/<m>.rs with a `pub fn` has tests/<m>.rs naming all its functions (38 in all), and every test name is lower snake case with at least two words.
- || D7.11 | no | Read src/arith.rs:282-363: gcd, isqrt, pow_mod, mul_mod, checked_mul_div and is_prime are checked against typed constants, and factor by multiplying back; none reads an oracle value. A test finding; src/ is outside this row.
- || D7.12 | yes | `sverif::doc_examples_each_test_asserts`. |
+| D7.6 | yes | `sverif::fixture_rows_have_o_and_x_or_a_reason`: every row has 5 non-empty columns; value rows have o; error rows have o = x = - with the error as reason; x equals o where present. Value rows with x = - follow the header rule "route X (sympy) where it has the function, else -" and the generator rule `pick` (tools/oracle/gen_fixtures.py:62, sympy only on small rows: stirling1, stirling2, guess). Overflow rows follow header line 4. |
+| D7.7 | no | F1: criterion defect: is_prime and primes_into are infallible, so an error row per function is inapplicable. |
+| D7.8 | yes | `sverif::fixture_has_rule_overflow_where_exact_value_fits`: an inverse_binomial_transform Overflow row whose checked difference table fits i128, and a linear_recurrence_nth [2,-1] Overflow row whose exact value init0 + n(init1 - init0) fits i128; the crate gives Overflow on both. |
+| D7.9 | SKIPPED | F2: cargo-mutants is not run; five fresh mutation probes not made. |
+| D7.10 | yes | `sverif::module_test_files_name_their_functions`: each src/<m>.rs with a `pub fn` has tests/<m>.rs naming all its functions (38 in all), and every test name is lower snake case with at least two words. |
+| D7.11 | no | Read src/arith.rs:282-363: gcd, isqrt, pow_mod, mul_mod, checked_mul_div and is_prime are checked against typed constants, and factor by multiplying back; none reads an oracle value. A test finding; src/ is outside this row. |
+| D7.12 | yes | `sverif::doc_examples_each_test_asserts`. |
 
 ## Findings and tools
 
