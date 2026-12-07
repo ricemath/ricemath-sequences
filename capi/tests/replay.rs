@@ -114,6 +114,14 @@ struct Observation {
     code: i32,
     bits: Vec<u8>,
     field: String,
+    /// The C output in the fixture text form (integer, `true`/`false`, `none`, `[a,b]`, `n;[a,b]`).
+    shown: String,
+    /// The largest magnitude the C output type holds.
+    limit: u128,
+}
+fn list_text<T: ToString>(values: &[T]) -> String {
+    let items: Vec<String> = values.iter().map(ToString::to_string).collect();
+    format!("[{}]", items.join(","))
 }
 fn compare<T>(
     row: &Row<'_>,
@@ -122,6 +130,7 @@ fn compare<T>(
     d: &RmSequencesErrorDetail,
     expected: &[u8],
     actual: Vec<u8>,
+    (shown, limit): (String, u128),
 ) -> (Observation, bool) {
     let (want_code, field) = result
         .as_ref()
@@ -146,6 +155,8 @@ fn compare<T>(
             code,
             bits: actual,
             field: text(&d.field),
+            shown,
+            limit,
         },
         valid,
     )
@@ -165,7 +176,7 @@ macro_rules! call {
         // SAFETY: Outputs are separate writable objects of the exported types.
         let code = unsafe { $c($($r.arg($i),)* &raw mut out, &raw mut d) };
         let expected = result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec();
-        compare($r, &result, code, &d, &expected, out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &expected, out.to_ne_bytes().to_vec(), (out.to_string(), limit::<$t>()))
     }};
     (boolean, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let result: Result<i32, Error> = Ok(i32::from(($f)($r.arg(0))));
@@ -173,7 +184,8 @@ macro_rules! call {
         let mut d = detail();
         // SAFETY: Both outputs are separate writable objects.
         let code = unsafe { $c($r.arg(0), &raw mut out, &raw mut d) };
-        compare($r, &result, code, &d, &result.as_ref().unwrap().to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &result.as_ref().unwrap().to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec(),
+            ((if out == 0 { "false" } else { "true" }).to_string(), u128::MAX))
     }};
     (option, $r:ident, $f:expr, $c:path, $t:ty, [$($i:literal),*]) => {{
         let result: Result<Option<$t>, Error> = ($f)($($r.arg($i)),*);
@@ -183,7 +195,8 @@ macro_rules! call {
         let code = unsafe { $c($($r.arg($i),)* &raw mut out, &raw mut found, &raw mut d) };
         let (want, flag) = result.as_ref().map_or((99, 99), |v| (v.unwrap_or_default(), i32::from(v.is_some())));
         compare($r, &result, code, &d, &[want.to_ne_bytes().as_slice(), &flag.to_ne_bytes()].concat(),
-            [out.to_ne_bytes().as_slice(), &found.to_ne_bytes()].concat())
+            [out.to_ne_bytes().as_slice(), &found.to_ne_bytes()].concat(),
+            (if found == 1 { out.to_string() } else { "none".to_string() }, limit::<$t>()))
     }};
     (prefix, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let mut expected = vec![99_u64; $r.arg(0)];
@@ -192,7 +205,7 @@ macro_rules! call {
         let mut d = detail();
         // SAFETY: The vector covers its length, and detail is separate; empty pointers are non-null.
         let code = unsafe { $c(out.as_mut_ptr(), out.len(), &raw mut d) };
-        compare($r, &result, code, &d, &bytes(&expected), bytes(&out))
+        compare($r, &result, code, &d, &bytes(&expected), bytes(&out), (list_text(&out), limit::<u64>()))
     }};
     (transform, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let input: Vec<i128> = $r.list(0);
@@ -202,7 +215,7 @@ macro_rules! call {
         let mut d = detail();
         // SAFETY: Input, output and detail are separate and all lengths match their storage.
         let code = unsafe { $c(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), &raw mut d) };
-        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out))
+        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out), (list_text(&out), limit::<i128>()))
     }};
     (euler, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let input: Vec<i128> = $r.list(0);
@@ -214,7 +227,7 @@ macro_rules! call {
         let mut d = detail();
         // SAFETY: Each vector owns separate storage covering its stated length, as does detail.
         let code = unsafe { $c(input.as_ptr(), input.len(), out.as_mut_ptr(), out.len(), cwork.as_mut_ptr(), cwork.len(), &raw mut d) };
-        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out))
+        compare($r, &result, code, &d, &bytes128(&expected), bytes128(&out), (list_text(&out), limit::<i128>()))
     }};
     (recurrence, $r:ident, $f:expr, $c:path, $t:ty, [$work_index:literal $(,$extra:literal)*]) => {{
         let coeffs: Vec<$t> = $r.list(0);
@@ -226,7 +239,8 @@ macro_rules! call {
         let mut d = detail();
         // SAFETY: All slices and scalar outputs have separate storage with matching lengths.
         let code = unsafe { $c(coeffs.as_ptr(), coeffs.len(), init.as_ptr(), init.len(), $r.arg(2), $($r.arg($extra),)* cwork.as_mut_ptr(), cwork.len(), &raw mut out, &raw mut d) };
-        compare($r, &result, code, &d, &result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec())
+        compare($r, &result, code, &d, &result.as_ref().copied().unwrap_or(99).to_ne_bytes().to_vec(), out.to_ne_bytes().to_vec(),
+            (out.to_string(), limit::<$t>()))
     }};
     (massey, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let seq: Vec<u64> = $r.list(0);
@@ -243,7 +257,8 @@ macro_rules! call {
         want.extend(result.as_ref().copied().unwrap_or(99).to_ne_bytes());
         let mut got = bytes(&out);
         got.extend(written.to_ne_bytes());
-        compare($r, &result, code, &d, &want, got)
+        let shown = format!("{written};{}", list_text(&out[..written.min(out.len())]));
+        compare($r, &result, code, &d, &want, got, (shown, limit::<u64>()))
     }};
     (guess, $r:ident, $f:expr, $c:path, $t:ty, []) => {{
         let seq: Vec<i128> = $r.list(0);
@@ -261,9 +276,21 @@ macro_rules! call {
         want.extend(length.to_ne_bytes()); want.extend(flag.to_ne_bytes());
         let mut got = bytes128(&out);
         got.extend(written.to_ne_bytes()); got.extend(found.to_ne_bytes());
-        compare($r, &result, code, &d, &want, got)
+        let shown = if found == 1 { format!("{written};{}", list_text(&out[..written.min(out.len())])) } else { "none".to_string() };
+        compare($r, &result, code, &d, &want, got, (shown, limit::<i128>()))
     }};
 }
+/// The largest magnitude of the integer type `T` (from its `MAX`).
+fn limit<T: TryInto<u128> + Bounded>() -> u128 {
+    T::MAX.try_into().unwrap_or(u128::MAX)
+}
+trait Bounded: Sized {
+    const MAX: Self;
+}
+macro_rules! bounded {
+    ($($t:ty),*) => {$(impl Bounded for $t { const MAX: Self = <$t>::MAX; })*};
+}
+bounded!(i8, u32, u64, i128);
 fn bytes(values: &[u64]) -> Vec<u8> {
     values.iter().flat_map(|v| v.to_ne_bytes()).collect()
 }
@@ -500,4 +527,84 @@ fn statuses_five_and_six_are_named_gaps() {
         let name = c_api::rm_sequences_error_kind_name(kind);
         assert!(!name.is_null());
     }
+}
+/// The rows of `tests/sverif/generated/fresh_points.tsv` (made by `tools/sverif/fresh_points.py`).
+fn fresh_rows() -> Vec<(Row<'static>, [&'static str; 3])> {
+    let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    assert_eq!(lines.next(), Some("function\targs\terror\to\tx"));
+    lines
+        .map(|line| {
+            let cells: Vec<_> = line.split('\t').collect();
+            assert_eq!(cells.len(), 5, "bad row {line:?}");
+            let row = Row {
+                name: cells[0],
+                args: cells[1].split(';').collect(),
+            };
+            (row, [cells[2], cells[3], cells[4]])
+        })
+        .collect()
+}
+/// True when an integer of `text` has a magnitude above `limit`.
+fn above(text: &str, limit: u128) -> bool {
+    text.split(|ch: char| !ch.is_ascii_digit())
+        .filter(|s| !s.is_empty())
+        .any(|s| s.parse::<u128>().map_or(true, |v| v > limit))
+}
+/// D5.7: each fresh oracle row through the C functions equals the O column (and X when given),
+/// or the error kind: the `error` column, or Overflow when O does not fit the C output type.
+/// A row whose argument does not fit the C parameter type (above u64) cannot be called.
+#[test]
+fn fresh_points_through_c_equal_oracle() {
+    let (mut values, mut errors, mut unrepresentable) = (0, 0, Vec::new());
+    let mut names = std::collections::BTreeSet::new();
+    let mut differences = Vec::new();
+    for (row, [error, o, x]) in fresh_rows() {
+        let at = format!("{}({}) error={error} o={o}", row.name, row.args.join(";"));
+        if above(&row.args.join(";"), u128::from(u64::MAX)) {
+            unrepresentable.push(at);
+            continue;
+        }
+        let (obs, valid) = run(&row).unwrap_or_else(|| panic!("{at}: no C function"));
+        names.insert(row.name);
+        if !valid {
+            differences.push(format!("{at}: C differs from core (code {})", obs.code));
+        }
+        let want_code = match error {
+            "-" if above(o, obs.limit) => 2,
+            "-" => 0,
+            "Overflow" => 2,
+            "NoValue" => 3,
+            kind => {
+                let field = kind.strip_prefix("InvalidInput:").unwrap_or_else(|| panic!("{at}: kind"));
+                if obs.field != field {
+                    differences.push(format!("{at}: field {:?}", obs.field));
+                }
+                1
+            }
+        };
+        if obs.code & 0xff != want_code {
+            differences.push(format!("{at}: C status {} want {want_code}", obs.code));
+        } else if want_code == 0 {
+            values += 1;
+            if obs.shown != o || (x != "-" && obs.shown != x) {
+                differences.push(format!("{at}: C gives {}", obs.shown));
+            }
+        } else {
+            errors += 1;
+        }
+    }
+    println!(
+        "fresh rows through C: {values} values, {errors} errors, {} not callable: {unrepresentable:?}",
+        unrepresentable.len()
+    );
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+    assert_eq!(names.len(), 38, "functions with a fresh C row: {names:?}");
+    assert!(values > 0 && errors > 0);
+    // Only fibonacci_index takes an argument above u64 in the fresh file; its C parameter is u64.
+    assert!(
+        unrepresentable.iter().all(|r| r.starts_with("fibonacci_index(")),
+        "{unrepresentable:?}"
+    );
+    assert!(unrepresentable.len() <= 3, "{unrepresentable:?}");
 }
