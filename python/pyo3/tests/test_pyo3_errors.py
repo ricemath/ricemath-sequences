@@ -127,7 +127,8 @@ def test_core_error_maps_to_same_class(
     error = _pyo3_error(native._raise_core_error, variant, params)  # noqa: SLF001 - test hook
     assert error.kind == kind
     assert error.position == position
-    assert isinstance(error, _errors._CLASSES[kind].__mro__[-3])  # noqa: SLF001 - status table
+    ctypes_class = _errors._CLASSES[kind]  # noqa: SLF001 - status table under test
+    assert all(isinstance(error, b) for b in ctypes_class.__mro__ if b.__module__ == "builtins")
     ctypes_error = _ctypes_error(error.status, error.name.encode(), error.reason.encode())
     assert type(error).__name__ == type(ctypes_error).__name__
     assert _fields(error) == _fields(ctypes_error)
