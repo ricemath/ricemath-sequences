@@ -302,12 +302,10 @@ step "Python: pytest of python/tests over the C library and the pyo3 module"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
 export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
-PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
-  --durations=0 python/tests
+PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider --durations=0 python/tests
 
 step "Python: pytest of python/pyo3/tests"
-PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
-  --durations=0 python/pyo3/tests
+PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider --durations=0 python/pyo3/tests
 
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
