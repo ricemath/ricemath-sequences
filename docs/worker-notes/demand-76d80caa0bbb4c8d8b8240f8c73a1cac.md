@@ -27,3 +27,4 @@
 - 2026-12-07T00:22:07Z launcher: no commit for 60 s; 1723 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-76d80caa0bbb4c8d8b8240f8c73a1cac.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-07T00:23:07Z launcher: no commit for 60 s; 1783 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-76d80caa0bbb4c8d8b8240f8c73a1cac.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-07T00:24:07Z launcher: no commit for 60 s; 1844 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/worker-notes/demand-76d80caa0bbb4c8d8b8240f8c73a1cac.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/gate.sh.
+Done: docs.c, doc, README bullet, gate links docs.c (tools/gate.sh compile/lint lists); GATE GREEN.
