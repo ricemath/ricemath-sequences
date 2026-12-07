@@ -307,32 +307,34 @@ PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/nu
 step "Python: pytest of python/pyo3/tests"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider --durations=0 python/pyo3/tests
 
-step "Python: wheel build, install and replay"
+step "Python: maturin wheel build, install, pyrmsequences._native_pyo3 import and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  command -v maturin >/dev/null || fail "required tool maturin is missing (it builds the pyo3 wheel)"
   cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
   cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
   rm -rf target/wheels target/wheel-venv target/wheel-run
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  # maturin reads python/pyproject.toml ([tool.maturin]) next to the --manifest-path crate.
+  maturin build --quiet --release --offline --locked $J -i python3 --manifest-path python/pyo3/Cargo.toml \
+    --target-dir target/pyo3 --out target/wheels
   shopt -s nullglob
   wheels=(target/wheels/*.whl)
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
-  wheel_file="${wheels[0]}"
-  [[ "$(basename "$wheel_file")" =~ ^pyrmsequences-0\.1\.0-py3-none-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
-  [[ "$wheel_file" != *-any.whl ]] || fail "wheel is not a platform wheel: $wheel_file"
-  python3 -I -m zipfile -l "$wheel_file" | grep -Eq '^pyrmsequences/_lib/[^ ]*ricemath_sequences_capi\.(so|dylib|dll) ' \
-    || fail "wheel holds no pyrmsequences/_lib/ C library: $wheel_file"
+  wheel_file="$PWD/${wheels[0]}"
+  [[ "$(basename "$wheel_file")" =~ ^pyrmsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
   venv_python="$PWD/target/wheel-venv/bin/python"
   (
     cd target/wheel-run
-    unset RICEMATH_SEQUENCES_LIB PYTHONPATH
-    installed="$("$venv_python" -c 'import pyrmsequences; print(pyrmsequences.__file__)')"
-    [[ "$installed" == "$OLDPWD/target/wheel-venv/"* ]] || fail "pyrmsequences imported from $installed, not from the wheel"
-    "$venv_python" -m pytest -c /dev/null -q -p no:cacheprovider --import-mode=importlib \
-      "$OLDPWD/python/tests/test_replay.py"
+    unset RICEMATH_SEQUENCES_LIB RICEMATH_SEQUENCES_PYO3 PYTHONPATH
+    installed="$("$venv_python" -c 'import pyrmsequences; print(pyrmsequences._backend.__file__)')"
+    [[ "$installed" == "$OLDPWD/target/wheel-venv/"*/pyrmsequences/_native_pyo3* ]] \
+      || fail "pyrmsequences uses $installed, not pyrmsequences._native_pyo3 of the wheel"
+    RICEMATH_SEQUENCES_WHEEL="$wheel_file" "$venv_python" -m pytest -c /dev/null -q -p no:cacheprovider \
+      --import-mode=importlib --durations=0 \
+      "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
 else
   echo "SKIPPED: setuptools or wheel is not installed"
