@@ -105,10 +105,7 @@ ALLOWED = ('Cargo.toml', 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json'
            'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md',
            'CITATION.cff')
 FOLDERS = ('src/', 'tests/', 'examples/')
-EXTRA = ('docs/metadata.toml', 'docs/validation-report.json', 'docs/guide/',
-         'docs/sverif/report.md', 'docs/sverif/dod.md', 'tools/lint/check_lints.py',
-         'tools/lint/check_fn_docs.py', 'tools/oracle/formulas.py',
-         'tools/oracle/gen_fixtures.py', 'tools/oracle/README.md')
+EXTRA = ()
 REQUIRED = ('Cargo.toml', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'src/lib.rs')
 LIMIT = 5_000_000
 
