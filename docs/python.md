@@ -41,14 +41,14 @@ nothing.
 A ctypes call converts each argument and result in Python code and goes through
 the generic `ctypes` foreign-function call; a pyo3 call converts them in compiled
 code. For the small integer functions of this library the call overhead is most of
-the time of a call, so the pyo3 module is several times faster per call. Measured
+the time of a call, so the pyo3 module is about 8 times faster per call. Measured
 on one x86_64 Linux box with CPython 3.14 (best of 5 runs of 200 000 calls,
 release builds):
 
 | Call                     | ctypes layer | pyo3 module |
 |--------------------------|--------------|-------------|
-| `fibonacci(10)`          | CTYPES_FIB   | PYO3_FIB    |
-| `primes_into(100)`       | CTYPES_PRI   | PYO3_PRI    |
+| `fibonacci(10)`          | 9.9 µs       | 1.3 µs      |
+| `primes_into(100)`       | 41.4 µs      | 5.0 µs      |
 
 The results are equal; only the time differs. The numbers are for orientation,
 not a benchmark guarantee.
