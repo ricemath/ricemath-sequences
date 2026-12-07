@@ -154,7 +154,12 @@ fn to_pyerr<S: AsRef<str>>(module: &Bound<'_, PyModule>, e: &Error, params: &[Ve
 /// the parameter names in C order, as for [`fault_of`].
 #[pyfunction]
 #[pyo3(pass_module)]
-fn _raise_core_error(
+#[pyo3(name = "_raise_core_error")]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "pyo3 extracts a Python list into an owned Vec"
+)]
+fn raise_core_error(
     module: &Bound<'_, PyModule>,
     variant: &str,
     params: Vec<Vec<String>>,
@@ -182,7 +187,8 @@ fn _raise_core_error(
 /// Test hook: raises the exception of a full C status with an argument name and a reason.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn _raise_status(
+#[pyo3(name = "_raise_status")]
+fn raise_status(
     module: &Bound<'_, PyModule>,
     code: i32,
     field: &str,
@@ -199,8 +205,8 @@ fn _raise_status(
 }
 
 /// Module initialisation: runs the class source and exports the classes and test hooks.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let source = CString::new(ERRORS_SOURCE)?;
     let errors = PyModule::from_code(
@@ -215,7 +221,7 @@ fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
         class.setattr("__module__", &module_name)?;
         m.add(name, class)?;
     }
-    m.add_function(wrap_pyfunction!(_raise_core_error, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     Ok(())
 }
