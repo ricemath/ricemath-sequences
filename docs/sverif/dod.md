@@ -121,7 +121,7 @@ READ = read of a public signature or doc line.
 | D4.5 | stirling2(n,k) = k stirling2(n-1,k) + stirling2(n-1,k-1); stirling1 satisfies c(n,k) = (n-1) c(n-1,k) + c(n-1,k-1) | field | PROP |
 | D4.6 | n! = n (n-1)!; double_factorial(n) = n double_factorial(n-2); subfactorial(n) = n subfactorial(n-1) + (-1)^n; sum over k of C(n,k) subfactorial(k) = n! | field | PROP |
 | D4.7 | polygonal(3,n) is triangular, polygonal(4,n) = n^2; polygonal(s,n+1) - polygonal(s,n) = (s-2) n + 1 | field | PROP |
-| D4.8 | Round trip: polygonal_index(s, polygonal(s,n)) = Some(n); fibonacci_index(fibonacci(n)) = Some(n) for n >= 2 | PLAN.md C7 | PROP |
+| D4.8 | Round trip: polygonal_index(s, polygonal(s,n)) = Some(n); fibonacci_index(fibonacci(n)) = Some(n) for n >= 3 and for n = 0; fibonacci_index follows the smallest-index rule, so F(1) = F(2) = 1 gives fibonacci_index(1) = Some(1) (index(1) = Some(1)) | PLAN.md C7 | PROP |
 | D4.9 | Euler pentagonal recurrence for p(n); p is nondecreasing; q(n) <= p(n); q equals the number of partitions into odd parts (product identity) | field | PROP |
 | D4.10 | primes_into is strictly increasing; the n-th prime is greater than n; next_prime(prev_prime(n)) >= n; prev_prime(next_prime(n)) <= n; no prime strictly between next_prime(n) and n | field | PROP |
 | D4.11 | totient(m n) = totient(m) totient(n) and mobius, divisor_count, divisor_sigma multiplicative for coprime m and n; omega additive, big_omega completely additive | field | PROP |
@@ -180,7 +180,7 @@ Python ctypes (python/ricemath_sequences/). A binding that is absent from the ba
 | D6.3 | Each function doc names its method and a citation (or says no source text was read), matching the spec `citations` field | spec citations, PROVENANCE.md | READ |
 | D6.4 | Each function doc has a compiling example (doctest) | task text D6 | CMD `cargo test --doc` and count of examples >= 38 |
 | D6.5 | Each doc states the number-type rule: this crate has no float function, so the f32/f64 rule of D45 reads "not applicable; exact integer"; the docs of generic functions say they use `T: Uint` | owner decision D45, PLAN.md C1 | READ |
-| D6.6 | No citation locator is invented: each spec citation with `read: none` has `locator: missing` (not a page number) | CLAUDE.md citation rule | CMD `grep -n 'locator' spec/*.yaml` |
+| D6.6 | No citation locator is invented: each spec citation with `read: none` has `locator: missing` or a descriptive locator that names a route and no page, section or line (descriptive-locator exception, for example `locator: "route X values only"` with `read: none`); a page number, section or line with `read: none` fails | CLAUDE.md citation rule | CMD `grep -n 'locator' spec/*.yaml` |
 | D6.7 | A-numbers in docs are named as references only; no OEIS data or text is in the repository | AGENTS.md 1.3 | CMD grep of A-number lines and READ of 10 sampled doc comments |
 | D6.8 | PROVENANCE.md lists every source the specs cite (sympy, standard library, OEIS, Massey 1969, Fiduccia 1985, math-prime-util) | PROVENANCE.md | READ |
 | D6.9 | Docs and sources name no build machine, no development branch and no absolute path | AGENTS.md 1.6, task text | CMD grep for an absolute path prefix and for branch names |
@@ -196,7 +196,7 @@ Python ctypes (python/ricemath_sequences/). A binding that is absent from the ba
 | D7.4 | No test uses a tolerance (every comparison is `assert_eq`): no `abs`, `eps`, `approx` in tests | PLAN.md C9 | CMD `grep -rn 'eps\|approx\|tolerance' tests/` |
 | D7.5 | No test is `#[ignore]` without a reason string; no `#[allow]` (only `#[expect]` with a reason) | CLAUDE.md lint rule | CMD `grep -rn '#\[ignore\|#\[allow' src tests capi wasm` |
 | D7.6 | Every fixture row has `o` and `x` (route O and route X) or says why not; rows with `error = Overflow` have the C5 reason | PLAN.md fixture format | READ + CMD awk over columns |
-| D7.7 | The fixture holds, for each of the 38 functions, at least one ordinary row, one edge row and one error row | PLAN.md fixture format | CMD awk count per function |
+| D7.7 | The fixture holds, for each of the 38 functions, at least one ordinary row and one edge row, and one error row for each fallible function; infallible-function exception: `is_prime` and `primes_into` return no error, so they need no error row | PLAN.md fixture format | CMD awk count per function |
 | D7.8 | The fixture holds a row where the C5 rule gives Overflow but the exact value would fit | PLAN.md C5 | CMD grep rows with `Overflow` for transforms, guess, exact recurrence |
 | D7.9 | Mutation: the mutants at the bar are all caught; SVERIF-2 draws five fresh points and a mutated copy fails for each | done bar | CMD `cargo mutants` result file or sample |
 | D7.10 | Test names say what they check; each test of a function is in the test file of its module | AGENTS.md, one-file-set rule | READ test names with `cargo test -- --list` |
