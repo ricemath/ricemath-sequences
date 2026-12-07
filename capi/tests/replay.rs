@@ -421,13 +421,22 @@ fn c_overflow_limits_equal_rust_limits() {
             first
         }};
     }
-    assert_eq!(limit!(|n| core_api::fibonacci::<u64>(n), c_api::rm_sequences_fibonacci), 94);
-    limit!(|n| core_api::lucas::<u64>(n), c_api::rm_sequences_lucas);
-    limit!(|n| core_api::catalan::<u64>(n), c_api::rm_sequences_catalan);
-    limit!(|n| core_api::bell::<u64>(n), c_api::rm_sequences_bell);
-    limit!(|n| core_api::factorial::<u64>(n), c_api::rm_sequences_factorial);
-    limit!(|n| core_api::double_factorial::<u64>(n), c_api::rm_sequences_double_factorial);
-    limit!(|n| core_api::subfactorial::<u64>(n), c_api::rm_sequences_subfactorial);
+    assert_eq!(
+        limit!(core_api::fibonacci::<u64>, c_api::rm_sequences_fibonacci),
+        94
+    );
+    limit!(core_api::lucas::<u64>, c_api::rm_sequences_lucas);
+    limit!(core_api::catalan::<u64>, c_api::rm_sequences_catalan);
+    limit!(core_api::bell::<u64>, c_api::rm_sequences_bell);
+    limit!(core_api::factorial::<u64>, c_api::rm_sequences_factorial);
+    limit!(
+        core_api::double_factorial::<u64>,
+        c_api::rm_sequences_double_factorial
+    );
+    limit!(
+        core_api::subfactorial::<u64>,
+        c_api::rm_sequences_subfactorial
+    );
 }
 /// D3.10: the u64 prefix length limit of both partition tables equals the Rust limit.
 #[test]
@@ -447,15 +456,33 @@ fn c_partition_limits_equal_rust_limits() {
             first
         }};
     }
-    assert!(limit!(|o: &mut [u64]| core_api::partitions_into(o), c_api::rm_sequences_partitions_into) > 400);
-    assert!(limit!(|o: &mut [u64]| core_api::distinct_partitions_into(o), c_api::rm_sequences_distinct_partitions_into) > 700);
+    assert!(
+        limit!(
+            core_api::partitions_into::<u64>,
+            c_api::rm_sequences_partitions_into
+        ) > 400
+    );
+    assert!(
+        limit!(
+            core_api::distinct_partitions_into::<u64>,
+            c_api::rm_sequences_distinct_partitions_into
+        ) > 700
+    );
 }
 /// D5: every exported function has fixture rows; the error kinds 1 to 4 are reached by calls.
 #[test]
 fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
     let names: std::collections::BTreeSet<_> = rows().iter().map(|r| r.name).collect();
-    let called = rows().iter().filter(|r| run(r).is_some()).map(|r| r.name).collect::<std::collections::BTreeSet<_>>();
-    assert_eq!(called.len(), 38, "functions replayed from fixture rows: {called:?}");
+    let called = rows()
+        .iter()
+        .filter(|r| run(r).is_some())
+        .map(|r| r.name)
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(
+        called.len(),
+        38,
+        "functions replayed from fixture rows: {called:?}"
+    );
     let mut kinds = std::collections::BTreeSet::new();
     for row in rows() {
         if let Some((o, _)) = run(&row) {
@@ -467,6 +494,9 @@ fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
     let null_code = unsafe { c_api::rm_sequences_totient(1, core::ptr::null_mut(), &raw mut d) };
     kinds.insert(null_code & 0xff);
     for kind in 1..=4 {
-        assert!(kinds.contains(&kind), "status {kind} not reached: {kinds:?}");
+        assert!(
+            kinds.contains(&kind),
+            "status {kind} not reached: {kinds:?}"
+        );
     }
 }
