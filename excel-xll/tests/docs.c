@@ -44,7 +44,7 @@ static int find(HMODULE xll, const char *name, void *slot) {
   return 1;
 }
 
-static int make_lines(HMODULE xll, char lines[][LINE_CAP]) {
+static int make_lines(HMODULE xll, char (*lines)[LINE_CAP]) {
   DocUdf1 totient = NULL;
   DocUdf1 fibonacci = NULL;
   DocUdf2 binomial = NULL;
@@ -78,7 +78,7 @@ static int read_doc(void) {
 }
 
 /* Compare the lines of the text block after the marker; print the first difference. */
-static int compare_block(const char lines[][LINE_CAP]) {
+static int compare_block(const char (*lines)[LINE_CAP]) {
   const char *at = strstr(g_doc, DOC_MARKER);
   if (at == NULL) {
     printf("FAIL: docs: marker line is missing\n");
@@ -136,7 +136,8 @@ int docs_check(HMODULE xll) {
   if (!make_lines(xll, lines)) {
     return failures + 1;
   }
-  failures += compare_block(lines);
+  const char (*shown)[LINE_CAP] = (const char (*)[LINE_CAP])lines;
+  failures += compare_block(shown);
   printf("docs: %d differences\n", failures);
   return failures;
 }
