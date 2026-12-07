@@ -493,7 +493,7 @@ fn no_tolerance_no_allow_and_ignore_has_reason() {
             rust_files(&p, &mut files);
         }
     }
-    assert!(!files.is_empty());
+    assert!(files.len() > 10);
     let allow = ["#[", "allow"].concat();
     let ignore = ["#[", "ignore"].concat();
     let tol = ["tol", "erance"].concat();

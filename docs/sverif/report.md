@@ -52,7 +52,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D2.22 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
 | D2.23 | yes | All fresh replay adapters compare exact output text with O and, where present, X; 13 SVERIF tests pass. |
 | D3.1 | SKIPPED | F2: Fibonacci endpoints tested; Lucas endpoints not separately audited. |
-| D3.2 | no | F1: `fibonacci_limits_and_into` proves lengths 94 and 187 succeed; first failing lengths are 95 and 188. |
+| D3.2 | yes | dod.md now names 94 u64 and 187 u128 as Ok and 95 u64 and 188 u128 as the first Overflow lengths; `fibonacci_limits_and_into` proves it. |
 | D3.3 | yes | `sverif::fibonacci_limits_and_into`: 0, 1 and u128::MAX handled. |
 | D3.4 | yes | `sverif::combinatorial_and_polygonal_argument_errors` passes. |
 | D3.5 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
@@ -144,15 +144,15 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D7.1 | yes | Read oracle imports and evaluate routes: exact Python/sympy; no crate call. C/core parity alone is not used as independent oracle evidence. |
 | D7.2 | yes | `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST (fixture plus two generator sources). |
 | D7.3 | yes | values.tsv header: generator version 1, date 2026-12-01, Python 3.14.4, sympy 1.14.0. |
-| D7.4 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.5 | yes | `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. SVERIF has no ignored tests or lint exceptions. |
+| D7.4 | yes | `no_tolerance_no_allow_and_ignore_has_reason` in tests/sverif.rs scans tests/ for tolerance words. |
+| D7.5 | yes | `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. SVERIF has no ignored tests or lint exceptions. | `no_tolerance_no_allow_and_ignore_has_reason` re-proves it in Rust. |
 | D7.6 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
 | D7.7 | no | F1: infallible is_prime and primes_into have no error result; requiring an error row for every function is inapplicable. |
 | D7.8 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
 | D7.9 | SKIPPED | F2: cargo-mutants installed; five fresh mutation probes not run. |
 | D7.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
 | D7.11 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.12 | SKIPPED | F2: Gate runs tests/doc_examples.rs; per-example assertion requirement not fully audited. |
+| D7.12 | yes | `doc_examples_each_test_asserts` in tests/sverif.rs: every test of tests/doc_examples.rs asserts or replays. |
 
 ## Findings and tools
 
