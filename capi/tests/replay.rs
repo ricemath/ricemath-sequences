@@ -576,7 +576,9 @@ fn fresh_points_through_c_equal_oracle() {
             "Overflow" => 2,
             "NoValue" => 3,
             kind => {
-                let field = kind.strip_prefix("InvalidInput:").unwrap_or_else(|| panic!("{at}: kind"));
+                let field = kind
+                    .strip_prefix("InvalidInput:")
+                    .unwrap_or_else(|| panic!("{at}: kind"));
                 if obs.field != field {
                     differences.push(format!("{at}: field {:?}", obs.field));
                 }
@@ -603,7 +605,9 @@ fn fresh_points_through_c_equal_oracle() {
     assert!(values > 0 && errors > 0);
     // Only fibonacci_index takes an argument above u64 in the fresh file; its C parameter is u64.
     assert!(
-        unrepresentable.iter().all(|r| r.starts_with("fibonacci_index(")),
+        unrepresentable
+            .iter()
+            .all(|r| r.starts_with("fibonacci_index(")),
         "{unrepresentable:?}"
     );
     assert!(unrepresentable.len() <= 3, "{unrepresentable:?}");
