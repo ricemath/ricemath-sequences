@@ -1,1 +1,2 @@
 Start: recheck gate failure (golangci-lint parallel run, exit 3); verify report/followups state, run gate.
+- 2026-12-07T05:01:47Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a332fa1e6d5a465ca4cd8dbe17db426c.md.
