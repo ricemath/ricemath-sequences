@@ -212,32 +212,30 @@ def boundaries(g: ModuleType, name: str, top: int) -> tuple[int, int]:
     return n64, n128
 
 
-def stratified(g: ModuleType, name: str, fixture: set, seen: set) -> list[str]:
-    """Main-range rows and boundary neighbours (n - 1, n, n + 1, n + 2) of both widths."""
-    rows: list[str] = []
+def _candidates(g: ModuleType, name: str) -> list[list]:
+    """Argument lists: main-range samples and boundary neighbours (n - 1 .. n + 2)."""
     if name in LIMIT_SCAN:
         n64, n128 = boundaries(g, name, LIMIT_SCAN[name])
         ns = [r(2, n64) for _ in range(3)] + [r(n64 + 1, n128) for _ in range(3)]
         for edge in (n64, n128):
             ns += [edge - 1, edge, edge + 1, edge + 2]
-        ns += [r(n128 + 1, n128 + 200)]
-        for n in ns:
-            row = _row(g, name, [n], fixture, seen)
-            if row:
-                rows.append(row)
-    elif name in MAIN_PAIRS:
+        return [[n] for n in ns + [r(n128 + 1, n128 + 200)]]
+    if name in MAIN_PAIRS:
         lo, hi, extra = MAIN_PAIRS[name]
+        out = []
         for _ in range(4):
             m = r(lo, hi)
-            row = _row(g, name, [m, r(1, m + extra)], fixture, seen)
-            if row:
-                rows.append(row)
-    elif name == "fibonacci_into":
-        for n in (1, 2, 90, 100, 150, 186, 187):
-            row = _row(g, name, [n], fixture, seen)
-            if row:
-                rows.append(row)
-    return rows
+            out.append([m, r(1, m + extra)])
+        return out
+    if name == "fibonacci_into":
+        return [[n] for n in (1, 2, 90, 100, 150, 186, 187)]
+    return []
+
+
+def stratified(g: ModuleType, name: str, fixture: set, seen: set) -> list[str]:
+    """Main-range rows and boundary neighbours of both widths."""
+    rows = (_row(g, name, a, fixture, seen) for a in _candidates(g, name))
+    return [row for row in rows if row]
 
 
 def main() -> None:
