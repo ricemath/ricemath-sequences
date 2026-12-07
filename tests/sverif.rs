@@ -560,7 +560,10 @@ fn berlekamp_massey_boundary_lengths() {
         }
     }
     assert_eq!(berlekamp_massey(&[], 2, &mut [], &mut [0; 2]), Ok(0));
-    assert_eq!(berlekamp_massey(&[0; 5], 3, &mut [0; 5], &mut [0; 12]), Ok(0));
+    assert_eq!(
+        berlekamp_massey(&[0; 5], 3, &mut [0; 5], &mut [0; 12]),
+        Ok(0)
+    );
     assert_eq!(berlekamp_massey(&[1], 3, &mut [0; 1], &mut [0; 4]), Ok(1));
     let big = 18_446_744_073_709_551_557_u64;
     assert_eq!(
@@ -632,10 +635,16 @@ fn error_order_for_each_invalid_pair() {
     }
     overflow(linear_recurrence_nth(&[2], &[1], 128, &mut [0; 1]));
     invalid(linear_recurrence_nth(&[2], &[1], 128, &mut []), "work");
-    let terms = [i128::MAX, i128::MAX - 1, i128::MAX - 2, 5, i128::MIN];
-    overflow(guess_linear_recurrence(&terms, &mut [0; 5], &mut [0; 27]));
-    invalid(guess_linear_recurrence(&terms, &mut [0; 4], &mut [0; 27]), "out");
-    invalid(guess_linear_recurrence(&terms, &mut [0; 5], &mut [0; 26]), "work");
+    let terms = [i128::MAX - 3, i128::MAX - 2, i128::MAX - 1, i128::MAX];
+    overflow(guess_linear_recurrence(&terms, &mut [0; 4], &mut [0; 22]));
+    invalid(
+        guess_linear_recurrence(&terms, &mut [0; 3], &mut [0; 22]),
+        "out",
+    );
+    invalid(
+        guess_linear_recurrence(&terms, &mut [0; 4], &mut [0; 21]),
+        "work",
+    );
     // Overflow of a single value: divisor_sigma n = 0 is InvalidInput before any sum.
     invalid(divisor_sigma::<u64>(64, 0), "n");
     overflow(divisor_sigma::<u64>(64, 2));
