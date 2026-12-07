@@ -60,8 +60,8 @@ SPECS = {
     "fibonacci": ("fib",), "lucas": ("fib",), "fibonacci_into": ("ints", (1, 300)),
     "fibonacci_index": ("fibidx",), "binomial": ("pair", 5, 140, 3),
     "stirling2": ("pair", 3, 200, 2), "stirling1": ("pair", 3, 200, 2),
-    "catalan": ("ints", (0, 140)), "bell": ("ints", (0, 120)), "factorial": ("ints", (0, 45)),
-    "double_factorial": ("ints", (0, 70)), "subfactorial": ("ints", (0, 45)),
+    "catalan": ("ints", (0, 400)), "bell": ("ints", (0, 400)), "factorial": ("ints", (0, 400)),
+    "double_factorial": ("ints", (0, 400)), "subfactorial": ("ints", (0, 400)),
     "polygonal": ("ints", (3, 40), (0, 10**7)), "pyramidal": ("ints", (3, 40), (0, 10**5)),
     "polygonal_index": ("polyidx",), "partitions_into": ("ints", (1, 600)),
     "distinct_partitions_into": ("ints", (1, 900)), "primes_into": ("ints", (1, 3000)),
@@ -89,11 +89,15 @@ def _recurrence(kind: str) -> list:
     if kind == "rec_nth":
         return [small, init, r(0, 100), order]
     if kind == "rec_mod":
-        return [small, init, r(0, 2**64 - 1), r(2, 2**61), 4 * order]
+        mod = r(2, 2**61)  # coefficients and start values are residues below the modulus
+        return [[c % mod for c in small], [v % mod for v in init], r(0, 2**64 - 1), mod, 4 * order]
     if kind == "bm":
         p: int = rng.choice(PRIMES)
-        m = r(2, 12)
-        return [[r(0, p - 1) for _ in range(m)], p, m, 2 * m + 2]
+        seq = [r(0, p - 1) for _ in range(order)]  # a known recurrence, so 2L <= len holds
+        coef = [r(0, p - 1) for _ in range(order)]
+        for _ in range(order + r(0, 4)):
+            seq.append(sum(c * seq[-1 - i] for i, c in enumerate(coef)) % p)
+        return [seq, p, len(seq), 2 * len(seq) + 2]
     seq = init.copy()  # "guess": terms of a known recurrence
     while len(seq) < 2 * order + r(0, 6):
         seq.append(sum(c * seq[-1 - i] for i, c in enumerate(small)))
