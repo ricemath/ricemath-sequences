@@ -122,9 +122,8 @@ From "Not measured or not done in the seed" in `PLAN.md`, and the cuts of the sl
 
 ## crates.io package
 
-- Gate step `crates.io package: file list and size`, output line: see the line below, from
-  `tools/gate.sh` on this branch.
-  GATE-STEP-LINE
+- Gate step `crates.io package: file list and size`, output line:
+  `crates.io package: 66 files, archive 261072 bytes`
 - Extra paths in `include` (and the test that reads each): `docs/metadata.toml`
   (`tests/doc_examples.rs`, `include_str!`); `docs/validation-report.json`
   (`tests/doc_examples.rs`, `include_str!`); `docs/guide/**` (`tests/doc_examples.rs`, reads
@@ -142,7 +141,7 @@ From "Not measured or not done in the seed" in `PLAN.md`, and the cuts of the sl
 - Proof, run once (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a copy
   of `package/ricemath-sequences-0.1.0/` in a temporary folder outside the repository):
   - `cargo package --allow-dirty --offline`, last line:
-    `Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s`
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s``
   - `cargo test --offline` in the copy, last line: `` `--test lint_standard` `` (exit 101).
     Three tests fail for a cause that the `include` list cannot correct, and this row may not
     change a test: `given_metadata_when_checked_then_search_fields_meet_package_limits`
