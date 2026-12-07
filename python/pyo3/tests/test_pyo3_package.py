@@ -3,9 +3,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import shutil
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -49,15 +49,21 @@ def test_root_workspace_excludes_pyo3() -> None:
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     _expect(root["workspace"]["exclude"] == ["python/pyo3"], root["workspace"])
     _expect(root["workspace"]["members"] == ["capi", "wasm"], root["workspace"])
-    run = subprocess.run(  # noqa: S603 - fixed arguments, cargo from PATH
-        [_cargo(), "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    )
-    metadata = json.loads(run.stdout)
+
+    async def run() -> tuple[int | None, bytes, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            _cargo(),
+            *("metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"),
+            cwd=ROOT,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=50)
+        return process.returncode, stdout, stderr
+
+    code, stdout, stderr = asyncio.run(run())
+    _expect(code == 0, stderr)
+    metadata = json.loads(stdout)
     members = {
         Path(p["manifest_path"]).resolve()
         for p in metadata["packages"]

@@ -155,15 +155,12 @@ fn to_pyerr<S: AsRef<str>>(module: &Bound<'_, PyModule>, e: &Error, params: &[Ve
 #[pyfunction]
 #[pyo3(pass_module)]
 #[pyo3(name = "_raise_core_error")]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "pyo3 extracts a Python list into an owned Vec"
-)]
 fn raise_core_error(
     module: &Bound<'_, PyModule>,
     variant: &str,
-    params: Vec<Vec<String>>,
+    params: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
+    let params: Vec<Vec<String>> = params.extract()?;
     let error = match variant {
         "invalid_input" => Error::InvalidInput {
             name: "n",

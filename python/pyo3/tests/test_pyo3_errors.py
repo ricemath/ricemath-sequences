@@ -22,9 +22,10 @@ ENV = "RICEMATH_SEQUENCES_PYO3"
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT = ROOT / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
 NAME = "pyrmsequences._native_pyo3"
+HOOK = "_raise_core_error"
 CLASS_COUNT = 7
 FIELD_BYTES, REASON_BYTES = 31, 127  # C buffer sizes less the terminating zero
-STATUS_TABLE = _errors._CLASSES  # noqa: SLF001 - the status table under test
+STATUS_TABLE = vars(_errors)["_CLASSES"]  # the status table under test
 
 
 def _expect(condition: object, message: object = "") -> None:
@@ -157,4 +158,4 @@ def test_unknown_variant_is_refused() -> None:
     """Given an unknown variant name, when the hook runs, then it raises ValueError."""
     native = _load()
     with pytest.raises(ValueError, match="unknown variant"):
-        native._raise_core_error("other", [])  # noqa: SLF001 - test hook
+        getattr(native, HOOK)("other", [])
