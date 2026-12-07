@@ -109,11 +109,15 @@ def _load() -> ModuleType:
     return module
 
 
+# Every exception class a public function can raise; the test compares each of them.
+_COMPARED_ERRORS = (ArithmeticError, BufferError, LookupError, OSError, TypeError, ValueError)
+
+
 def _outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple[object, ...]:
     """Return the result, or the class name, MRO names, fields and text of the exception."""
     try:
         return ("value", function(*args))
-    except Exception as error:  # noqa: BLE001 - the test compares every exception
+    except _COMPARED_ERRORS as error:
         fields = tuple(
             getattr(error, key, None)
             for key in ("status", "kind", "kind_name", "name", "reason", "position", "set")
@@ -123,9 +127,7 @@ def _outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple
 
 
 def _signature(function: Callable[..., object]) -> list[tuple[str, object, object]]:
-    return [
-        (p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()
-    ]
+    return [(p.name, p.kind, p.default) for p in inspect.signature(function).parameters.values()]
 
 
 def test_public_names_and_signatures_match() -> None:

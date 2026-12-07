@@ -77,4 +77,6 @@ else:
     __version__ = _backend.__version__
     globals().update({name: getattr(_backend, name) for name in (*_ERRORS, *_FUNCTIONS)})
 
-__all__ = [*_ERRORS, "LibraryNotFoundError", "__version__", *_FUNCTIONS]  # noqa: PLE0604
+__all__ = ["LibraryNotFoundError", "__version__"]
+__all__.extend(_ERRORS)
+__all__.extend(_FUNCTIONS)
