@@ -314,12 +314,13 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
+  venv_python="$PWD/target/wheel-venv/bin/python"
   (
     cd target/wheel-run
     unset RICEMATH_SEQUENCES_LIB PYTHONPATH
-    installed="$(../wheel-venv/bin/python -c 'import pyrmsequences; print(pyrmsequences.__file__)')"
+    installed="$("$venv_python" -c 'import pyrmsequences; print(pyrmsequences.__file__)')"
     [[ "$installed" == "$OLDPWD/target/wheel-venv/"* ]] || fail "pyrmsequences imported from $installed, not from the wheel"
-    ../wheel-venv/bin/python -m pytest -c /dev/null -q -p no:cacheprovider --import-mode=importlib \
+    "$venv_python" -m pytest -c /dev/null -q -p no:cacheprovider --import-mode=importlib \
       "$OLDPWD/python/tests/test_replay.py"
   )
 else
