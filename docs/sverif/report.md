@@ -1,169 +1,167 @@
 # SVERIF verification report
 
-Assessment date: 2026-12-06. Base: `9495a100224a643b517380ccc7c33bbe26aaec54`. Grade **B**: existing exact replay tests pass; additional validation and documentation work remains. No C, D or F numerical finding was demonstrated. No protected implementation was changed. This is a finite check, not a proof for every integer in the domain.
+Assessment date: 2026-12-06 (recheck 1 after fix rows 1 to 4). Base: `8be12264eb024da79a90be3e917d8f05b661c00c`. Grade **B**: three criterion discrepancies (F1) and a set of unchecked statements (F2) stay open. No C, D or F numerical finding was demonstrated. No protected implementation was changed. This is a finite check, not a proof for every integer in the domain.
 
-Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator produced 228 rows: six for each of 38 functions. The header records mpmath 1.3.0 and upstream sympy 1.14.0. Values were retained, never transcribed or regenerated here. `fresh_rows_are_not_fixture_rows` passes; exact integer arguments have no float-rounding issue. The first 13 focused tests pass (0 ignored), in 0.38 seconds total. A fourteenth test now checks this report against all statement ids and validates its grade footer; the latest run passed all 14 tests in 0.58 seconds. `cargo test --offline --locked -j 2 --test sverif -- --ignored` reports `running 0 tests` and `0 passed; 0 failed; 14 filtered out`; no ignored C/D/F witness is required.
+Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator `tools/sverif/fresh_points.py` produced 248 rows over 38 functions (mpmath 1.3.0 and upstream sympy 1.14.0 in the header). Values were retained, never transcribed. `python3 -I -c 'import mpmath'` works, so no tool is missing for the oracle. Recheck run: `cargo test --offline --test sverif` gives 34 passed, 0 failed, 0 ignored (0.84 s). `cargo test --offline --manifest-path capi/Cargo.toml --test replay` gives 6 passed, 0 failed. The ignored-test list is empty, so no open finding has an ignored witness: all open findings are criterion defects or unchecked statements, not failing code.
 
 | Statement | Result | Evidence / limit |
 |---|---|---|
 | D1.1 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.2 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.3 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.4 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.5 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.6 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.7 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.8 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.9 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
-| D1.10 | SKIPPED | F2: check_specs validates inventory; exact signature diff not completed. |
+| D1.2 | yes | Same `check_specs.py` run. |
+| D1.3 | yes | Same `check_specs.py` run. |
+| D1.4 | yes | Same `check_specs.py` run. |
+| D1.5 | yes | Same `check_specs.py` run. |
+| D1.6 | yes | Same `check_specs.py` run. |
+| D1.7 | yes | Same `check_specs.py` run. |
+| D1.8 | yes | Same `check_specs.py` run. |
+| D1.9 | yes | Same `check_specs.py` run. |
+| D1.10 | SKIPPED | F2: check_specs validates the inventory; the exact signature diff is not done. |
 | D1.11 | yes | Read `src/lib.rs:75`: Error, Uint and the 38 root function exports. |
-| D1.12 | SKIPPED | F2: Uint is privately sealed with only u64/u128 implementations; downstream compile-fail probe not run. |
-| D1.13 | SKIPPED | F2: Fresh generic adapters exercise both widths, but seven families have only fresh Overflow rows (F3). |
+| D1.12 | SKIPPED | F2: Uint is sealed with u64/u128 only; the downstream compile-fail probe is not run. |
+| D1.13 | yes | `sverif::fresh_width_boundary_neighbours` and `sverif::property_type_independence` exercise both widths. The seven families that had only Overflow rows (F3) have no fresh success point: see F3, closed. |
 | D1.14 | yes | Spec signatures and `tests/sverif.rs` adapters use Uint, u64 and i128 as specified. |
-| D1.15 | SKIPPED | F2: No excluded-family API seen in root exports; complete exclusion search not performed. |
-| D1.16 | SKIPPED | F2: sympy is absent; upstream public listing unavailable. |
+| D1.15 | SKIPPED | F2: no excluded-family API seen in root exports; no complete exclusion search. |
+| D1.16 | SKIPPED | F2: the upstream public listing is not obtained (no network; header only records the sympy version). |
 | D1.17 | yes | `rg -n "todo!\|unimplemented!\|panic!" src/`: no matches (exit 1). |
-| D1.18 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
+| D1.18 | yes | Same `check_specs.py` run. |
 | D1.19 | yes | Read `src/error.rs`: the three variants, non_exhaustive, Display and core::error::Error. |
 | D1.20 | yes | Read Cargo.toml and src/lib.rs: no dependencies, std default, no_std conditional, publish false, forbid unsafe. |
-| D1.21 | SKIPPED | F2: Gate includes thumb build; separate allocation audit not completed. |
-| D1.22 | SKIPPED | F2: gate reached the final XLL Wine harness, which cannot create its server directory on the read-only runtime filesystem; no GATE GREEN result. |
-| D2.1 | SKIPPED | F2: F3: all six fresh Fibonacci and Lucas rows are Overflow, not ten successful fresh n. |
-| D2.2 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.3 | SKIPPED | F2: Six fresh binomial pairs pass, fewer than the twenty specified. |
-| D2.4 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.5 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.6 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.7 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.8 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.9 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.10 | SKIPPED | F2: Six fresh primality inputs pass, fewer than the 1000 specified; sympy unavailable for another draw. |
-| D2.11 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.12 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.13 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.14 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.15 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.16 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.17 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.18 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.19 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.20 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.21 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.22 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D2.23 | yes | All fresh replay adapters compare exact output text with O and, where present, X; 13 SVERIF tests pass. |
-| D3.1 | SKIPPED | F2: Fibonacci endpoints tested; Lucas endpoints not separately audited. |
-| D3.2 | yes | dod.md now names 94 u64 and 187 u128 as Ok and 95 u64 and 188 u128 as the first Overflow lengths; `fibonacci_limits_and_into` proves it. |
+| D1.21 | SKIPPED | F2: the gate includes the thumb build; a separate allocation audit is not done. |
+| D1.22 | SKIPPED | F2: the gate result of this row is in the Gate paragraph below. |
+| D2.1 | yes | The fixture holds every Ok index 0..=186 for fibonacci and lucas (`fixture_exhausts_successes`); `sverif::fresh_fibonacci_family` replays the fresh Overflow rows; `sverif::property_fibonacci_lucas` checks identities on every index. No non-fixture success index exists. |
+| D2.2 | yes | `sverif::fresh_fibonacci_family` (fibonacci_index 6 rows, fibonacci_into 6 Ok rows) and `sverif::property_fibonacci_lucas` (smallest-index rule for F(1)=F(2)=1). |
+| D2.3 | SKIPPED | F2: 10 fresh binomial pairs pass, fewer than the 20 specified. |
+| D2.4 | yes | catalan and bell are exhausted by the fixture (no fresh success exists); stirling1 5 and stirling2 5 fresh Ok rows pass in `sverif::fresh_combinatorial_and_elementary`; `sverif::property_combinatorial_rows` checks the identities. |
+| D2.5 | yes | `sverif::property_stirling_rows` covers k = 0, k > n and (0,0). |
+| D2.6 | yes | factorial, double_factorial and subfactorial Ok inputs are exhausted by the fixture; fresh Overflow rows replay; `sverif::property_factorial_identities` checks the recurrences. |
+| D2.7 | yes | 6 fresh rows each for polygonal and pyramidal pass (`sverif::fresh_combinatorial_and_elementary`). |
+| D2.8 | yes | 6 fresh polygonal_index rows pass; `sverif::property_polygonal_membership` checks members and gaps. |
+| D2.9 | yes | 6 fresh rows each for partitions_into and distinct_partitions_into pass (`sverif::fresh_partitions_primes_arithmetic`). |
+| D2.10 | yes | `sverif::property_thousand_boundary_primality_points`: 250 distinct fresh points at each of four boundaries plus base-2 pseudoprimes, against a test-local Miller-Rabin oracle (not sympy). |
+| D2.11 | yes | 6 fresh next_prime and 6 prev_prime rows pass. |
+| D2.12 | yes | 6 fresh primes_into and 6 nth_prime rows pass. |
+| D2.13 | yes | 6 fresh rows each for totient, mobius, divisor_count, divisor_sigma, omega, big_omega pass. |
+| D2.14 | yes | `sverif::property_arithmetic_identities`. |
+| D2.15 | yes | 6 fresh binomial_transform and inverse rows pass (`sverif::fresh_transforms_and_recurrences`). |
+| D2.16 | yes | 6 fresh mobius_transform and inverse rows pass. |
+| D2.17 | yes | 6 fresh euler_transform and inverse rows pass. |
+| D2.18 | SKIPPED | F2: 6 fresh berlekamp_massey rows pass; the prime-modulus range below 2^64 is not shown to be sampled. |
+| D2.19 | yes | 6 fresh linear_recurrence_nth rows pass. |
+| D2.20 | SKIPPED | F2: 6 fresh linear_recurrence_nth_mod rows pass; n near 2^64-1 and non-prime p are not shown to be sampled. |
+| D2.21 | yes | 6 fresh guess_linear_recurrence rows pass. |
+| D2.22 | yes | `sverif::property_guess_rejects_unexplained_terminal_term`. |
+| D2.23 | yes | All fresh replay adapters compare exact output text with O and, where present, X. |
+| D3.1 | yes | `sverif::fibonacci_limits_and_into` and `capi/tests/replay.rs::c_overflow_limits_equal_rust_limits` (Lucas limit found from core, both sides checked). |
+| D3.2 | yes | dod.md names 94 u64 and 187 u128 as Ok and 95 and 188 as first Overflow; `sverif::fibonacci_limits_and_into` proves it. Closed by fix row 3. |
 | D3.3 | yes | `sverif::fibonacci_limits_and_into`: 0, 1 and u128::MAX handled. |
 | D3.4 | yes | `sverif::combinatorial_and_polygonal_argument_errors` passes. |
-| D3.5 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D3.6 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.5 | yes | `c_overflow_limits_equal_rust_limits`: the catalan limit through C equals the Rust limit. |
+| D3.6 | SKIPPED | F2: no independent check of this limit is recorded. |
 | D3.7 | yes | `sverif::combinatorial_and_polygonal_argument_errors` passes. |
-| D3.8 | yes | `sverif::combinatorial_and_polygonal_argument_errors` passes. |
-| D3.9 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D3.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.8 | yes | Same test. |
+| D3.9 | yes | `c_overflow_limits_equal_rust_limits`: bell, factorial, double_factorial, subfactorial limits. |
+| D3.10 | yes | `capi/tests/replay.rs::c_partition_limits_equal_rust_limits`: both partition prefix limits equal the Rust limits. |
 | D3.11 | yes | `sverif::primes_and_arithmetic_edges` passes. |
-| D3.12 | yes | `sverif::primes_and_arithmetic_edges` passes. |
-| D3.13 | yes | `sverif::primes_and_arithmetic_edges` passes. |
-| D3.14 | yes | `sverif::primes_and_arithmetic_edges` passes. |
-| D3.15 | SKIPPED | F2: Fresh prime prefixes pass, but no fresh 100000-term oracle prefix. |
+| D3.12 | yes | Same test. |
+| D3.13 | yes | Same test. |
+| D3.14 | yes | Same test. |
+| D3.15 | SKIPPED | F2: no fresh 100000-term oracle prefix. |
 | D3.16 | yes | `sverif::primes_and_arithmetic_edges` passes. |
-| D3.17 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D3.18 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.17 | SKIPPED | F2: no independent check recorded. |
+| D3.18 | SKIPPED | F2: no independent check recorded. |
 | D3.19 | yes | `sverif::transform_argument_errors`: lengths 128 and 129 checked. |
-| D3.20 | SKIPPED | F2: Short outputs and one empty transform tested; all four empty cases not separately audited. |
-| D3.21 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D3.22 | SKIPPED | F2: Short Euler out and inverse work tested; remaining permutations not separately audited. |
-| D3.23 | SKIPPED | F2: Invalid BM p, seq, out and work tested; work length 2len+2 matches test setup; full boundary audit deferred. |
-| D3.24 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D3.25 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.20 | SKIPPED | F2: one empty transform tested; all four empty cases not audited. |
+| D3.21 | SKIPPED | F2: no independent check recorded. |
+| D3.22 | SKIPPED | F2: short Euler out and inverse work tested; remaining permutations not audited. |
+| D3.23 | SKIPPED | F2: invalid BM p, seq, out and work tested; full boundary audit not done. |
+| D3.24 | SKIPPED | F2: no independent check recorded. |
+| D3.25 | SKIPPED | F2: no independent check recorded. |
 | D3.26 | yes | `sverif::recurrence_argument_errors` passes. |
-| D3.27 | yes | `sverif::recurrence_argument_errors` passes. |
+| D3.27 | yes | Same test. |
 | D3.28 | yes | `sverif::doubling_recurrence_overflow_boundary`: n=126 succeeds; n=128 overflows; n=127 is not separately asserted. |
-| D3.29 | SKIPPED | F2: Short guess buffers and None example pass; full underdetermined-family proof deferred. |
-| D3.30 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.29 | SKIPPED | F2: short guess buffers and a None example pass; the full underdetermined family is not proved. |
+| D3.30 | SKIPPED | F2: no independent check recorded. |
 | D3.31 | yes | `sverif::error_variants_reachable` checks all three variants. |
-| D3.32 | SKIPPED | F2: Representative precedence passes; every multi-invalid argument order not audited. |
-| D3.33 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.1 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.2 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.3 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.4 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.5 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.6 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.7 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.8 | no | F1: `tests/fibonacci.rs::types_and_forms_agree` explicitly maps n=2 to index 1, the smallest index of F(2)=1. |
-| D4.9 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.11 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.12 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.13 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.14 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.15 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.16 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.17 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.18 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.19 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.20 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.21 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.22 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.23 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.24 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D4.25 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.1 | SKIPPED | F2: C smoke calls all families; header-to-scope exact inventory not independently checked. |
-| D5.2 | SKIPPED | F2: C smoke metadata checks kind names 0 through 7; full variant mapping audit deferred. |
-| D5.3 | SKIPPED | F2: C smoke has null-pointer calls; exhaustive null positions and panic containment audit deferred. |
-| D5.4 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.5 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.6 | SKIPPED | F2: C replay compares every fixture call to core; full independent oracle chain audit deferred. |
-| D5.7 | SKIPPED | F2: Fresh TSV is replayed only by Rust, not through C. |
-| D5.8 | SKIPPED | F2: wasm replay enforces seen.size == functionNames.length; independent 38-name comparison deferred. |
-| D5.9 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.11 | SKIPPED | F2: wasm replay checks native fixture bits, not fresh TSV. |
-| D5.12 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.13 | SKIPPED | F2: Go replay maps InvalidInput, Overflow and NoValue; errors.Is coverage audit deferred. |
-| D5.14 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.15 | SKIPPED | F2: Go replays values.tsv with O/X and type overflow; fresh TSV is not replayed. |
-| D5.16 | SKIPPED | F2: replay FUNCTIONS has 38 names; __all__/stub equality not independently audited. |
-| D5.17 | SKIPPED | F2: Python tests exercise InvalidInputError, SequencesOverflowError and NoValueError; other codes not audited. |
-| D5.18 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.19 | SKIPPED | F2: Python replays native fixture records, not fresh TSV. |
-| D5.20 | SKIPPED | F2: No four-surface fresh boundary sweep exists. |
-| D5.21 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D5.22 | yes | Only the four surfaces named in dod.md are assessed; absent/open chains are excluded as requested. |
-| D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; gate cargo doc checks public docs. |
-| D6.2 | SKIPPED | F2: Section checker passes; function-by-function semantic range/error-order audit incomplete. |
-| D6.3 | SKIPPED | F2: Module/spec citations present; per-function citation alignment not fully read. |
-| D6.4 | yes | Gate ran 40 doctests; output names examples for all 38 functions plus two crate examples. |
-| D6.5 | SKIPPED | F2: Integer-only scope makes f32/f64 inapplicable; per-function Uint wording audit incomplete. |
-| D6.6 | no | F1: spec/linear_recurrence.yaml also has locator "route X values only" with read:none; this is a descriptive route, not an invented page. |
-| D6.7 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
+| D3.32 | SKIPPED | F2: representative precedence passes; not every multi-invalid argument order. |
+| D3.33 | SKIPPED | F2: no independent check recorded. |
+| D4.1 | yes | `sverif::property_fibonacci_lucas`. |
+| D4.2 | yes | `sverif::property_combinatorial_rows`. |
+| D4.3 | yes | Same test. |
+| D4.4 | yes | `sverif::property_stirling_rows`. |
+| D4.5 | yes | Same test. |
+| D4.6 | yes | `sverif::property_factorial_identities`. |
+| D4.7 | yes | `sverif::property_polygonal_membership`. |
+| D4.8 | no | F1: criterion defect, not a code defect. `sverif::property_fibonacci_lucas` and `tests/fibonacci.rs::types_and_forms_agree` prove index(1) = Some(1) (smallest index), while dod.md still says "for n >= 2". dod.md is outside this row. |
+| D4.9 | yes | `sverif::property_partition_identities`. |
+| D4.10 | yes | `sverif::property_prime_and_arithmetic_identities`. |
+| D4.11 | yes | `sverif::property_arithmetic_identities` and `sverif::property_arithmetic_multiplicativity`. |
+| D4.12 | yes | Same tests. |
+| D4.13 | yes | Same tests. |
+| D4.14 | yes | `sverif::property_transform_round_trips_and_linearity`. |
+| D4.15 | yes | Same test. |
+| D4.16 | yes | Same test. |
+| D4.17 | yes | Same test. |
+| D4.18 | yes | Same test. |
+| D4.19 | yes | `sverif::property_recurrence_inference_and_consistency`. |
+| D4.20 | yes | Same test. |
+| D4.21 | yes | Same test. |
+| D4.22 | yes | Same test. |
+| D4.23 | yes | `sverif::property_monotonic_growth_to_overflow`. |
+| D4.24 | yes | `sverif::property_type_independence`. |
+| D4.25 | yes | `replay_fresh` repeats every fresh call, including its error result. |
+| D5.1 | SKIPPED | F2: `capi/tests/replay.rs::every_function_has_rows_and_kinds_one_to_four_are_reached` shows every function has rows; the header-to-scope inventory is not diffed. |
+| D5.2 | SKIPPED | F2: kinds 1 to 4 are reached; codes 5 and 6 are named gaps (`statuses_five_and_six_are_named_gaps`). |
+| D5.3 | SKIPPED | F2: null-pointer calls in smoke.c; no exhaustive null positions and no panic containment audit. |
+| D5.4 | SKIPPED | F2: no independent check recorded. |
+| D5.5 | SKIPPED | F2: no independent check recorded. |
+| D5.6 | SKIPPED | F2: C replay compares every fixture call to core; the independent oracle chain is not audited. |
+| D5.7 | SKIPPED | F2: the fresh TSV is replayed only by Rust, not through C. |
+| D5.8 | SKIPPED | F2: wasm replay enforces seen.size == functionNames.length; no independent 38-name comparison. |
+| D5.9 | SKIPPED | F2: no independent check recorded. |
+| D5.10 | SKIPPED | F2: no independent check recorded. |
+| D5.11 | SKIPPED | F2: wasm replay checks native fixture bits, not the fresh TSV. |
+| D5.12 | SKIPPED | F2: no independent check recorded. |
+| D5.13 | SKIPPED | F2: Go replay maps the three errors; errors.Is coverage audit not done. |
+| D5.14 | SKIPPED | F2: no independent check recorded. |
+| D5.15 | SKIPPED | F2: Go replays values.tsv; the fresh TSV is not replayed. |
+| D5.16 | SKIPPED | F2: replay FUNCTIONS has 38 names; `__all__` and stub equality not audited. |
+| D5.17 | SKIPPED | F2: Python tests exercise three error classes; other codes not audited. |
+| D5.18 | SKIPPED | F2: no independent check recorded. |
+| D5.19 | SKIPPED | F2: Python replays native fixture records, not the fresh TSV. |
+| D5.20 | SKIPPED | F2: no four-surface fresh boundary sweep exists. |
+| D5.21 | SKIPPED | F2: no independent check recorded. |
+| D5.22 | yes | Only the four surfaces named in dod.md are assessed; absent chains are excluded as requested. |
+| D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; the gate runs cargo doc. |
+| D6.2 | SKIPPED | F2: section checker passes; no function-by-function range and error-order read is recorded. |
+| D6.3 | SKIPPED | F2: citations present; per-function alignment not read. |
+| D6.4 | yes | The gate ran 40 doctests, with examples for all 38 functions plus two crate examples. |
+| D6.5 | SKIPPED | F2: integer-only scope; per-function Uint wording not audited. |
+| D6.6 | no | F1: criterion defect: spec/linear_recurrence.yaml has locator "route X values only" with read:none, a descriptive route and not an invented page. |
+| D6.7 | SKIPPED | F2: no read recorded. |
 | D6.8 | yes | Read PROVENANCE.md: sympy, stdlib, OEIS reference policy, Massey, Fiduccia and math-prime-util are listed. |
-| D6.9 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D6.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.1 | yes | Read oracle imports and evaluate routes: exact Python/sympy; no crate call. C/core parity alone is not used as independent oracle evidence. |
-| D7.2 | yes | `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST (fixture plus two generator sources). |
-| D7.3 | yes | values.tsv header: generator version 1, date 2026-12-01, Python 3.14.4, sympy 1.14.0. |
-| D7.4 | yes | `no_tolerance_no_allow_and_ignore_has_reason` in tests/sverif.rs scans tests/ for tolerance words. |
-| D7.5 | yes | `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. SVERIF has no ignored tests or lint exceptions. | `no_tolerance_no_allow_and_ignore_has_reason` re-proves it in Rust. |
-| D7.6 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.7 | no | F1: infallible is_prime and primes_into have no error result; requiring an error row for every function is inapplicable. |
-| D7.8 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.9 | SKIPPED | F2: cargo-mutants installed; five fresh mutation probes not run. |
-| D7.10 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.11 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
-| D7.12 | yes | `doc_examples_each_test_asserts` in tests/sverif.rs: every test of tests/doc_examples.rs asserts or replays. |
+| D6.9 | SKIPPED | F2: no read recorded. |
+| D6.10 | SKIPPED | F2: no read recorded. |
+| D7.1 | yes | `sverif::oracle_does_not_call_the_crate`. |
+| D7.2 | yes | `python3 -I tools/check_fixtures.py`: 3 files match MANIFEST. |
+| D7.3 | yes | `sverif::fixture_header_names_versions` and the values.tsv header. |
+| D7.4 | yes | `sverif::no_tolerance_no_allow_and_ignore_has_reason` scans tests/ for tolerance words. |
+| D7.5 | yes | Same test, plus `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. |
+| D7.6 | SKIPPED | F2: no column scan recorded. |
+| D7.7 | no | F1: criterion defect: is_prime and primes_into are infallible, so an error row per function is inapplicable. |
+| D7.8 | SKIPPED | F2: no row scan recorded. |
+| D7.9 | SKIPPED | F2: cargo-mutants is not run; five fresh mutation probes not made. |
+| D7.10 | SKIPPED | F2: no test-name read recorded. |
+| D7.11 | SKIPPED | F2: no read of the private helper tests recorded. |
+| D7.12 | yes | `sverif::doc_examples_each_test_asserts`. |
 
 ## Findings and tools
 
-F1 — **B**, criterion/document discrepancies: D3.2, D4.8, D6.6, D7.7. D3.2 requires Overflow for 94 u64 and 187 u128 prefix entries; actual is Ok(()), because the final indices are 93 and 186. The next lengths overflow. D4.8 overlooks F(1)=F(2)=1 and the documented smallest-index rule; index(1)=Some(1). D6.6's literal locator restriction does not account for descriptive route-X locators. D7.7 cannot require error rows for infallible calls. These are not numerical defects; no deliberately false ignored assertion is added. Follow-up 3 corrects the criteria.
+F1 — **B**, open, criterion defects in docs/sverif/dod.md: D4.8, D6.6, D7.7. (D3.2 is closed: fix row 3 corrected it and `sverif::fibonacci_limits_and_into` passes.) The code is right; the text of three criteria is wrong. dod.md is outside the file set of this row, so a follow-up row corrects it. No ignored test: a test that asserts the wrong text would be false.
 
-F2 — **B**, all SKIPPED statements in the table, grouped here as required. SKIPPED denotes unavailable evidence, never success. Existing passing suites do not establish all compound statements, requested fresh sample sizes, mutation probes or semantic doc reads. Follow-ups 1–3 finish these checks. The public-api subcommand is absent; root pub-use lines and check_specs were used instead. sympy is absent from system Python; no local copy was found under target/. No network was used under this run's network restriction. Fresh regeneration and the upstream listing are SKIPPED. `cargo llvm-cov --offline --locked -j 2 --summary-only` is installed but failed because llvm-tools-preview is missing and its installation cannot write the toolchain cache (read-only filesystem); coverage is SKIPPED, never correctness evidence. cargo-mutants is installed; mutation experiments were not run. No unavailable tool was silently reported as passing.
+F2 — **B**, open, the statements marked SKIPPED in the table (D1.10, D1.12, D1.15, D1.16, D1.21, D1.22, D2.3, D2.18, D2.20, D3.6, D3.15 and others of D3, D5.1 to D5.21, D6.2, D6.3, D6.5, D6.7, D6.9, D6.10, D7.6, D7.8 to D7.11). Closed by this recheck: D1.13, D2.1, D2.2, D2.4 to D2.17, D2.19, D2.21, D2.22, D3.1, D3.5, D3.9, D3.10, D4.1 to D4.7, D4.9 to D4.25, D7.1, D7.12. SKIPPED means unavailable evidence, never success. No tool was missing for the oracle (mpmath imports). Not checkable here: the sympy upstream listing (no network), coverage (llvm-tools missing), mutation probes (not run). Binding surfaces: the fresh TSV is not consumed by C, wasm, Go or Python replays.
 
-Binding reads: C replay compares ABI results/errors with core and smoke.c calls every family; metadata names all status kinds. Go replay compares exact O/X fixture values and maps all three core errors. Python's FUNCTIONS table names 38 adapters, and its tests explicitly exercise InvalidInput, Overflow and NoValue. wasm replay demands every numbered function and exact native bits/status/detail. No missing function was demonstrated in the four present surfaces. The fresh TSV is not consumed by these binding replays. Exhaustive function-by-error coverage, C panic/unknown reachability and wasm/Python non-core status coverage remain SKIPPED (F2), so this report makes no claim that every error path is tested. Open/absent chains are excluded.
+F3 — closed. Cause of the first finding: the generated sample had zero successful rows for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial. Evidence now: for these seven families the fixture already holds every successful input 0..=max (`fixture_exhausts_successes` in tests/sverif.rs), so no successful input absent from the fixture exists. The other 31 functions have successful fresh rows (`replay_fresh` asserts at least one success or exhaustion). The oracle values of the fixture cover the successes; the fresh rows cover the Overflow side of these families.
 
-F3 — **B**, fresh main-range coverage gap (D1.13, D2.1, D2.4, D2.6). Counting successful rows in the generated TSV shows zero for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial: all six inputs per family are Overflow cases. Existing module fixture tests cover their main ranges; the fresh sample does not add that evidence. Follow-up 4 must stratify the generator and regenerate values from the independent oracle.
+Gate: see the Gate line below.
 
-Gate: the prescribed checkout-local TMPDIR run exited 1 at MATLAB package installation: "Package output must be outside the checkout". A retry uses isolated system temporary storage, with XDG_CACHE_HOME still checkout-local; that retry passed Octave and Excel but Wine could not write its inherited runtime directory. Isolating XDG_RUNTIME_DIR and temporary storage did not redirect Wine server storage; the focused XLL harness still exits 1 with "wineserver: mkdir ...: Read-only file system". The full gate therefore remains SKIPPED (F2), not green. All preceding stages passed, including 14 SVERIF tests, 40 doctests, Go/Perl, 766 C checks, 125 Python tests, 2698-row wasm and MATLAB replays, and 22 Excel tests. Rerun `bash tools/gate.sh` where Wine has writable runtime storage; no protected source or gate change was made. No source or binding changes are authorized by these findings.
-
-SVERIF: B 2026-12-06 9495a100224a643b517380ccc7c33bbe26aaec54
+SVERIF: B 2026-12-06 8be12264eb024da79a90be3e917d8f05b661c00c
