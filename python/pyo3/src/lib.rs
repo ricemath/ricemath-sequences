@@ -476,18 +476,19 @@ scalar!("Moebius sign.", mobius, (n: u64), &["n", "out"], ricemath_sequences::mo
 scalar!("Number of divisors.", divisor_count, (n: u64), &["n", "out"],
     ricemath_sequences::divisor_count(n));
 scalar!("Sum of k-th powers of divisors.", divisor_sigma, (k: u32, n: u64), &["k", "n", "out"],
-    ricemath_sequences::divisor_sigma(k, n));
+    ricemath_sequences::divisor_sigma::<u64>(k, n));
 scalar!("Distinct prime factors.", omega, (n: u64), &["n", "out"], ricemath_sequences::omega(n));
 scalar!("Prime factors with multiplicity.", big_omega, (n: u64), &["n", "out"],
     ricemath_sequences::big_omega(n));
 scalar!("Binomial coefficient.", binomial, (n: u64, k: u64), &["n", "k", "out"],
-    ricemath_sequences::binomial(n, k));
-scalar!("Catalan number.", catalan, (n: u32), &["n", "out"], ricemath_sequences::catalan(n));
-scalar!("Bell number.", bell, (n: u32), &["n", "out"], ricemath_sequences::bell(n));
+    ricemath_sequences::binomial::<u64>(n, k));
+scalar!("Catalan number.", catalan, (n: u32), &["n", "out"],
+    ricemath_sequences::catalan::<u64>(n));
+scalar!("Bell number.", bell, (n: u32), &["n", "out"], ricemath_sequences::bell::<u64>(n));
 scalar!("Stirling number of the second kind.", stirling2, (n: u32, k: u32), &["n", "k", "out"],
-    ricemath_sequences::stirling2(n, k));
+    ricemath_sequences::stirling2::<u64>(n, k));
 scalar!("Unsigned Stirling number of the first kind.", stirling1, (n: u32, k: u32),
-    &["n", "k", "out"], ricemath_sequences::stirling1(n, k));
+    &["n", "k", "out"], ricemath_sequences::stirling1::<u64>(n, k));
 scalar!("Factorial.", factorial, (n: u32), &["n", "out"], ricemath_sequences::factorial::<u64>(n));
 scalar!("Double factorial.", double_factorial, (n: u32), &["n", "out"],
     ricemath_sequences::double_factorial::<u64>(n));
