@@ -488,6 +488,13 @@ fn property_combinatorial_rows() {
             })
             .sum();
         assert_eq!(bell::<u128>(n + 1).unwrap(), bell_sum);
+    }
+}
+
+/// D4.4, D4.5 and D2.5: Stirling row sums, recurrences and domain edges.
+#[test]
+fn property_stirling_rows() {
+    for n in 1_u32..=24 {
         assert_eq!(
             (0..=n)
                 .map(|k| stirling2::<u128>(n, k).unwrap())
@@ -512,6 +519,20 @@ fn property_combinatorial_rows() {
                     + stirling1::<u128>(n - 1, k - 1).unwrap()
             );
         }
+    }
+    for n in [0, 1, 7, 19, 53, 137] {
+        for s in [stirling1::<u128>, stirling2::<u128>] {
+            assert_eq!(s(n, 0), Ok(u128::from(n == 0)));
+            assert_eq!(s(n, n + 1), Ok(0));
+            assert_eq!(s(n, n + 7), Ok(0));
+        }
+    }
+}
+
+/// D4.6: Factorial and derangement recurrences and the binomial identity.
+#[test]
+fn property_factorial_identities() {
+    for n in 1_u32..=24 {
         assert_eq!(
             factorial::<u128>(n).unwrap(),
             u128::from(n) * factorial::<u128>(n - 1).unwrap()
@@ -538,13 +559,6 @@ fn property_combinatorial_rows() {
                 .sum::<u128>(),
             factorial::<u128>(n).unwrap()
         );
-    }
-    for n in [0, 1, 7, 19, 53, 137] {
-        for s in [stirling1::<u128>, stirling2::<u128>] {
-            assert_eq!(s(n, 0), Ok(u128::from(n == 0)));
-            assert_eq!(s(n, n + 1), Ok(0));
-            assert_eq!(s(n, n + 7), Ok(0));
-        }
     }
 }
 
@@ -624,6 +638,13 @@ fn property_prime_and_arithmetic_identities() {
         assert!((n + 1..next).all(|v| !is_prime(v)));
         assert!(next_prime(prev_prime(n).unwrap()).unwrap() >= n);
         assert!(prev_prime(next).unwrap() <= n);
+    }
+}
+
+/// D4.11 to D4.13, D2.14: Divisor sums, signs and multiplicativity.
+#[test]
+fn property_arithmetic_identities() {
+    for n in (17_u64..=613).step_by(7) {
         let divisors: Vec<_> = (1..=n).filter(|d| n % d == 0).collect();
         assert_eq!(
             divisors.iter().map(|&d| totient(d).unwrap()).sum::<u64>(),
@@ -653,6 +674,15 @@ fn property_prime_and_arithmetic_identities() {
             );
         }
         assert!(omega(n).unwrap() <= big_omega(n).unwrap());
+    }
+    assert_eq!(totient(1), Ok(1));
+    assert_eq!(mobius(1), Ok(1));
+}
+
+/// D4.11: Coprime multiplicativity and complete additivity of big omega.
+#[test]
+fn property_arithmetic_multiplicativity() {
+    for n in (17_u64..=613).step_by(7) {
         for m in [9, 25, 49, 121] {
             assert_eq!(
                 big_omega(m * n).unwrap(),
@@ -707,10 +737,10 @@ fn property_transform_round_trips_and_linearity() {
     ];
     for len in [0, 1, 13, 27, 41] {
         let a: Vec<i128> = (0..len)
-            .map(|i| (i128::try_from(i).unwrap() * 17 + 11) % 23 - 11)
+            .map(|i| (i128::from(i) * 17 + 11) % 23 - 11)
             .collect();
         let b: Vec<i128> = (0..len)
-            .map(|i| (i128::try_from(i).unwrap().pow(2) + 7) % 19 - 9)
+            .map(|i| (i128::from(i).pow(2) + 7) % 19 - 9)
             .collect();
         for (f, g) in pairs {
             assert_eq!(apply_transform(g, &apply_transform(f, &a)), a);
@@ -775,7 +805,7 @@ fn property_recurrence_inference_and_consistency() {
             direct_sequence(&guessed[..order], &seq[..order], seq.len()),
             seq
         );
-        for p in [101_u64, 1009, 65537] {
+        for p in [101_u64, 1009, 65_537] {
             let residues: Vec<_> = seq
                 .iter()
                 .map(|v| u64::try_from(v.rem_euclid(i128::from(p))).unwrap())
@@ -807,7 +837,7 @@ fn property_recurrence_inference_and_consistency() {
                 assert_eq!(predicted, u128::from(residues[i]));
             }
         }
-        for p in [2_u64, 12, 101, 65537] {
+        for p in [2_u64, 12, 101, 65_537] {
             let reduce = |v: &i128| u64::try_from(v.rem_euclid(i128::from(p))).unwrap();
             let cm: Vec<_> = c.iter().map(reduce).collect();
             let im: Vec<_> = init.iter().map(reduce).collect();
@@ -853,7 +883,7 @@ fn property_guess_rejects_unexplained_terminal_term() {
         let mut state = seed;
         let seq: Vec<_> = (0..23)
             .map(|_| {
-                state = (state * 48271) % 2147483647;
+                state = (state * 48_271) % 2_147_483_647;
                 state % 101 - 50
             })
             .collect();
@@ -888,7 +918,7 @@ fn prime_oracle(n: u64) -> bool {
     };
     let twos = (n - 1).trailing_zeros();
     let odd = (n - 1) >> twos;
-    [2_u64, 325, 9375, 28178, 450775, 9780504, 1795265022]
+    [2_u64, 325, 9375, 28_178, 450_775, 9_780_504, 1_795_265_022]
         .into_iter()
         .all(|base| {
             if base % n == 0 {
@@ -924,7 +954,7 @@ fn property_thousand_boundary_primality_points() {
         for i in 0_u128.. {
             // Odd stride permutes offsets: both parities occur, above and below
             // each interior boundary; the u64 boundary is approached from below.
-            let offset = (i * 7919 + 104729) % 1_000_003;
+            let offset = (i * 7919 + 104_729) % 1_000_003;
             let point = if center == 1_u128 << 64 || i % 2 == 0 {
                 center - offset - 1
             } else {
@@ -950,8 +980,8 @@ fn property_thousand_boundary_primality_points() {
     // by the displayed factors, rather than copied oracle values.
     for (a, b) in [
         (23_u64, 89_u64),
-        (151, 751 * 28351),
-        (149491, 747451 * 34233211),
+        (151, 751 * 28_351),
+        (149_491, 747_451 * 34_233_211),
     ] {
         assert!(a > 1 && b > 1);
         assert!(!is_prime(a * b));
@@ -972,10 +1002,10 @@ fn property_monotonic_growth_to_overflow() {
             previous = value;
         }
     }
-    let mut p = [0_u128; 1459];
+    let mut p = vec![0_u128; 1459];
     partitions_into(&mut p).unwrap();
     assert!(p.windows(2).all(|w| w[0] <= w[1]));
-    let mut primes = [0_u64; 4093];
+    let mut primes = vec![0_u64; 4093];
     primes_into(&mut primes);
     assert!(primes.windows(2).all(|w| w[0] < w[1]));
 }
