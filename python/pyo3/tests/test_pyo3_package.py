@@ -11,38 +11,44 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 PACKAGE = ROOT / "python" / "pyo3"
+VERSION_PARTS = 3
+
+
+def _expect(condition: object, message: object = "") -> None:
+    if not condition:
+        raise AssertionError(message)
 
 
 def _cargo() -> str:
     cargo = shutil.which("cargo")
-    assert cargo is not None, "cargo is not on PATH"
-    return cargo
+    _expect(cargo is not None, "cargo is not on PATH")
+    return str(cargo)
 
 
 def test_manifest_pins_pyo3_abi3() -> None:
     """Given python/pyo3/Cargo.toml, then a cdylib pins pyo3 exactly with abi3-py311."""
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
-    assert manifest["lib"]["crate-type"] == ["cdylib"]
-    assert manifest["lib"]["name"] == "_native_pyo3"
-    assert manifest["dependencies"]["ricemath-sequences"] == {"path": "../.."}
+    _expect(manifest["lib"]["crate-type"] == ["cdylib"], manifest["lib"])
+    _expect(manifest["lib"]["name"] == "_native_pyo3", manifest["lib"])
+    _expect(manifest["dependencies"]["ricemath-sequences"] == {"path": "../.."}, "path dependency")
     pyo3 = manifest["dependencies"]["pyo3"]
     version = pyo3["version"]
-    assert version.startswith("=")
-    assert all(part.isdigit() for part in version[1:].split(".")), version
-    assert len(version[1:].split(".")) == 3, version
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    parts = version.removeprefix("=").split(".")
+    _expect(version.startswith("="), version)
+    _expect(len(parts) == VERSION_PARTS and all(p.isdigit() for p in parts), version)
+    _expect(set(pyo3["features"]) == {"abi3-py311", "extension-module"}, pyo3)
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
+    _expect(manifest["workspace"]["lints"] == root["workspace"]["lints"], "lint tables differ")
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text(encoding="utf-8"))
     locked = [p["version"] for p in lock["package"] if p["name"] == "pyo3"]
-    assert locked == [version[1:]]
+    _expect(locked == [version.removeprefix("=")], locked)
 
 
 def test_root_workspace_excludes_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then no member is in python/pyo3."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    assert root["workspace"]["exclude"] == ["python/pyo3"]
-    assert root["workspace"]["members"] == ["capi", "wasm"]
+    _expect(root["workspace"]["exclude"] == ["python/pyo3"], root["workspace"])
+    _expect(root["workspace"]["members"] == ["capi", "wasm"], root["workspace"])
     run = subprocess.run(  # noqa: S603 - fixed arguments, cargo from PATH
         [_cargo(), "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
         cwd=ROOT,
@@ -57,5 +63,5 @@ def test_root_workspace_excludes_pyo3() -> None:
         for p in metadata["packages"]
         if p["id"] in metadata["workspace_members"]
     }
-    assert members
-    assert all(PACKAGE not in path.parents for path in members), members
+    _expect(members, "no workspace member")
+    _expect(all(PACKAGE not in path.parents for path in members), members)
