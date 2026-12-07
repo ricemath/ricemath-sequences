@@ -20,3 +20,4 @@ Start: recheck gate failure (golangci-lint parallel run, exit 3); verify report/
 - 2026-12-07T05:20:33Z launcher: no commit for 60 s; 1217 s elapsed. Files changed so far: docs/worker-notes/demand-a332fa1e6d5a465ca4cd8dbe17db426c.md.
 Gate run 1: Go lint passed (0 issues); exit 1 only at MATLAB test_pkg because TMPDIR in checkout is refused by build_pkg. Rerun with default TMPDIR.
 - 2026-12-07T05:22:05Z launcher: no commit for 60 s; 1308 s elapsed. Files changed so far: docs/worker-notes/demand-a332fa1e6d5a465ca4cd8dbe17db426c.md.
+- 2026-12-07T05:23:05Z launcher: no commit for 60 s; 1369 s elapsed. Files changed so far: docs/worker-notes/demand-a332fa1e6d5a465ca4cd8dbe17db426c.md.
