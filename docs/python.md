@@ -3,9 +3,28 @@
 ## Status
 
 `python/pyrmsequences/` provides all 38 sequence functions through the C
-library. The package is not published; there is no wheel. Use it from this
-checkout. The Python wrapper uses only the standard library; the development
+library. The package is built as platform wheels named `pyrmsequences` with the
+C library inside; it can also be used from this checkout. The Python wrapper uses only the standard library; the development
 tests use plain pytest, and the gate checks formatting and lint with ruff.
+
+## Install
+
+```sh
+pip install pyrmsequences
+```
+
+```python
+import pyrmsequences
+```
+
+The wheel is `py3-none-<platform>` and holds the C library in
+`pyrmsequences/_lib/`. Import searches `RICEMATH_SEQUENCES_LIB` first, then
+`_lib/` next to the installed package, then `target/release/` of the checkout.
+`tools/gate.sh` builds the wheel from `python/` with
+`python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python`,
+installs it in a fresh virtual environment and replays the fixtures through it.
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows
+with cibuildwheel; it uploads them as an artifact and publishes nothing.
 
 ## Why ctypes
 
