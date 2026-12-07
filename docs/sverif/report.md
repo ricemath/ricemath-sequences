@@ -22,7 +22,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D1.14 | yes | Spec signatures and `tests/sverif.rs` adapters use Uint, u64 and i128 as specified. |
 | D1.15 | SKIPPED | F2: No excluded-family API seen in root exports; complete exclusion search not performed. |
 | D1.16 | SKIPPED | F2: sympy is absent; upstream public listing unavailable. |
-| D1.17 | yes | `rg -n "todo!|unimplemented!|panic!" src/`: no matches (exit 1). |
+| D1.17 | yes | `rg -n "todo!\|unimplemented!\|panic!" src/`: no matches (exit 1). |
 | D1.18 | yes | `python3 -I tools/check_specs.py`: 11 specs, 38 functions, 38 implemented, all consistent. |
 | D1.19 | yes | Read `src/error.rs`: the three variants, non_exhaustive, Display and core::error::Error. |
 | D1.20 | yes | Read Cargo.toml and src/lib.rs: no dependencies, std default, no_std conditional, publish false, forbid unsafe. |
