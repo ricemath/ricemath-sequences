@@ -81,18 +81,20 @@ SPECS = {
 }
 
 
-def _recurrence(kind: str) -> list:
-    """Arguments of the linear-recurrence functions."""
+def _recurrence(kind: str, rg: Rng = rng, mod: int = 0, n: int = -1) -> list:
+    """Arguments of the linear-recurrence functions (mod: the modulus or prime; n: the index)."""
+    r = rg.randint
     order = r(1, 4)
     small = [r(-3, 3) for _ in range(order)]
     init = [r(-5, 5) for _ in range(order)]
     if kind == "rec_nth":
         return [small, init, r(0, 100), order]
     if kind == "rec_mod":
-        mod = r(2, 2**61)  # coefficients and start values are residues below the modulus
-        return [[c % mod for c in small], [v % mod for v in init], r(0, 2**64 - 1), mod, 4 * order]
+        mod = mod or r(2, 2**61)  # coefficients and start values are residues below the modulus
+        n = n if n >= 0 else r(0, 2**64 - 1)
+        return [[c % mod for c in small], [v % mod for v in init], n, mod, 4 * order]
     if kind == "bm":
-        p: int = rng.choice(PRIMES)
+        p: int = mod or rg.choice(PRIMES)
         seq = [r(0, p - 1) for _ in range(order)]  # a known recurrence, so 2L <= len holds
         coef = [r(0, p - 1) for _ in range(order)]
         for _ in range(order + r(0, 4)):
@@ -188,6 +190,38 @@ LIMIT_SCAN = {
 # Two-argument families that need extra successful rows: name -> (n_lo, n_hi, k_extra).
 MAIN_PAIRS = {"binomial": (5, 60, 3), "stirling1": (3, 30, 2), "stirling2": (3, 30, 2)}
 U64 = 2**64 - 1
+# Sample sizes of docs/sverif/dod.md (D2.3, D2.18, D2.20, D3.15, D1.16). A second generator,
+# so the rows drawn before these sizes were added stay the same.
+extra = Rng(20261207)
+BINOMIAL_PAIRS = 20  # D2.3: at least 20 binomial pairs that are not fixture rows
+PRIME_PREFIX = 100000  # D1.16: one long prime prefix
+# Composite moduli below 2^64: 2^64 - 1 = 3*5*17*257*641*65537*6700417, a power of two, 10^18.
+COMPOSITE_MODS = [2**64 - 1, 2**63, 10**18]
+# Indices near the top of u64.
+HIGH_INDICES = [2**64 - 1, 2**64 - 2, 2**63 + 1]
+
+
+def _big_primes() -> list[int]:
+    """Primes p with 2^63 < p < 2^64 (sympy), for berlekamp_massey."""
+    sympy = importlib.import_module("sympy")
+    return [sympy.nextprime(2**63), sympy.prevprime(2**64), sympy.prevprime(2**63 + 2**62)]
+
+
+def _sized(name: str) -> list[list]:
+    """Extra argument lists that reach the sample sizes."""
+    if name == "binomial":
+        out = []
+        for _ in range(BINOMIAL_PAIRS):
+            m = extra.randint(5, 140)
+            out.append([m, extra.randint(0, m + 3)])
+        return out
+    if name == "berlekamp_massey":
+        return [_recurrence("bm", extra, p) for p in _big_primes()]
+    if name == "linear_recurrence_nth_mod":
+        return [_recurrence("rec_mod", extra, m, n) for m, n in zip(COMPOSITE_MODS, HIGH_INDICES)]
+    if name == "primes_into":
+        return [[PRIME_PREFIX]]
+    return []
 
 
 def _row(g: ModuleType, name: str, args: list, fixture: set, seen: set) -> str | None:
@@ -234,7 +268,7 @@ def _candidates(g: ModuleType, name: str) -> list[list]:
 
 def stratified(g: ModuleType, name: str, fixture: set, seen: set) -> list[str]:
     """Main-range rows and boundary neighbours of both widths."""
-    rows = (_row(g, name, a, fixture, seen) for a in _candidates(g, name))
+    rows = (_row(g, name, a, fixture, seen) for a in (*_candidates(g, name), *_sized(name)))
     return [row for row in rows if row]
 
 
