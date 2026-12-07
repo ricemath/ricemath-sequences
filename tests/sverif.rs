@@ -1238,8 +1238,16 @@ fn fixture_rows_have_o_and_x_or_a_reason() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv");
     let text = fs::read_to_string(path).unwrap();
     let header: Vec<&str> = text.lines().filter(|l| l.starts_with('#')).collect();
-    assert!(header.iter().any(|l| l.contains("x = route X (sympy) where it has the function, else -")));
-    assert!(header.iter().any(|l| l.contains("Overflow (the value or a stated intermediate does not fit")));
+    assert!(
+        header
+            .iter()
+            .any(|l| l.contains("x = route X (sympy) where it has the function, else -"))
+    );
+    assert!(
+        header
+            .iter()
+            .any(|l| l.contains("Overflow (the value or a stated intermediate does not fit"))
+    );
     let mut rows = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(rows.next(), Some("function\targs\terror\to\tx"));
     let mut count = 0_usize;
@@ -1316,7 +1324,12 @@ fn fixture_has_rule_overflow_where_exact_value_fits() {
             .and_then(|d| d.checked_mul(i128::try_from(n).unwrap()))
             .and_then(|s| s.checked_add(init[0]));
         if exact.is_some() {
-            overflow(linear_recurrence_nth(&coeffs, &init, n, &mut vec![0; c.arg(3)]));
+            overflow(linear_recurrence_nth(
+                &coeffs,
+                &init,
+                n,
+                &mut vec![0; c.arg(3)],
+            ));
             recurrence_rows += 1;
         }
     }
@@ -1350,7 +1363,13 @@ fn module_test_files_name_their_functions() {
         let lines: Vec<&str> = test.lines().collect();
         for w in lines.windows(2) {
             if w[0].trim() == "#[test]" {
-                let name = w[1].trim().strip_prefix("fn ").unwrap().split('(').next().unwrap();
+                let name = w[1]
+                    .trim()
+                    .strip_prefix("fn ")
+                    .unwrap()
+                    .split('(')
+                    .next()
+                    .unwrap();
                 assert!(name.contains('_'), "tests/{stem}.rs: {name}");
                 assert_eq!(name, name.to_lowercase());
             }
