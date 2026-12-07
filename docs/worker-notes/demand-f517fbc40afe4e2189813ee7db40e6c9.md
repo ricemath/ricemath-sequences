@@ -14,3 +14,4 @@ Why: finding F2 says the fresh TSV is not replayed by the bindings.
 - 2026-12-07T06:30:24Z launcher: no commit for 60 s; 550 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-f517fbc40afe4e2189813ee7db40e6c9.md.
 - 2026-12-07T06:31:24Z launcher: no commit for 60 s; 611 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-f517fbc40afe4e2189813ee7db40e6c9.md.
 - 2026-12-07T06:32:25Z launcher: no commit for 60 s; 672 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-f517fbc40afe4e2189813ee7db40e6c9.md.
+- 06:33 cargo fmt applied; gate rerun in progress
