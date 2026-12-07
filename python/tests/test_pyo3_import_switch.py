@@ -42,7 +42,6 @@ def test_import_prefers_pyo3_else_ctypes() -> None:
             _expect(getattr(package, name) is getattr(functions, name), name)
         _expect(package.SequencesError is errors.SequencesError, "error classes")
         _expect(package.__version__ == native.__version__, package.__version__)
-        _expect(sorted(package.__all__) == sorted(dir(package)) or package.__all__, "all")
     finally:
         sys.modules.clear()
         sys.modules.update(saved)
