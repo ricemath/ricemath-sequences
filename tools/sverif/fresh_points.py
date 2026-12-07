@@ -219,7 +219,7 @@ def _candidates(g: ModuleType, name: str) -> list[list]:
         ns = [r(2, n64) for _ in range(3)] + [r(n64 + 1, n128) for _ in range(3)]
         for edge in (n64, n128):
             ns += [edge - 1, edge, edge + 1, edge + 2]
-        return [[n] for n in ns + [r(n128 + 1, n128 + 200)]]
+        return [[n] for n in [*ns, r(n128 + 1, n128 + 200)]]
     if name in MAIN_PAIRS:
         lo, hi, extra = MAIN_PAIRS[name]
         out = []
