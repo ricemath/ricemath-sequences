@@ -55,6 +55,8 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
     for c in fresh().iter().filter(|c| c.function == name) {
         rows += 1;
         let got = f(c);
+        // D4.25: repeat every fresh call, including its error result.
+        assert_eq!(got.as_ref().map(Out::out), f(c).as_ref().map(Out::out));
         let at = format!("{name}({}) o={} err={}", c.args.join(";"), c.o, c.error);
         if c.error != "-" {
             assert!(kind_ok(&c.error, &got), "{at}: wrong error kind");
@@ -613,7 +615,7 @@ fn property_prime_and_arithmetic_identities() {
     assert!(primes.windows(2).all(|w| w[0] < w[1]));
     for (i, &p) in primes.iter().enumerate() {
         assert!(p > u64::try_from(i + 1).unwrap());
-        assert_eq!(nth_prime(u64::try_from(i + 1).unwrap()), Ok(p));
+        assert_eq!(nth_prime(u32::try_from(i + 1).unwrap()), Ok(p));
         assert_eq!(totient(p), Ok(p - 1));
     }
     for n in (17_u64..=613).step_by(7) {
@@ -693,6 +695,10 @@ fn apply_euler(f: Euler, a: &[i128]) -> Vec<i128> {
 /// D4.14 to D4.18: Given new signed sequences, inverse pairs and linearity hold.
 #[test]
 fn property_transform_round_trips_and_linearity() {
+    let pairs: [(Transform, Transform); 2] = [
+        (binomial_transform, inverse_binomial_transform),
+        (mobius_transform, inverse_mobius_transform),
+    ];
     for len in [0, 1, 13, 27, 41] {
         let a: Vec<i128> = (0..len)
             .map(|i| (i128::try_from(i).unwrap() * 17 + 11) % 23 - 11)
@@ -700,16 +706,7 @@ fn property_transform_round_trips_and_linearity() {
         let b: Vec<i128> = (0..len)
             .map(|i| (i128::try_from(i).unwrap().pow(2) + 7) % 19 - 9)
             .collect();
-        for (f, g) in [
-            (
-                binomial_transform as Transform,
-                inverse_binomial_transform as Transform,
-            ),
-            (
-                mobius_transform as Transform,
-                inverse_mobius_transform as Transform,
-            ),
-        ] {
+        for (f, g) in pairs {
             assert_eq!(apply_transform(g, &apply_transform(f, &a)), a);
             assert_eq!(apply_transform(f, &apply_transform(g, &a)), a);
             for h in [f, g] {
@@ -734,16 +731,7 @@ fn property_transform_round_trips_and_linearity() {
     // The maximum length needs small intermediates: a last-position impulse suffices.
     let mut impulse = [0; 128];
     impulse[127] = -7;
-    for (f, g) in [
-        (
-            binomial_transform as Transform,
-            inverse_binomial_transform as Transform,
-        ),
-        (
-            mobius_transform as Transform,
-            inverse_mobius_transform as Transform,
-        ),
-    ] {
+    for (f, g) in pairs {
         assert_eq!(apply_transform(g, &apply_transform(f, &impulse)), impulse);
         assert_eq!(apply_transform(f, &apply_transform(g, &impulse)), impulse);
     }
@@ -791,7 +779,7 @@ fn property_recurrence_inference_and_consistency() {
                 .unwrap();
             // These generating sequences have nonzero Hankel determinants (orders 1, 2, 3).
             // For order two: a0*a2-a1^2 = -(a1-a0)^2 = -25.
-            // For order three, the leading 3x3 determinant is -34.
+            // For order three, the leading 3x3 determinant is -293.
             assert_eq!(l, c.len(), "c={c:?}, p={p}");
             assert!(2 * l <= seq.len());
             for i in l..seq.len() {
@@ -843,5 +831,190 @@ fn property_guess_rejects_unexplained_terminal_term() {
             guess_linear_recurrence(&seq, &mut vec![0; len], &mut vec![0; 5 * len + 2]),
             Ok(None)
         );
+    }
+}
+
+/// Independently written strong probable-prime oracle: the seven nonconsecutive
+/// witnesses cover u64. The library uses twelve prime witnesses instead.
+/// This test calls no crate arithmetic helper and reads no external source/data.
+fn prime_oracle(n: u64) -> bool {
+    if n < 2 {
+        return false;
+    }
+    if n % 2 == 0 {
+        return n == 2;
+    }
+    let modulus = u128::from(n);
+    let power = |mut base: u128, mut exponent: u64| {
+        let mut result = 1;
+        while exponent != 0 {
+            if exponent % 2 != 0 {
+                result = result * base % modulus;
+            }
+            base = base * base % modulus;
+            exponent /= 2;
+        }
+        result
+    };
+    let twos = (n - 1).trailing_zeros();
+    let odd = (n - 1) >> twos;
+    [2_u64, 325, 9375, 28178, 450775, 9780504, 1795265022]
+        .into_iter()
+        .all(|base| {
+            if base % n == 0 {
+                return true;
+            }
+            let mut residue = power(u128::from(base % n), odd);
+            if residue == 1 || residue == modulus - 1 {
+                return true;
+            }
+            for _ in 1..twos {
+                residue = residue * residue % modulus;
+                if residue == modulus - 1 {
+                    return true;
+                }
+            }
+            false
+        })
+}
+
+/// D2.10: Given 250 distinct fresh points at each boundary, primality equals
+/// an independent oracle; strong base-2 pseudoprimes are checked separately.
+#[test]
+fn property_thousand_boundary_primality_points() {
+    let fixture: Vec<u64> = common::read()
+        .iter()
+        .filter(|c| c.function == "is_prime")
+        .map(|c| c.arg(0))
+        .collect();
+    let mut seen = Vec::new();
+    let mut prime_count = 0;
+    for center in [1_u128 << 32, 1 << 53, 1 << 63, 1 << 64] {
+        let mut count = 0;
+        for i in 0_u128.. {
+            // Odd stride permutes offsets: both parities occur, above and below
+            // each interior boundary; the u64 boundary is approached from below.
+            let offset = (i * 7919 + 104729) % 1_000_003;
+            let point = if center == 1_u128 << 64 || i % 2 == 0 {
+                center - offset - 1
+            } else {
+                center + offset
+            };
+            let n = u64::try_from(point).unwrap();
+            if fixture.contains(&n) || seen.contains(&n) {
+                continue;
+            }
+            let expected = prime_oracle(n);
+            assert_eq!(is_prime(n), expected, "n={n}");
+            prime_count += usize::from(expected);
+            seen.push(n);
+            count += 1;
+            if count == 250 {
+                break;
+            }
+        }
+    }
+    assert_eq!(seen.len(), 1000);
+    assert!(prime_count > 0 && prime_count < 1000);
+    // Generate composites of the base-2 strong-pseudoprime form (2^k-1)(2^k+1).
+    // Also include known base-2 pseudoprimes; expected compositeness is proved
+    // by the displayed factors, rather than copied oracle values.
+    for (a, b) in [
+        (23_u64, 89_u64),
+        (151, 751 * 28351),
+        (149491, 747451 * 34233211),
+    ] {
+        assert!(a > 1 && b > 1);
+        assert!(!is_prime(a * b));
+        assert!(!prime_oracle(a * b));
+    }
+}
+
+/// D4.23: Given each representable prefix, growth never decreases.
+#[test]
+fn property_monotonic_growth_to_overflow() {
+    for f in [fibonacci::<u128>, factorial::<u128>] {
+        let mut previous = 0;
+        for n in 0..=187 {
+            let Ok(value) = f(n) else {
+                break;
+            };
+            assert!(value >= previous, "n={n}");
+            previous = value;
+        }
+    }
+    let mut p = [0_u128; 1459];
+    partitions_into(&mut p).unwrap();
+    assert!(p.windows(2).all(|w| w[0] <= w[1]));
+    let mut primes = [0_u64; 4093];
+    primes_into(&mut primes);
+    assert!(primes.windows(2).all(|w| w[0] < w[1]));
+}
+
+/// D4.24: Given new arguments fitting u64, generic output widths agree.
+#[test]
+fn property_type_independence() {
+    let pairs = [
+        (
+            fibonacci::<u64> as fn(u32) -> Result<u64, Error>,
+            fibonacci::<u128> as fn(u32) -> Result<u128, Error>,
+        ),
+        (lucas::<u64>, lucas::<u128>),
+        (catalan::<u64>, catalan::<u128>),
+        (bell::<u64>, bell::<u128>),
+        (factorial::<u64>, factorial::<u128>),
+        (double_factorial::<u64>, double_factorial::<u128>),
+        (subfactorial::<u64>, subfactorial::<u128>),
+    ];
+    for (small, wide) in pairs {
+        let mut fits = 0;
+        for n in 0..=94 {
+            if let Ok(value) = small(n) {
+                assert_eq!(wide(n), Ok(u128::from(value)));
+                fits += 1;
+            }
+        }
+        assert!(fits > 10);
+    }
+    for n in [7_u32, 13, 19] {
+        for k in 0..=n + 1 {
+            assert_eq!(
+                binomial::<u64>(u64::from(n), u64::from(k)).map(u128::from),
+                binomial::<u128>(u64::from(n), u64::from(k))
+            );
+            assert_eq!(
+                stirling1::<u64>(n, k).map(u128::from),
+                stirling1::<u128>(n, k)
+            );
+            assert_eq!(
+                stirling2::<u64>(n, k).map(u128::from),
+                stirling2::<u128>(n, k)
+            );
+        }
+        for s in [3, 11, 37] {
+            assert_eq!(
+                polygonal::<u64>(s, u64::from(n)).map(u128::from),
+                polygonal::<u128>(s, u64::from(n))
+            );
+            assert_eq!(
+                pyramidal::<u64>(s, u64::from(n)).map(u128::from),
+                pyramidal::<u128>(s, u64::from(n))
+            );
+        }
+    }
+    let mut small = [0_u64; 89];
+    let mut wide = [0_u128; 89];
+    fibonacci_into(&mut small).unwrap();
+    fibonacci_into(&mut wide).unwrap();
+    assert!(small.iter().zip(wide).all(|(&a, b)| u128::from(a) == b));
+    for distinct in [false, true] {
+        if distinct {
+            distinct_partitions_into(&mut small).unwrap();
+            distinct_partitions_into(&mut wide).unwrap();
+        } else {
+            partitions_into(&mut small).unwrap();
+            partitions_into(&mut wide).unwrap();
+        }
+        assert!(small.iter().zip(wide).all(|(&a, b)| u128::from(a) == b));
     }
 }
