@@ -52,6 +52,7 @@ fn kind_ok<R>(want: &str, got: &Result<R, Error>) -> bool {
 /// Replays the fresh rows of `name` (the rules of `common::replay`); returns the row count.
 fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> usize {
     let mut rows = 0;
+    let mut successes = 0;
     for c in fresh().iter().filter(|c| c.function == name) {
         rows += 1;
         let got = f(c);
@@ -66,6 +67,7 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
                 "{at}: expected Overflow"
             );
         } else {
+            successes += 1;
             let y = got.unwrap_or_else(|e| panic!("{at}: error {e:?}")).out();
             assert_eq!(y, c.o, "{at}: route O");
             if c.x != "-" {
@@ -74,7 +76,23 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
         }
     }
     assert!(rows >= 3, "{name}: fewer than 3 fresh rows");
+    assert!(
+        successes > 0 || fixture_exhausts_successes(name),
+        "{name}: no successful fresh rows"
+    );
     rows
+}
+
+/// True when the fixture already holds every successful input `0..=max` of a one-argument
+/// family, so no fresh (non-fixture) successful input exists.
+fn fixture_exhausts_successes(name: &str) -> bool {
+    let ok: Vec<u32> = common::read()
+        .iter()
+        .filter(|c| c.function == name && c.error == "-" && c.args.len() == 1)
+        .map(|c| c.arg::<u32>(0))
+        .collect();
+    let max = ok.iter().copied().max().map_or(0, |m| m as usize + 1);
+    !ok.is_empty() && ok.len() == max
 }
 
 #[test]
@@ -100,6 +118,41 @@ fn fresh_rows_are_not_fixture_rows() {
             c.function,
             c.args
         );
+    }
+}
+
+// Given oracle width limits, when sampling is checked, then fresh neighbours surround each limit.
+#[test]
+fn fresh_width_boundary_neighbours() {
+    let fixture = common::read();
+    let samples = fresh();
+    for name in [
+        "fibonacci",
+        "lucas",
+        "bell",
+        "catalan",
+        "factorial",
+        "double_factorial",
+        "subfactorial",
+    ] {
+        for limit in [u128::from(u64::MAX), u128::MAX] {
+            let edge = fixture
+                .iter()
+                .chain(&samples)
+                .filter(|c| c.function == name && c.error == "-" && !above(&c.o, limit))
+                .map(|c| c.arg::<u32>(0))
+                .max()
+                .expect("successful oracle boundary");
+            for n in edge - 1..=edge + 2 {
+                let matches = |c: &&Case| c.function == name && c.arg::<u32>(0) == n;
+                if !fixture.iter().any(|c| matches(&c)) {
+                    assert!(
+                        samples.iter().any(|c| matches(&c)),
+                        "{name}: missing fresh neighbour {n} for limit {limit}"
+                    );
+                }
+            }
+        }
     }
 }
 
