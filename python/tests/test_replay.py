@@ -8,9 +8,12 @@ are unsigned and signed 128-bit pairs, and brackets denote length-prefixed lists
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import os
 import re
 import struct
+import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -21,6 +24,7 @@ import pytest
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from types import ModuleType
 
 # Each entry names the public callable, integer argument positions/types and output codec.
 # Order is the numbered ABI order, independently of the package's internal tables.
@@ -67,6 +71,9 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], str, str]] = {
 MASK = (1 << 64) - 1
 ENV = "RICEMATH_SEQUENCES_RESULTS"
 COLUMN_COUNT = 9
+PYO3_ENV = "RICEMATH_SEQUENCES_PYO3"
+PYO3_NAME = "pyrmsequences._native_pyo3"
+PYO3_DEFAULT = Path(__file__).resolve().parents[2] / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
 
 
 def _expect(condition: object, message: str) -> None:
@@ -194,17 +201,23 @@ def _encode(value: object, codec: str) -> tuple[int, ...]:
     return (integer & MASK, (integer >> 64) & MASK)
 
 
-def compare_call(record: Record) -> str:
+def compare_call(record: Record, module: ModuleType | None = None) -> str:
     """Call Python once and compare status, exact output bits and detail field.
+
+    ``module`` is a backend module such as ``pyrmsequences._native_pyo3``; the default
+    is the public package.
 
     Returns:
         An empty string on equality, otherwise a diagnostic identifying the case.
 
     """
     function, _, codec = FUNCTIONS[record.name]
+    if module is not None:
+        function = getattr(module, record.name)
+    error_class = rs.SequencesError if module is None else module.SequencesError
     try:
         result = function(*decode_arguments(record))
-    except rs.SequencesError as error:
+    except error_class as error:
         actual = (error.status, (), error.name or "-")
     else:
         actual = (0, _encode(result, codec), "-")
@@ -217,6 +230,50 @@ def test_fixture_rows_replay() -> None:
     records, _ = read_records()
     differences = [difference for record in records if (difference := compare_call(record))]
     _expect(not differences, f"{len(differences)} differences\n" + "\n".join(differences[:10]))
+
+
+def pyo3_module() -> ModuleType:
+    """Return the pyo3 module: the one the package uses, else the built file in target/pyo3.
+
+    Returns:
+        The extension module ``pyrmsequences._native_pyo3``.
+
+    Raises:
+        ImportError: No module spec can be made for the file.
+
+    """
+    backend = vars(rs).get("_backend")
+    if backend is not None:
+        return backend
+    module = sys.modules.get(PYO3_NAME)
+    if module is not None:
+        return module
+    path = os.environ.get(PYO3_ENV) or str(PYO3_DEFAULT)
+    loader = importlib.machinery.ExtensionFileLoader(PYO3_NAME, path)
+    spec = importlib.util.spec_from_file_location(PYO3_NAME, path, loader=loader)
+    if spec is None:
+        raise ImportError(path)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    sys.modules[PYO3_NAME] = module
+    return module
+
+
+def test_replay_pyo3_equal_bits() -> None:
+    """Given native records, the pyo3 module gives equal status, result bits and field.
+
+    The library is integer-only, so each f64 record holds the one integer form; the f32
+    form reduces to the same bits.
+    """
+    module = pyo3_module()
+    _expect(module.__name__ == PYO3_NAME, module.__name__)
+    records, count = read_records()
+    _expect(len(records) == count and count > 0, "END count differs from R count or is empty")
+    differences = [difference for record in records if (difference := compare_call(record, module))]
+    _expect(not differences, f"{len(differences)} differences\n" + "\n".join(differences[:10]))
+    success = next(record for record in records if record.status == 0 and record.results)
+    changed = replace(success, results=(success.results[0] ^ 1, *success.results[1:]))
+    _expect(compare_call(changed, module), "a changed result bit must give a difference")
 
 
 def test_every_function_covered() -> None:
