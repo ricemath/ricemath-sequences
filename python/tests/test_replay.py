@@ -73,7 +73,9 @@ ENV = "RICEMATH_SEQUENCES_RESULTS"
 COLUMN_COUNT = 9
 PYO3_ENV = "RICEMATH_SEQUENCES_PYO3"
 PYO3_NAME = "pyrmsequences._native_pyo3"
-PYO3_DEFAULT = Path(__file__).resolve().parents[2] / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
+PYO3_DEFAULT = (
+    Path(__file__).resolve().parents[2] / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
+)
 
 
 def _expect(condition: object, message: str) -> None:

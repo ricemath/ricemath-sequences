@@ -27,7 +27,14 @@ PLATFORMS = {
     ("macos-14", "aarch64"),
     ("windows-2022", "x64"),
 }
-CTYPES_LAYER = ("_native.py", "_functions.py", "_errors.py", "__init__.py", "__init__.pyi", "py.typed")
+CTYPES_LAYER = (
+    "_native.py",
+    "_functions.py",
+    "_errors.py",
+    "__init__.py",
+    "__init__.pyi",
+    "py.typed",
+)
 
 
 def _expect(condition: object, message: object = "") -> None:
@@ -38,7 +45,9 @@ def _expect(condition: object, message: object = "") -> None:
 def _wheel() -> Path:
     path = os.environ.get(WHEEL_ENV)
     if not path:
-        pytest.skip(f"{WHEEL_ENV} is not set: the gate wheel step runs this test on the installed wheel")
+        pytest.skip(
+            f"{WHEEL_ENV} is not set: the gate wheel step runs this test on the installed wheel",
+        )
     return Path(path)
 
 
@@ -59,7 +68,7 @@ def test_installed_wheel_uses_pyo3() -> None:
 
 
 def test_pyproject_and_wheel_contents() -> None:
-    """Given pyproject.toml, the backend is maturin with pyo3 and abi3; the wheel holds both layers."""
+    """Given pyproject.toml: maturin backend, pyo3, abi3; the wheel holds both layers."""
     project = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
     _expect(project["build-system"]["build-backend"] == "maturin", project["build-system"])
     maturin = project["tool"]["maturin"]
@@ -69,23 +78,42 @@ def test_pyproject_and_wheel_contents() -> None:
     features = crate["dependencies"]["pyo3"]["features"]
     _expect(any(feature.startswith("abi3") for feature in features), features)
     wheel = _wheel()
-    _expect(re.fullmatch(r"pyrmsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name), wheel.name)
+    _expect(
+        re.fullmatch(r"pyrmsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
+        wheel.name,
+    )
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
-    _expect(any(re.fullmatch(r"pyrmsequences/_native_pyo3\.(abi3\.so|pyd)", name) for name in names), names)
+    _expect(
+        any(re.fullmatch(r"pyrmsequences/_native_pyo3\.(abi3\.so|pyd)", name) for name in names),
+        names,
+    )
     missing = [name for name in CTYPES_LAYER if f"pyrmsequences/{name}" not in names]
     _expect(not missing, f"ctypes layer files missing from the wheel: {missing}")
 
 
 def test_wheels_workflow_no_publish_no_secret() -> None:
-    """Given wheels.yml, it builds with maturin-action for the platforms, with no publish or secret."""
+    """Given wheels.yml: maturin-action for the platforms, no publish step, no secret."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    _expect(re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text), "no pinned maturin-action step")
+    _expect(
+        re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40} ", text),
+        "no pinned maturin-action step",
+    )
     _expect("cibuildwheel" not in text, "cibuildwheel is still used")
     pairs = set(re.findall(r"- os: (\S+)\n\s+target: (\S+)", text))
     _expect(pairs == PLATFORMS, pairs)
-    _expect(re.search(r"manylinux: auto", text) and "musllinux_1_2" in text, "Linux needs manylinux and musllinux")
+    _expect(
+        re.search(r"manylinux: auto", text) and "musllinux_1_2" in text,
+        "Linux needs manylinux and musllinux",
+    )
     lowered = text.lower()
-    for word in ("secrets", "pypi-publish", "twine", "command: publish", "maturin publish", "upload-release"):
+    for word in (
+        "secrets",
+        "pypi-publish",
+        "twine",
+        "command: publish",
+        "maturin publish",
+        "upload-release",
+    ):
         _expect(word not in lowered, f"wheels.yml contains {word}")
     _expect(re.search(r"permissions:\n\s+contents: read\n", text), "permissions must be read-only")
