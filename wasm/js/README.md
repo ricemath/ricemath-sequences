@@ -33,7 +33,7 @@ browser or a bundler that serves the `.wasm` file itself. In a browser, `load()`
 fetches `sequences.wasm` next to `sequences.js`.
 
 The functions, the argument types and the error model are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-sequences-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-sequences-rust/blob/HEAD/docs/wasm.md).
 
 ## Licence
 

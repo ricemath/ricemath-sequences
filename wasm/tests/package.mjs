@@ -37,6 +37,25 @@ test('build-npm.sh output: the wasm module and the licence files are in wasm/js/
     assert.equal(await readFile(join(pkgDir, name), 'utf8'), await readFile(join(root, name), 'utf8'), name);
 });
 
+test('build-npm.sh copies are git-ignored', async () => {
+  for (const name of ['sequences.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'])
+    await run('git', ['check-ignore', '--quiet', join('wasm/js', name)], { cwd: root });
+});
+
+test('npm.yml: tag npm-v*, OIDC only, npm publish --access public, actions pinned by sha', async () => {
+  const yml = await readFile(join(root, '.github/workflows/npm.yml'), 'utf8');
+  assert.match(yml, /^ {4}tags: \['npm-v\*'\]$/mu);
+  assert.match(yml, /^ {2}id-token: write$/mu);
+  assert.match(yml, /^ {6}- run: npm publish --access public$/mu);
+  assert.doesNotMatch(yml, /secrets\.|NPM_TOKEN|NODE_AUTH_TOKEN/u);
+  const uses = [...yml.matchAll(/uses: (\S+)(.*)$/gmu)];
+  assert(uses.length >= 2);
+  for (const [, action, comment] of uses) {
+    assert.match(action ?? '', /^[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/u, `${action} pinned`);
+    assert.match(comment ?? '', /^ # v\d/u, `${action} version comment`);
+  }
+});
+
 test('npm pack tarball installs; load() and load(bytes) give the fixture value', async () => {
   const tmp = await mkdtemp(join(tmpdir(), 'ricemath-npm-'));
   try {
