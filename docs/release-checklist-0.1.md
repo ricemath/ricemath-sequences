@@ -119,3 +119,35 @@ From "Not measured or not done in the seed" in `PLAN.md`, and the cuts of the sl
 - No speed measurement. `nth_prime` walks the numbers with the primality test.
 - The MSRV (1.85) is declared and linted, but there was no build with a 1.85 toolchain.
 - No CI workflow file: adding one is an owner step.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output line: see the line below, from
+  `tools/gate.sh` on this branch.
+  GATE-STEP-LINE
+- Extra paths in `include` (and the test that reads each): `docs/metadata.toml`
+  (`tests/doc_examples.rs`, `include_str!`); `docs/validation-report.json`
+  (`tests/doc_examples.rs`, `include_str!`); `docs/guide/**` (`tests/doc_examples.rs`, reads
+  `docs/guide/*.md`); `docs/sverif/report.md` and `docs/sverif/dod.md` (`tests/sverif.rs`,
+  `include_str!`); `tools/lint/check_lints.py` (`tests/lint_standard.rs`);
+  `tools/lint/check_fn_docs.py` (`tests/fn_docs.rs`); `tools/oracle/formulas.py`,
+  `tools/oracle/gen_fixtures.py` (`tests/sverif.rs`, `tests/oracle_density.rs`);
+  `tools/oracle/README.md` (`tests/oracle_density.rs`).
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io, crate `ricemath-sequences`, Settings, Trusted Publishing: add repository
+     `ricemath/ricemath-sequences-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+     reviewers.
+  3. Later versions: push a tag `v<version>` equal to the version of `Cargo.toml`.
+- Proof, run once (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a copy
+  of `package/ricemath-sequences-0.1.0/` in a temporary folder outside the repository):
+  - `cargo package --allow-dirty --offline`, last line:
+    `Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s`
+  - `cargo test --offline` in the copy, last line: `` `--test lint_standard` `` (exit 101).
+    Three tests fail for a cause that the `include` list cannot correct, and this row may not
+    change a test: `given_metadata_when_checked_then_search_fields_meet_package_limits`
+    (cargo writes a normalized `Cargo.toml` with a multi-line `keywords` list),
+    `given_readme_and_guides_when_links_followed_then_every_file_exists` (`README.md` links to
+    `docs/go.md` and other repository documents) and
+    `given_repository_when_lint_self_test_runs_then_clean_and_mutated_copies_are_checked` (the
+    lint self-test needs the whole workspace). Open point for the owner: `NEEDS_OWNER.json`.
