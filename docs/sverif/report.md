@@ -164,6 +164,6 @@ Binding reads: C replay compares ABI results/errors with core and smoke.c calls 
 
 F3 — **B**, fresh main-range coverage gap (D1.13, D2.1, D2.4, D2.6). Counting successful rows in the generated TSV shows zero for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial: all six inputs per family are Overflow cases. Existing module fixture tests cover their main ranges; the fresh sample does not add that evidence. Follow-up 4 must stratify the generator and regenerate values from the independent oracle.
 
-Gate: the prescribed checkout-local TMPDIR run exited 1 at MATLAB package installation: "Package output must be outside the checkout". A retry uses isolated system temporary storage, with XDG_CACHE_HOME still checkout-local; final result pending. No source or binding changes are authorized by these findings.
+Gate: the prescribed checkout-local TMPDIR run exited 1 at MATLAB package installation: "Package output must be outside the checkout". A retry uses isolated system temporary storage, with XDG_CACHE_HOME still checkout-local; that retry passed Octave and Excel but Wine could not write its inherited runtime directory. Final retry also isolates XDG_RUNTIME_DIR; result pending. No source or binding changes are authorized by these findings.
 
 SVERIF: B 2026-12-06 9495a100224a643b517380ccc7c33bbe26aaec54
