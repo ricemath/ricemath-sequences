@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build a platform wheel of pyrmsequences with the C library of ``capi/`` inside.
 
@@ -8,7 +9,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -50,7 +50,12 @@ class BuildPyWithLibrary(build_py):
             message = "cargo is not on PATH; it builds the C library of capi/"
             raise RuntimeError(message)
         command = [cargo, "build", "--release", "--locked", "-p", "ricemath-sequences-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed arguments, no shell
+        here = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            self.spawn(command)
+        finally:
+            os.chdir(here)
         source = release_folder() / library_name()
         if not source.is_file():
             message = f"cargo built no C library at {source}"

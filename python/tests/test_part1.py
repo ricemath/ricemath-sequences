@@ -15,8 +15,8 @@ import re
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmsequences as rs
+import pytest
 from pyrmsequences._functions import _TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
