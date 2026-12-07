@@ -2,7 +2,7 @@
 
 ## Status
 
-`python/ricemath_sequences/` provides all 38 sequence functions through the C
+`python/pyrmsequences/` provides all 38 sequence functions through the C
 library. The package is not published; there is no wheel. Use it from this
 checkout. The Python wrapper uses only the standard library; the development
 tests use plain pytest, and the gate checks formatting and lint with ruff.
@@ -42,7 +42,7 @@ The [C library document](c-api.md) describes the ABI and native build requiremen
 
 ## API
 
-Import with `import ricemath_sequences as rs`. All numbers are dimensionless.
+Import with `import pyrmsequences as rs`. All numbers are dimensionless.
 The table lists every public export in `__all__`. Arguments shown as `out` and
 `work` are nonnegative buffer lengths, not Python output buffers. The wrapper
 allocates private buffers for the call and returns fresh lists; it accepts
@@ -97,7 +97,7 @@ transformed terms. Berlekamp-Massey takes `(seq, p, out, work)` and returns just
 the recurrence coefficients. Guessing takes `(seq, out, work)` and returns
 coefficients or `None`. Exact recurrence evaluation takes
 `(coeffs, init, n, work)`; modular evaluation takes `(coeffs, init, n, p, work)`.
-See the [type signatures](../python/ricemath_sequences/__init__.pyi) for every
+See the [type signatures](../python/pyrmsequences/__init__.pyi) for every
 parameter name and the [C buffer rules](c-api.md) for required lengths.
 Membership and guessing use `None` for absence, which is a successful call.
 

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import ricemath_sequences as rs
+import pyrmsequences as rs
 
 ROOT = Path(__file__).resolve().parents[2]
 PART2 = [

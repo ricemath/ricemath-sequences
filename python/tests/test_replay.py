@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
-import ricemath_sequences as rs
+import pyrmsequences as rs
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
