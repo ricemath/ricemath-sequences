@@ -9,9 +9,11 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`.
 The retained generator produced 228 rows: six for each of 38 functions. The header records
 mpmath 1.3.0 and upstream sympy 1.14.0. Values were retained, never transcribed or regenerated here.
 `fresh_rows_are_not_fixture_rows` passes; exact integer arguments have no float-rounding issue.
-All 13 focused tests pass (0 ignored), in 0.38 seconds total on the first focused run.
+The first 13 focused tests pass (0 ignored), in 0.38 seconds total. A fourteenth test now
+checks this report against all statement ids and validates its grade footer; the latest run
+passed all 14 tests in 0.58 seconds.
 `cargo test --offline --locked -j 2 --test sverif -- --ignored` reports
-`running 0 tests` and `0 passed; 0 failed; 13 filtered out`; no ignored C/D/F witness is required.
+`running 0 tests` and `0 passed; 0 failed; 14 filtered out`; no ignored C/D/F witness is required.
 
 | Statement | Result | Evidence / limit |
 |---|---|---|
@@ -143,7 +145,7 @@ All 13 focused tests pass (0 ignored), in 0.38 seconds total on the first focuse
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; gate cargo doc checks public docs. |
 | D6.2 | SKIPPED | F2: Section checker passes; function-by-function semantic range/error-order audit incomplete. |
 | D6.3 | SKIPPED | F2: Module/spec citations present; per-function citation alignment not fully read. |
-| D6.4 | SKIPPED | F2: Gate runs doctests; example count per function not independently audited. |
+| D6.4 | yes | Gate ran 40 doctests; output names examples for all 38 functions plus two crate examples. |
 | D6.5 | SKIPPED | F2: Integer-only scope makes f32/f64 inapplicable; per-function Uint wording audit incomplete. |
 | D6.6 | no | F1: spec/linear_recurrence.yaml also has locator "route X values only" with read:none; this is a descriptive route, not an invented page. |
 | D6.7 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
