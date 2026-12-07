@@ -27,7 +27,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D1.19 | yes | Read `src/error.rs`: the three variants, non_exhaustive, Display and core::error::Error. |
 | D1.20 | yes | Read Cargo.toml and src/lib.rs: no dependencies, std default, no_std conditional, publish false, forbid unsafe. |
 | D1.21 | SKIPPED | F2: Gate includes thumb build; separate allocation audit not completed. |
-| D1.22 | yes | Gate result recorded below. |
+| D1.22 | SKIPPED | F2: gate reached the final XLL Wine harness, which cannot create its server directory on the read-only runtime filesystem; no GATE GREEN result. |
 | D2.1 | SKIPPED | F2: F3: all six fresh Fibonacci and Lucas rows are Overflow, not ten successful fresh n. |
 | D2.2 | SKIPPED | F2: Required independent check not completed; existing replay/property coverage is not a proof of the full statement. |
 | D2.3 | SKIPPED | F2: Six fresh binomial pairs pass, fewer than the twenty specified. |
@@ -164,6 +164,6 @@ Binding reads: C replay compares ABI results/errors with core and smoke.c calls 
 
 F3 — **B**, fresh main-range coverage gap (D1.13, D2.1, D2.4, D2.6). Counting successful rows in the generated TSV shows zero for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial: all six inputs per family are Overflow cases. Existing module fixture tests cover their main ranges; the fresh sample does not add that evidence. Follow-up 4 must stratify the generator and regenerate values from the independent oracle.
 
-Gate: the prescribed checkout-local TMPDIR run exited 1 at MATLAB package installation: "Package output must be outside the checkout". A retry uses isolated system temporary storage, with XDG_CACHE_HOME still checkout-local; that retry passed Octave and Excel but Wine could not write its inherited runtime directory. Final retry also isolates XDG_RUNTIME_DIR; result pending. No source or binding changes are authorized by these findings.
+Gate: the prescribed checkout-local TMPDIR run exited 1 at MATLAB package installation: "Package output must be outside the checkout". A retry uses isolated system temporary storage, with XDG_CACHE_HOME still checkout-local; that retry passed Octave and Excel but Wine could not write its inherited runtime directory. Isolating XDG_RUNTIME_DIR and temporary storage did not redirect Wine server storage; the focused XLL harness still exits 1 with "wineserver: mkdir ...: Read-only file system". The full gate therefore remains SKIPPED (F2), not green. All preceding stages passed, including 14 SVERIF tests, 40 doctests, Go/Perl, 766 C checks, 125 Python tests, 2698-row wasm and MATLAB replays, and 22 Excel tests. Rerun `bash tools/gate.sh` where Wine has writable runtime storage; no protected source or gate change was made. No source or binding changes are authorized by these findings.
 
 SVERIF: B 2026-12-06 9495a100224a643b517380ccc7c33bbe26aaec54

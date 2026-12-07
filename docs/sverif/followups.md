@@ -23,7 +23,7 @@ KEY_TAIL: SVERIF-FIX-3-DOD-AND-DOC-READS
 TITLE: Sequences SVERIF fix 3: correct dod.md D3.2 and finish the D6 and D7 reads
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1 and F2 (D3.2, D4.8, D6.6 and D7.7 need corrected criteria in dod.md, SKIPPED D6.2 to D6.10 and D7.1 to D7.12). Correct the numbers of D3.2 in docs/sverif/dod.md (94 u64 and 187 u128 slices are Ok; 95 and 188 give Overflow) and add a test for each of D7.1 to D7.12 that can be a Rust test; read the docs for D6.2 to D6.10. Files it may change: docs/sverif/dod.md, docs/sverif/report.md, tests/sverif.rs. Limits: tests and docs only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Findings F1 and F2 (D1.22 needs writable Wine runtime storage for gate validation; D3.2, D4.8, D6.6 and D7.7 need corrected criteria in dod.md, SKIPPED D6.2 to D6.10 and D7.1 to D7.12). Correct the numbers of D3.2 in docs/sverif/dod.md (94 u64 and 187 u128 slices are Ok; 95 and 188 give Overflow) and add a test for each of D7.1 to D7.12 that can be a Rust test; read the docs for D6.2 to D6.10. Files it may change: docs/sverif/dod.md, docs/sverif/report.md, tests/sverif.rs. Limits: tests and docs only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given docs/sverif/dod.md, when D3.2 is read, then it names 95 u64 and 188 u128 as the first Overflow slice lengths.
 2. Given tests/ and tools/oracle/, when D7.1 to D7.5 are checked, then each has a Rust test that passes.
