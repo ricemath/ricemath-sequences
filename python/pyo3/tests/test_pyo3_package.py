@@ -61,7 +61,7 @@ def test_no_numpy_no_unsafe_allow_threads() -> None:
     scalars = source.count("\nscalar!(")
     _expect(scalars > 0 and "allow_threads(module, $params" in source, "scalar macro")
     blocks = source.split("#[pyfunction]")[1:]
-    hooks = ("fn raise_core_error", "fn raise_status", "fn init_error")
+    hooks = ("fn raise_core_error", "fn raise_status", "fn init_error", "fn $name")
     math = [b for b in blocks if not any(h in b.split("{", 1)[0] for h in hooks)]
     _expect(len(math) + scalars == PUBLIC_FUNCTIONS, (len(math), scalars))
     for block in math:
