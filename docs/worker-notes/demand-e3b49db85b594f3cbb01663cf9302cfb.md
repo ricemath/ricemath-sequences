@@ -1,0 +1,4 @@
+# demand-e3b49db8 notes
+Plan: the review failure was golangci-lint "parallel golangci-lint is running" (a lock clash with another run), not a code fault.
+Check that tests/sverif.rs and report.md already cover D7.6, D7.8, D6.x, D7.10/11; then run tools/gate.sh until GATE GREEN.
+- gate.sh: golangci-lint now uses --allow-serial-runners so a parallel run in another worktree waits for the lock, not exit 3. Next: run the gate.
