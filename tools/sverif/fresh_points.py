@@ -180,6 +180,64 @@ def draw(g: ModuleType, f: ModuleType, name: str, spec: tuple, fixture: set) -> 
     return rows
 
 
+# Families with one integer argument whose value outgrows u64 and u128: name -> scan end.
+LIMIT_SCAN = {
+    "fibonacci": 400, "lucas": 400, "bell": 400, "catalan": 400, "factorial": 400,
+    "double_factorial": 400, "subfactorial": 400,
+}
+# Two-argument families that need extra successful rows: name -> (n_lo, n_hi, k_extra).
+MAIN_PAIRS = {"binomial": (5, 60, 3), "stirling1": (3, 30, 2), "stirling2": (3, 30, 2)}
+U64 = 2**64 - 1
+
+
+def _row(g: ModuleType, name: str, args: list, fixture: set, seen: set) -> str | None:
+    """Return one oracle row, or None when it is a fixture row or a repeat."""
+    text = ";".join(g.fmt(a) for a in args)
+    if (name, text) in fixture or (name, text) in seen:
+        return None
+    seen.add((name, text))
+    error, o, x = g.evaluate(name, args)
+    return f"{name}\t{text}\t{error}\t{o}\t{x}"
+
+
+def boundaries(g: ModuleType, name: str, top: int) -> tuple[int, int]:
+    """Largest n whose value fits u64 and largest n whose value fits u128 (oracle scan)."""
+    n64 = n128 = 0
+    for n in range(top + 1):
+        error, o, _ = g.evaluate(name, [n])
+        if error == "-":
+            n128 = n
+            if int(o) <= U64:
+                n64 = n
+    return n64, n128
+
+
+def _candidates(g: ModuleType, name: str) -> list[list]:
+    """Argument lists: main-range samples and boundary neighbours (n - 1 .. n + 2)."""
+    if name in LIMIT_SCAN:
+        n64, n128 = boundaries(g, name, LIMIT_SCAN[name])
+        ns = [*(r(2, n64) for _ in range(3)), *(r(n64 + 1, n128) for _ in range(3))]
+        for edge in (n64, n128):
+            ns += [edge - 1, edge, edge + 1, edge + 2]
+        return [[n] for n in (*ns, r(n128 + 1, n128 + 200))]
+    if name in MAIN_PAIRS:
+        lo, hi, extra = MAIN_PAIRS[name]
+        out = []
+        for _ in range(4):
+            m = r(lo, hi)
+            out.append([m, r(1, m + extra)])
+        return out
+    if name == "fibonacci_into":
+        return [[n] for n in (1, 2, 90, 100, 150, 186, 187)]
+    return []
+
+
+def stratified(g: ModuleType, name: str, fixture: set, seen: set) -> list[str]:
+    """Main-range rows and boundary neighbours of both widths."""
+    rows = (_row(g, name, a, fixture, seen) for a in _candidates(g, name))
+    return [row for row in rows if row]
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -194,7 +252,9 @@ def main() -> None:
     rows: list[str] = []
     for name, spec in SPECS.items():
         assert name in g.FUNCTIONS, name
-        rows += draw(g, f, name, spec, fixture)
+        part = draw(g, f, name, spec, fixture)
+        seen = {(name, row.split("\t")[1]) for row in part}
+        rows += part + stratified(g, name, fixture, seen)
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     head = (f"# generator: tools/sverif/fresh_points.py {DATE} mpmath {version('mpmath')} "
