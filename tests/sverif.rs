@@ -2,7 +2,10 @@
 //! tools/sverif/fresh_points.py) and the edge statements of docs/sverif/dod.md that had no test.
 //! Every comparison is exact (no tolerance: the crate is integer-only, PLAN.md C9). A test
 //! with `#[ignore]` names a finding of docs/sverif/report.md.
-#![expect(dead_code, reason = "the shared helper has items this file does not use")]
+#![expect(
+    dead_code,
+    reason = "the shared helper has items this file does not use"
+)]
 
 mod common;
 
@@ -10,7 +13,10 @@ use common::{Case, Out};
 use ricemath_sequences::*;
 use std::fs;
 
-const FRESH: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+const FRESH: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/sverif/generated/fresh_points.tsv"
+);
 
 fn fresh() -> Vec<Case> {
     let text = fs::read_to_string(FRESH).expect("fresh_points.tsv");
@@ -35,7 +41,9 @@ fn fresh() -> Vec<Case> {
 fn above(o: &str, limit: u128) -> bool {
     o.split(|ch: char| !ch.is_ascii_digit())
         .filter(|s| !s.is_empty())
-        .any(|s| s.parse::<u128>().is_err_and(|_| true) || s.parse::<u128>().is_ok_and(|v| v > limit))
+        .any(|s| {
+            s.parse::<u128>().is_err_and(|_| true) || s.parse::<u128>().is_ok_and(|v| v > limit)
+        })
 }
 
 fn kind_ok<R>(want: &str, got: &Result<R, Error>) -> bool {
@@ -56,7 +64,10 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
         if c.error != "-" {
             assert!(kind_ok(&c.error, &got), "{at}: wrong error kind");
         } else if above(&c.o, R::LIMIT) {
-            assert!(matches!(got, Err(Error::Overflow { .. })), "{at}: expected Overflow");
+            assert!(
+                matches!(got, Err(Error::Overflow { .. })),
+                "{at}: expected Overflow"
+            );
         } else {
             let y = got.unwrap_or_else(|e| panic!("{at}: error {e:?}")).out();
             assert_eq!(y, c.o, "{at}: route O");
@@ -73,15 +84,25 @@ fn replay_fresh<R: Out, F: Fn(&Case) -> Result<R, Error>>(name: &str, f: F) -> u
 fn fresh_header_names_generator_date_and_mpmath() {
     let text = fs::read_to_string(FRESH).unwrap();
     let first = text.lines().next().unwrap();
-    assert!(first.starts_with("# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath "), "{first}");
+    assert!(
+        first.starts_with("# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath "),
+        "{first}"
+    );
 }
 
 #[test]
 fn fresh_rows_are_not_fixture_rows() {
-    let fixture: Vec<(String, String)> =
-        common::read().into_iter().map(|c| (c.function, c.args.join(";"))).collect();
+    let fixture: Vec<(String, String)> = common::read()
+        .into_iter()
+        .map(|c| (c.function, c.args.join(";")))
+        .collect();
     for c in fresh() {
-        assert!(!fixture.contains(&(c.function.clone(), c.args.join(";"))), "{} {:?}", c.function, c.args);
+        assert!(
+            !fixture.contains(&(c.function.clone(), c.args.join(";"))),
+            "{} {:?}",
+            c.function,
+            c.args
+        );
     }
 }
 
@@ -157,8 +178,12 @@ fn fresh_partitions_primes_arithmetic() {
     replay_fresh("totient", |c| totient(c.arg(0)));
     replay_fresh("mobius", |c| mobius(c.arg(0)));
     replay_fresh("divisor_count", |c| divisor_count(c.arg(0)));
-    replay_fresh("divisor_sigma", |c| divisor_sigma::<u64>(c.arg(0), c.arg(1)));
-    replay_fresh("divisor_sigma", |c| divisor_sigma::<u128>(c.arg(0), c.arg(1)));
+    replay_fresh("divisor_sigma", |c| {
+        divisor_sigma::<u64>(c.arg(0), c.arg(1))
+    });
+    replay_fresh("divisor_sigma", |c| {
+        divisor_sigma::<u128>(c.arg(0), c.arg(1))
+    });
     replay_fresh("omega", |c| omega(c.arg(0)));
     replay_fresh("big_omega", |c| big_omega(c.arg(0)));
 }
@@ -183,8 +208,10 @@ fn fresh_transforms_and_recurrences() {
     fresh_transform("mobius_transform", mobius_transform);
     fresh_transform("inverse_mobius_transform", inverse_mobius_transform);
     type Euler = fn(&[i128], &mut [i128], &mut [i128]) -> Result<(), Error>;
-    let pair: [(&str, Euler); 2] =
-        [("euler_transform", euler_transform), ("inverse_euler_transform", inverse_euler_transform)];
+    let pair: [(&str, Euler); 2] = [
+        ("euler_transform", euler_transform),
+        ("inverse_euler_transform", inverse_euler_transform),
+    ];
     for (name, f) in pair {
         replay_fresh(name, |c| {
             let a: Vec<i128> = c.list(0);
@@ -228,7 +255,10 @@ fn invalid<R>(r: Result<R, Error>, want: &str) {
 }
 
 fn overflow<R>(r: Result<R, Error>) {
-    assert!(matches!(r, Err(Error::Overflow { .. })), "expected Overflow");
+    assert!(
+        matches!(r, Err(Error::Overflow { .. })),
+        "expected Overflow"
+    );
 }
 
 /// D3.1, D3.2, D3.3
@@ -253,8 +283,14 @@ fn fibonacci_limits_and_into() {
 fn combinatorial_and_polygonal_argument_errors() {
     invalid(stirling1::<u64>(65536, 0), "n");
     invalid(stirling2::<u64>(65536, 0), "n");
-    assert!(!matches!(stirling2::<u64>(65535, 0), Err(Error::InvalidInput { .. })));
-    assert!(!matches!(stirling1::<u64>(65535, 0), Err(Error::InvalidInput { .. })));
+    assert!(!matches!(
+        stirling2::<u64>(65535, 0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(!matches!(
+        stirling1::<u64>(65535, 0),
+        Err(Error::InvalidInput { .. })
+    ));
     invalid(polygonal::<u64>(2, 5), "s");
     invalid(pyramidal::<u64>(2, 5), "s");
     assert!(polygonal::<u64>(3, 5).is_ok());
@@ -304,7 +340,10 @@ fn transform_argument_errors() {
     invalid(mobius_transform(&a[..4], &mut [0; 3]), "out");
     assert_eq!(binomial_transform(&[], &mut []), Ok(()));
     invalid(euler_transform(&a[..4], &mut [0; 3], &mut [0; 40]), "out");
-    invalid(inverse_euler_transform(&a[..4], &mut [0; 4], &mut [0; 1]), "work");
+    invalid(
+        inverse_euler_transform(&a[..4], &mut [0; 4], &mut [0; 1]),
+        "work",
+    );
     assert_eq!(euler_transform(&[], &mut [], &mut []), Ok(()));
 }
 
@@ -315,23 +354,59 @@ fn recurrence_argument_errors() {
     invalid(berlekamp_massey(&[1, 2], 4, &mut [0; 2], &mut w), "p");
     invalid(berlekamp_massey(&[1, 7], 5, &mut [0; 2], &mut w), "seq");
     invalid(berlekamp_massey(&[1, 2], 5, &mut [0; 1], &mut w), "out");
-    invalid(berlekamp_massey(&[1, 2], 5, &mut [0; 2], &mut w[..5]), "work");
-    assert!(matches!(linear_recurrence_nth(&[], &[], 3, &mut []), Err(Error::InvalidInput { .. })));
-    assert!(matches!(linear_recurrence_nth(&[1, 1], &[0], 3, &mut [0; 2]), Err(Error::InvalidInput { .. })));
-    invalid(linear_recurrence_nth(&[1, 1], &[0, 1], 3, &mut [0; 1]), "work");
-    invalid(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 1, &mut [0; 8]), "p");
-    invalid(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 7, &mut [0; 7]), "work");
-    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 2], 0, 7, &mut [0; 8]), Ok(5));
-    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 2], 1, 7, &mut [0; 8]), Ok(2));
-    invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 2], &mut [0; 17]), "out");
-    invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 3], &mut [0; 16]), "work");
-    assert_eq!(guess_linear_recurrence(&[1, 0, 1], &mut [0; 3], &mut [0; 17]), Ok(None));
+    invalid(
+        berlekamp_massey(&[1, 2], 5, &mut [0; 2], &mut w[..5]),
+        "work",
+    );
+    assert!(matches!(
+        linear_recurrence_nth(&[], &[], 3, &mut []),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        linear_recurrence_nth(&[1, 1], &[0], 3, &mut [0; 2]),
+        Err(Error::InvalidInput { .. })
+    ));
+    invalid(
+        linear_recurrence_nth(&[1, 1], &[0, 1], 3, &mut [0; 1]),
+        "work",
+    );
+    invalid(
+        linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 1, &mut [0; 8]),
+        "p",
+    );
+    invalid(
+        linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 7, &mut [0; 7]),
+        "work",
+    );
+    assert_eq!(
+        linear_recurrence_nth_mod(&[1, 1], &[5, 2], 0, 7, &mut [0; 8]),
+        Ok(5)
+    );
+    assert_eq!(
+        linear_recurrence_nth_mod(&[1, 1], &[5, 2], 1, 7, &mut [0; 8]),
+        Ok(2)
+    );
+    invalid(
+        guess_linear_recurrence(&[1, 2, 3], &mut [0; 2], &mut [0; 17]),
+        "out",
+    );
+    invalid(
+        guess_linear_recurrence(&[1, 2, 3], &mut [0; 3], &mut [0; 16]),
+        "work",
+    );
+    assert_eq!(
+        guess_linear_recurrence(&[1, 0, 1], &mut [0; 3], &mut [0; 17]),
+        Ok(None)
+    );
 }
 
 /// D3.28: the doubling recurrence leaves i128 after n = 126.
 #[test]
 fn doubling_recurrence_overflow_boundary() {
-    assert_eq!(linear_recurrence_nth(&[2], &[1], 126, &mut [0; 1]), Ok(1_i128 << 126));
+    assert_eq!(
+        linear_recurrence_nth(&[2], &[1], 126, &mut [0; 1]),
+        Ok(1_i128 << 126)
+    );
     overflow(linear_recurrence_nth(&[2], &[1], 128, &mut [0; 1]));
 }
 
