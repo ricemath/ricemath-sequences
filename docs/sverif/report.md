@@ -1,19 +1,8 @@
 # SVERIF verification report
 
-Assessment date: 2026-12-06. Base: `9495a100224a643b517380ccc7c33bbe26aaec54`.
-Grade **B**: existing exact replay tests pass; additional validation and documentation work remains.
-No C, D or F numerical finding was demonstrated. No protected implementation was changed.
-This is a finite check, not a proof for every integer in the domain.
+Assessment date: 2026-12-06. Base: `9495a100224a643b517380ccc7c33bbe26aaec54`. Grade **B**: existing exact replay tests pass; additional validation and documentation work remains. No C, D or F numerical finding was demonstrated. No protected implementation was changed. This is a finite check, not a proof for every integer in the domain.
 
-Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`.
-The retained generator produced 228 rows: six for each of 38 functions. The header records
-mpmath 1.3.0 and upstream sympy 1.14.0. Values were retained, never transcribed or regenerated here.
-`fresh_rows_are_not_fixture_rows` passes; exact integer arguments have no float-rounding issue.
-The first 13 focused tests pass (0 ignored), in 0.38 seconds total. A fourteenth test now
-checks this report against all statement ids and validates its grade footer; the latest run
-passed all 14 tests in 0.58 seconds.
-`cargo test --offline --locked -j 2 --test sverif -- --ignored` reports
-`running 0 tests` and `0 passed; 0 failed; 14 filtered out`; no ignored C/D/F witness is required.
+Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator produced 228 rows: six for each of 38 functions. The header records mpmath 1.3.0 and upstream sympy 1.14.0. Values were retained, never transcribed or regenerated here. `fresh_rows_are_not_fixture_rows` passes; exact integer arguments have no float-rounding issue. The first 13 focused tests pass (0 ignored), in 0.38 seconds total. A fourteenth test now checks this report against all statement ids and validates its grade footer; the latest run passed all 14 tests in 0.58 seconds. `cargo test --offline --locked -j 2 --test sverif -- --ignored` reports `running 0 tests` and `0 passed; 0 failed; 14 filtered out`; no ignored C/D/F witness is required.
 
 | Statement | Result | Evidence / limit |
 |---|---|---|
@@ -167,40 +156,13 @@ passed all 14 tests in 0.58 seconds.
 
 ## Findings and tools
 
-F1 — **B**, criterion/document discrepancies: D3.2, D4.8, D6.6, D7.7.
-D3.2 requires Overflow for 94 u64 and 187 u128 prefix entries; actual is Ok(()),
-because the final indices are 93 and 186. The next lengths overflow. D4.8 overlooks
-F(1)=F(2)=1 and the documented smallest-index rule; index(1)=Some(1).
-D6.6's literal locator restriction does not account for descriptive route-X locators.
-D7.7 cannot require error rows for infallible calls. These are not numerical defects;
-no deliberately false ignored assertion is added. Follow-up 3 corrects the criteria.
+F1 — **B**, criterion/document discrepancies: D3.2, D4.8, D6.6, D7.7. D3.2 requires Overflow for 94 u64 and 187 u128 prefix entries; actual is Ok(()), because the final indices are 93 and 186. The next lengths overflow. D4.8 overlooks F(1)=F(2)=1 and the documented smallest-index rule; index(1)=Some(1). D6.6's literal locator restriction does not account for descriptive route-X locators. D7.7 cannot require error rows for infallible calls. These are not numerical defects; no deliberately false ignored assertion is added. Follow-up 3 corrects the criteria.
 
-F2 — **B**, all SKIPPED statements in the table, grouped here as required.
-SKIPPED denotes unavailable evidence, never success. Existing passing suites do not establish
-all compound statements, requested fresh sample sizes, mutation probes or semantic doc reads.
-Follow-ups 1–3 finish these checks. The public-api subcommand is absent; root pub-use lines and
-check_specs were used instead. sympy is absent from system Python; no local copy was found
-under target/. No network was used under this run's network restriction. Fresh regeneration
-and the upstream listing are SKIPPED. `cargo llvm-cov --offline --locked -j 2 --summary-only`
-is installed but failed because llvm-tools-preview is missing and its installation cannot
-write the toolchain cache (read-only filesystem); coverage is SKIPPED, never correctness evidence.
-cargo-mutants is installed; mutation experiments were not run. No unavailable tool was silently
-reported as passing.
+F2 — **B**, all SKIPPED statements in the table, grouped here as required. SKIPPED denotes unavailable evidence, never success. Existing passing suites do not establish all compound statements, requested fresh sample sizes, mutation probes or semantic doc reads. Follow-ups 1–3 finish these checks. The public-api subcommand is absent; root pub-use lines and check_specs were used instead. sympy is absent from system Python; no local copy was found under target/. No network was used under this run's network restriction. Fresh regeneration and the upstream listing are SKIPPED. `cargo llvm-cov --offline --locked -j 2 --summary-only` is installed but failed because llvm-tools-preview is missing and its installation cannot write the toolchain cache (read-only filesystem); coverage is SKIPPED, never correctness evidence. cargo-mutants is installed; mutation experiments were not run. No unavailable tool was silently reported as passing.
 
-Binding reads: C replay compares ABI results/errors with core and smoke.c calls every family;
-metadata names all status kinds. Go replay compares exact O/X fixture values and maps all three
-core errors. Python's FUNCTIONS table names 38 adapters, and its tests explicitly exercise
-InvalidInput, Overflow and NoValue. wasm replay demands every numbered function and exact native
-bits/status/detail. No missing function was demonstrated in the four present surfaces.
-The fresh TSV is not consumed by these binding replays. Exhaustive function-by-error coverage,
-C panic/unknown reachability and wasm/Python non-core status coverage remain SKIPPED (F2),
-so this report makes no claim that every error path is tested. Open/absent chains are excluded.
+Binding reads: C replay compares ABI results/errors with core and smoke.c calls every family; metadata names all status kinds. Go replay compares exact O/X fixture values and maps all three core errors. Python's FUNCTIONS table names 38 adapters, and its tests explicitly exercise InvalidInput, Overflow and NoValue. wasm replay demands every numbered function and exact native bits/status/detail. No missing function was demonstrated in the four present surfaces. The fresh TSV is not consumed by these binding replays. Exhaustive function-by-error coverage, C panic/unknown reachability and wasm/Python non-core status coverage remain SKIPPED (F2), so this report makes no claim that every error path is tested. Open/absent chains are excluded.
 
-F3 — **B**, fresh main-range coverage gap (D1.13, D2.1, D2.4, D2.6).
-Counting successful rows in the generated TSV shows zero for fibonacci, lucas, catalan, bell,
-factorial, double_factorial and subfactorial: all six inputs per family are Overflow cases.
-Existing module fixture tests cover their main ranges; the fresh sample does not add that evidence.
-Follow-up 4 must stratify the generator and regenerate values from the independent oracle.
+F3 — **B**, fresh main-range coverage gap (D1.13, D2.1, D2.4, D2.6). Counting successful rows in the generated TSV shows zero for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial: all six inputs per family are Overflow cases. Existing module fixture tests cover their main ranges; the fresh sample does not add that evidence. Follow-up 4 must stratify the generator and regenerate values from the independent oracle.
 
 Gate: pending final execution. No source or binding changes are authorized by these findings.
 
