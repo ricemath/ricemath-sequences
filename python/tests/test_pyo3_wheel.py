@@ -14,11 +14,13 @@ import tomllib
 import zipfile
 from pathlib import Path
 
+import pyrmsequences
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL_ENV = "RICEMATH_SEQUENCES_WHEEL"
 NAME = "pyrmsequences._native_pyo3"
+FIBONACCI_10 = 55
 # The platforms of the wheels workflow before the move to maturin (cibuildwheel matrix).
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
@@ -54,7 +56,6 @@ def _wheel() -> Path:
 def test_installed_wheel_uses_pyo3() -> None:
     """Given the installed wheel, when pyrmsequences is imported, then it uses _native_pyo3."""
     _wheel()
-    import pyrmsequences  # noqa: PLC0415 - imported after the environment check
 
     backend = vars(pyrmsequences)["_backend"]
     _expect(backend is not None, "the package fell back to the ctypes layer")
@@ -63,7 +64,7 @@ def test_installed_wheel_uses_pyo3() -> None:
     module_file = Path(backend.__file__).resolve()
     _expect(module_file.is_relative_to(Path(sys.prefix).resolve()), module_file)
     _expect(not module_file.is_relative_to(ROOT / "python"), module_file)
-    _expect(pyrmsequences.fibonacci(10) == 55, "fibonacci(10)")  # noqa: PLR2004 - F(10)
+    _expect(pyrmsequences.fibonacci(10) == FIBONACCI_10, "fibonacci(10)")
     _expect(pyrmsequences.SequencesError is backend.SequencesError, "error classes differ")
 
 
