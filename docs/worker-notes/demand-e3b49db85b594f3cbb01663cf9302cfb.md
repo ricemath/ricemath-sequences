@@ -10,3 +10,4 @@ Check that tests/sverif.rs and report.md already cover D7.6, D7.8, D6.x, D7.10/1
 - 2026-12-07T06:50:30Z launcher: no commit for 60 s; 404 s elapsed. Files changed so far: docs/worker-notes/demand-e3b49db85b594f3cbb01663cf9302cfb.md, tools/gate.sh.
 - 2026-12-07T06:51:40Z launcher: no commit for 64 s; 473 s elapsed. Files changed so far: docs/worker-notes/demand-e3b49db85b594f3cbb01663cf9302cfb.md, tools/gate.sh.
 - 2026-12-07T06:52:45Z launcher: no commit for 60 s; 538 s elapsed. Files changed so far: docs/worker-notes/demand-e3b49db85b594f3cbb01663cf9302cfb.md, tools/gate.sh.
+- gate.sh run: exit 0, GATE GREEN; the three sverif tests pass. Done.
