@@ -1292,12 +1292,11 @@ fn fixture_has_rule_overflow_where_exact_value_fits() {
         while let Some(&first) = row.first() {
             exact.push(first);
             let next: Option<Vec<i128>> = row.windows(2).map(|w| w[1].checked_sub(w[0])).collect();
-            match next {
-                Some(n) => row = n,
-                None => {
-                    fits = false;
-                    break;
-                }
+            if let Some(n) = next {
+                row = n;
+            } else {
+                fits = false;
+                break;
             }
         }
         if fits {
@@ -1321,7 +1320,7 @@ fn fixture_has_rule_overflow_where_exact_value_fits() {
         let n: u64 = c.arg(2);
         let exact = init[1]
             .checked_sub(init[0])
-            .and_then(|d| d.checked_mul(i128::try_from(n).unwrap()))
+            .and_then(|d| d.checked_mul(i128::from(n)))
             .and_then(|s| s.checked_add(init[0]));
         if exact.is_some() {
             overflow(linear_recurrence_nth(
