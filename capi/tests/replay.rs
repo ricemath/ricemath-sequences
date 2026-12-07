@@ -491,3 +491,13 @@ fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
         );
     }
 }
+/// D5: statuses 5 (panic) and 6 (unknown error) cannot be reached by a valid public call.
+/// The gap is named here; the test checks that both kinds decode and carry a name.
+#[test]
+fn statuses_five_and_six_are_named_gaps() {
+    for kind in [5, 6] {
+        assert_eq!(c_api::rm_sequences_error_kind(kind), kind);
+        let name = c_api::rm_sequences_error_kind_name(kind);
+        assert!(!name.is_null());
+    }
+}
