@@ -239,8 +239,10 @@ fn fibonacci_limits_and_into() {
     assert!(fibonacci::<u128>(186).is_ok());
     overflow(fibonacci::<u128>(187));
     assert_eq!(fibonacci_into::<u64>(&mut []), Ok(()));
-    overflow(fibonacci_into(&mut [0_u64; 94]));
-    overflow(fibonacci_into(&mut [0_u128; 187]));
+    assert_eq!(fibonacci_into(&mut [0_u64; 94]), Ok(()));
+    overflow(fibonacci_into(&mut [0_u64; 95]));
+    assert_eq!(fibonacci_into(&mut [0_u128; 187]), Ok(()));
+    overflow(fibonacci_into(&mut [0_u128; 188]));
     assert_eq!(fibonacci_index(0), Some(0));
     assert_eq!(fibonacci_index(1), Some(1));
     assert_eq!(fibonacci_index(u128::MAX), None);
@@ -295,7 +297,9 @@ fn transform_argument_errors() {
     let a = vec![1_i128; 129];
     invalid(binomial_transform(&a, &mut [0; 129]), "a");
     invalid(inverse_binomial_transform(&a, &mut [0; 129]), "a");
-    assert!(binomial_transform(&a[..128], &mut [0; 128]).is_ok());
+    let mut unit = [0_i128; 128];
+    unit[0] = 1;
+    assert!(binomial_transform(&unit, &mut [0; 128]).is_ok());
     invalid(binomial_transform(&a[..4], &mut [0; 3]), "out");
     invalid(mobius_transform(&a[..4], &mut [0; 3]), "out");
     assert_eq!(binomial_transform(&[], &mut []), Ok(()));
@@ -317,8 +321,8 @@ fn recurrence_argument_errors() {
     invalid(linear_recurrence_nth(&[1, 1], &[0, 1], 3, &mut [0; 1]), "work");
     invalid(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 1, &mut [0; 8]), "p");
     invalid(linear_recurrence_nth_mod(&[1, 1], &[0, 1], 3, 7, &mut [0; 7]), "work");
-    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 9], 0, 7, &mut [0; 8]), Ok(5));
-    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 9], 1, 7, &mut [0; 8]), Ok(2));
+    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 2], 0, 7, &mut [0; 8]), Ok(5));
+    assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 2], 1, 7, &mut [0; 8]), Ok(2));
     invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 2], &mut [0; 17]), "out");
     invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 3], &mut [0; 16]), "work");
     assert_eq!(guess_linear_recurrence(&[1, 2], &mut [0; 2], &mut [0; 12]), Ok(None));

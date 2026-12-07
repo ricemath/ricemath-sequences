@@ -89,7 +89,8 @@ def _recurrence(kind: str) -> list:
     if kind == "rec_nth":
         return [small, init, r(0, 100), order]
     if kind == "rec_mod":
-        return [small, init, r(0, 2**64 - 1), r(2, 2**61), 4 * order]
+        mod = r(2, 2**61)  # coefficients and start values are residues below the modulus
+        return [[c % mod for c in small], [v % mod for v in init], r(0, 2**64 - 1), mod, 4 * order]
     if kind == "bm":
         p: int = rng.choice(PRIMES)
         seq = [r(0, p - 1) for _ in range(order)]  # a known recurrence, so 2L <= len holds
