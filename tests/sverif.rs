@@ -325,7 +325,7 @@ fn recurrence_argument_errors() {
     assert_eq!(linear_recurrence_nth_mod(&[1, 1], &[5, 2], 1, 7, &mut [0; 8]), Ok(2));
     invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 2], &mut [0; 17]), "out");
     invalid(guess_linear_recurrence(&[1, 2, 3], &mut [0; 3], &mut [0; 16]), "work");
-    assert_eq!(guess_linear_recurrence(&[1, 2], &mut [0; 2], &mut [0; 12]), Ok(None));
+    assert_eq!(guess_linear_recurrence(&[1, 0, 1], &mut [0; 3], &mut [0; 17]), Ok(None));
 }
 
 /// D3.28: the doubling recurrence leaves i128 after n = 126.
