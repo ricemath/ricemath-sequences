@@ -77,7 +77,7 @@ READ = read of a public signature or doc line.
 | id | statement | input | check |
 |---|---|---|---|
 | D3.1 | fibonacci(93) fits u64 and fibonacci(94) is Overflow for u64; fibonacci(186) fits u128 and fibonacci(187) is Overflow; lucas has its own limits stated in its doc | spec/fibonacci.yaml range_note | ORA at the limits |
-| D3.2 | fibonacci_into: empty slice gives Ok(()); a slice of 94 u64 gives Overflow; a slice of 187 u128 gives Overflow | PLAN.md C7 | CMD test |
+| D3.2 | fibonacci_into: empty slice gives Ok(()); a slice of 94 u64 and a slice of 187 u128 are Ok; a slice of 95 u64 and a slice of 188 u128 give Overflow (first Overflow lengths: 95 u64, 188 u128) | PLAN.md C7 | CMD test |
 | D3.3 | fibonacci_index accepts every u128 (0, 1, u128::MAX) | spec/fibonacci.yaml range_note | CMD test |
 | D3.4 | stirling1 and stirling2 with n > 65535 give InvalidInput n; n = 65535 does not give InvalidInput | spec/combinatorial.yaml | CMD test |
 | D3.5 | binomial, catalan, bell, stirling: the first n with a result above the type is Overflow, for u64 and u128 (the last n that fits is the oracle value) | spec/combinatorial.yaml range_note | ORA at the limit found by the oracle |
