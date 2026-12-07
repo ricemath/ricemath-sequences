@@ -216,7 +216,7 @@ def _candidates(g: ModuleType, name: str) -> list[list]:
     """Argument lists: main-range samples and boundary neighbours (n - 1 .. n + 2)."""
     if name in LIMIT_SCAN:
         n64, n128 = boundaries(g, name, LIMIT_SCAN[name])
-        ns = [r(2, n64) for _ in range(3)] + [r(n64 + 1, n128) for _ in range(3)]
+        ns = [*(r(2, n64) for _ in range(3)), *(r(n64 + 1, n128) for _ in range(3))]
         for edge in (n64, n128):
             ns += [edge - 1, edge, edge + 1, edge + 2]
         return [[n] for n in [*ns, r(n128 + 1, n128 + 200)]]
