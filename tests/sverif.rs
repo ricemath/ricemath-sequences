@@ -467,7 +467,10 @@ fn oracle_does_not_call_the_crate() {
             assert!(!t.contains("ricemath_sequences"), "{name}: {t}");
             assert!(!t.contains("cargo"), "{name}: {t}");
             assert!(!t.contains("subprocess"), "{name}: {t}");
-=======
+        }
+    }
+}
+
 /// D4.1: Given fresh indices, the three Fibonacci/Lucas identities hold.
 #[test]
 fn property_fibonacci_lucas() {
@@ -551,12 +554,10 @@ fn property_stirling_rows() {
             assert_eq!(s(n, 0), Ok(u128::from(n == 0)));
             assert_eq!(s(n, n + 1), Ok(0));
             assert_eq!(s(n, n + 7), Ok(0));
->>>>>>> origin/dev-001
         }
     }
 }
 
-<<<<<<< HEAD
 /// D7.3: the fixture header names the generator, its version, the date, Python and sympy.
 #[test]
 fn fixture_header_names_versions() {
@@ -607,7 +608,26 @@ fn no_tolerance_no_allow_and_ignore_has_reason() {
                 assert!(
                     !t.split(|c: char| !c.is_alphanumeric()).any(|w| w == "eps"),
                     "{at}"
-=======
+                );
+            }
+        }
+    }
+}
+
+/// D7.12: every test of the doc-example file has an assertion.
+#[test]
+fn doc_examples_each_test_asserts() {
+    let text = include_str!("doc_examples.rs");
+    let parts: Vec<&str> = text.split("#[test]").skip(1).collect();
+    assert!(parts.len() >= 10);
+    for p in parts {
+        assert!(
+            p.contains("assert") || p.contains("common::replay"),
+            "a doc example test has no assertion"
+        );
+    }
+}
+
 /// D4.6: Factorial and derangement recurrences and the binomial identity.
 #[test]
 fn property_factorial_identities() {
@@ -787,28 +807,10 @@ fn property_arithmetic_multiplicativity() {
                 assert_eq!(
                     divisor_sigma::<u128>(k, m * n).unwrap(),
                     divisor_sigma::<u128>(k, m).unwrap() * divisor_sigma::<u128>(k, n).unwrap()
->>>>>>> origin/dev-001
                 );
             }
         }
     }
-<<<<<<< HEAD
-}
-
-/// D7.12: every test of the doc-example file has an assertion.
-#[test]
-fn doc_examples_each_test_asserts() {
-    let text = include_str!("doc_examples.rs");
-    let parts: Vec<&str> = text.split("#[test]").skip(1).collect();
-    assert!(parts.len() >= 10);
-    for p in parts {
-        assert!(
-            p.contains("assert") || p.contains("common::replay"),
-            "a doc example test has no assertion"
-        );
-    }
-}
-=======
     assert_eq!(totient(1), Ok(1));
     assert_eq!(mobius(1), Ok(1));
 }
@@ -1173,4 +1175,3 @@ fn property_type_independence() {
         assert!(small.iter().zip(wide).all(|(&a, b)| u128::from(a) == b));
     }
 }
->>>>>>> origin/dev-001
