@@ -916,8 +916,7 @@ fn property_thousand_boundary_primality_points() {
     }
     assert_eq!(seen.len(), 1000);
     assert!(prime_count > 0 && prime_count < 1000);
-    // Generate composites of the base-2 strong-pseudoprime form (2^k-1)(2^k+1).
-    // Also include known base-2 pseudoprimes; expected compositeness is proved
+    // Include known base-2 pseudoprimes; expected compositeness is proved
     // by the displayed factors, rather than copied oracle values.
     for (a, b) in [
         (23_u64, 89_u64),
@@ -954,11 +953,10 @@ fn property_monotonic_growth_to_overflow() {
 /// D4.24: Given new arguments fitting u64, generic output widths agree.
 #[test]
 fn property_type_independence() {
-    let pairs = [
-        (
-            fibonacci::<u64> as fn(u32) -> Result<u64, Error>,
-            fibonacci::<u128> as fn(u32) -> Result<u128, Error>,
-        ),
+    type Small = fn(u32) -> Result<u64, Error>;
+    type Wide = fn(u32) -> Result<u128, Error>;
+    let pairs: [(Small, Wide); 7] = [
+        (fibonacci::<u64>, fibonacci::<u128>),
         (lucas::<u64>, lucas::<u128>),
         (catalan::<u64>, catalan::<u128>),
         (bell::<u64>, bell::<u128>),
