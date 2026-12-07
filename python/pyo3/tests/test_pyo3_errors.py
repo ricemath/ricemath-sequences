@@ -113,7 +113,9 @@ def test_status_maps_to_same_class(kind: int, position: int | None) -> None:
     field, reason = "argument_name_" + "x" * 40, "reason é " + "y" * 200
     error = _pyo3_error("_raise_status", code, field, reason)
     ctypes_error = _ctypes_error(
-        code, field.encode()[:FIELD_BYTES], reason.encode()[:REASON_BYTES]
+        code,
+        field.encode()[:FIELD_BYTES],
+        reason.encode()[:REASON_BYTES],
     )
     _expect(type(error).__name__ == type(ctypes_error).__name__, code)
     _expect(_fields(error) == _fields(ctypes_error), code)
@@ -130,7 +132,10 @@ def test_status_maps_to_same_class(kind: int, position: int | None) -> None:
     ],
 )
 def test_core_error_maps_to_same_class(
-    variant: str, params: list[list[str]], kind: int, position: int | None
+    variant: str,
+    params: list[list[str]],
+    kind: int,
+    position: int | None,
 ) -> None:
     """Given a core Rust error, when pyo3 raises it, then it equals the ctypes exception."""
     error = _pyo3_error("_raise_core_error", variant, params)
@@ -140,7 +145,9 @@ def test_core_error_maps_to_same_class(
     builtins = [b for b in STATUS_TABLE[kind].__mro__ if b.__module__ == "builtins"]
     _expect(all(isinstance(error, b) for b in builtins), builtins)
     ctypes_error = _ctypes_error(
-        fields["status"], fields["name"].encode(), fields["reason"].encode()
+        fields["status"],
+        fields["name"].encode(),
+        fields["reason"].encode(),
     )
     _expect(type(error).__name__ == type(ctypes_error).__name__, variant)
     _expect(_fields(error) == _fields(ctypes_error), variant)

@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001 - Rust source, not a package: lib.rs embeds this file with include_str!.
 """Exception classes of pyrmsequences._native_pyo3, as in pyrmsequences/_errors.py.
 
 The Rust module runs this source once at import and exports each class. The names,
