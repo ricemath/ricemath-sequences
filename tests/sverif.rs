@@ -121,6 +121,51 @@ fn fresh_rows_are_not_fixture_rows() {
     }
 }
 
+// Given the generated TSV, when binomial, berlekamp_massey, linear_recurrence_nth_mod and
+// primes_into rows are read, then they reach the sample sizes of D2.3, D2.18, D2.20 and D1.16.
+#[test]
+fn fresh_sample_sizes() {
+    fn rows_of<'a>(rows: &'a [Case], name: &'a str) -> impl Iterator<Item = &'a Case> + 'a {
+        rows.iter().filter(move |c| c.function == name)
+    }
+    let fixture: Vec<(String, String)> = common::read()
+        .into_iter()
+        .map(|c| (c.function, c.args.join(";")))
+        .collect();
+    let rows = fresh();
+    let mut pairs: Vec<String> = rows_of(&rows, "binomial")
+        .map(|c| c.args.join(";"))
+        .filter(|a| !fixture.contains(&("binomial".to_string(), a.clone())))
+        .collect();
+    pairs.sort();
+    pairs.dedup();
+    assert!(
+        pairs.len() >= 20,
+        "D2.3: {} fresh binomial pairs",
+        pairs.len()
+    );
+    let half = 1_u64 << 63;
+    assert!(
+        rows_of(&rows, "berlekamp_massey").any(|c| {
+            let p: u64 = c.arg(1);
+            p > half && is_prime(p)
+        }),
+        "D2.18: no berlekamp_massey row with a prime p above 2^63"
+    );
+    assert!(
+        rows_of(&rows, "linear_recurrence_nth_mod").any(|c| !is_prime(c.arg(3))),
+        "D2.20: no linear_recurrence_nth_mod row with a non-prime p"
+    );
+    assert!(
+        rows_of(&rows, "linear_recurrence_nth_mod").any(|c| c.arg::<u64>(2) > half),
+        "D2.20: no linear_recurrence_nth_mod row with n above 2^63"
+    );
+    assert!(
+        rows_of(&rows, "primes_into").any(|c| c.arg::<usize>(0) >= 100_000 && c.error == "-"),
+        "D1.16: no prime prefix of 100000 terms"
+    );
+}
+
 // Given oracle width limits, when sampling is checked, then fresh neighbours surround each limit.
 #[test]
 fn fresh_width_boundary_neighbours() {
