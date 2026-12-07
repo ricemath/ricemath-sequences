@@ -182,9 +182,10 @@ fn fresh_transforms_and_recurrences() {
     fresh_transform("inverse_binomial_transform", inverse_binomial_transform);
     fresh_transform("mobius_transform", mobius_transform);
     fresh_transform("inverse_mobius_transform", inverse_mobius_transform);
-    for (name, f) in [("euler_transform", euler_transform as fn(&[i128], &mut [i128], &mut [i128]) -> Result<(), Error>),
-        ("inverse_euler_transform", inverse_euler_transform)]
-    {
+    type Euler = fn(&[i128], &mut [i128], &mut [i128]) -> Result<(), Error>;
+    let pair: [(&str, Euler); 2] =
+        [("euler_transform", euler_transform), ("inverse_euler_transform", inverse_euler_transform)];
+    for (name, f) in pair {
         replay_fresh(name, |c| {
             let a: Vec<i128> = c.list(0);
             let mut out = vec![0; c.arg(1)];
