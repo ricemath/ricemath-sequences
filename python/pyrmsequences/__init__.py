@@ -7,7 +7,7 @@ Both give the same names, parameters, results and error classes.
 
 from importlib import import_module
 
-_FUNCTIONS = (
+_FUNCTIONS = [
     "bell",
     "berlekamp_massey",
     "big_omega",
@@ -46,8 +46,8 @@ _FUNCTIONS = (
     "stirling2",
     "subfactorial",
     "totient",
-)
-_ERRORS = (
+]
+_ERRORS = [
     "InvalidInputError",
     "NoValueError",
     "NullPointerError",
@@ -55,7 +55,7 @@ _ERRORS = (
     "SequencesError",
     "SequencesOverflowError",
     "UnknownError",
-)
+]
 
 try:
     _backend = import_module(f"{__name__}._native_pyo3")
@@ -78,5 +78,5 @@ else:
     globals().update({name: getattr(_backend, name) for name in (*_ERRORS, *_FUNCTIONS)})
 
 __all__ = ["LibraryNotFoundError", "__version__"]
-__all__.extend(_ERRORS)
-__all__.extend(_FUNCTIONS)
+__all__ += _ERRORS
+__all__ += _FUNCTIONS
