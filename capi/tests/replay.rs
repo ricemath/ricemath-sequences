@@ -454,15 +454,8 @@ fn c_partition_limits_equal_rust_limits() {
 #[test]
 fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
     let names: std::collections::BTreeSet<_> = rows().iter().map(|r| r.name).collect();
-    for name in include_str!("replay.rs")
-        .lines()
-        .filter_map(|l| l.trim().split(':').next())
-        .filter(|n| names.contains(n))
-    {
-        assert!(names.contains(name));
-    }
     let called = rows().iter().filter(|r| run(r).is_some()).map(|r| r.name).collect::<std::collections::BTreeSet<_>>();
-    assert_eq!(called.len(), 37, "functions replayed from fixture rows: {called:?}");
+    assert_eq!(called.len(), 38, "functions replayed from fixture rows: {called:?}");
     let mut kinds = std::collections::BTreeSet::new();
     for row in rows() {
         if let Some((o, _)) = run(&row) {
