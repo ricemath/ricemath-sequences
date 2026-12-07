@@ -123,7 +123,7 @@ def test_stub_matches_the_package() -> None:
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     others = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
     others |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}  # type: ignore[attr-defined]
-    for name in rs.__all__:
+    for name in vars(rs)["__all__"]:  # the stub does not declare __all__
         obj = getattr(rs, name)
         if inspect.isfunction(obj):
             stub = [a.arg for a in functions[name].args.args]

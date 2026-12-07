@@ -11,11 +11,15 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 from setuptools.dist import Distribution
+
+if TYPE_CHECKING:
+    from _typeshed import StrPath
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -49,7 +53,14 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH; it builds the C library of capi/"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-sequences-capi"]
+        command: list[StrPath | bytes] = [
+            cargo,
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "ricemath-sequences-capi",
+        ]
         here = Path.cwd()
         os.chdir(ROOT)
         try:
@@ -68,6 +79,11 @@ class BuildPyWithLibrary(build_py):
 class PlatformWheel(bdist_wheel):
     """Tag the wheel ``py3-none-<platform>``: any Python 3, one platform."""
 
+    def finalize_options(self) -> None:
+        """Mark the wheel impure when the distribution holds a native library."""
+        super().finalize_options()
+        self.root_is_pure = not self.distribution.has_ext_modules()
+
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag and replace the Python and ABI tags."""
         _, _, platform = super().get_tag()
@@ -82,7 +98,11 @@ class BinaryDistribution(Distribution):
         return True
 
 
+# Keep the build output in the cargo target folder, outside the source tree.
+BUILD = ROOT / "target" / "python-build"
+
 setup(
+    options={"build": {"build_base": str(BUILD)}, "egg_info": {"egg_base": str(BUILD)}},
     distclass=BinaryDistribution,
     cmdclass={"build_py": BuildPyWithLibrary, "bdist_wheel": PlatformWheel},
 )

@@ -7,7 +7,19 @@ build-backend = "setuptools.build_meta"
 name = "pyrmsequences"
 version = "0.1.0"
 description = "Exact integer sequences (Fibonacci, partitions, primes, transforms) over the ricemath C library."
-readme = "README.md"
+readme = { content-type = "text/markdown", text = """
+# pyrmsequences
+
+Exact integer sequences for Python over the C library of the Rust crate
+`ricemath-sequences`. The platform wheel holds the C library; the package uses
+only the standard library (ctypes).
+
+```python
+import pyrmsequences
+
+print(pyrmsequences.fibonacci(10))
+```
+""" }
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
