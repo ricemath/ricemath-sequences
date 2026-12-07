@@ -27,7 +27,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D1.19 | yes | Read `src/error.rs`: the three variants, non_exhaustive, Display and core::error::Error. |
 | D1.20 | yes | Read Cargo.toml and src/lib.rs: no dependencies, std default, no_std conditional, publish false, forbid unsafe. |
 | D1.21 | SKIPPED | F2: the gate includes the thumb build; a separate allocation audit is not done. |
-| D1.22 | SKIPPED | F2: the gate result of this row is in the Gate paragraph below. |
+| D1.22 | yes | `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (see the Gate paragraph below). |
 | D2.1 | yes | The fixture holds every Ok index 0..=186 for fibonacci and lucas (`fixture_exhausts_successes`); `sverif::fresh_fibonacci_family` replays the fresh Overflow rows; `sverif::property_fibonacci_lucas` checks identities on every index. No non-fixture success index exists. |
 | D2.2 | yes | `sverif::fresh_fibonacci_family` (fibonacci_index 6 rows, fibonacci_into 6 Ok rows) and `sverif::property_fibonacci_lucas` (smallest-index rule for F(1)=F(2)=1). |
 | D2.3 | SKIPPED | F2: 10 fresh binomial pairs pass, fewer than the 20 specified. |
@@ -162,6 +162,6 @@ F2 — **B**, open, the statements marked SKIPPED in the table (D1.10, D1.12, D1
 
 F3 — closed. Cause of the first finding: the generated sample had zero successful rows for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial. Evidence now: for these seven families the fixture already holds every successful input 0..=max (`fixture_exhausts_successes` in tests/sverif.rs), so no successful input absent from the fixture exists. The other 31 functions have successful fresh rows (`replay_fresh` asserts at least one success or exhaustion). The oracle values of the fixture cover the successes; the fresh rows cover the Overflow side of these families.
 
-Gate: the full `tools/gate.sh` run was not made in this recheck session (the run command was not permitted there), so D1.22 stays SKIPPED. The focused runs listed at the top passed. The earlier Wine runtime-storage limit is not retested.
+Gate: `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (Go step: golangci-lint reports `0 issues.`). Run it with the default temporary folder: the MATLAB package test refuses a TMPDIR inside the checkout (build_pkg: `Package output must be outside the checkout`), so a run-local TMPDIR stops the gate at that step. The earlier Wine runtime-storage limit is not retested.
 
 SVERIF: B 2026-12-06 8be12264eb024da79a90be3e917d8f05b661c00c
