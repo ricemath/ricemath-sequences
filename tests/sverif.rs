@@ -2,11 +2,6 @@
 //! tools/sverif/fresh_points.py) and the edge statements of docs/sverif/dod.md that had no test.
 //! Every comparison is exact (no tolerance: the crate is integer-only, PLAN.md C9). A test
 //! with `#[ignore]` names a finding of docs/sverif/report.md.
-#![expect(
-    dead_code,
-    reason = "the shared helper has items this file does not use"
-)]
-
 mod common;
 
 use common::{Case, Out};
@@ -108,6 +103,7 @@ fn fresh_rows_are_not_fixture_rows() {
 
 #[test]
 fn fresh_fibonacci_family() {
+    common::replay("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
     replay_fresh("fibonacci", |c| fibonacci::<u64>(c.arg(0)));
     replay_fresh("fibonacci", |c| fibonacci::<u128>(c.arg(0)));
     replay_fresh("lucas", |c| lucas::<u64>(c.arg(0)));
