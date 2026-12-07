@@ -4,25 +4,66 @@
 //! fields and the status number of the class in `python/pyrmsequences/_errors.py`, and
 //! each core [`Error`] raises the class that the ctypes layer raises for the same C status.
 
-use std::ffi::CString;
-
+use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
-use pyo3::types::{PyBytes, PyDict};
+use pyo3::types::{PyBytes, PyDict, PyTuple};
 use ricemath_sequences::Error;
 
-/// Python source of the exception classes; the module runs it once at import.
-const ERRORS_SOURCE: &str = include_str!("errors.py");
+/// One exception class: name, base class names and docstring.
+type ClassSpec = (&'static str, &'static [&'static str], &'static str);
 
-/// The class names, in the order of `python/pyrmsequences/_errors.py`.
-const CLASS_NAMES: [&str; 7] = [
-    "SequencesError",
-    "InvalidInputError",
-    "SequencesOverflowError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
+/// The classes, in the order and with the bases and docstrings of
+/// `python/pyrmsequences/_errors.py`. A base name is a class of this module or a builtin.
+const CLASSES: [ClassSpec; 7] = [
+    (
+        "SequencesError",
+        &["Exception"],
+        "Base class: status, kind and the text of the detail of one failed call.",
+    ),
+    (
+        "InvalidInputError",
+        &["SequencesError", "ValueError"],
+        "Kind 1: a domain or buffer-length error.",
+    ),
+    (
+        "SequencesOverflowError",
+        &["SequencesError", "ArithmeticError"],
+        "Kind 2: the exact result or a required intermediate does not fit.",
+    ),
+    (
+        "NoValueError",
+        &["SequencesError", "ArithmeticError"],
+        "Kind 3: the core cannot supply a value.",
+    ),
+    (
+        "NullPointerError",
+        &["SequencesError", "ValueError"],
+        "Kind 4: a required pointer is null.",
+    ),
+    (
+        "PanicError",
+        &["SequencesError"],
+        "Kind 5: an internal panic was caught.",
+    ),
+    (
+        "UnknownError",
+        &["SequencesError"],
+        "Kind 6: an unknown core error variant.",
+    ),
 ];
+
+/// The smallest status that names a parameter.
+const POSITIONED: i64 = 256;
+/// Bits of the detail field `set`, in the order of the C struct.
+const EXPECTED: u32 = 1;
+/// Bit of `found` in the detail field `set`.
+const FOUND: u32 = 2;
+/// Bit of `index` in the detail field `set`.
+const INDEX: u32 = 4;
+/// Bit of `expected_value` in the detail field `set`.
+const EXPECTED_VALUE: u32 = 8;
+/// Bit of `found_value` in the detail field `set`.
+const FOUND_VALUE: u32 = 16;
 
 /// C status kind of a core `Error::InvalidInput`.
 const INVALID_INPUT: i32 = 1;
@@ -201,23 +242,92 @@ fn raise_status(
     ))
 }
 
-/// Module initialisation: runs the class source and exports the classes and test hooks.
-#[pymodule(name = "_native_pyo3")]
-fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let py = m.py();
-    let source = CString::new(ERRORS_SOURCE)?;
-    let errors = PyModule::from_code(
-        py,
-        &source,
-        c"pyrmsequences/_native_pyo3_errors.py",
-        c"pyrmsequences._native_pyo3_errors",
+/// `SequencesError.__init__`: copies the fields of the detail, as the ctypes class does.
+///
+/// `detail` has the attributes of the C struct `RmSequencesErrorDetail`.
+#[pyfunction]
+#[pyo3(name = "__init__")]
+fn init_error(
+    slf: &Bound<'_, PyAny>,
+    status: i64,
+    kind_name: &str,
+    detail: &Bound<'_, PyAny>,
+) -> PyResult<()> {
+    let py = slf.py();
+    let set: u32 = detail.getattr("set")?.extract()?;
+    let text = |key: &str| -> PyResult<String> {
+        detail
+            .getattr(key)?
+            .call_method1("decode", ("utf-8", "replace"))?
+            .extract()
+    };
+    let name = text("field")?;
+    let reason = text("reason")?;
+    slf.setattr("status", status)?;
+    slf.setattr("kind", status & 255)?;
+    slf.setattr("kind_name", kind_name)?;
+    slf.setattr("name", &name)?;
+    slf.setattr("reason", &reason)?;
+    slf.setattr(
+        "position",
+        (status >= POSITIONED).then(|| (status >> 8) - 1),
     )?;
+    slf.setattr("set", detail.getattr("set")?)?;
+    for (flag, key) in [
+        (EXPECTED, "expected"),
+        (FOUND, "found"),
+        (INDEX, "index"),
+        (EXPECTED_VALUE, "expected_value"),
+        (FOUND_VALUE, "found_value"),
+    ] {
+        if set & flag == 0 {
+            slf.setattr(key, py.None())?;
+        } else {
+            slf.setattr(key, detail.getattr(key)?)?;
+        }
+    }
+    py.get_type::<PyException>()
+        .call_method1("__init__", (slf, format!("{kind_name}: {name}: {reason}")))?;
+    Ok(())
+}
+
+/// Creates the exception classes of [`CLASSES`] in `m`.
+fn add_classes(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    let py = m.py();
+    let builtins = py.import("builtins")?;
+    let make_type = builtins.getattr("type")?;
+    let init = py
+        .import("functools")?
+        .getattr("partialmethod")?
+        .call1((wrap_pyfunction!(init_error, m)?,))?;
     let module_name = m.name()?;
-    for name in CLASS_NAMES {
-        let class = errors.getattr(name)?;
-        class.setattr("__module__", &module_name)?;
+    for (name, base_names, doc) in CLASSES {
+        let bases = base_names
+            .iter()
+            .map(|base| {
+                if m.hasattr(*base)? {
+                    m.getattr(*base)
+                } else {
+                    builtins.getattr(*base)
+                }
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        let namespace = PyDict::new(py);
+        namespace.set_item("__doc__", doc)?;
+        namespace.set_item("__module__", &module_name)?;
+        if name == "SequencesError" {
+            namespace.set_item("__init__", &init)?;
+        }
+        let class = make_type.call1((name, PyTuple::new(py, bases)?, namespace))?;
         m.add(name, class)?;
     }
+    Ok(())
+}
+
+/// Module initialisation: exports the exception classes and the test hooks.
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_classes(m)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
     m.add_function(wrap_pyfunction!(raise_status, m)?)?;
     Ok(())
