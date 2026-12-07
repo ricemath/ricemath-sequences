@@ -208,6 +208,7 @@ The package is private and not published; build instructions and a checked Node 
 
 - MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 ## Python
 
 `python/ricemath_sequences/` provides all 38 sequence functions through standard-library ctypes.

@@ -8,6 +8,7 @@
 #include "ricemath_sequences.h"
 #include "xll_abi.h"
 
+
 #define MAX_ROWS 64U
 #define TEXT_CAP 256U
 
@@ -681,6 +682,8 @@ static int replay_results(HMODULE xll, const char *path) {
 }
 
 
+int docs_check(HMODULE xll);
+
 static void check_registration(const char *dir) {
   static const char *const procs[] = {
 #define X(name, NAME, shape, types, args, help) "xll_" #name,
@@ -732,6 +735,7 @@ int main(int argc, char **argv) {
 #include "udf_list.h"
 #undef X
   g_failures += replay_results(xll, argv[2]);
+  g_failures += docs_check(xll);
   printf("harness: %u rows registered, %d failures\n", (unsigned)g_count, g_failures);
   return g_failures == 0 ? 0 : 1;
 }
