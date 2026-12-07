@@ -44,6 +44,26 @@ def test_manifest_pins_pyo3_abi3() -> None:
     _expect(locked == [version.removeprefix("=")], locked)
 
 
+def test_no_numpy_no_unsafe_allow_threads() -> None:
+    """Given Cargo.toml and src, no numpy, no unsafe, and each math function drops the GIL."""
+    manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
+    _expect("numpy" not in manifest["dependencies"], manifest["dependencies"])
+    source = (PACKAGE / "src" / "lib.rs").read_text(encoding="utf-8")
+    _expect("unsafe" not in source, "src/lib.rs contains unsafe")
+    _expect("py().detach(" in source.split("fn allow_threads", 1)[-1], "allow_threads")
+    scalars = source.count("\nscalar!(")
+    _expect(scalars > 0 and "allow_threads(module, $params" in source, "scalar macro")
+    blocks = source.split("#[pyfunction]")[1:]
+    hooks = ("fn raise_core_error", "fn raise_status", "fn init_error")
+    math = [b for b in blocks if not any(h in b.split("{", 1)[0] for h in hooks)]
+    _expect(len(math) + scalars == 38, (len(math), scalars))  # noqa: PLR2004 - public names
+    for block in math:
+        head = block.split("{", 1)[0]
+        body = block.split("\n}\n", 1)[0]
+        _expect(any(f in body for f in ("allow_threads(", "fill(", "transform(")), head)
+    _expect(source.count("allow_threads(module") >= 2, "fill and transform release the GIL")  # noqa: PLR2004
+
+
 def test_root_workspace_excludes_pyo3() -> None:
     """Given the root Cargo.toml, when cargo metadata runs, then no member is in python/pyo3."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
