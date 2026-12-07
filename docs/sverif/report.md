@@ -1,8 +1,8 @@
 # SVERIF verification report
 
-Assessment date: 2026-12-06 (recheck 1 after fix rows 1 to 4). Base: `8be12264eb024da79a90be3e917d8f05b661c00c`. Grade **B**: three criterion discrepancies (F1) and a set of unchecked statements (F2) stay open. No C, D or F numerical finding was demonstrated. No protected implementation was changed. This is a finite check, not a proof for every integer in the domain.
+Assessment date: 2026-12-06 (recheck 1 after fix rows 1 to 4). Base: `8be12264eb024da79a90be3e917d8f05b661c00c`. Grade **B**: a set of unchecked statements (F2) stays open; the three criterion discrepancies of F1 are closed by fix row SEQ-SVERIF-FIX-R2-1. No C, D or F numerical finding was demonstrated. No protected implementation was changed. This is a finite check, not a proof for every integer in the domain.
 
-Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator `tools/sverif/fresh_points.py` produced 248 rows over 38 functions (mpmath 1.3.0 and upstream sympy 1.14.0 in the header). Values were retained, never transcribed. `python3 -I -c 'import mpmath'` works, so no tool is missing for the oracle. Recheck run: `cargo test --offline --test sverif` gives 34 passed, 0 failed, 0 ignored (0.84 s). `cargo test --offline --manifest-path capi/Cargo.toml --test replay` gives 6 passed, 0 failed. The ignored-test list is empty, so no open finding has an ignored witness: all open findings are criterion defects or unchecked statements, not failing code.
+Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator `tools/sverif/fresh_points.py` produced 248 rows over 38 functions (mpmath 1.3.0 and upstream sympy 1.14.0 in the header). Values were retained, never transcribed. `python3 -I -c 'import mpmath'` works, so no tool is missing for the oracle. Recheck run: `cargo test --offline --test sverif` gives 34 passed, 0 failed, 0 ignored (0.84 s). `cargo test --offline --manifest-path capi/Cargo.toml --test replay` gives 7 passed, 0 failed (`replay::fresh_points_through_c_equal_oracle`: 169 value rows and 74 error rows of the fresh TSV through C; 3 fibonacci_index rows have an argument above u64 and cannot be called through the u64 C parameter). The ignored-test list is empty, so no open finding has an ignored witness: all open findings are criterion defects or unchecked statements, not failing code.
 
 | Statement | Result | Evidence / limit |
 |---|---|---|
@@ -91,7 +91,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D4.5 | yes | Same test. |
 | D4.6 | yes | `sverif::property_factorial_identities`. |
 | D4.7 | yes | `sverif::property_polygonal_membership`. |
-| D4.8 | no | F1: criterion defect, not a code defect. `sverif::property_fibonacci_lucas` and `tests/fibonacci.rs::types_and_forms_agree` prove index(1) = Some(1) (smallest index), while dod.md still says "for n >= 2". dod.md is outside this row. |
+| D4.8 | yes | F1 closed: dod.md now states the smallest-index rule and index(1) = Some(1). `sverif::property_fibonacci_lucas` and `tests/fibonacci.rs::types_and_forms_agree` prove it. |
 | D4.9 | yes | `sverif::property_partition_identities`. |
 | D4.10 | yes | `sverif::property_prime_and_arithmetic_identities`. |
 | D4.11 | yes | `sverif::property_arithmetic_identities` and `sverif::property_arithmetic_multiplicativity`. |
@@ -115,28 +115,28 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D5.4 | SKIPPED | F2: no independent check recorded. |
 | D5.5 | SKIPPED | F2: no independent check recorded. |
 | D5.6 | SKIPPED | F2: C replay compares every fixture call to core; the independent oracle chain is not audited. |
-| D5.7 | SKIPPED | F2: the fresh TSV is replayed only by Rust, not through C. |
-| D5.8 | SKIPPED | F2: wasm replay enforces seen.size == functionNames.length; no independent 38-name comparison. |
-| D5.9 | SKIPPED | F2: no independent check recorded. |
-| D5.10 | SKIPPED | F2: no independent check recorded. |
-| D5.11 | SKIPPED | F2: wasm replay checks native fixture bits, not the fresh TSV. |
-| D5.12 | SKIPPED | F2: no independent check recorded. |
-| D5.13 | SKIPPED | F2: Go replay maps the three errors; errors.Is coverage audit not done. |
-| D5.14 | SKIPPED | F2: no independent check recorded. |
-| D5.15 | SKIPPED | F2: Go replays values.tsv; the fresh TSV is not replayed. |
-| D5.16 | SKIPPED | F2: replay FUNCTIONS has 38 names; `__all__` and stub equality not audited. |
-| D5.17 | SKIPPED | F2: Python tests exercise three error classes; other codes not audited. |
-| D5.18 | SKIPPED | F2: no independent check recorded. |
-| D5.19 | SKIPPED | F2: Python replays native fixture records, not the fresh TSV. |
-| D5.20 | SKIPPED | F2: no four-surface fresh boundary sweep exists. |
-| D5.21 | SKIPPED | F2: no independent check recorded. |
+| D5.7 | yes | `capi/tests/replay.rs::fresh_points_through_c_equal_oracle`: every fresh row through the C function equals the O column (and X when given) or its error kind; O above the C output type gives Overflow (status 2). Not callable through C: 3 fibonacci_index rows whose argument is above u64 (the C parameter is u64). |
+| D5.8 | SKIPPED | F2: wasm: unchecked. Reason: the wasm replay checks seen.size == functionNames.length; no test compares the 38 names to the Rust names, and this row may change only C tests and docs. |
+| D5.9 | SKIPPED | F2: wasm: unchecked. Reason: no node script maps each status value and status name; this row may change only C tests and docs. |
+| D5.10 | SKIPPED | F2: wasm: unchecked. Reason: no node script passes u64, u128 and i128 arguments above 2^53, and the `.d.ts` name list is not read against the 38 names. |
+| D5.11 | SKIPPED | F2: wasm: unchecked. Reason: the wasm replay reads native fixture bits only; it does not read tests/sverif/generated/fresh_points.tsv, and a node change is outside this row. |
+| D5.12 | SKIPPED | F2: Go: unchecked. Reason: no `grep -n '^func [A-Z]' go/*.go` count against the 38 names is recorded. |
+| D5.13 | SKIPPED | F2: Go: unchecked. Reason: Go replay maps the three errors; no audit that each typed error satisfies `errors.Is` for exactly one sentinel. |
+| D5.14 | SKIPPED | F2: Go: unchecked. Reason: no `go build ./...` alone and no import read for cgo is recorded. |
+| D5.15 | SKIPPED | F2: Go: unchecked. Reason: Go replays values.tsv only; it does not read the fresh TSV, and the Go Overflow limits are not compared to the Rust limits. A Go change is outside this row. |
+| D5.16 | SKIPPED | F2: Python: unchecked. Reason: replay FUNCTIONS has 38 names; `__all__` and the `.pyi` stub are not compared to the 38 names. |
+| D5.17 | SKIPPED | F2: Python: unchecked. Reason: Python tests exercise three error classes; codes 4, 5 and 6 to the base `SequencesError` are not checked. |
+| D5.18 | SKIPPED | F2: Python: unchecked. Reason: no script passes ints above u64 and out-of-range ints through `_encode`. |
+| D5.19 | SKIPPED | F2: Python: unchecked. Reason: Python replays native fixture records only; it does not read the fresh TSV, and a Python change is outside this row. |
+| D5.20 | SKIPPED | F2: C: yes (`replay::c_overflow_limits_equal_rust_limits`, `replay::c_partition_limits_equal_rust_limits`). wasm, Go, Python: unchecked. Reason: no boundary sweep for D3.1, D3.5, D3.9, D3.10 exists on these three surfaces. |
+| D5.21 | SKIPPED | F2: C, wasm, Go, Python: unchecked. Reason: no read of argument order and names against the spec signatures is recorded. |
 | D5.22 | yes | Only the four surfaces named in dod.md are assessed; absent chains are excluded as requested. |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; the gate runs cargo doc. |
 | D6.2 | SKIPPED | F2: section checker passes; no function-by-function range and error-order read is recorded. |
 | D6.3 | SKIPPED | F2: citations present; per-function alignment not read. |
 | D6.4 | yes | The gate ran 40 doctests, with examples for all 38 functions plus two crate examples. |
 | D6.5 | SKIPPED | F2: integer-only scope; per-function Uint wording not audited. |
-| D6.6 | no | F1: criterion defect: spec/linear_recurrence.yaml has locator "route X values only" with read:none, a descriptive route and not an invented page. |
+| D6.6 | yes | F1 closed: dod.md now has the descriptive-locator exception. `grep -n 'locator' spec/*.yaml`: each `read: none` citation has `missing` or a descriptive route (spec/linear_recurrence.yaml "route X values only"), no page number. |
 | D6.7 | SKIPPED | F2: no read recorded. |
 | D6.8 | yes | Read PROVENANCE.md: sympy, stdlib, OEIS reference policy, Massey, Fiduccia and math-prime-util are listed. |
 | D6.9 | SKIPPED | F2: no read recorded. |
@@ -147,7 +147,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D7.4 | yes | `sverif::no_tolerance_no_allow_and_ignore_has_reason` scans tests/ for tolerance words. |
 | D7.5 | yes | Same test, plus `python3 -I tools/lint/check_lints.py`: ok, 0 baseline exceptions. |
 | D7.6 | SKIPPED | F2: no column scan recorded. |
-| D7.7 | no | F1: criterion defect: is_prime and primes_into are infallible, so an error row per function is inapplicable. |
+| D7.7 | yes | F1 closed: dod.md now has the infallible-function exception for is_prime and primes_into; the other functions are covered as in recheck 1. |
 | D7.8 | SKIPPED | F2: no row scan recorded. |
 | D7.9 | SKIPPED | F2: cargo-mutants is not run; five fresh mutation probes not made. |
 | D7.10 | SKIPPED | F2: no test-name read recorded. |
@@ -156,9 +156,9 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 
 ## Findings and tools
 
-F1 — **B**, open, criterion defects in docs/sverif/dod.md: D4.8, D6.6, D7.7. (D3.2 is closed: fix row 3 corrected it and `sverif::fibonacci_limits_and_into` passes.) The code is right; the text of three criteria is wrong. dod.md is outside the file set of this row, so a follow-up row corrects it. No ignored test: a test that asserts the wrong text would be false.
+F1 — closed. Fix row SEQ-SVERIF-FIX-R2-1 corrected the three criteria in docs/sverif/dod.md: D4.8 states the smallest-index rule and index(1) = Some(1); D6.6 has the descriptive-locator exception; D7.7 has the infallible-function exception for is_prime and primes_into. D4.8, D6.6 and D7.7 are yes. (D3.2 is closed: fix row 3 corrected it and `sverif::fibonacci_limits_and_into` passes.) The code was right; only the criterion text changed. No ignored test.
 
-F2 — **B**, open, the statements marked SKIPPED in the table (D1.10, D1.12, D1.15, D1.16, D1.21, D1.22, D2.3, D2.18, D2.20, D3.6, D3.15 and others of D3, D5.1 to D5.21, D6.2, D6.3, D6.5, D6.7, D6.9, D6.10, D7.6, D7.8 to D7.11). Closed by this recheck: D1.13, D2.1, D2.2, D2.4 to D2.17, D2.19, D2.21, D2.22, D3.1, D3.5, D3.9, D3.10, D4.1 to D4.7, D4.9 to D4.25, D7.1, D7.12. SKIPPED means unavailable evidence, never success. No tool was missing for the oracle (mpmath imports). Not checkable here: the sympy upstream listing (no network), coverage (llvm-tools missing), mutation probes (not run). Binding surfaces: the fresh TSV is not consumed by C, wasm, Go or Python replays.
+F2 — **B**, open, the statements marked SKIPPED in the table (D1.10, D1.12, D1.15, D1.16, D1.21, D1.22, D2.3, D2.18, D2.20, D3.6, D3.15 and others of D3, D5.1 to D5.6, D5.8 to D5.21, D6.2, D6.3, D6.5, D6.7, D6.9, D6.10, D7.6, D7.8 to D7.11). Closed by this recheck: D1.13, D2.1, D2.2, D2.4 to D2.17, D2.19, D2.21, D2.22, D3.1, D3.5, D3.9, D3.10, D4.1 to D4.7, D4.9 to D4.25, D7.1, D7.12. SKIPPED means unavailable evidence, never success. No tool was missing for the oracle (mpmath imports). Not checkable here: the sympy upstream listing (no network), coverage (llvm-tools missing), mutation probes (not run). Binding surfaces: C replays the fresh TSV (`replay::fresh_points_through_c_equal_oracle`, D5.7 closed); wasm, Go and Python replays do not read it (D5.11, D5.15, D5.19), and each unchecked D5 row names its surface and reason.
 
 F3 — closed. Cause of the first finding: the generated sample had zero successful rows for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial. Evidence now: for these seven families the fixture already holds every successful input 0..=max (`fixture_exhausts_successes` in tests/sverif.rs), so no successful input absent from the fixture exists. The other 31 functions have successful fresh rows (`replay_fresh` asserts at least one success or exhaustion). The oracle values of the fixture cover the successes; the fresh rows cover the Overflow side of these families.
 
