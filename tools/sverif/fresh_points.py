@@ -218,7 +218,8 @@ def _sized(name: str) -> list[list]:
     if name == "berlekamp_massey":
         return [_recurrence("bm", extra, p) for p in _big_primes()]
     if name == "linear_recurrence_nth_mod":
-        return [_recurrence("rec_mod", extra, m, n) for m, n in zip(COMPOSITE_MODS, HIGH_INDICES, strict=True)]
+        pairs = zip(COMPOSITE_MODS, HIGH_INDICES, strict=True)
+        return [_recurrence("rec_mod", extra, m, n) for m, n in pairs]
     if name == "primes_into":
         return [[PRIME_PREFIX]]
     return []
