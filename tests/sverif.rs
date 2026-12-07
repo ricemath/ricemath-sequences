@@ -442,6 +442,35 @@ fn report_covers_each_statement_and_names_grade() {
     assert_eq!(footer[3].len(), 40);
 }
 
+fn rust_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for e in fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            rust_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
+        }
+    }
+}
+
+/// D7.1: the oracle imports and calls nothing of the crate.
+#[test]
+fn oracle_does_not_call_the_crate() {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/oracle");
+    for name in ["formulas.py", "gen_fixtures.py"] {
+        let text = fs::read_to_string(format!("{root}/{name}")).unwrap();
+        for line in text.lines() {
+            let t = line.trim_start();
+            if t.starts_with("import ") || t.starts_with("from ") {
+                assert!(!t.contains("ricemath"), "{name}: {t}");
+            }
+            assert!(!t.contains("ricemath_sequences"), "{name}: {t}");
+            assert!(!t.contains("cargo"), "{name}: {t}");
+            assert!(!t.contains("subprocess"), "{name}: {t}");
+        }
+    }
+}
+
 /// D4.1: Given fresh indices, the three Fibonacci/Lucas identities hold.
 #[test]
 fn property_fibonacci_lucas() {
@@ -526,6 +555,76 @@ fn property_stirling_rows() {
             assert_eq!(s(n, n + 1), Ok(0));
             assert_eq!(s(n, n + 7), Ok(0));
         }
+    }
+}
+
+/// D7.3: the fixture header names the generator, its version, the date, Python and sympy.
+#[test]
+fn fixture_header_names_versions() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv");
+    let text = fs::read_to_string(path).unwrap();
+    let first = text.lines().next().unwrap();
+    assert!(first.starts_with("# generator: tools/oracle/gen_fixtures.py version "));
+    assert!(first.contains(", date "));
+    assert!(first.contains(", python "));
+    assert!(first.contains(", sympy "));
+}
+
+/// D7.4 and D7.5: no tolerance word in a test (this file is skipped: it names the words), no
+/// allow attribute anywhere, and every ignore attribute has a reason string.
+#[test]
+fn no_tolerance_no_allow_and_ignore_has_reason() {
+    let base = env!("CARGO_MANIFEST_DIR");
+    let mut files = Vec::new();
+    for d in ["tests", "src", "capi", "wasm"] {
+        let p = std::path::Path::new(base).join(d);
+        if p.is_dir() {
+            rust_files(&p, &mut files);
+        }
+    }
+    assert!(files.len() > 10);
+    let allow = ["#[", "allow"].concat();
+    let ignore = ["#[", "ignore"].concat();
+    let tol = ["tol", "erance"].concat();
+    let appr = ["app", "rox"].concat();
+    let tests_dir = std::path::Path::new(base).join("tests");
+    for f in files {
+        if f.ends_with("tests/sverif.rs") {
+            continue;
+        }
+        let text = fs::read_to_string(&f).unwrap();
+        for (i, line) in text.lines().enumerate() {
+            let t = line.trim_start();
+            let at = format!("{}:{}", f.display(), i + 1);
+            if t.starts_with("//") {
+                continue;
+            }
+            assert!(!t.contains(&allow), "{at}");
+            if t.contains(&ignore) {
+                assert!(t.contains("= \""), "{at}: ignore without a reason");
+            }
+            if f.starts_with(&tests_dir) {
+                assert!(!t.contains(&tol) && !t.contains(&appr), "{at}");
+                assert!(
+                    !t.split(|c: char| !c.is_alphanumeric()).any(|w| w == "eps"),
+                    "{at}"
+                );
+            }
+        }
+    }
+}
+
+/// D7.12: every test of the doc-example file has an assertion.
+#[test]
+fn doc_examples_each_test_asserts() {
+    let text = include_str!("doc_examples.rs");
+    let parts: Vec<&str> = text.split("#[test]").skip(1).collect();
+    assert!(parts.len() >= 10);
+    for p in parts {
+        assert!(
+            p.contains("assert") || p.contains("common::replay"),
+            "a doc example test has no assertion"
+        );
     }
 }
 
