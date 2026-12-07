@@ -2,10 +2,29 @@
 
 ## Status
 
-`python/ricemath_sequences/` provides all 38 sequence functions through the C
-library. The package is not published; there is no wheel. Use it from this
-checkout. The Python wrapper uses only the standard library; the development
+`python/pyrmsequences/` provides all 38 sequence functions through the C
+library. The package is built as platform wheels named `pyrmsequences` with the
+C library inside; it can also be used from this checkout. The Python wrapper uses only the standard library; the development
 tests use plain pytest, and the gate checks formatting and lint with ruff.
+
+## Install
+
+```sh
+pip install pyrmsequences
+```
+
+```python
+import pyrmsequences
+```
+
+The wheel is `py3-none-<platform>` and holds the C library in
+`pyrmsequences/_lib/`. Import searches `RICEMATH_SEQUENCES_LIB` first, then
+`_lib/` next to the installed package, then `target/release/` of the checkout.
+`tools/gate.sh` builds the wheel from `python/` with
+`python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python`,
+installs it in a fresh virtual environment and replays the fixtures through it.
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows
+with cibuildwheel; it uploads them as an artifact and publishes nothing.
 
 ## Why ctypes
 
@@ -42,7 +61,7 @@ The [C library document](c-api.md) describes the ABI and native build requiremen
 
 ## API
 
-Import with `import ricemath_sequences as rs`. All numbers are dimensionless.
+Import with `import pyrmsequences as rs`. All numbers are dimensionless.
 The table lists every public export in `__all__`. Arguments shown as `out` and
 `work` are nonnegative buffer lengths, not Python output buffers. The wrapper
 allocates private buffers for the call and returns fresh lists; it accepts
@@ -97,7 +116,7 @@ transformed terms. Berlekamp-Massey takes `(seq, p, out, work)` and returns just
 the recurrence coefficients. Guessing takes `(seq, out, work)` and returns
 coefficients or `None`. Exact recurrence evaluation takes
 `(coeffs, init, n, work)`; modular evaluation takes `(coeffs, init, n, p, work)`.
-See the [type signatures](../python/ricemath_sequences/__init__.pyi) for every
+See the [type signatures](../python/pyrmsequences/__init__.pyi) for every
 parameter name and the [C buffer rules](c-api.md) for required lengths.
 Membership and guessing use `None` for absence, which is a successful call.
 

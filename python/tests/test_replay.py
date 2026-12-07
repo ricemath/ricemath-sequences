@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
+import pyrmsequences as rs
 import pytest
-import ricemath_sequences as rs
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator

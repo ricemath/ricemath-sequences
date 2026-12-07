@@ -8,7 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-import ricemath_sequences as rs
+import pyrmsequences as rs
 
 from .test_replay import _expect
 
