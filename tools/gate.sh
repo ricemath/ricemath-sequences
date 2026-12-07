@@ -296,6 +296,16 @@ cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fix
 export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider python/tests
 
+step "Python: pyo3 module pyrmsequences._native_pyo3 (python/pyo3): fmt, clippy, build, pytest"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 \
+  --all-targets -- -D warnings
+! grep -rn 'unsafe' python/pyo3/src || fail "python/pyo3/src contains unsafe"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+export RICEMATH_SEQUENCES_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so"
+PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
+  --durations=0 python/pyo3/tests
+
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
