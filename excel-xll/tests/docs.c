@@ -78,7 +78,7 @@ static int read_doc(void) {
 }
 
 /* Compare the lines of the text block after the marker; print the first difference. */
-static int compare_block(char lines[][LINE_CAP]) {
+static int compare_block(const char lines[][LINE_CAP]) {
   const char *at = strstr(g_doc, DOC_MARKER);
   if (at == NULL) {
     printf("FAIL: docs: marker line is missing\n");
