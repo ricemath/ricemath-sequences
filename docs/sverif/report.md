@@ -162,6 +162,6 @@ F2 — **B**, open, the statements marked SKIPPED in the table (D1.10, D1.12, D1
 
 F3 — closed. Cause of the first finding: the generated sample had zero successful rows for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial. Evidence now: for these seven families the fixture already holds every successful input 0..=max (`fixture_exhausts_successes` in tests/sverif.rs), so no successful input absent from the fixture exists. The other 31 functions have successful fresh rows (`replay_fresh` asserts at least one success or exhaustion). The oracle values of the fixture cover the successes; the fresh rows cover the Overflow side of these families.
 
-Gate: see the Gate line below.
+Gate: the full `tools/gate.sh` run was not made in this recheck session (the run command was not permitted there), so D1.22 stays SKIPPED. The focused runs listed at the top passed. The earlier Wine runtime-storage limit is not retested.
 
 SVERIF: B 2026-12-06 8be12264eb024da79a90be3e917d8f05b661c00c
