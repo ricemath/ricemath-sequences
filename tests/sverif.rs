@@ -637,6 +637,12 @@ fn property_prime_and_arithmetic_identities() {
             0
         );
         assert_eq!(divisor_sigma::<u64>(0, n), divisor_count(n));
+        for k in 0..=3 {
+            assert_eq!(
+                divisor_sigma::<u64>(k, n).map(u128::from),
+                divisor_sigma::<u128>(k, n)
+            );
+        }
         assert_eq!(divisor_sigma::<u64>(1, n), Ok(divisors.iter().sum()));
         let square = (2..=n).any(|d| d <= n / d && n % (d * d) == 0);
         assert_eq!(mobius(n).unwrap() == 0, square);
@@ -777,9 +783,18 @@ fn property_recurrence_inference_and_consistency() {
             let mut found = vec![0; seq.len()];
             let l = berlekamp_massey(&residues, p, &mut found, &mut vec![0; 2 * seq.len() + 2])
                 .unwrap();
-            // These generating sequences have nonzero Hankel determinants (orders 1, 2, 3).
-            // For order two: a0*a2-a1^2 = -(a1-a0)^2 = -25.
-            // For order three, the leading 3x3 determinant is -293.
+            // A nonsingular order-L Hankel matrix rules out every shorter
+            // recurrence independently of the inference routine.
+            let determinant = match c.len() {
+                1 => seq[0],
+                2 => seq[0] * seq[2] - seq[1] * seq[1],
+                _ => {
+                    seq[0] * (seq[2] * seq[4] - seq[3] * seq[3])
+                        - seq[1] * (seq[1] * seq[4] - seq[2] * seq[3])
+                        + seq[2] * (seq[1] * seq[3] - seq[2] * seq[2])
+                }
+            };
+            assert_ne!(determinant.rem_euclid(i128::from(p)), 0);
             assert_eq!(l, c.len(), "c={c:?}, p={p}");
             assert!(2 * l <= seq.len());
             for i in l..seq.len() {
@@ -829,6 +844,21 @@ fn property_guess_rejects_unexplained_terminal_term() {
         seq[len - 1] = i128::try_from(len * 37 + 5).unwrap();
         assert_eq!(
             guess_linear_recurrence(&seq, &mut vec![0; len], &mut vec![0; 5 * len + 2]),
+            Ok(None)
+        );
+    }
+    // Unstructured bounded terms also exercise the rejection path without
+    // overflow: each odd-length prefix has no accepted half-length recurrence.
+    for seed in [17_i128, 53, 137, 401] {
+        let mut state = seed;
+        let seq: Vec<_> = (0..23)
+            .map(|_| {
+                state = (state * 48271) % 2147483647;
+                state % 101 - 50
+            })
+            .collect();
+        assert_eq!(
+            guess_linear_recurrence(&seq, &mut [0; 23], &mut [0; 117]),
             Ok(None)
         );
     }
