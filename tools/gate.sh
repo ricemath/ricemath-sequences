@@ -290,19 +290,22 @@ step "Python: ruff check and format of python/ (ruff.toml, all rules)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
-step "Python: pytest of python/tests over the C library"
-mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
-export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
-PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider python/tests
-
-step "Python: pyo3 module pyrmsequences._native_pyo3 (python/pyo3): fmt, clippy, build, pytest"
+step "Python: pyo3 module pyrmsequences._native_pyo3 (python/pyo3): fmt, clippy, build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 \
   --all-targets -- -D warnings
 ! grep -rn 'unsafe' python/pyo3/src || fail "python/pyo3/src contains unsafe"
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 export RICEMATH_SEQUENCES_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so"
+
+step "Python: pytest of python/tests over the C library and the pyo3 module"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
+export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
+PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
+  --durations=0 python/tests
+
+step "Python: pytest of python/pyo3/tests"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
   --durations=0 python/pyo3/tests
 
