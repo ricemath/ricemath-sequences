@@ -119,3 +119,34 @@ From "Not measured or not done in the seed" in `PLAN.md`, and the cuts of the sl
 - No speed measurement. `nth_prime` walks the numbers with the primality test.
 - The MSRV (1.85) is declared and linted, but there was no build with a 1.85 toolchain.
 - No CI workflow file: adding one is an owner step.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output line:
+  `crates.io package: 43 files, archive 193919 bytes`
+- Extra paths in `include` (the tuple `EXTRA` of the gate step): none.
+- Left out of the package (entries `!/tests/<file>.rs` at the end of `include`, owner answer of
+  2026-12-07: the package holds the tests of the crate's functions, not the tests of the
+  repository). Each one fails in the copy of the packed folder:
+  - `tests/doc_examples.rs`: reads `docs/metadata.toml`, `docs/validation-report.json` and
+    `docs/guide/` with `include_str!`, follows the links of `README.md` to repository documents
+    and checks the `Cargo.toml` that cargo rewrites. It does not build.
+  - `tests/sverif.rs`: reads `docs/sverif/report.md` and `docs/sverif/dod.md` with
+    `include_str!` and runs `tools/oracle/`. It does not build.
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`. Its tests fail.
+  - `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` on the whole workspace. Its
+    tests fail.
+  - `tests/oracle_density.rs`: runs the generators in `tools/oracle/`. Its tests fail.
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io, crate `ricemath-sequences`, Settings, Trusted Publishing: add repository
+     `ricemath/ricemath-sequences-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub, repository settings, Environments: add the environment `crates-io` with required
+     reviewers.
+  3. Later versions: push a tag `v<version>` equal to the version of `Cargo.toml`.
+- Proof, run once (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a copy
+  of `package/ricemath-sequences-0.1.0/` in a temporary folder outside the repository; the
+  temporary folder is removed). Both pass (exit 0):
+  - `cargo package --allow-dirty --offline`, last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s``
+  - `cargo test --offline` in the copy, last line:
+    `all doctests ran in 0.63s; merged doctests compilation took 0.59s`

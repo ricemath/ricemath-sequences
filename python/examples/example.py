@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_sequences as rs
+import pyrmsequences as rs
 
 sys.stdout.write(f"fibonacci(10) = {rs.fibonacci(10):.15g}\n")
 sys.stdout.write(f"binomial(10, 3) = {rs.binomial(10, 3):.15g}\n")

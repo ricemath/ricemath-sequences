@@ -92,6 +92,62 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f'release files: {error}')
 PY
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ('Cargo.toml', 'Cargo.toml.orig', 'Cargo.lock', '.cargo_vcs_info.json', 'README.md',
+           'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md',
+           'CITATION.cff')
+FOLDERS = ('src/', 'tests/', 'examples/')
+EXTRA = ()
+REQUIRED = ('Cargo.toml', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'src/lib.rs')
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f'crates.io package: {message}')
+
+
+def allowed(path):
+    return (path in ALLOWED or path.startswith(FOLDERS)
+            or any(path == e or (e.endswith('/') and path.startswith(e)) for e in EXTRA))
+
+
+try:
+    run = subprocess.run(['cargo', 'package', '--list', '--allow-dirty', '--offline'],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    fail(f'cargo package --list cannot run: {error}')
+if run.returncode != 0:
+    fail(f'cargo package --list failed: {run.stderr.strip()}')
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail(f'path is not allowed in the package: {path}')
+for path in REQUIRED:
+    if path not in paths:
+        fail(f'required path is not in the package: {path}')
+handle, archive = tempfile.mkstemp(suffix='.tar.gz')
+os.close(handle)
+try:
+    with tarfile.open(archive, 'w:gz') as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f'archive is {size} bytes, more than {LIMIT}')
+print(f'crates.io package: {len(paths)} files, archive {size} bytes')
+PY
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -239,6 +295,47 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/python/fixture_results.tsv
 export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 module pyrmsequences._native_pyo3 (python/pyo3): fmt, clippy, build, pytest"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 \
+  --all-targets -- -D warnings
+! grep -rn 'unsafe' python/pyo3/src || fail "python/pyo3/src contains unsafe"
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+export RICEMATH_SEQUENCES_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so"
+PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider \
+  --durations=0 python/pyo3/tests
+
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
+  cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  shopt -s nullglob
+  wheels=(target/wheels/*.whl)
+  shopt -u nullglob
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
+  wheel_file="${wheels[0]}"
+  [[ "$(basename "$wheel_file")" =~ ^pyrmsequences-0\.1\.0-py3-none-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
+  [[ "$wheel_file" != *-any.whl ]] || fail "wheel is not a platform wheel: $wheel_file"
+  python3 -I -m zipfile -l "$wheel_file" | grep -Eq '^pyrmsequences/_lib/[^ ]*ricemath_sequences_capi\.(so|dylib|dll) ' \
+    || fail "wheel holds no pyrmsequences/_lib/ C library: $wheel_file"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
+  mkdir -p target/wheel-run
+  venv_python="$PWD/target/wheel-venv/bin/python"
+  (
+    cd target/wheel-run
+    unset RICEMATH_SEQUENCES_LIB PYTHONPATH
+    installed="$("$venv_python" -c 'import pyrmsequences; print(pyrmsequences.__file__)')"
+    [[ "$installed" == "$OLDPWD/target/wheel-venv/"* ]] || fail "pyrmsequences imported from $installed, not from the wheel"
+    "$venv_python" -m pytest -c /dev/null -q -p no:cacheprovider --import-mode=importlib \
+      "$OLDPWD/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm

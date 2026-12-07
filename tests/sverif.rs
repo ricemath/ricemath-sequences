@@ -343,6 +343,7 @@ fn fresh_transforms_and_recurrences() {
     });
 }
 
+#[track_caller]
 fn invalid<R>(r: Result<R, Error>, want: &str) {
     match r.err().expect("expected InvalidInput, got Ok") {
         Error::InvalidInput { name, .. } => assert_eq!(name, want),
@@ -350,6 +351,7 @@ fn invalid<R>(r: Result<R, Error>, want: &str) {
     }
 }
 
+#[track_caller]
 fn overflow<R>(r: Result<R, Error>) {
     assert!(
         matches!(r.err(), Some(Error::Overflow { .. })),
@@ -513,6 +515,184 @@ fn error_variants_reachable() {
     overflow(fibonacci::<u64>(94));
     assert!(matches!(prev_prime(0), Err(Error::NoValue { .. })));
     invalid(stirling2::<u64>(70_000, 0), "n");
+}
+
+/// D3.20, D3.22: Given an empty input, each of the four transforms and both Euler
+/// transforms return `Ok(())` with empty or longer buffers, and leave `out` as it was.
+#[test]
+fn empty_input_of_every_transform_is_ok() {
+    let four: [Transform; 4] = [
+        binomial_transform,
+        inverse_binomial_transform,
+        mobius_transform,
+        inverse_mobius_transform,
+    ];
+    for f in four {
+        assert_eq!(f(&[], &mut []), Ok(()));
+        let mut out = [7_i128; 3];
+        assert_eq!(f(&[], &mut out), Ok(()));
+        assert_eq!(out, [7; 3]);
+    }
+    let pair: [Euler; 2] = [euler_transform, inverse_euler_transform];
+    for f in pair {
+        assert_eq!(f(&[], &mut [], &mut []), Ok(()));
+        let mut out = [7_i128; 2];
+        assert_eq!(f(&[], &mut out, &mut [0; 2]), Ok(()));
+        assert_eq!(out, [7; 2]);
+    }
+}
+
+/// D3.20: Given an input of length n, each transform rejects every `out` shorter than n
+/// with `InvalidInput out` and accepts length n.
+#[test]
+fn transform_out_length_boundary() {
+    let four: [Transform; 4] = [
+        binomial_transform,
+        inverse_binomial_transform,
+        mobius_transform,
+        inverse_mobius_transform,
+    ];
+    let a = [1_i128; 5];
+    for f in four {
+        for short in 0..a.len() {
+            invalid(f(&a, &mut vec![0; short]), "out");
+        }
+        assert_eq!(f(&a, &mut [0; 5]), Ok(()));
+        assert_eq!(f(&a, &mut [0; 6]), Ok(()));
+    }
+}
+
+/// D3.22: Given every pair of `out` and `work` lengths from 0 to n + 1 for an input of
+/// length n, both Euler transforms give `InvalidInput out` when `out` is short (checked
+/// first), else `InvalidInput work` when `work` is short, else `Ok`.
+#[test]
+fn euler_out_and_work_length_permutations() {
+    let pair: [Euler; 2] = [euler_transform, inverse_euler_transform];
+    let a = [1_i128; 4];
+    for f in pair {
+        for o in 0..=a.len() + 1 {
+            for w in 0..=a.len() + 1 {
+                let got = f(&a, &mut vec![0; o], &mut vec![0; w]);
+                if o < a.len() {
+                    invalid(got, "out");
+                } else if w < a.len() {
+                    invalid(got, "work");
+                } else {
+                    assert_eq!(got, Ok(()), "out {o} work {w}");
+                }
+            }
+        }
+    }
+}
+
+/// D3.23, D3.25: Given n terms, `berlekamp_massey` needs `out` of n and `work` of 2 n + 2,
+/// also for n = 0; one entry less gives the named `InvalidInput`.
+#[test]
+fn berlekamp_massey_boundary_lengths() {
+    for n in 0..=4_usize {
+        let seq = vec![1_u64; n];
+        for o in 0..=n + 1 {
+            for w in 0..=2 * n + 3 {
+                let got = berlekamp_massey(&seq, 7, &mut vec![0; o], &mut vec![0; w]);
+                if o < n {
+                    invalid(got, "out");
+                } else if w < 2 * n + 2 {
+                    invalid(got, "work");
+                } else {
+                    assert!(got.is_ok(), "n {n} out {o} work {w}: {got:?}");
+                }
+            }
+        }
+    }
+    assert_eq!(berlekamp_massey(&[], 2, &mut [], &mut [0; 2]), Ok(0));
+    assert_eq!(
+        berlekamp_massey(&[0; 5], 3, &mut [0; 5], &mut [0; 12]),
+        Ok(0)
+    );
+    assert_eq!(berlekamp_massey(&[1], 3, &mut [0; 1], &mut [0; 4]), Ok(1));
+    let big = 18_446_744_073_709_551_557_u64;
+    assert_eq!(
+        berlekamp_massey(&[big - 1], big, &mut [0; 1], &mut [0; 4]),
+        Ok(1)
+    );
+}
+
+/// D3.29: Given n terms, `guess_linear_recurrence` needs `out` of n and `work` of 5 n + 2,
+/// also for n = 0; one entry less gives the named `InvalidInput`, `out` first.
+#[test]
+fn guess_buffer_sizes() {
+    for n in 0..=4_usize {
+        let seq = vec![1_i128; n];
+        for o in 0..=n + 1 {
+            for w in [0, 5 * n + 1, 5 * n + 2, 5 * n + 3] {
+                let got = guess_linear_recurrence(&seq, &mut vec![0; o], &mut vec![0; w]);
+                if o < n {
+                    invalid(got, "out");
+                } else if w < 5 * n + 2 {
+                    invalid(got, "work");
+                } else {
+                    assert!(got.is_ok(), "n {n} out {o} work {w}: {got:?}");
+                }
+            }
+        }
+    }
+}
+
+/// D3.32: Given two invalid arguments, the first in the documented order is reported.
+#[test]
+fn error_order_for_each_invalid_pair() {
+    // berlekamp_massey: p, seq, out, work.
+    let mut w = [0_u64; 10];
+    invalid(berlekamp_massey(&[1, 9], 4, &mut [0; 2], &mut w), "p");
+    invalid(berlekamp_massey(&[1, 2], 4, &mut [0; 1], &mut w), "p");
+    invalid(berlekamp_massey(&[1, 2], 4, &mut [0; 2], &mut []), "p");
+    invalid(berlekamp_massey(&[1, 9], 5, &mut [0; 1], &mut w), "seq");
+    invalid(berlekamp_massey(&[1, 9], 5, &mut [0; 2], &mut []), "seq");
+    invalid(berlekamp_massey(&[1, 2], 5, &mut [], &mut []), "out");
+    // binomial transforms: a (more than 128 terms), then out.
+    let long = vec![1_i128; 129];
+    invalid(binomial_transform(&long, &mut [0; 1]), "a");
+    invalid(inverse_binomial_transform(&long, &mut [0; 1]), "a");
+    // guess: out, then work.
+    invalid(guess_linear_recurrence(&[1, 2], &mut [], &mut []), "out");
+    // InvalidInput before Overflow: the same input overflows with full buffers.
+    let huge = [i128::MAX; 4];
+    let four: [Transform; 4] = [
+        binomial_transform,
+        inverse_binomial_transform,
+        mobius_transform,
+        inverse_mobius_transform,
+    ];
+    let wide = [i128::MAX, i128::MIN, i128::MAX, i128::MIN];
+    for f in four {
+        let over = [huge, wide]
+            .into_iter()
+            .find(|x| f(x, &mut [0; 4]).is_err())
+            .expect("an overflowing input");
+        overflow(f(&over, &mut [0; 4]));
+        invalid(f(&over, &mut [0; 3]), "out");
+    }
+    let pair: [Euler; 2] = [euler_transform, inverse_euler_transform];
+    for f in pair {
+        overflow(f(&huge, &mut [0; 4], &mut [0; 4]));
+        invalid(f(&huge, &mut [0; 3], &mut [0; 4]), "out");
+        invalid(f(&huge, &mut [0; 4], &mut [0; 3]), "work");
+    }
+    overflow(linear_recurrence_nth(&[2], &[1], 128, &mut [0; 1]));
+    invalid(linear_recurrence_nth(&[2], &[1], 128, &mut []), "work");
+    let terms = [i128::MAX - 3, i128::MAX - 2, i128::MAX - 1, i128::MAX];
+    overflow(guess_linear_recurrence(&terms, &mut [0; 4], &mut [0; 22]));
+    invalid(
+        guess_linear_recurrence(&terms, &mut [0; 3], &mut [0; 22]),
+        "out",
+    );
+    invalid(
+        guess_linear_recurrence(&terms, &mut [0; 4], &mut [0; 21]),
+        "work",
+    );
+    // Overflow of a single value: divisor_sigma n = 0 is InvalidInput before any sum.
+    invalid(divisor_sigma::<u64>(64, 0), "n");
+    overflow(divisor_sigma::<u64>(64, 2));
 }
 
 #[test]
