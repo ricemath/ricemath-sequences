@@ -298,6 +298,7 @@ fn fresh_transforms_and_recurrences() {
     });
 }
 
+#[track_caller]
 fn invalid<R>(r: Result<R, Error>, want: &str) {
     match r.err().expect("expected InvalidInput, got Ok") {
         Error::InvalidInput { name, .. } => assert_eq!(name, want),
@@ -305,6 +306,7 @@ fn invalid<R>(r: Result<R, Error>, want: &str) {
     }
 }
 
+#[track_caller]
 fn overflow<R>(r: Result<R, Error>) {
     assert!(
         matches!(r.err(), Some(Error::Overflow { .. })),
