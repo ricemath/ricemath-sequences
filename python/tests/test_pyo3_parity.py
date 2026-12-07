@@ -110,7 +110,16 @@ def _load() -> ModuleType:
 
 
 # Every exception class a public function can raise; the test compares each of them.
-_COMPARED_ERRORS = (ArithmeticError, BufferError, LookupError, OSError, TypeError, ValueError)
+_COMPARED_ERRORS = (
+    pyrmsequences.SequencesError,
+    ArithmeticError,
+    BufferError,
+    LookupError,
+    OSError,
+    RuntimeError,
+    TypeError,
+    ValueError,
+)
 
 
 def _outcome(function: Callable[..., object], args: tuple[object, ...]) -> tuple[object, ...]:

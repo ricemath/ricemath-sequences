@@ -56,7 +56,8 @@ def test_no_numpy_no_unsafe_allow_threads() -> None:
     _expect("numpy" not in manifest["dependencies"], manifest["dependencies"])
     source = (PACKAGE / "src" / "lib.rs").read_text(encoding="utf-8")
     _expect("unsafe" not in source, "src/lib.rs contains unsafe")
-    _expect("py().detach(" in source.split("fn allow_threads", 1)[-1], "allow_threads")
+    helper = "".join(source.split("fn allow_threads", 1)[-1].split())
+    _expect(".py().detach(" in helper, "allow_threads")
     scalars = source.count("\nscalar!(")
     _expect(scalars > 0 and "allow_threads(module, $params" in source, "scalar macro")
     blocks = source.split("#[pyfunction]")[1:]
