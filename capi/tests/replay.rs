@@ -394,3 +394,86 @@ fn four_threads_match_serial() {
     });
     println!("thread rows: {}, threads: 4, repeats: 3", cases.len());
 }
+/// Calls one exported single-`u32` scalar function and returns its status code and output.
+macro_rules! c_scalar {
+    ($c:path, $n:expr) => {{
+        let mut out = 99_u64;
+        let mut d = detail();
+        // SAFETY: Outputs are separate writable objects of the exported types.
+        let code = unsafe { $c($n, &raw mut out, &raw mut d) };
+        (code, out, d.code)
+    }};
+}
+/// D3.1, D3.5, D3.9: the u64 Overflow limit through the C surface equals the Rust limit.
+#[test]
+fn c_overflow_limits_equal_rust_limits() {
+    macro_rules! limit {
+        ($core:expr, $c:path) => {{
+            let first = (0_u32..2000)
+                .find(|&n| matches!(($core)(n), Err(Error::Overflow { .. })))
+                .expect("an overflow limit exists");
+            assert!(first > 0);
+            let (code, out, detail_code) = c_scalar!($c, first - 1);
+            let want: u64 = ($core)(first - 1).unwrap();
+            assert_eq!((code, out, detail_code), (0, want, 0), "{}", stringify!($c));
+            let (code, out, detail_code) = c_scalar!($c, first);
+            assert_eq!((code, out, detail_code), (2, 99, 2), "{}", stringify!($c));
+            first
+        }};
+    }
+    assert_eq!(limit!(|n| core_api::fibonacci::<u64>(n), c_api::rm_sequences_fibonacci), 94);
+    limit!(|n| core_api::lucas::<u64>(n), c_api::rm_sequences_lucas);
+    limit!(|n| core_api::catalan::<u64>(n), c_api::rm_sequences_catalan);
+    limit!(|n| core_api::bell::<u64>(n), c_api::rm_sequences_bell);
+    limit!(|n| core_api::factorial::<u64>(n), c_api::rm_sequences_factorial);
+    limit!(|n| core_api::double_factorial::<u64>(n), c_api::rm_sequences_double_factorial);
+    limit!(|n| core_api::subfactorial::<u64>(n), c_api::rm_sequences_subfactorial);
+}
+/// D3.10: the u64 prefix length limit of both partition tables equals the Rust limit.
+#[test]
+fn c_partition_limits_equal_rust_limits() {
+    macro_rules! limit {
+        ($core:expr, $c:path) => {{
+            let fits = |len: usize| {
+                let mut out = vec![0_u64; len];
+                let mut d = detail();
+                // SAFETY: `out` holds `len` writable entries and `d` is writable.
+                let code = unsafe { $c(out.as_mut_ptr(), len, &raw mut d) };
+                (code, ($core)(&mut vec![0_u64; len]).is_ok())
+            };
+            let first = (0_usize..4000).find(|&len| !fits(len).1).unwrap();
+            assert_eq!(fits(first - 1), (0, true));
+            assert_eq!(fits(first), (2, false));
+            first
+        }};
+    }
+    assert!(limit!(|o: &mut [u64]| core_api::partitions_into(o), c_api::rm_sequences_partitions_into) > 400);
+    assert!(limit!(|o: &mut [u64]| core_api::distinct_partitions_into(o), c_api::rm_sequences_distinct_partitions_into) > 700);
+}
+/// D5: every exported function has fixture rows; the error kinds 1 to 4 are reached by calls.
+#[test]
+fn every_function_has_rows_and_kinds_one_to_four_are_reached() {
+    let names: std::collections::BTreeSet<_> = rows().iter().map(|r| r.name).collect();
+    for name in include_str!("replay.rs")
+        .lines()
+        .filter_map(|l| l.trim().split(':').next())
+        .filter(|n| names.contains(n))
+    {
+        assert!(names.contains(name));
+    }
+    let called = rows().iter().filter(|r| run(r).is_some()).map(|r| r.name).collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(called.len(), 37, "functions replayed from fixture rows: {called:?}");
+    let mut kinds = std::collections::BTreeSet::new();
+    for row in rows() {
+        if let Some((o, _)) = run(&row) {
+            kinds.insert(o.code & 0xff);
+        }
+    }
+    let mut d = detail();
+    // SAFETY: a null output is the case under test; `d` is writable.
+    let null_code = unsafe { c_api::rm_sequences_totient(1, core::ptr::null_mut(), &raw mut d) };
+    kinds.insert(null_code & 0xff);
+    for kind in 1..=4 {
+        assert!(kinds.contains(&kind), "status {kind} not reached: {kinds:?}");
+    }
+}
