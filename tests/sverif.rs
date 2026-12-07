@@ -414,3 +414,28 @@ fn error_variants_reachable() {
     assert!(matches!(prev_prime(0), Err(Error::NoValue { .. })));
     invalid(stirling2::<u64>(70_000, 0), "n");
 }
+
+#[test]
+fn report_covers_each_statement_and_names_grade() {
+    let report = include_str!("../docs/sverif/report.md");
+    for line in include_str!("../docs/sverif/dod.md").lines() {
+        let Some(rest) = line.strip_prefix("| D") else {
+            continue;
+        };
+        let id = rest.split('|').next().unwrap().trim();
+        let prefix = format!("| D{id} | ");
+        let row = report.lines().find(|row| row.starts_with(&prefix)).unwrap();
+        let result = row.strip_prefix(&prefix).unwrap();
+        assert!(
+            ["yes | ", "no | ", "SKIPPED | "]
+                .iter()
+                .any(|status| result.starts_with(status))
+        );
+    }
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer.len(), 4);
+    assert_eq!(footer[0], "SVERIF:");
+    assert!(["A", "B", "C", "D", "F"].contains(&footer[1]));
+    assert_eq!(footer[2].len(), 10);
+    assert_eq!(footer[3].len(), 40);
+}
