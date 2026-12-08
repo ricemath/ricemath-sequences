@@ -16,6 +16,8 @@ import pytest
 from pyrmsequences._errors import _CLASSES, check
 from pyrmsequences._native import LIB, PROTOTYPES, Detail
 
+from .test_part2 import _value
+
 ROOT = Path(__file__).resolve().parents[2]
 FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 HEADER = "function\targs\terror\to\tx"
@@ -32,14 +34,6 @@ KINDS = {
 def _expect(condition: object, message: str = "expectation failed") -> None:
     if not condition:
         pytest.fail(message)
-
-
-def _value(text: str) -> object:
-    if text in {"none", "true", "false"}:
-        return {"none": None, "true": True, "false": False}[text]
-    if text.startswith("["):
-        return [int(x) for x in text[1:-1].split(",") if x]
-    return int(text)
 
 
 def _rows() -> list[tuple[str, str, str, str]]:
