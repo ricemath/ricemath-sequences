@@ -1,3 +1,0 @@
-SEQ-SVERIF-FIX-R3-3: use errors.Is for the sentinel check (errorlint)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
