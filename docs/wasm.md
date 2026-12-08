@@ -148,11 +148,19 @@ Success is 0 with zeroed detail. Core errors use the full C status, including po
 ## JavaScript wrapper
 
 `wasm/js/sequences.js` is an ES module for Node 22 and browsers. Its only runtime
-exports are frozen `STATUS`, `SequencesError`, and async `load(source)`. The private
-package has hand-written declarations in `wasm/js/sequences.d.ts`; it needs no npm
-package, imports, network access, or wasm-bindgen.
+exports are frozen `STATUS`, `SequencesError`, and async `load(source)`. The package
+has hand-written declarations in `wasm/js/sequences.d.ts`; it has no npm
+dependency, no module imports, and no wasm-bindgen.
 
-`load` accepts an `ArrayBuffer`, a typed-array view (including a subview), a
+The folder `wasm/js/` is the npm package `@ricemath/sequences`
+(`npm install @ricemath/sequences`). `wasm/build-npm.sh` builds the module and copies it
+to `wasm/js/sequences.wasm` with the licence files (all git-ignored);
+`node --test wasm/tests/package.mjs` packs, installs and loads the tarball. The
+workflow `.github/workflows/npm.yml` publishes it on a tag `npm-v*` with npm trusted
+publishing (OIDC), without a token secret.
+
+`load()` with no argument loads `sequences.wasm` next to `sequences.js`: in Node it
+reads the file, in a browser it fetches the URL. `load` also accepts an `ArrayBuffer`, a typed-array view (including a subview), a
 `DataView`, or a compiled `WebAssembly.Module`. It instantiates without imports and
 returns exactly `{ version, exports, functionNames, f64 }`. `exports` gives the raw
 module exports. Function numbers are looked up in the module's `functionNames`.

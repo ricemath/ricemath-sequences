@@ -2,10 +2,12 @@
 
 ## Status
 
-`python/pyrmsequences/` provides all 38 sequence functions through the C
-library. The package is built as platform wheels named `pyrmsequences` with the
-C library inside; it can also be used from this checkout. The Python wrapper uses only the standard library; the development
-tests use plain pytest, and the gate checks formatting and lint with ruff.
+`python/pyrmsequences/` provides all 38 sequence functions. The package is built
+with maturin as abi3 platform wheels named `pyrmsequences`. The wheel uses the
+compiled pyo3 module `pyrmsequences._native_pyo3` (crate `python/pyo3/`); the
+ctypes layer over the C library is in the wheel too, and the package uses it only
+when the pyo3 module is not importable, for example from this checkout. The
+development tests use plain pytest, and the gate checks formatting and lint with ruff.
 
 ## Install
 
@@ -17,14 +19,39 @@ pip install pyrmsequences
 import pyrmsequences
 ```
 
-The wheel is `py3-none-<platform>` and holds the C library in
-`pyrmsequences/_lib/`. Import searches `RICEMATH_SEQUENCES_LIB` first, then
-`_lib/` next to the installed package, then `target/release/` of the checkout.
-`tools/gate.sh` builds the wheel from `python/` with
-`python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python`,
-installs it in a fresh virtual environment and replays the fixtures through it.
-`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows
-with cibuildwheel; it uploads them as an artifact and publishes nothing.
+The wheel is `cp311-abi3-<platform>` (CPython 3.11 and later) and holds the
+compiled module `pyrmsequences/_native_pyo3.abi3.so` (`.pyd` on Windows), which
+`import pyrmsequences` uses, and the Python files of the ctypes layer. The wheel
+does not hold the C library: the ctypes layer is a fallback, and it searches
+`RICEMATH_SEQUENCES_LIB` first, then `_lib/` next to the package, then
+`target/release/` of the checkout. `python/pyproject.toml` sets the maturin
+build (`bindings = "pyo3"`, `module-name = "pyrmsequences._native_pyo3"`,
+`manifest-path = "pyo3/Cargo.toml"`); `python/pyo3/Cargo.toml` pins pyo3 with
+the `abi3-py311` feature. `tools/gate.sh` builds the wheel with
+`maturin build --release --offline --locked --manifest-path python/pyo3/Cargo.toml`,
+installs it in a fresh virtual environment, checks that the package uses
+`pyrmsequences._native_pyo3` from that environment and replays the fixtures
+through it. `.github/workflows/wheels.yml` builds the wheels for Linux
+(manylinux and musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and
+Windows (x64) with maturin-action; it uploads them as an artifact and publishes
+nothing.
+
+## Call overhead: ctypes and pyo3
+
+A ctypes call converts each argument and result in Python code and goes through
+the generic `ctypes` foreign-function call; a pyo3 call converts them in compiled
+code. For the small integer functions of this library the call overhead is most of
+the time of a call, so the pyo3 module is about 8 times faster per call. Measured
+on one x86_64 Linux box with CPython 3.14 (best of 5 runs of 200 000 calls,
+release builds):
+
+| Call                     | ctypes layer | pyo3 module |
+|--------------------------|--------------|-------------|
+| `fibonacci(10)`          | 9.9 µs       | 1.3 µs      |
+| `primes_into(100)`       | 41.4 µs      | 5.0 µs      |
+
+The results are equal; only the time differs. The numbers are for orientation,
+not a benchmark guarantee.
 
 ## Why ctypes
 
