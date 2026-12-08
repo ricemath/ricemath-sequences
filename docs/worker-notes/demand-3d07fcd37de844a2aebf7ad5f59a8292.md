@@ -7,3 +7,4 @@ No git commit/merge: the launcher commits the resolved tree. Then run tools/gate
 - Started: reading the conflict hunks in docs/sverif/report.md.
 - One hunk (F2 paragraph). Merged: kept base's R3-1 closure of D5.1-D5.6 (D5.5 no) and C part of D5.21; kept head's R3-4 closure of D5.17-D5.19. Still SKIPPED: D5.8-D5.11, D5.20, D5.21, D7.9.
 - Next: run tools/gate.sh.
+- 2026-12-08T07:29:13Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-3d07fcd37de844a2aebf7ad5f59a8292.md.
