@@ -1,5 +1,7 @@
 //! The Berlekamp-Massey algorithm over the prime field GF(p): the shortest linear recurrence of a finite sequence.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `BERLEKAMP-MASSEY` writes this module and its test file `tests/berlekamp_massey.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!

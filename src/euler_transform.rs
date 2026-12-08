@@ -1,5 +1,7 @@
 //! The Euler transform of an i128 sequence and its inverse.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `EULER-TRANSFORM` writes this module and its test file `tests/euler_transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //! The functions use only caller-provided storage.

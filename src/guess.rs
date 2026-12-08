@@ -1,5 +1,7 @@
 //! A guess of an integer linear recurrence from the first terms of a sequence.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `GUESS-LINEAR-RECURRENCE` writes this module and its test file `tests/guess.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!

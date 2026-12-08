@@ -1,5 +1,7 @@
 //! The partition numbers p(n) and the numbers q(n) of partitions into distinct parts, as prefixes.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `PARTITION-NUMBERS` writes this module and its test file `tests/partitions.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //! The functions below fill caller-owned buffers without allocation.
@@ -75,6 +77,11 @@ use crate::{Error, Uint};
 /// - [`distinct_partitions_into`]: counts only partitions into distinct parts.
 /// - [`euler_transform`](crate::euler_transform()): gives `p(1), p(2), ...` from all ones.
 /// - [`bell`](crate::bell): counts partitions of a set, not of an integer.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     initialize(out)?;
     for k in 1..out.len() {
@@ -115,6 +122,11 @@ pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
 /// # See also
 /// - [`partitions_into`]: counts all partitions, with repeated parts.
 /// - [`euler_transform`](crate::euler_transform()): counts from a sequence of exponents.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     initialize(out)?;
     for k in 1..out.len() {

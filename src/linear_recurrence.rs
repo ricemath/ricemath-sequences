@@ -1,5 +1,7 @@
 //! Terms of linear recurrences with constant coefficients: exact in i128, and mod m for a large index.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `LINEAR-RECURRENCE-TERMS` writes this module and its test file `tests/linear_recurrence.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
