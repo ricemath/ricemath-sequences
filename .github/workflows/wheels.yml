@@ -1,7 +1,7 @@
 # abi3 platform wheels of the Python package pyrmathsequences (python/), built with maturin.
 # Each wheel holds the pyo3 module pyrmathsequences._native_pyo3 and the ctypes layer.
 # It builds the wheels and publishes them on a `py-v*` tag, with PyPI trusted publishing
-# (no token and no secret). The publish job is the only job with id-token: write.
+# (no token and no secret). Only the publish job requests the OIDC id-token.
 name: wheels
 on:
   push:
