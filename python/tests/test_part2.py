@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-import pyrmsequences as rs
+import pyrmathsequences as rs
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]

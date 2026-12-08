@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmsequences import _errors
-from pyrmsequences._native import Detail
+from pyrmathsequences import _errors
+from pyrmathsequences._native import Detail
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 ENV = "RICEMATH_SEQUENCES_PYO3"
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT = ROOT / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
-NAME = "pyrmsequences._native_pyo3"
+NAME = "pyrmathsequences._native_pyo3"
 HOOK = "_raise_core_error"
 CLASS_COUNT = 7
 FIELD_BYTES, REASON_BYTES = 31, 127  # C buffer sizes less the terminating zero
@@ -49,7 +49,7 @@ def _load() -> ModuleType:
 
 
 def _ctypes_classes() -> dict[str, type[BaseException]]:
-    """Return the exception classes that python/pyrmsequences/_errors.py defines."""
+    """Return the exception classes that python/pyrmathsequences/_errors.py defines."""
     return {
         name: value
         for name, value in vars(_errors).items()

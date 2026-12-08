@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Exact integer sequences over the C library of ``capi/``, or over the pyo3 module.
 
-The package uses ``pyrmsequences._native_pyo3`` when it is importable, else the ctypes layer.
+The package uses ``pyrmathsequences._native_pyo3`` when it is importable, else the ctypes layer.
 Both give the same names, parameters, results and error classes.
 """
 

@@ -11,10 +11,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pyrmsequences as rs
+import pyrmathsequences as rs
 import pytest
-from pyrmsequences._errors import _CLASSES, check
-from pyrmsequences._native import LIB, PROTOTYPES, Detail
+from pyrmathsequences._errors import _CLASSES, check
+from pyrmathsequences._native import LIB, PROTOTYPES, Detail
 
 from .test_part2 import _value
 
