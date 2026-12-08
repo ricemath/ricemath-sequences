@@ -39,6 +39,11 @@ except rs.SequencesOverflowError as error:
 The example prints this output:
 
 ```text
+55
+101
+[1, 1, 2, 3, 5, 7, 11, 15]
+[1, 2, 4]
+overflow
 ```
 
 ## What you can calculate
