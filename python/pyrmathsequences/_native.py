@@ -8,11 +8,10 @@ import os
 import sys
 from pathlib import Path
 
+from . import LibraryNotFoundError  # defined once in the package __init__
+
 ENV = "RICEMATH_SEQUENCES_LIB"
 ROOT = Path(__file__).resolve().parents[2]
-
-
-from . import LibraryNotFoundError  # defined once in the package __init__
 
 
 class Detail(ctypes.Structure):
