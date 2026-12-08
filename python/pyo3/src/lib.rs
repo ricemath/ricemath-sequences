@@ -1,7 +1,7 @@
-//! The pyo3 extension module `pyrmsequences._native_pyo3`.
+//! The pyo3 extension module `pyrmathsequences._native_pyo3`.
 //!
 //! This row adds the exception classes only. Each class has the name, the bases, the
-//! fields and the status number of the class in `python/pyrmsequences/_errors.py`, and
+//! fields and the status number of the class in `python/pyrmathsequences/_errors.py`, and
 //! each core [`Error`] raises the class that the ctypes layer raises for the same C status.
 
 use pyo3::IntoPyObjectExt;
@@ -14,7 +14,7 @@ use ricemath_sequences::Error;
 type ClassSpec = (&'static str, &'static [&'static str], &'static str);
 
 /// The classes, in the order and with the bases and docstrings of
-/// `python/pyrmsequences/_errors.py`. A base name is a class of this module or a builtin.
+/// `python/pyrmathsequences/_errors.py`. A base name is a class of this module or a builtin.
 const CLASSES: [ClassSpec; 7] = [
     (
         "SequencesError",

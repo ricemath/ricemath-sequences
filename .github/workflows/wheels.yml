@@ -1,5 +1,5 @@
-# abi3 platform wheels of the Python package pyrmsequences (python/), built with maturin.
-# Each wheel holds the pyo3 module pyrmsequences._native_pyo3 and the ctypes layer.
+# abi3 platform wheels of the Python package pyrmathsequences (python/), built with maturin.
+# Each wheel holds the pyo3 module pyrmathsequences._native_pyo3 and the ctypes layer.
 # The wheels are uploaded as a workflow artifact only: no publish step and no secret.
 # The owner uploads to PyPI by hand.
 name: wheels
@@ -63,7 +63,7 @@ jobs:
           venv="target/wheel-venv/bin"
           if [ "$RUNNER_OS" = Windows ]; then venv="target/wheel-venv/Scripts"; fi
           "$venv/python" -m pip install pytest
-          "$venv/python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmsequences
+          "$venv/python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathsequences
           wheel_file="$(ls "$PWD"/wheelhouse/*.whl)"
           export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
           export RICEMATH_SEQUENCES_WHEEL="$wheel_file"
