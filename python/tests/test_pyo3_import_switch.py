@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the pyo3 module, ``import pyrmsequences`` prefers it, else uses the ctypes layer."""
+"""Given the pyo3 module, ``import pyrmathsequences`` prefers it, else uses the ctypes layer."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from tests.test_pyo3_parity import NAME, NAMES, _load
 if TYPE_CHECKING:
     from types import ModuleType
 
-PACKAGE = "pyrmsequences"
+PACKAGE = "pyrmathsequences"
 
 
 def _expect(condition: object, message: object = "") -> None:
@@ -21,7 +21,7 @@ def _expect(condition: object, message: object = "") -> None:
 
 
 def _fresh_package(native: ModuleType | None) -> ModuleType:
-    """Import a fresh pyrmsequences with the pyo3 module present or blocked (None)."""
+    """Import a fresh pyrmathsequences with the pyo3 module present or blocked (None)."""
     for key in [k for k in sys.modules if k == PACKAGE or k.startswith(f"{PACKAGE}.")]:
         del sys.modules[key]
     sys.modules[NAME] = native  # type: ignore[assignment]  # None blocks the import

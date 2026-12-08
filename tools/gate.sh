@@ -191,6 +191,13 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -290,7 +297,7 @@ step "Python: ruff check and format of python/ (ruff.toml, all rules)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 
-step "Python: pyo3 module pyrmsequences._native_pyo3 (python/pyo3): fmt, clippy, build"
+step "Python: pyo3 module pyrmathsequences._native_pyo3 (python/pyo3): fmt, clippy, build"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 \
   --all-targets -- -D warnings
@@ -307,7 +314,7 @@ PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/nu
 step "Python: pytest of python/pyo3/tests"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider --durations=0 python/pyo3/tests
 
-step "Python: maturin wheel build, install, pyrmsequences._native_pyo3 import and replay"
+step "Python: maturin wheel build, install, pyrmathsequences._native_pyo3 import and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   command -v maturin >/dev/null || fail "required tool maturin is missing (it builds the pyo3 wheel)"
   cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
@@ -321,7 +328,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
   wheel_file="$PWD/${wheels[0]}"
-  [[ "$(basename "$wheel_file")" =~ ^pyrmsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
+  [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
@@ -329,9 +336,9 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   (
     cd target/wheel-run
     unset RICEMATH_SEQUENCES_LIB RICEMATH_SEQUENCES_PYO3 PYTHONPATH
-    installed="$("$venv_python" -c 'import pyrmsequences; print(pyrmsequences._backend.__file__)')"
-    [[ "$installed" == "$OLDPWD/target/wheel-venv/"*/pyrmsequences/_native_pyo3* ]] \
-      || fail "pyrmsequences uses $installed, not pyrmsequences._native_pyo3 of the wheel"
+    installed="$("$venv_python" -c 'import pyrmathsequences; print(pyrmathsequences._backend.__file__)')"
+    [[ "$installed" == "$OLDPWD/target/wheel-venv/"*/pyrmathsequences/_native_pyo3* ]] \
+      || fail "pyrmathsequences uses $installed, not pyrmathsequences._native_pyo3 of the wheel"
     RICEMATH_SEQUENCES_WHEEL="$wheel_file" "$venv_python" -m pytest -c /dev/null -q -p no:cacheprovider \
       --import-mode=importlib --durations=0 \
       "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"

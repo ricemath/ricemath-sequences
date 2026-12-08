@@ -1,2 +1,2 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Tests of the pyrmsequences package."""
+"""Tests of the pyrmathsequences package."""

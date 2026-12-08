@@ -1,5 +1,7 @@
 //! The Fibonacci numbers `F(n)` (OEIS A000045) and the Lucas numbers `L(n)` (OEIS A000032).
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented in the seed. This module is the model of every function row: the
 //! input rules, the overflow rule, the docs and the tests (`tests/fibonacci.rs`).
 //!
@@ -132,6 +134,11 @@ pub fn lucas<T: Uint>(n: u32) -> Result<T, Error> {
 ///
 /// - [`fibonacci`]: one term by index.
 /// - [`fibonacci_index`]: finds the index of a value.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
     // a = F(i) and b = F(i + 1), each None once it does not fit u128
     let (mut a, mut b) = (Some(0_u128), Some(1_u128));

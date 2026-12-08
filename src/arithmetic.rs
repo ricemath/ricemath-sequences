@@ -1,5 +1,7 @@
 //! The multiplicative functions of number theory for u64: Euler's totient, the Moebius function, the number and the sums of divisors, and the numbers of prime factors.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `MULTIPLICATIVE-FUNCTIONS` writes this module and its test file `tests/arithmetic.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!

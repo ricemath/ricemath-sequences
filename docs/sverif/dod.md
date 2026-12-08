@@ -5,7 +5,7 @@ SVERIF definitions of done, written from the inputs only, 2026-12-06, base f5e9c
 Read: PLAN.md (scope of release 0.1, cuts, design points C1 to C9, fixture format), AGENTS.md, PROVENANCE.md,
 the field lines of all 11 spec files, the `pub use` lines of src/lib.rs, `pub enum Error` of src/error.rs,
 the `#define` and prototype lines of capi/include/ricemath_sequences.h, `pub` and function-count lines of
-wasm/src/lib.rs, exported `func` lines of go/, the exported names of python/pyrmsequences/.
+wasm/src/lib.rs, exported `func` lines of go/, the exported names of python/pyrmathsequences/.
 Not read: function bodies, tests, fixtures, tools/oracle/. No test was run.
 Not available: sympy is not installed on this machine, so the upstream public function list of the
 upstream module could not be read. `SKIPPED: sympy 1.14.0 listing of public functions`; the upstream names are
@@ -144,7 +144,7 @@ READ = read of a public signature or doc line.
 
 Surfaces present on the base: C (capi/, 38 functions + `rm_sequences_error_kind`, `rm_sequences_error_kind_name`, `rm_sequences_version`),
 wasm (wasm/, `rm_sequences_wasm_function_count` = 38), Go pure (go/, 38 exported functions),
-Python ctypes (python/pyrmsequences/). A binding that is absent from the base is not a finding.
+Python ctypes (python/pyrmathsequences/). A binding that is absent from the base is not a finding.
 
 | id | statement | input | check |
 |---|---|---|---|
@@ -163,8 +163,8 @@ Python ctypes (python/pyrmsequences/). A binding that is absent from the base is
 | D5.13 | Go errors: ErrInvalidInput, ErrOverflow, ErrNoValue exist; the typed errors satisfy `errors.Is` for their sentinel; each Rust variant maps to exactly one | go/errors.go | CMD `go test` + READ |
 | D5.14 | Go has no cgo and no dependency (pure) and builds on its own | task text "Go pure" | CMD `go build ./...`, `grep -n import go/*.go` |
 | D5.15 | Go replay of the fixtures and fresh oracle points equals the Rust result; the Go limits (Overflow points) are equal to the Rust limits | fixture rule | CMD `go test ./...` + ORA |
-| D5.16 | Python ctypes exports the 38 function names in `__init__.py` and `__init__.pyi` | python/pyrmsequences/ | CMD python `-I` import and compare `__all__` to the 38 names |
-| D5.17 | Python errors: code 1 gives `InvalidInputError` (a ValueError), 2 gives `SequencesOverflowError`, 3 gives `NoValueError`, the others a base `SequencesError`; no code is left unmapped | python/pyrmsequences/_errors.py | CMD python script over every code |
+| D5.16 | Python ctypes exports the 38 function names in `__init__.py` and `__init__.pyi` | python/pyrmathsequences/ | CMD python `-I` import and compare `__all__` to the 38 names |
+| D5.17 | Python errors: code 1 gives `InvalidInputError` (a ValueError), 2 gives `SequencesOverflowError`, 3 gives `NoValueError`, the others a base `SequencesError`; no code is left unmapped | python/pyrmathsequences/_errors.py | CMD python script over every code |
 | D5.18 | Python ints of any size map to u64, u128 and i128 without loss; an out-of-range Python int raises an error, not a wrap | _functions.py `_encode` | CMD python script |
 | D5.19 | Python replay of the fixtures and fresh oracle points equals the Rust result (this check uses a script, not a test of the project) | fixture rule | CMD + ORA |
 | D5.20 | All four surfaces return the same Overflow boundary for D3.1, D3.5, D3.9, D3.10 | D3 | ORA through each surface |

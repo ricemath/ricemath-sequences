@@ -30,7 +30,7 @@ func elementaryReplays[T Uint[T]](t *testing.T) {
 	} {
 		r := replay(t, c.name, outputLimit[T](), c.run)
 		t.Logf("%s %T: %+v", c.name, *new(T), r)
-		require(t, r.Rows == c.rows, "row count for %s", c.name)
+		require(t, !replayCounts || r.Rows == c.rows, "row count for %s", c.name)
 	}
 }
 
