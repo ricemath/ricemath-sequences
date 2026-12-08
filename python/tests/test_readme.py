@@ -67,6 +67,10 @@ def test_pyproject_readme_and_urls() -> None:
         "Documentation": f"{base}/blob/main/docs/python.md",
         "Repository": base,
         "Issues": f"{base}/issues",
+        "Install": f"{base}/blob/main/docs/python-install.md",
+        "Wheels": f"{base}/blob/main/docs/python-wheels.md",
+        "Python notes": f"{base}/blob/main/docs/python-notes.md",
+        "Changelog": f"{base}/blob/main/CHANGELOG.md",
     }
     _expect(project["urls"] == urls, "wrong project links")
 
