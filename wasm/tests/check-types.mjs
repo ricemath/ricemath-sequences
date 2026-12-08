@@ -16,7 +16,7 @@ assert(body, 'Functions interface is required');
 const members = [...body.matchAll(/^\s*(\w+)\(/gmu)].map(match => match[1]).sort();
 const m = await runtime.load(await readFile(process.argv[2]));
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions/runtime members');
-assert.equal(pkg.private, true);
+assert.equal('private' in pkg, false, 'the npm package @ricemath/sequences is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 console.log(`types check: ${names(source).length} value exports, ${members.length} Functions members`);
