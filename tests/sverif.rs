@@ -1601,3 +1601,126 @@ fn module_test_files_name_their_functions() {
     }
     assert_eq!(checked, 38);
 }
+
+/// D3.6: Given a test-local Pascal triangle in checked u128 (None once a value leaves
+/// u128), when binomial is called for 0 <= k <= n <= 140, then every value that fits the
+/// type is returned and every other value is Overflow, in u64 and in u128.
+#[test]
+fn binomial_has_no_spurious_overflow() {
+    let mut row: Vec<Option<u128>> = vec![Some(1)];
+    for n in 0..=140_u64 {
+        for (k, want) in row.iter().enumerate() {
+            let k = k as u64;
+            match want {
+                Some(v) => assert_eq!(binomial::<u128>(n, k), Ok(*v), "C({n},{k}) u128"),
+                None => overflow(binomial::<u128>(n, k)),
+            }
+            match want.and_then(|v| u64::try_from(v).ok()) {
+                Some(v) => assert_eq!(binomial::<u64>(n, k), Ok(v), "C({n},{k}) u64"),
+                None => overflow(binomial::<u64>(n, k)),
+            }
+        }
+        let mut next = vec![Some(1_u128)];
+        for w in row.windows(2) {
+            next.push(w[0].zip(w[1]).and_then(|(a, b)| a.checked_add(b)));
+        }
+        next.push(Some(1));
+        row = next;
+    }
+    assert!(binomial::<u64>(67, 33).is_ok());
+    assert!(binomial::<u128>(130, 65).is_ok());
+}
+
+/// Test-local values of the arithmetic functions from a factorization: totient, mobius,
+/// divisor_count, sigma_1 (u128), omega and big_omega.
+fn arithmetic_from_factors(f: &[(u64, u32)]) -> (u64, i8, u64, u128, u32, u32) {
+    let (mut phi, mut tau, mut sigma) = (1_u128, 1_u64, 1_u128);
+    let mut mu = 1_i8;
+    for &(p, e) in f {
+        let p = u128::from(p);
+        phi *= (p - 1) * p.pow(e - 1);
+        tau *= u64::from(e) + 1;
+        sigma *= (0..=e).map(|i| p.pow(i)).sum::<u128>();
+        mu = if e > 1 { 0 } else { -mu };
+    }
+    let mu = if f.iter().any(|&(_, e)| e > 1) { 0 } else { mu };
+    let omega = f.len() as u32;
+    let big = f.iter().map(|&(_, e)| e).sum();
+    (u64::try_from(phi).unwrap(), mu, tau, sigma, omega, big)
+}
+
+/// D3.17, D3.18: Given n = u64::MAX (factored by test-local trial division), the largest
+/// prime below 2^64 and the largest prime square below 2^64 (both found with the test-local
+/// `prime_oracle`), when the arithmetic functions run, then each equals the value computed
+/// from the factorization, and divisor_sigma is Overflow exactly when the sum leaves the type.
+#[test]
+fn arithmetic_at_the_top_of_u64() {
+    let mut n = u64::MAX;
+    let mut max_factors = Vec::new();
+    let mut d = 2_u64;
+    while d * d <= n {
+        let mut e = 0;
+        while n % d == 0 {
+            n /= d;
+            e += 1;
+        }
+        if e > 0 {
+            max_factors.push((d, e));
+        }
+        d += 1;
+    }
+    if n > 1 {
+        max_factors.push((n, 1));
+    }
+    let p = (2..=u64::MAX).rev().find(|&m| prime_oracle(m)).unwrap();
+    let q = (2..=u64::from(u32::MAX)).rev().find(|&m| prime_oracle(m)).unwrap();
+    let cases = [
+        (u64::MAX, max_factors),
+        (p, vec![(p, 1)]),
+        (q * q, vec![(q, 2)]),
+    ];
+    for (n, f) in cases {
+        let (phi, mu, tau, sigma, om, big) = arithmetic_from_factors(&f);
+        assert_eq!(totient(n), Ok(phi), "totient {n}");
+        assert_eq!(mobius(n), Ok(mu), "mobius {n}");
+        assert_eq!(divisor_count(n), Ok(tau), "divisor_count {n}");
+        assert_eq!(omega(n), Ok(om), "omega {n}");
+        assert_eq!(big_omega(n), Ok(big), "big_omega {n}");
+        assert_eq!(divisor_sigma::<u128>(1, n), Ok(sigma), "sigma {n}");
+        match u64::try_from(sigma) {
+            Ok(s) => assert_eq!(divisor_sigma::<u64>(1, n), Ok(s)),
+            Err(_) => overflow(divisor_sigma::<u64>(1, n)),
+        }
+    }
+    // D3.18: 1 + 2^k leaves u64 at k = 64 and u128 at k = 128; the sums that fit return.
+    assert_eq!(divisor_sigma::<u64>(63, 2), Ok(1 + (1 << 63)));
+    overflow(divisor_sigma::<u64>(64, 2));
+    assert_eq!(divisor_sigma::<u128>(64, 2), Ok(1 + (1 << 64)));
+    assert_eq!(divisor_sigma::<u128>(127, 2), Ok(1 + (1 << 127)));
+    overflow(divisor_sigma::<u128>(128, 2));
+}
+
+/// D3.24: Given p = 2, p = 3 and the largest prime below 2^64 (found with `prime_oracle`),
+/// and 8 terms of a_n = (p - 1) a_(n-1) + a_(n-2) mod p from 1, 1 (products in u128), when
+/// berlekamp_massey runs, then it gives length 2 and these two coefficients: no shorter
+/// recurrence exists (a_2 = 0 differs from a_1) and 8 terms fix a length-2 recurrence.
+#[test]
+fn berlekamp_massey_at_small_and_largest_prime() {
+    let big = (2..=u64::MAX).rev().find(|&m| prime_oracle(m)).unwrap();
+    for p in [2, 3, big] {
+        let c = [p - 1, 1];
+        let mut seq = vec![1_u64, 1];
+        for i in 2..8 {
+            let v = (u128::from(c[0]) * u128::from(seq[i - 1]) + u128::from(seq[i - 2]))
+                % u128::from(p);
+            seq.push(v as u64);
+        }
+        let mut out = [0_u64; 8];
+        assert_eq!(
+            berlekamp_massey(&seq, p, &mut out, &mut [0; 18]),
+            Ok(2),
+            "p {p}"
+        );
+        assert_eq!(out[..2], c, "p {p}");
+    }
+}
