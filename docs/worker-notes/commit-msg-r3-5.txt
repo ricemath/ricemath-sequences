@@ -1,0 +1,9 @@
+SEQ-SVERIF-FIX-R3-5: doc statements D3.21, D3.33, D6.2, D6.3, D6.5
+
+Euler transform docs name the order of the checked steps; every
+slice-output function states the buffer state after an error; each
+module with a public function has the D45 sentence "not applicable;
+exact integer". The report grades the five rows yes, with the lines read.
+Doc comments only; no function body changed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
