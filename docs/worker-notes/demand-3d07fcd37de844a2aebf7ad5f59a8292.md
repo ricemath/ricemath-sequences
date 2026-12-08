@@ -5,3 +5,5 @@ Keep both sides' intent (head: Python fresh replay rows; base: Go fresh replay r
 No git commit/merge: the launcher commits the resolved tree. Then run tools/gate.sh.
 
 - Started: reading the conflict hunks in docs/sverif/report.md.
+- One hunk (F2 paragraph). Merged: kept base's R3-1 closure of D5.1-D5.6 (D5.5 no) and C part of D5.21; kept head's R3-4 closure of D5.17-D5.19. Still SKIPPED: D5.8-D5.11, D5.20, D5.21, D7.9.
+- Next: run tools/gate.sh.
