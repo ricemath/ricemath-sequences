@@ -54,8 +54,9 @@ def _rows() -> list[tuple[str, str, str, str]]:
 
 
 def _wide(text: str) -> bool:
-    """True when the text holds an integer that the C ABI carries as u128 but the Rust core
-    holds wider, or that a u64 C slot cannot hold (the C library is u64 where the core is u128).
+    """Tell whether the text holds an integer that a u64 C slot cannot hold.
+
+    The C library holds u64 where the Rust core holds u128.
     """
     return any(abs(int(n)) >= U64 for n in re.findall(r"-?\d+", text))
 
@@ -86,8 +87,10 @@ def replay(name: str, args: str, error: str, out: str) -> str:
 
 
 def test_fresh_rows_replay_through_python() -> None:
-    """Given the fresh TSV, when the Python replay runs, then each row equals the O column or
-    its error kind (D5.19).
+    """Replay each fresh row through Python (D5.19).
+
+    Given the fresh TSV, when the Python replay runs, then each row equals the O column or its
+    error kind.
     """
     rows = _rows()
     differences = [d for row in rows if (d := replay(*row))]
@@ -108,8 +111,10 @@ def test_fresh_replay_detects_a_changed_value_and_kind() -> None:
 
 @pytest.mark.parametrize("code", [4, 5, 6])
 def test_codes_4_5_6_raise_a_sequences_error(code: int) -> None:
-    """Given status codes 4, 5 and 6, when they reach the Python module, then each raises a
-    subclass of the base ``SequencesError`` (D5.17).
+    """Map status codes 4, 5 and 6 to the base error (D5.17).
+
+    Given status codes 4, 5 and 6, when they reach the Python module, then each raises a
+    subclass of the base ``SequencesError``.
     """
     _expect(LIB.rm_sequences_error_kind(code) == code, f"kind of code {code}")
     with pytest.raises(rs.SequencesError) as caught:
@@ -161,8 +166,10 @@ def test_ints_at_the_edge_of_each_c_type_pass_without_loss() -> None:
     ],
 )
 def test_int_out_of_range_raises_overflow_error(function: object, args: tuple[object, ...]) -> None:
-    """Given an int above u64 (or the C type) or below zero, when it is passed, then
-    ``OverflowError`` is raised and no value wraps (D5.18).
+    """Refuse an int outside the C type (D5.18).
+
+    Given an int above u64 (or the C type) or below zero, when it is passed, then
+    ``OverflowError`` is raised and no value wraps.
     """
     with pytest.raises(OverflowError) as caught:
         function(*args)  # type: ignore[operator]
