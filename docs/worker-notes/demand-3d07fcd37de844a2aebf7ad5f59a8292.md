@@ -13,3 +13,4 @@ No git commit/merge: the launcher commits the resolved tree. Then run tools/gate
 - 2026-12-08T07:32:15Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-3d07fcd37de844a2aebf7ad5f59a8292.md.
 - 2026-12-08T07:33:15Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-3d07fcd37de844a2aebf7ad5f59a8292.md.
 - 2026-12-08T07:34:16Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-3d07fcd37de844a2aebf7ad5f59a8292.md.
+- No conflict markers left in the tree. `bash tools/gate.sh` ended with GATE GREEN. Done; the launcher commits (I made no git commit, as the task said).
