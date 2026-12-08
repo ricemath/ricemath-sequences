@@ -116,10 +116,10 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D5.5 | SKIPPED | F2: no independent check recorded. |
 | D5.6 | SKIPPED | F2: C replay compares every fixture call to core; the independent oracle chain is not audited. |
 | D5.7 | yes | `capi/tests/replay.rs::fresh_points_through_c_equal_oracle`: every fresh row through the C function equals the O column (and X when given) or its error kind; O above the C output type gives Overflow (status 2). Not callable through C: 3 fibonacci_index rows whose argument is above u64 (the C parameter is u64). |
-| D5.8 | SKIPPED | F2: wasm: unchecked. Reason: the wasm replay checks seen.size == functionNames.length; no test compares the 38 names to the Rust names, and this row may change only C tests and docs. |
-| D5.9 | SKIPPED | F2: wasm: unchecked. Reason: no node script maps each status value and status name; this row may change only C tests and docs. |
-| D5.10 | SKIPPED | F2: wasm: unchecked. Reason: no node script passes u64, u128 and i128 arguments above 2^53, and the `.d.ts` name list is not read against the 38 names. |
-| D5.11 | SKIPPED | F2: wasm: unchecked. Reason: the wasm replay reads native fixture bits only; it does not read tests/sverif/generated/fresh_points.tsv, and a node change is outside this row. |
+| D5.8 | yes | Fix row R3-2: `wasm/tests/fresh-replay.mjs` (`checkNames`, run by `wasm/tests/replay.mjs` in the gate) asserts that the 38 wasm `functionNames`, the `Functions` members of `wasm/js/sequences.d.ts` and the runtime members equal the 38 `pub fn` names of src/*.rs. |
+| D5.9 | yes | Fix row R3-2: `fresh-replay.mjs` (`checkStatus`) maps each of the 8 `STATUS` values through `rm_sequences_wasm_status_name` to its name (ok, invalid_input, overflow, no_value, null_pointer, panic, unknown_error, bad_call). |
+| D5.10 | yes | Fix row R3-2: `fresh-replay.mjs` replays 50 fresh u64 arguments and 4 fresh u128 arguments above 2^53 (rows of `fresh_points.tsv`, results equal the oracle), and `checkWide` passes computed u64 and i128 values above 2^53 (to ±2^127) and u128 Fibonacci numbers through wasm with the identity results of the Rust functions. The `.d.ts` names are compared as in D5.8. |
+| D5.11 | yes | Fix row R3-2: `fresh-replay.mjs` (`replayFresh`) reads all 272 rows of tests/sverif/generated/fresh_points.tsv; each wasm result equals the O column (and X when present) or the error kind, with the rules of `sverif::replay_fresh` and the u64 result limit of the wasm ABI. |
 | D5.12 | SKIPPED | F2: Go: unchecked. Reason: no `grep -n '^func [A-Z]' go/*.go` count against the 38 names is recorded. |
 | D5.13 | SKIPPED | F2: Go: unchecked. Reason: Go replay maps the three errors; no audit that each typed error satisfies `errors.Is` for exactly one sentinel. |
 | D5.14 | SKIPPED | F2: Go: unchecked. Reason: no `go build ./...` alone and no import read for cgo is recorded. |
@@ -129,7 +129,7 @@ Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retain
 | D5.18 | SKIPPED | F2: Python: unchecked. Reason: no script passes ints above u64 and out-of-range ints through `_encode`. |
 | D5.19 | SKIPPED | F2: Python: unchecked. Reason: Python replays native fixture records only; it does not read the fresh TSV, and a Python change is outside this row. |
 | D5.20 | SKIPPED | F2: C: yes (`replay::c_overflow_limits_equal_rust_limits`, `replay::c_partition_limits_equal_rust_limits`). wasm, Go, Python: unchecked. Reason: no boundary sweep for D3.1, D3.5, D3.9, D3.10 exists on these three surfaces. |
-| D5.21 | SKIPPED | F2: C, wasm, Go, Python: unchecked. Reason: no read of argument order and names against the spec signatures is recorded. |
+| D5.21 | SKIPPED | F2: wasm: yes (fix row R3-2: `fresh-replay.mjs` `checkNames` asserts that the parameter names and order of each `.d.ts` member equal those of the `pub fn` of src/). C, Go, Python: unchecked. Reason: no read of argument order and names against the spec signatures is recorded. |
 | D5.22 | yes | Only the four surfaces named in dod.md are assessed; absent chains are excluded as requested. |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py`: required function sections present; the gate runs cargo doc. |
 | D6.2 | SKIPPED | F2: read src/fibonacci.rs:1-66 (Usage, Errors, Examples sections with range and errors); the other 37 function docs are not read one by one, so range and error order are not confirmed for each. |

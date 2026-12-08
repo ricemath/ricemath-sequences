@@ -170,6 +170,47 @@ function checkWide(m) {
   return u64.length + i128.length;
 }
 
+/** D5.20 (D3.1, D3.5, D3.9, D3.10 for the u64 wasm ABI): the last n that fits u64 gives the exact
+ * value and n + 1 gives Overflow. The values come from BigInt recurrences here, not typed limits. */
+function checkBoundaries(m) {
+  const MAX = 2n ** 64n - 1n;
+  const pairs = (a, b, step) => n => { let [x, y] = [a, b]; for (let i = 0; i < n; i++) [x, y] = [y, step(x, y, i)]; return x; };
+  const fib = pairs(0n, 1n, (x, y) => x + y);
+  const luc = pairs(2n, 1n, (x, y) => x + y);
+  const fact = n => { let x = 1n; for (let i = 2n; i <= BigInt(n); i++) x *= i; return x; };
+  const dfact = n => { let x = 1n; for (let i = BigInt(n); i > 1n; i -= 2n) x *= i; return x; };
+  const subf = pairs(1n, 0n, (x, y, i) => BigInt(i + 1) * (x + y));
+  const cat = n => { let x = 1n; for (let i = 0n; i < BigInt(n); i++) x = x * 2n * (2n * i + 1n) / (i + 2n); return x; };
+  const bell = n => { let row = [1n]; for (let i = 0; i < n; i++) { const next = [row.at(-1)]; for (const v of row) next.push(next.at(-1) + v); row = next; } return row[0]; };
+  const scalars = [['fibonacci', fib], ['lucas', luc], ['factorial', fact], ['doubleFactorial', dfact],
+    ['subfactorial', subf], ['catalan', cat], ['bell', bell]];
+  for (const [member, value] of scalars) {
+    let n = 0;
+    while (value(n + 1) <= MAX) n++;
+    assert.equal(m.f64[member](n), value(n), `${member}(${n}) is the last value that fits u64`);
+    assert.throws(() => m.f64[member](n + 1), e => e instanceof SequencesError && e.code === 'overflow',
+      `${member}(${n + 1}) is Overflow`);
+  }
+  // partitions_into and distinct_partitions_into: p(k) and q(k) by the part-by-part counting.
+  const counts = distinct => {
+    const v = Array.from({ length: 3000 }, (_, i) => (i === 0 ? 1n : 0n));
+    for (let part = 1; part < v.length; part++)
+      if (distinct) for (let i = v.length - 1; i >= part; i--) v[i] += v[i - part];
+      else for (let i = part; i < v.length; i++) v[i] += v[i - part];
+    return v;
+  };
+  for (const [member, values] of [['partitionsInto', counts(false)], ['distinctPartitionsInto', counts(true)],
+    ['fibonacciInto', Array.from({ length: 200 }, (_, i) => fib(i))]]) {
+    const len = values.findIndex(x => x > MAX);
+    assert(len > 0, `${member}: limit found`);
+    assert.deepEqual(m.f64[member](len), values.slice(0, len), `${member}(${len}) fits u64`);
+    assert.throws(() => m.f64[member](len + 1), e => e instanceof SequencesError && e.code === 'overflow',
+      `${member}(${len + 1}) is Overflow`);
+    assert.deepEqual(m.f64[member](0), [], `${member}(0) is Ok`);
+  }
+  return scalars.length + 3;
+}
+
 /** Runs every check on a loaded module; returns a summary line. */
 export async function freshReplay(m) {
   const names = await checkNames(m);
