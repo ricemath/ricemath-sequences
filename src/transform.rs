@@ -1,5 +1,7 @@
 //! The binomial transform and its inverse, and the Moebius transform and its inverse, of an i128 sequence.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `BINOMIAL-AND-MOBIUS-TRANSFORMS` writes this module and its test file `tests/transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
@@ -184,6 +186,11 @@ fn write_over_divisors(
 /// - [`inverse_binomial_transform`]: the inverse, with alternating signs.
 /// - [`binomial()`](crate::binomial()): one coefficient `C(n, k)`, not a transform.
 /// - [`euler_transform()`](crate::euler_transform()): another transform; it needs a work slice.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_binomial(a, out, false)
 }
@@ -227,6 +234,11 @@ pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 /// - [`binomial_transform`]: the forward transform, with no sign changes.
 /// - [`mobius_transform`]: inverts sums over divisors, not binomial sums.
 /// - [`binomial()`](crate::binomial()): one coefficient `C(n, k)`.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_binomial(a, out, true)
 }
@@ -267,6 +279,11 @@ pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Er
 /// - [`inverse_mobius_transform`]: the inverse, plain sums over divisors.
 /// - [`inverse_binomial_transform`]: inverts binomial sums, not divisor sums.
 /// - [`inverse_euler_transform()`](crate::inverse_euler_transform()): inverts the Euler transform.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_over_divisors(a, out, |sum, quot, value| {
         let quot = u128::try_from(quot).map_err(|_| overflow(TERM))?;
@@ -310,6 +327,11 @@ pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 /// - [`mobius_transform`]: the inverse, with the Moebius function `mu`.
 /// - [`binomial_transform`]: binomial sums over all earlier terms, not divisor sums.
 /// - [`euler_transform()`](crate::euler_transform()): another transform; it needs a work slice.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` are unspecified: they can hold partial values.
+/// Read `out` only after `Ok`.
 pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
     write_over_divisors(a, out, |sum, _quot, value| {
         sum.checked_add(value).ok_or(overflow(TERM))
