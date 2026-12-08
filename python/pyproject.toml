@@ -7,20 +7,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathsequences"
 version = "0.1.0"
-description = "Exact integer sequences (Fibonacci, partitions, primes, transforms) over a compiled Rust module."
-readme = { content-type = "text/markdown", text = """
-# pyrmathsequences
-
-Exact integer sequences for Python over the Rust crate `ricemath-sequences`.
-The abi3 platform wheel holds the compiled pyo3 module `pyrmathsequences._native_pyo3`,
-which the package uses, and the ctypes layer over the C library of `capi/`.
-
-```python
-import pyrmathsequences
-
-print(pyrmathsequences.fibonacci(10))
-```
-""" }
+description = "Exact integer sequences, primes, sequence transforms and linear recurrences for Python."
+readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -38,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-sequences-rust"
+Homepage = "https://github.com/ricemath/ricemath-sequences"
+Documentation = "https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-sequences"
+Issues = "https://github.com/ricemath/ricemath-sequences/issues"
 
 [tool.maturin]
 bindings = "pyo3"
