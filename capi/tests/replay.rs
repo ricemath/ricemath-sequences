@@ -612,3 +612,294 @@ fn fresh_points_through_c_equal_oracle() {
     );
     assert!(unrepresentable.len() <= 3, "{unrepresentable:?}");
 }
+/// The functions of the C header that end with a detail pointer: name and parameter names.
+fn header_functions() -> Vec<(String, Vec<String>)> {
+    include_str!("../include/ricemath_sequences.h")
+        .lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_sequences_"))
+        .filter_map(|rest| {
+            let (name, params) = rest.split_once('(')?;
+            let params = params.split_once(')')?.0;
+            let names: Vec<String> = params
+                .split(',')
+                .map(|p| {
+                    p.trim()
+                        .rsplit(|c: char| c == ' ' || c == '*')
+                        .next()
+                        .unwrap()
+                        .to_owned()
+                })
+                .collect();
+            (names.last().map(String::as_str) == Some("detail")).then(|| (name.to_owned(), names))
+        })
+        .collect()
+}
+/// The one-based positions of the pointer parameters (without detail) of a header function.
+fn header_pointer_positions(name: &str) -> Vec<usize> {
+    let line = include_str!("../include/ricemath_sequences.h")
+        .lines()
+        .find(|l| l.starts_with(&format!("int32_t rm_sequences_{name}(")))
+        .unwrap();
+    let params = line.split_once('(').unwrap().1.split_once(')').unwrap().0;
+    params
+        .split(',')
+        .enumerate()
+        .filter(|(_, p)| p.contains('*') && !p.contains("detail"))
+        .map(|(i, _)| i + 1)
+        .collect()
+}
+/// The 38 function names of the `pub use` lines of the core `src/lib.rs`.
+fn rust_names() -> Vec<String> {
+    let lib = include_str!("../../src/lib.rs");
+    let start = lib.find("pub use uint::Uint;").unwrap();
+    let end = lib.find("/// The crate version").unwrap();
+    lib[start..end]
+        .split("pub use")
+        .skip(1)
+        .flat_map(|item| {
+            let (_, names) = item.split_once("::").unwrap();
+            names
+                .replace(['{', '}', ';'], " ")
+                .split(',')
+                .map(|n| n.trim().to_owned())
+                .filter(|n| !n.is_empty())
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+/// D5.1: the header function names equal the 38 Rust names.
+#[test]
+fn header_names_equal_rust_names() {
+    let mut header: Vec<String> = header_functions().into_iter().map(|(n, _)| n).collect();
+    let mut rust = rust_names();
+    assert_eq!(rust.len(), 38, "{rust:?}");
+    assert_eq!(header.len(), 38, "{header:?}");
+    header.sort();
+    rust.sort();
+    assert_eq!(header, rust);
+}
+/// D5.21 (C part): the C argument names, without `_len` lengths and the detail pointer, are the
+/// spec signature names in the Rust order, then only the C outputs `out`, `found`, `written`.
+#[test]
+fn c_argument_order_equals_spec_signatures() {
+    let specs = [
+        include_str!("../../spec/arithmetic.yaml"),
+        include_str!("../../spec/berlekamp_massey.yaml"),
+        include_str!("../../spec/combinatorial.yaml"),
+        include_str!("../../spec/elementary.yaml"),
+        include_str!("../../spec/euler_transform.yaml"),
+        include_str!("../../spec/fibonacci.yaml"),
+        include_str!("../../spec/guess.yaml"),
+        include_str!("../../spec/linear_recurrence.yaml"),
+        include_str!("../../spec/partitions.yaml"),
+        include_str!("../../spec/primes.yaml"),
+        include_str!("../../spec/transform.yaml"),
+    ];
+    let mut signatures = std::collections::BTreeMap::new();
+    for line in specs.iter().flat_map(|s| s.lines()) {
+        let Some(rest) = line.trim().strip_prefix("pub fn ") else {
+            continue;
+        };
+        let name = rest.split(['<', '(']).next().unwrap().to_owned();
+        let params = rest.split_once('(').unwrap().1.split_once(')').unwrap().0;
+        let names: Vec<String> = params
+            .split(',')
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| p.split(':').next().unwrap().trim().to_owned())
+            .collect();
+        signatures.insert(name, names);
+    }
+    assert_eq!(signatures.len(), 38);
+    for (name, c_params) in header_functions() {
+        let rust = signatures.get(&name).unwrap_or_else(|| panic!("{name}: no spec"));
+        let c: Vec<&String> = c_params
+            .iter()
+            .filter(|p| !p.ends_with("_len") && *p != "detail")
+            .collect();
+        let (head, tail) = c.split_at(rust.len().min(c.len()));
+        assert_eq!(
+            head.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
+            rust.iter().map(String::as_str).collect::<Vec<_>>(),
+            "{name}: C order {c:?}"
+        );
+        for extra in tail {
+            assert!(
+                ["out", "found", "written"].contains(&extra.as_str()),
+                "{name}: extra C argument {extra}"
+            );
+        }
+    }
+}
+type Call = fn(&dyn Fn(usize) -> *mut u128, *mut RmSequencesErrorDetail) -> i32;
+/// Each C function, called with the pointer of each one-based position from `p`.
+#[rustfmt::skip]
+fn pointer_calls() -> Vec<(&'static str, Call)> {
+    // SAFETY: `p` gives null or a distinct, aligned, writable buffer of 16 `u128` for each
+    // position; every length below is at most 16 elements of at most 16 bytes.
+    unsafe {
+        vec![
+            ("totient", |p, d| c_api::rm_sequences_totient(5, p(2).cast(), d)),
+            ("mobius", |p, d| c_api::rm_sequences_mobius(5, p(2).cast(), d)),
+            ("divisor_count", |p, d| c_api::rm_sequences_divisor_count(5, p(2).cast(), d)),
+            ("divisor_sigma", |p, d| c_api::rm_sequences_divisor_sigma(1, 5, p(3).cast(), d)),
+            ("omega", |p, d| c_api::rm_sequences_omega(5, p(2).cast(), d)),
+            ("big_omega", |p, d| c_api::rm_sequences_big_omega(5, p(2).cast(), d)),
+            ("binomial", |p, d| c_api::rm_sequences_binomial(5, 2, p(3).cast(), d)),
+            ("catalan", |p, d| c_api::rm_sequences_catalan(5, p(2).cast(), d)),
+            ("bell", |p, d| c_api::rm_sequences_bell(5, p(2).cast(), d)),
+            ("stirling2", |p, d| c_api::rm_sequences_stirling2(5, 2, p(3).cast(), d)),
+            ("stirling1", |p, d| c_api::rm_sequences_stirling1(5, 2, p(3).cast(), d)),
+            ("berlekamp_massey", |p, d| c_api::rm_sequences_berlekamp_massey(
+                p(1).cast_const().cast(), 4, 7, p(4).cast(), 4, p(6).cast(), 16, p(8).cast(), d)),
+            ("factorial", |p, d| c_api::rm_sequences_factorial(5, p(2).cast(), d)),
+            ("double_factorial", |p, d| c_api::rm_sequences_double_factorial(5, p(2).cast(), d)),
+            ("subfactorial", |p, d| c_api::rm_sequences_subfactorial(5, p(2).cast(), d)),
+            ("polygonal", |p, d| c_api::rm_sequences_polygonal(5, 3, p(3).cast(), d)),
+            ("pyramidal", |p, d| c_api::rm_sequences_pyramidal(5, 3, p(3).cast(), d)),
+            ("polygonal_index", |p, d| c_api::rm_sequences_polygonal_index(
+                5, 12, p(3).cast(), p(4).cast(), d)),
+            ("euler_transform", |p, d| c_api::rm_sequences_euler_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d)),
+            ("inverse_euler_transform", |p, d| c_api::rm_sequences_inverse_euler_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d)),
+            ("fibonacci", |p, d| c_api::rm_sequences_fibonacci(5, p(2).cast(), d)),
+            ("lucas", |p, d| c_api::rm_sequences_lucas(5, p(2).cast(), d)),
+            ("fibonacci_into", |p, d| c_api::rm_sequences_fibonacci_into(p(1).cast(), 4, d)),
+            ("fibonacci_index", |p, d| c_api::rm_sequences_fibonacci_index(
+                5, p(2).cast(), p(3).cast(), d)),
+            ("guess_linear_recurrence", |p, d| c_api::rm_sequences_guess_linear_recurrence(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, p(7).cast(),
+                p(8).cast(), d)),
+            ("linear_recurrence_nth", |p, d| c_api::rm_sequences_linear_recurrence_nth(
+                p(1).cast_const().cast(), 2, p(3).cast_const().cast(), 2, 5, p(6).cast(), 16,
+                p(8).cast(), d)),
+            ("linear_recurrence_nth_mod", |p, d| c_api::rm_sequences_linear_recurrence_nth_mod(
+                p(1).cast_const().cast(), 2, p(3).cast_const().cast(), 2, 5, 7, p(7).cast(), 16,
+                p(9).cast(), d)),
+            ("partitions_into", |p, d| c_api::rm_sequences_partitions_into(p(1).cast(), 4, d)),
+            ("distinct_partitions_into", |p, d| c_api::rm_sequences_distinct_partitions_into(
+                p(1).cast(), 4, d)),
+            ("primes_into", |p, d| c_api::rm_sequences_primes_into(p(1).cast(), 4, d)),
+            ("is_prime", |p, d| c_api::rm_sequences_is_prime(5, p(2).cast(), d)),
+            ("next_prime", |p, d| c_api::rm_sequences_next_prime(5, p(2).cast(), d)),
+            ("prev_prime", |p, d| c_api::rm_sequences_prev_prime(5, p(2).cast(), d)),
+            ("nth_prime", |p, d| c_api::rm_sequences_nth_prime(5, p(2).cast(), d)),
+            ("binomial_transform", |p, d| c_api::rm_sequences_binomial_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
+            ("inverse_binomial_transform", |p, d| c_api::rm_sequences_inverse_binomial_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
+            ("mobius_transform", |p, d| c_api::rm_sequences_mobius_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
+            ("inverse_mobius_transform", |p, d| c_api::rm_sequences_inverse_mobius_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
+        ]
+    }
+}
+/// D5.3: a null at each pointer position of each C function returns NULL_POINTER (4) plus 256
+/// times that one-based position, fills detail with the code and the parameter name, and does
+/// not crash; with every pointer valid, no call returns NULL_POINTER, PANIC or UNKNOWN_ERROR,
+/// and a null detail pointer is accepted.
+#[test]
+fn every_null_pointer_position_returns_null_pointer_status() {
+    let calls = pointer_calls();
+    assert_eq!(calls.len(), 38);
+    let header: std::collections::BTreeMap<String, Vec<String>> =
+        header_functions().into_iter().collect();
+    let mut buffers = [[0u128; 16]; 10];
+    let base: Vec<*mut u128> = buffers.iter_mut().map(|b| b.as_mut_ptr()).collect();
+    let mut checked = 0;
+    for (name, call) in calls {
+        let positions = header_pointer_positions(name);
+        assert!(!positions.is_empty(), "{name}: no pointer");
+        for &null_at in &positions {
+            let p = |pos: usize| {
+                assert!(positions.contains(&pos), "{name}: position {pos} is not a pointer");
+                if pos == null_at { core::ptr::null_mut() } else { base[pos] }
+            };
+            let mut d = detail();
+            let code = call(&p, &raw mut d);
+            let expected = 4 + 256 * i32::try_from(null_at).unwrap();
+            assert_eq!(code, expected, "{name}: null at {null_at}");
+            assert_eq!(d.code, code);
+            assert_eq!(text(&d.field), header[name][null_at - 1], "{name}: field");
+            assert_eq!(code, call(&p, core::ptr::null_mut()), "{name}: null detail");
+            checked += 1;
+        }
+        let valid = |pos: usize| base[pos];
+        let mut d = detail();
+        let code = call(&valid, &raw mut d);
+        assert!(!(4..=6).contains(&(code & 0xff)), "{name}: valid call gave {code}");
+        assert_eq!(d.code, code);
+        assert_eq!(code, call(&valid, core::ptr::null_mut()), "{name}: null detail");
+    }
+    assert!(checked >= 60, "pointer positions checked: {checked}");
+}
+/// D5.2: the three core variants map to 1, 2 and 3; no fixture call reaches 5 or 6.
+#[test]
+fn core_variants_map_and_no_replay_reaches_five_or_six() {
+    let params: &[&[&str]] = &[&["n"]];
+    let invalid = Error::InvalidInput { name: "n", reason: "r" };
+    assert_eq!(c_api::error_code(&invalid, params), 1 + 256);
+    assert_eq!(c_api::error_code(&Error::Overflow { reason: "r" }, params), 2);
+    assert_eq!(c_api::error_code(&Error::NoValue { reason: "r" }, params), 3);
+    let names = ["ok", "invalid_input", "overflow", "no_value", "null_pointer", "panic", "unknown_error"];
+    for (kind, name) in (0..).zip(names) {
+        // SAFETY: the function returns a static zero-terminated string.
+        let got = unsafe { core::ffi::CStr::from_ptr(c_api::rm_sequences_error_kind_name(kind)) };
+        assert_eq!(got.to_str().unwrap(), name);
+    }
+    for row in rows() {
+        if let Some((o, _)) = run(&row) {
+            assert!(!(5..=6).contains(&(o.code & 0xff)), "{}: {}", row.name, o.code);
+        }
+    }
+}
+/// D5.4: the detail of InvalidInput and Overflow carries the code, the field and a reason; the
+/// numeric fields stay unset (`set` is 0) because no core variant has a numeric field.
+#[test]
+fn detail_for_invalid_input_and_overflow() {
+    let mut d = detail();
+    // SAFETY: `out` and `d` are writable.
+    let mut out = 0u64;
+    let code = unsafe { c_api::rm_sequences_totient(0, &raw mut out, &raw mut d) };
+    assert!(matches!(core_api::totient(0), Err(Error::InvalidInput { name: "n", .. })));
+    assert_eq!((code, d.code, d.set), (1 + 256, code, 0));
+    assert_eq!(text(&d.field), "n");
+    assert!(!text(&d.reason).is_empty());
+    let mut d = detail();
+    // SAFETY: `out` and `d` are writable.
+    let code = unsafe { c_api::rm_sequences_factorial(100, &raw mut out, &raw mut d) };
+    assert!(matches!(core_api::factorial::<u64>(100), Err(Error::Overflow { .. })));
+    assert_eq!((code, d.code, d.set), (2, 2, 0));
+    assert_eq!(text(&d.field), "");
+    assert!(!text(&d.reason).is_empty());
+    assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+}
+/// D5.5: 128-bit values cross the C boundary exactly at 0, 1, 2^64, 2^127 - 1 and -2^127.
+#[test]
+fn wide_integers_round_trip() {
+    for v in [0i128, 1, 1 << 64, i128::MAX, i128::MIN] {
+        let a = [v];
+        let mut out = [7i128];
+        let mut d = detail();
+        // SAFETY: `a` and `out` hold one element each and do not overlap; `d` is writable.
+        let code = unsafe {
+            c_api::rm_sequences_binomial_transform(a.as_ptr(), 1, out.as_mut_ptr(), 1, &raw mut d)
+        };
+        let mut want = [0i128];
+        core_api::binomial_transform(&a, &mut want).unwrap();
+        assert_eq!((code, out), (0, want), "{v}");
+        assert_eq!(out, [v]);
+    }
+    for x in [0u128, 1, 1 << 64, i128::MAX.unsigned_abs(), u128::MAX, u128::from(core_api::fibonacci::<u64>(90).unwrap())] {
+        let (mut out, mut found) = (99u32, 99i32);
+        let mut d = detail();
+        // SAFETY: `out`, `found` and `d` are writable.
+        let code = unsafe {
+            c_api::rm_sequences_fibonacci_index(x, &raw mut out, &raw mut found, &raw mut d)
+        };
+        assert_eq!(code, 0);
+        let want = core_api::fibonacci_index(x);
+        assert_eq!((found == 1).then_some(out), want, "{x}");
+    }
+}
