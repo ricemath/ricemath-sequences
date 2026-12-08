@@ -622,13 +622,7 @@ fn header_functions() -> Vec<(String, Vec<String>)> {
             let params = params.split_once(')')?.0;
             let names: Vec<String> = params
                 .split(',')
-                .map(|p| {
-                    p.trim()
-                        .rsplit(|c: char| c == ' ' || c == '*')
-                        .next()
-                        .unwrap()
-                        .to_owned()
-                })
+                .map(|p| p.trim().rsplit([' ', '*']).next().unwrap().to_owned())
                 .collect();
             (names.last().map(String::as_str) == Some("detail")).then(|| (name.to_owned(), names))
         })
@@ -736,70 +730,75 @@ type Call = fn(&dyn Fn(usize) -> *mut u128, *mut RmSequencesErrorDetail) -> i32;
 /// Each C function, called with the pointer of each one-based position from `p`.
 #[rustfmt::skip]
 fn pointer_calls() -> Vec<(&'static str, Call)> {
-    // SAFETY: `p` gives null or a distinct, aligned, writable buffer of 16 `u128` for each
-    // position; every length below is at most 16 elements of at most 16 bytes.
-    unsafe {
+    macro_rules! c {
+        ($e:expr) => {
+            // SAFETY: `p` gives null or a distinct, aligned, writable buffer of 16 `u128` for
+            // each position; every length is at most 16 elements of at most 16 bytes.
+            unsafe { $e }
+        };
+    }
+    {
         vec![
-            ("totient", |p, d| c_api::rm_sequences_totient(5, p(2).cast(), d)),
-            ("mobius", |p, d| c_api::rm_sequences_mobius(5, p(2).cast(), d)),
-            ("divisor_count", |p, d| c_api::rm_sequences_divisor_count(5, p(2).cast(), d)),
-            ("divisor_sigma", |p, d| c_api::rm_sequences_divisor_sigma(1, 5, p(3).cast(), d)),
-            ("omega", |p, d| c_api::rm_sequences_omega(5, p(2).cast(), d)),
-            ("big_omega", |p, d| c_api::rm_sequences_big_omega(5, p(2).cast(), d)),
-            ("binomial", |p, d| c_api::rm_sequences_binomial(5, 2, p(3).cast(), d)),
-            ("catalan", |p, d| c_api::rm_sequences_catalan(5, p(2).cast(), d)),
-            ("bell", |p, d| c_api::rm_sequences_bell(5, p(2).cast(), d)),
-            ("stirling2", |p, d| c_api::rm_sequences_stirling2(5, 2, p(3).cast(), d)),
-            ("stirling1", |p, d| c_api::rm_sequences_stirling1(5, 2, p(3).cast(), d)),
-            ("berlekamp_massey", |p, d| c_api::rm_sequences_berlekamp_massey(
-                p(1).cast_const().cast(), 4, 7, p(4).cast(), 4, p(6).cast(), 16, p(8).cast(), d)),
-            ("factorial", |p, d| c_api::rm_sequences_factorial(5, p(2).cast(), d)),
-            ("double_factorial", |p, d| c_api::rm_sequences_double_factorial(5, p(2).cast(), d)),
-            ("subfactorial", |p, d| c_api::rm_sequences_subfactorial(5, p(2).cast(), d)),
-            ("polygonal", |p, d| c_api::rm_sequences_polygonal(5, 3, p(3).cast(), d)),
-            ("pyramidal", |p, d| c_api::rm_sequences_pyramidal(5, 3, p(3).cast(), d)),
-            ("polygonal_index", |p, d| c_api::rm_sequences_polygonal_index(
-                5, 12, p(3).cast(), p(4).cast(), d)),
-            ("euler_transform", |p, d| c_api::rm_sequences_euler_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d)),
-            ("inverse_euler_transform", |p, d| c_api::rm_sequences_inverse_euler_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d)),
-            ("fibonacci", |p, d| c_api::rm_sequences_fibonacci(5, p(2).cast(), d)),
-            ("lucas", |p, d| c_api::rm_sequences_lucas(5, p(2).cast(), d)),
-            ("fibonacci_into", |p, d| c_api::rm_sequences_fibonacci_into(p(1).cast(), 4, d)),
-            ("fibonacci_index", |p, d| c_api::rm_sequences_fibonacci_index(
-                5, p(2).cast(), p(3).cast(), d)),
-            ("guess_linear_recurrence", |p, d| c_api::rm_sequences_guess_linear_recurrence(
+            ("totient", |p, d| c!(c_api::rm_sequences_totient(5, p(2).cast(), d))),
+            ("mobius", |p, d| c!(c_api::rm_sequences_mobius(5, p(2).cast(), d))),
+            ("divisor_count", |p, d| c!(c_api::rm_sequences_divisor_count(5, p(2).cast(), d))),
+            ("divisor_sigma", |p, d| c!(c_api::rm_sequences_divisor_sigma(1, 5, p(3).cast(), d))),
+            ("omega", |p, d| c!(c_api::rm_sequences_omega(5, p(2).cast(), d))),
+            ("big_omega", |p, d| c!(c_api::rm_sequences_big_omega(5, p(2).cast(), d))),
+            ("binomial", |p, d| c!(c_api::rm_sequences_binomial(5, 2, p(3).cast(), d))),
+            ("catalan", |p, d| c!(c_api::rm_sequences_catalan(5, p(2).cast(), d))),
+            ("bell", |p, d| c!(c_api::rm_sequences_bell(5, p(2).cast(), d))),
+            ("stirling2", |p, d| c!(c_api::rm_sequences_stirling2(5, 2, p(3).cast(), d))),
+            ("stirling1", |p, d| c!(c_api::rm_sequences_stirling1(5, 2, p(3).cast(), d))),
+            ("berlekamp_massey", |p, d| c!(c_api::rm_sequences_berlekamp_massey(
+                p(1).cast_const().cast(), 4, 7, p(4).cast(), 4, p(6).cast(), 16, p(8).cast(), d))),
+            ("factorial", |p, d| c!(c_api::rm_sequences_factorial(5, p(2).cast(), d))),
+            ("double_factorial", |p, d| c!(c_api::rm_sequences_double_factorial(5, p(2).cast(), d))),
+            ("subfactorial", |p, d| c!(c_api::rm_sequences_subfactorial(5, p(2).cast(), d))),
+            ("polygonal", |p, d| c!(c_api::rm_sequences_polygonal(5, 3, p(3).cast(), d))),
+            ("pyramidal", |p, d| c!(c_api::rm_sequences_pyramidal(5, 3, p(3).cast(), d))),
+            ("polygonal_index", |p, d| c!(c_api::rm_sequences_polygonal_index(
+                5, 12, p(3).cast(), p(4).cast(), d))),
+            ("euler_transform", |p, d| c!(c_api::rm_sequences_euler_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d))),
+            ("inverse_euler_transform", |p, d| c!(c_api::rm_sequences_inverse_euler_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, d))),
+            ("fibonacci", |p, d| c!(c_api::rm_sequences_fibonacci(5, p(2).cast(), d))),
+            ("lucas", |p, d| c!(c_api::rm_sequences_lucas(5, p(2).cast(), d))),
+            ("fibonacci_into", |p, d| c!(c_api::rm_sequences_fibonacci_into(p(1).cast(), 4, d))),
+            ("fibonacci_index", |p, d| c!(c_api::rm_sequences_fibonacci_index(
+                5, p(2).cast(), p(3).cast(), d))),
+            ("guess_linear_recurrence", |p, d| c!(c_api::rm_sequences_guess_linear_recurrence(
                 p(1).cast_const().cast(), 4, p(3).cast(), 4, p(5).cast(), 16, p(7).cast(),
-                p(8).cast(), d)),
-            ("linear_recurrence_nth", |p, d| c_api::rm_sequences_linear_recurrence_nth(
+                p(8).cast(), d))),
+            ("linear_recurrence_nth", |p, d| c!(c_api::rm_sequences_linear_recurrence_nth(
                 p(1).cast_const().cast(), 2, p(3).cast_const().cast(), 2, 5, p(6).cast(), 16,
-                p(8).cast(), d)),
-            ("linear_recurrence_nth_mod", |p, d| c_api::rm_sequences_linear_recurrence_nth_mod(
+                p(8).cast(), d))),
+            ("linear_recurrence_nth_mod", |p, d| c!(c_api::rm_sequences_linear_recurrence_nth_mod(
                 p(1).cast_const().cast(), 2, p(3).cast_const().cast(), 2, 5, 7, p(7).cast(), 16,
-                p(9).cast(), d)),
-            ("partitions_into", |p, d| c_api::rm_sequences_partitions_into(p(1).cast(), 4, d)),
-            ("distinct_partitions_into", |p, d| c_api::rm_sequences_distinct_partitions_into(
-                p(1).cast(), 4, d)),
-            ("primes_into", |p, d| c_api::rm_sequences_primes_into(p(1).cast(), 4, d)),
-            ("is_prime", |p, d| c_api::rm_sequences_is_prime(5, p(2).cast(), d)),
-            ("next_prime", |p, d| c_api::rm_sequences_next_prime(5, p(2).cast(), d)),
-            ("prev_prime", |p, d| c_api::rm_sequences_prev_prime(5, p(2).cast(), d)),
-            ("nth_prime", |p, d| c_api::rm_sequences_nth_prime(5, p(2).cast(), d)),
-            ("binomial_transform", |p, d| c_api::rm_sequences_binomial_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
-            ("inverse_binomial_transform", |p, d| c_api::rm_sequences_inverse_binomial_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
-            ("mobius_transform", |p, d| c_api::rm_sequences_mobius_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
-            ("inverse_mobius_transform", |p, d| c_api::rm_sequences_inverse_mobius_transform(
-                p(1).cast_const().cast(), 4, p(3).cast(), 4, d)),
+                p(9).cast(), d))),
+            ("partitions_into", |p, d| c!(c_api::rm_sequences_partitions_into(p(1).cast(), 4, d))),
+            ("distinct_partitions_into", |p, d| c!(c_api::rm_sequences_distinct_partitions_into(
+                p(1).cast(), 4, d))),
+            ("primes_into", |p, d| c!(c_api::rm_sequences_primes_into(p(1).cast(), 4, d))),
+            ("is_prime", |p, d| c!(c_api::rm_sequences_is_prime(5, p(2).cast(), d))),
+            ("next_prime", |p, d| c!(c_api::rm_sequences_next_prime(5, p(2).cast(), d))),
+            ("prev_prime", |p, d| c!(c_api::rm_sequences_prev_prime(5, p(2).cast(), d))),
+            ("nth_prime", |p, d| c!(c_api::rm_sequences_nth_prime(5, p(2).cast(), d))),
+            ("binomial_transform", |p, d| c!(c_api::rm_sequences_binomial_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d))),
+            ("inverse_binomial_transform", |p, d| c!(c_api::rm_sequences_inverse_binomial_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d))),
+            ("mobius_transform", |p, d| c!(c_api::rm_sequences_mobius_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d))),
+            ("inverse_mobius_transform", |p, d| c!(c_api::rm_sequences_inverse_mobius_transform(
+                p(1).cast_const().cast(), 4, p(3).cast(), 4, d))),
         ]
     }
 }
-/// D5.3: a null at each pointer position of each C function returns NULL_POINTER (4) plus 256
+/// D5.3: a null at each pointer position of each C function returns `NULL_POINTER` (4) plus 256
 /// times that one-based position, fills detail with the code and the parameter name, and does
-/// not crash; with every pointer valid, no call returns NULL_POINTER, PANIC or UNKNOWN_ERROR,
+/// not crash; with every pointer valid, no call returns `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`,
 /// and a null detail pointer is accepted.
 #[test]
 fn every_null_pointer_position_returns_null_pointer_status() {
@@ -892,13 +891,13 @@ fn core_variants_map_and_no_replay_reaches_five_or_six() {
         }
     }
 }
-/// D5.4: the detail of InvalidInput and Overflow carries the code, the field and a reason; the
+/// D5.4: the detail of `InvalidInput` and `Overflow` carries the code, the field and a reason; the
 /// numeric fields stay unset (`set` is 0) because no core variant has a numeric field.
 #[test]
 fn detail_for_invalid_input_and_overflow() {
     let mut d = detail();
-    // SAFETY: `out` and `d` are writable.
     let mut out = 0u64;
+    // SAFETY: `out` and `d` are writable.
     let code = unsafe { c_api::rm_sequences_totient(0, &raw mut out, &raw mut d) };
     assert!(matches!(
         core_api::totient(0),
@@ -906,7 +905,7 @@ fn detail_for_invalid_input_and_overflow() {
     ));
     assert_eq!((code, d.code, d.set), (1 + 256, code, 0));
     assert_eq!(text(&d.field), "n");
-    assert!(!text(&d.reason).is_empty());
+    assert_ne!(text(&d.reason), "");
     let mut d = detail();
     // SAFETY: `out` and `d` are writable.
     let code = unsafe { c_api::rm_sequences_factorial(100, &raw mut out, &raw mut d) };
@@ -916,7 +915,7 @@ fn detail_for_invalid_input_and_overflow() {
     ));
     assert_eq!((code, d.code, d.set), (2, 2, 0));
     assert_eq!(text(&d.field), "");
-    assert!(!text(&d.reason).is_empty());
+    assert_ne!(text(&d.reason), "");
     assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
 }
 /// D5.5: 128-bit values cross the C boundary exactly at 0, 1, 2^64, 2^127 - 1 and -2^127.
