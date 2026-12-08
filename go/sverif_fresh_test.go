@@ -105,7 +105,7 @@ func TestTypedErrorsMatchExactlyOneSentinel(t *testing.T) {
 		for _, s := range sentinels {
 			if errors.Is(c.err, s) {
 				matched++
-				require(t, errors.Is(s, c.want),"%T %v matches %v", c.err, c.err, s)
+				require(t, errors.Is(s, c.want), "%T %v matches %v", c.err, c.err, s)
 			}
 		}
 		require(t, matched == 1, "%T %v matches %d sentinels", c.err, c.err, matched)
