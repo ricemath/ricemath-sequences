@@ -11,7 +11,11 @@ fn given_readme_when_read_then_it_starts_with_the_crate_name_and_a_description()
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-sequences"));
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().is_some_and(|l| l.starts_with("This crate calculates")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|l| l.starts_with("This crate calculates"))
+    );
 }
 
 #[test]
@@ -45,7 +49,9 @@ fn given_readme_when_searched_then_it_has_no_repository_work_text() {
 
 #[test]
 fn given_language_folders_when_readme_read_then_each_has_a_header_status_and_link() {
-    let section = README.split_once("\n## Other languages\n").map(|(_, rest)| rest);
+    let section = README
+        .split_once("\n## Other languages\n")
+        .map(|(_, rest)| rest);
     let section = section.and_then(|rest| rest.split("\n## ").next());
     let mut parts = section.unwrap_or_default().split("\n### ").skip(1);
     for (header, document) in [
@@ -61,10 +67,14 @@ fn given_language_folders_when_readme_read_then_each_has_a_header_status_and_lin
         let part = parts.next().unwrap_or_default();
         assert_eq!(part.lines().next(), Some(header));
         assert!(
-            part.contains("Status: complete, not yet published.") || part.contains("Status: partial."),
+            part.contains("Status: complete, not yet published.")
+                || part.contains("Status: partial."),
             "{header}: no status"
         );
-        assert!(part.contains(&format!("See [{document}]({document}).")), "{header}: no link");
+        assert!(
+            part.contains(&format!("See [{document}]({document}).")),
+            "{header}: no link"
+        );
     }
     assert_eq!(parts.next(), None);
 }
