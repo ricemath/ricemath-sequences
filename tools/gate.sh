@@ -52,6 +52,57 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels workflow: py-v tag publish job"
+python3 -I - .github/workflows/wheels.yml <<'PY'
+import re
+import sys
+
+path = sys.argv[1]
+text = open(path, encoding='utf-8').read()
+
+
+def fail(message):
+    sys.exit(f'wheels workflow: {message}')
+
+
+if not re.search(r'^  push:\n    tags: \["py-v\*"\]$', text, re.MULTILINE):
+    fail('push must trigger on tags py-v*')
+if re.search(r'"v\*"', text):
+    fail('a v* tag trigger must not start the wheels workflow')
+if 'workflow_dispatch' not in text:
+    fail('workflow_dispatch trigger is missing')
+jobs = re.split(r'^  (?=[a-z][a-z-]*:\n)', text.split('\njobs:\n', 1)[1], flags=re.MULTILINE)
+blocks = {}
+for job in jobs:
+    if not job.strip():
+        continue
+    name = job.split(':', 1)[0]
+    blocks[name] = job
+if 'publish' not in blocks:
+    fail('job publish is missing')
+publish = blocks['publish']
+build_jobs = [name for name in blocks if name != 'publish']
+needs = re.search(r'^    needs: (.+)$', publish, re.MULTILINE)
+if not needs or not set(x.strip() for x in needs.group(1).strip('[]').split(',')) >= set(build_jobs):
+    fail('publish must need the build jobs')
+if not re.search(r'^    if: startsWith\(github\.ref, \'refs/tags/py-v\'\)$', publish, re.MULTILINE):
+    fail('publish must run only on refs/tags/py-v')
+if not re.search(r'^      name: pypi$', publish, re.MULTILINE):
+    fail('publish environment must be pypi')
+if not re.search(r'^      url: https://pypi\.org/p/pyrmathsequences$', publish, re.MULTILINE):
+    fail('publish environment url must be https://pypi.org/p/pyrmathsequences')
+if len(re.findall(r'id-token: write', text)) != 1 or 'id-token: write' not in publish:
+    fail('id-token: write must appear only in the publish job')
+if 'pyproject.toml' not in publish or 'py-v' not in publish:
+    fail('publish must check the version against the py-v tag')
+if 'pypa/gh-action-pypi-publish@' not in publish or 'packages-dir: dist' not in publish:
+    fail('publish must upload dist with pypa/gh-action-pypi-publish')
+for line in text.splitlines():
+    if re.match(r'^\s*(-\s*)?uses:', line) and not re.search(r'@[0-9a-f]{40} # ', line):
+        fail(f'action is not pinned to 40 hex characters: {line.strip()}')
+print('wheels workflow: triggers, publish job, id-token scope and pins are correct')
+PY
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY'
 import json
