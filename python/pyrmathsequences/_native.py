@@ -12,8 +12,7 @@ ENV = "RICEMATH_SEQUENCES_LIB"
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class LibraryNotFoundError(OSError):
-    """The shared library of ``capi/`` is at none of the searched places."""
+from . import LibraryNotFoundError  # defined once in the package __init__
 
 
 class Detail(ctypes.Structure):
