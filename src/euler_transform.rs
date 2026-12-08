@@ -1,5 +1,7 @@
 //! The Euler transform of an i128 sequence and its inverse.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `EULER-TRANSFORM` writes this module and its test file `tests/euler_transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //! The functions use only caller-provided storage.
@@ -83,6 +85,21 @@ fn at(values: &[i128], n: usize) -> Result<i128, Error> {
 /// (name `work`).
 /// Returns [`Error::Overflow`] at the first checked intermediate that exceeds `i128`.
 ///
+/// Checked steps, in this order (the first that fails is the error):
+/// 1. `out.len() < a.len()`: `Error::InvalidInput` (name `out`).
+/// 2. `work.len() < a.len()`: `Error::InvalidInput` (name `work`).
+/// 3. For `k = 1..=len` ascending, for each divisor `d` of `k` ascending: the product
+///    `d * a_d`, then the sum into `c_k`; a step that does not fit is `Error::Overflow`.
+/// 4. For `n = 1..=len` ascending, for `k = 1..n - 1` ascending: the product
+///    `c_k * b_(n-k)`, then the sum; a step that does not fit is `Error::Overflow`.
+///    The exact division by `n` cannot overflow.
+///
+/// Buffer state after an error: after `Error::InvalidInput`, `out` and `work` are unchanged.
+/// After `Error::Overflow`, the first `a.len()` entries of `out` and `work` can hold partial
+/// values and are unspecified; entries past `a.len()` are unchanged.
+///
+/// Floating-point accuracy: not applicable; exact integer arithmetic.
+///
 /// # Examples
 ///
 /// ```
@@ -149,6 +166,22 @@ pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Resul
 /// Returns [`Error::InvalidInput`] for short `out` (name `out`), then short `work`
 /// (name `work`).
 /// Returns [`Error::Overflow`] at the first checked intermediate that exceeds `i128`.
+///
+/// Checked steps, in this order (the first that fails is the error):
+/// 1. `out.len() < b.len()`: `Error::InvalidInput` (name `out`).
+/// 2. `work.len() < b.len()`: `Error::InvalidInput` (name `work`).
+/// 3. For `n = 1..=len` ascending: the product `n * b_n`, then for `k = 1..n - 1` ascending
+///    the product `c_k * b_(n-k)` and the difference; a step that does not fit is
+///    `Error::Overflow`.
+/// 4. For `n = 1..=len` ascending, for each divisor `d` of `n` ascending with
+///    `mu(n / d) != 0`: the negation of `c_d` when `mu = -1`, then the sum; a step that does
+///    not fit is `Error::Overflow`. The exact division by `n` cannot overflow.
+///
+/// Buffer state after an error: after `Error::InvalidInput`, `out` and `work` are unchanged.
+/// After `Error::Overflow`, the first `b.len()` entries of `out` and `work` can hold partial
+/// values and are unspecified; entries past `b.len()` are unchanged.
+///
+/// Floating-point accuracy: not applicable; exact integer arithmetic.
 ///
 /// # Examples
 ///
