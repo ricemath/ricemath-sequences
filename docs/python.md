@@ -11,30 +11,59 @@ development tests use plain pytest, and the gate checks formatting and lint with
 
 ## Install
 
+Run this command:
+
 ```sh
 pip install pyrmathsequences
 ```
+
+Then import the package:
 
 ```python
 import pyrmathsequences
 ```
 
-The wheel is `cp311-abi3-<platform>` (CPython 3.11 and later) and holds the
-compiled module `pyrmathsequences/_native_pyo3.abi3.so` (`.pyd` on Windows), which
-`import pyrmathsequences` uses, and the Python files of the ctypes layer. The wheel
-does not hold the C library: the ctypes layer is a fallback, and it searches
-`RICEMATH_SEQUENCES_LIB` first, then `_lib/` next to the package, then
-`target/release/` of the checkout. `python/pyproject.toml` sets the maturin
-build (`bindings = "pyo3"`, `module-name = "pyrmathsequences._native_pyo3"`,
-`manifest-path = "pyo3/Cargo.toml"`); `python/pyo3/Cargo.toml` pins pyo3 with
-the `abi3-py311` feature. `tools/gate.sh` builds the wheel with
-`maturin build --release --offline --locked --manifest-path python/pyo3/Cargo.toml`,
-installs it in a fresh virtual environment, checks that the package uses
-`pyrmathsequences._native_pyo3` from that environment and replays the fixtures
-through it. `.github/workflows/wheels.yml` builds the wheels for Linux
-(manylinux and musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and
-Windows (x64) with maturin-action; it uploads them as an artifact and publishes
-nothing.
+The package needs CPython 3.11 or later.
+`.github/workflows/wheels.yml` builds wheels with maturin-action for these platforms:
+
+- Linux (manylinux and musllinux), x86_64 and aarch64
+- macOS, x86_64 and arm64
+- Windows, x64
+
+### Build from source
+
+You need a Rust toolchain and maturin.
+Run these commands from the checkout root:
+
+```sh
+maturin build --release --locked --manifest-path python/pyo3/Cargo.toml --out target/wheels
+pip install target/wheels/pyrmathsequences-*.whl
+```
+
+### Wheel contents
+
+The wheel is `cp311-abi3-<platform>`.
+It holds the compiled module `pyrmathsequences/_native_pyo3.abi3.so` (`.pyd` on Windows).
+`import pyrmathsequences` uses this module.
+The wheel also holds the Python files of the ctypes layer.
+The wheel does not hold the C library.
+The ctypes layer is a fallback.
+It searches `RICEMATH_SEQUENCES_LIB` first.
+Then it searches `_lib/` next to the package, and then `target/release/` of the checkout.
+
+`python/pyproject.toml` sets the maturin build with these values:
+
+- `bindings = "pyo3"`
+- `module-name = "pyrmathsequences._native_pyo3"`
+- `manifest-path = "pyo3/Cargo.toml"`
+
+`python/pyo3/Cargo.toml` pins pyo3 with the `abi3-py311` feature.
+
+`tools/gate.sh` builds the wheel with this command:
+`maturin build --release --offline --locked --manifest-path python/pyo3/Cargo.toml`.
+It installs the wheel in a new virtual environment.
+It checks that the package uses `pyrmathsequences._native_pyo3` from that environment.
+Then it replays the fixtures through the package.
 
 ## Call overhead: ctypes and pyo3
 
