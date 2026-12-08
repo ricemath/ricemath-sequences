@@ -1,5 +1,7 @@
 //! Factorials, double factorials, derangements and the figurate (polygonal and pyramidal) numbers, with membership of the polygonal numbers.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `FACTORIALS-AND-FIGURATE-NUMBERS` writes this module and its test file `tests/elementary.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
