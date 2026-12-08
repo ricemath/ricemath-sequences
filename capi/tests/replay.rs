@@ -655,7 +655,7 @@ fn rust_names() -> Vec<String> {
     let end = lib.find("/// The crate version").unwrap();
     lib[start..end]
         .split("pub use")
-        .skip(1)
+        .skip(2)
         .flat_map(|item| {
             let (_, names) = item.split_once("::").unwrap();
             names
@@ -711,7 +711,9 @@ fn c_argument_order_equals_spec_signatures() {
     }
     assert_eq!(signatures.len(), 38);
     for (name, c_params) in header_functions() {
-        let rust = signatures.get(&name).unwrap_or_else(|| panic!("{name}: no spec"));
+        let rust = signatures
+            .get(&name)
+            .unwrap_or_else(|| panic!("{name}: no spec"));
         let c: Vec<&String> = c_params
             .iter()
             .filter(|p| !p.ends_with("_len") && *p != "detail")
@@ -813,8 +815,15 @@ fn every_null_pointer_position_returns_null_pointer_status() {
         assert!(!positions.is_empty(), "{name}: no pointer");
         for &null_at in &positions {
             let p = |pos: usize| {
-                assert!(positions.contains(&pos), "{name}: position {pos} is not a pointer");
-                if pos == null_at { core::ptr::null_mut() } else { base[pos] }
+                assert!(
+                    positions.contains(&pos),
+                    "{name}: position {pos} is not a pointer"
+                );
+                if pos == null_at {
+                    core::ptr::null_mut()
+                } else {
+                    base[pos]
+                }
             };
             let mut d = detail();
             let code = call(&p, &raw mut d);
@@ -828,9 +837,16 @@ fn every_null_pointer_position_returns_null_pointer_status() {
         let valid = |pos: usize| base[pos];
         let mut d = detail();
         let code = call(&valid, &raw mut d);
-        assert!(!(4..=6).contains(&(code & 0xff)), "{name}: valid call gave {code}");
+        assert!(
+            !(4..=6).contains(&(code & 0xff)),
+            "{name}: valid call gave {code}"
+        );
         assert_eq!(d.code, code);
-        assert_eq!(code, call(&valid, core::ptr::null_mut()), "{name}: null detail");
+        assert_eq!(
+            code,
+            call(&valid, core::ptr::null_mut()),
+            "{name}: null detail"
+        );
     }
     assert!(checked >= 60, "pointer positions checked: {checked}");
 }
@@ -838,11 +854,28 @@ fn every_null_pointer_position_returns_null_pointer_status() {
 #[test]
 fn core_variants_map_and_no_replay_reaches_five_or_six() {
     let params: &[&[&str]] = &[&["n"]];
-    let invalid = Error::InvalidInput { name: "n", reason: "r" };
+    let invalid = Error::InvalidInput {
+        name: "n",
+        reason: "r",
+    };
     assert_eq!(c_api::error_code(&invalid, params), 1 + 256);
-    assert_eq!(c_api::error_code(&Error::Overflow { reason: "r" }, params), 2);
-    assert_eq!(c_api::error_code(&Error::NoValue { reason: "r" }, params), 3);
-    let names = ["ok", "invalid_input", "overflow", "no_value", "null_pointer", "panic", "unknown_error"];
+    assert_eq!(
+        c_api::error_code(&Error::Overflow { reason: "r" }, params),
+        2
+    );
+    assert_eq!(
+        c_api::error_code(&Error::NoValue { reason: "r" }, params),
+        3
+    );
+    let names = [
+        "ok",
+        "invalid_input",
+        "overflow",
+        "no_value",
+        "null_pointer",
+        "panic",
+        "unknown_error",
+    ];
     for (kind, name) in (0..).zip(names) {
         // SAFETY: the function returns a static zero-terminated string.
         let got = unsafe { core::ffi::CStr::from_ptr(c_api::rm_sequences_error_kind_name(kind)) };
@@ -850,7 +883,12 @@ fn core_variants_map_and_no_replay_reaches_five_or_six() {
     }
     for row in rows() {
         if let Some((o, _)) = run(&row) {
-            assert!(!(5..=6).contains(&(o.code & 0xff)), "{}: {}", row.name, o.code);
+            assert!(
+                !(5..=6).contains(&(o.code & 0xff)),
+                "{}: {}",
+                row.name,
+                o.code
+            );
         }
     }
 }
@@ -862,14 +900,20 @@ fn detail_for_invalid_input_and_overflow() {
     // SAFETY: `out` and `d` are writable.
     let mut out = 0u64;
     let code = unsafe { c_api::rm_sequences_totient(0, &raw mut out, &raw mut d) };
-    assert!(matches!(core_api::totient(0), Err(Error::InvalidInput { name: "n", .. })));
+    assert!(matches!(
+        core_api::totient(0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
     assert_eq!((code, d.code, d.set), (1 + 256, code, 0));
     assert_eq!(text(&d.field), "n");
     assert!(!text(&d.reason).is_empty());
     let mut d = detail();
     // SAFETY: `out` and `d` are writable.
     let code = unsafe { c_api::rm_sequences_factorial(100, &raw mut out, &raw mut d) };
-    assert!(matches!(core_api::factorial::<u64>(100), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        core_api::factorial::<u64>(100),
+        Err(Error::Overflow { .. })
+    ));
     assert_eq!((code, d.code, d.set), (2, 2, 0));
     assert_eq!(text(&d.field), "");
     assert!(!text(&d.reason).is_empty());
@@ -891,7 +935,14 @@ fn wide_integers_round_trip() {
         assert_eq!((code, out), (0, want), "{v}");
         assert_eq!(out, [v]);
     }
-    for x in [0u128, 1, 1 << 64, i128::MAX.unsigned_abs(), u128::MAX, u128::from(core_api::fibonacci::<u64>(90).unwrap())] {
+    for x in [
+        0u128,
+        1,
+        1 << 64,
+        i128::MAX.unsigned_abs(),
+        u128::MAX,
+        u128::from(core_api::fibonacci::<u64>(90).unwrap()),
+    ] {
         let (mut out, mut found) = (99u32, 99i32);
         let mut d = detail();
         // SAFETY: `out`, `found` and `d` are writable.
