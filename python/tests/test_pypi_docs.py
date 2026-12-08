@@ -62,8 +62,8 @@ def test_wheel_table_lists_every_workflow_build() -> None:
     workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     builds = re.findall(r"- os: (\S+)\n\s+target: \S+\n\s+manylinux: (\S+)", workflow)
     rows = [line for line in _read("python-wheels.md").splitlines() if line.endswith("| abi3 |")]
-    _expect(builds and len(rows) == len(builds), (builds, rows))
+    _expect(builds and len(rows) == len(builds), f"builds: {builds}, rows: {rows}")
     for runner, libc in builds:
         musl = libc == "musllinux_1_2"
         found = [r for r in rows if f"`{runner}`" in r and ("musllinux" in r) == musl]
-        _expect(len(found) == 1, (runner, libc))
+        _expect(len(found) == 1, f"no single row for {runner} {libc}")
