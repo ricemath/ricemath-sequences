@@ -1,5 +1,7 @@
 //! The Fibonacci numbers `F(n)` (OEIS A000045) and the Lucas numbers `L(n)` (OEIS A000032).
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented in the seed. This module is the model of every function row: the
 //! input rules, the overflow rule, the docs and the tests (`tests/fibonacci.rs`).
 //!

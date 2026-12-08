@@ -1,5 +1,7 @@
 //! The binomial transform and its inverse, and the Moebius transform and its inverse, of an i128 sequence.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `BINOMIAL-AND-MOBIUS-TRANSFORMS` writes this module and its test file `tests/transform.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
