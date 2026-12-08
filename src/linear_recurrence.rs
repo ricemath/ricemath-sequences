@@ -207,6 +207,11 @@ fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
 /// - [`linear_recurrence_nth_mod`]: the term mod `p`, in about `log n` polynomial steps.
 /// - [`guess_linear_recurrence`](crate::guess_linear_recurrence): finds integer coefficients from terms.
 /// - [`fibonacci`](crate::fibonacci()): the Fibonacci case, unsigned.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `work` are unspecified: they can hold partial values.
+/// `work` is scratch storage; its contents after `Ok` are not part of the result either.
 pub fn linear_recurrence_nth(
     coeffs: &[i128],
     init: &[i128],
@@ -282,6 +287,11 @@ pub fn linear_recurrence_nth(
 /// - [`linear_recurrence_nth`]: the exact term in `i128`, by single steps.
 /// - [`berlekamp_massey`](crate::berlekamp_massey()): finds a recurrence over a prime field.
 /// - [`guess_linear_recurrence`](crate::guess_linear_recurrence): finds an integer recurrence.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `work` are unspecified: they can hold partial values.
+/// `work` is scratch storage; its contents after `Ok` are not part of the result either.
 pub fn linear_recurrence_nth_mod(
     coeffs: &[u64],
     init: &[u64],

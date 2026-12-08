@@ -88,6 +88,11 @@ const REASON: &str = "recurrence check product or partial sum does not fit i128"
 /// - [`berlekamp_massey`]: infer coefficients over a chosen prime field.
 /// - [`crate::linear_recurrence_nth`]: evaluate a known integer recurrence.
 /// - [`crate::linear_recurrence_nth_mod`]: evaluate a recurrence modulo a prime.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` and `work` are unspecified: they can hold partial
+/// values. Read `out` only after `Ok`.
 pub fn guess_linear_recurrence(
     seq: &[i128],
     out: &mut [i128],
