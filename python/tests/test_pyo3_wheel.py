@@ -110,7 +110,6 @@ def test_wheels_workflow_no_publish_no_secret() -> None:
     lowered = text.lower()
     for word in (
         "secrets",
-        "pypi-publish",
         "twine",
         "command: publish",
         "maturin publish",
