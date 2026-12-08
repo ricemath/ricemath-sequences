@@ -32,11 +32,11 @@ KEY_TAIL: SVERIF-FIX-R3-4-PYTHON-FRESH-REPLAY
 TITLE: Sequences SVERIF fix R3 4: replay the fresh TSV through Python
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D5.16 to D5.19, D5.20 and D5.21 Python part; no ignored test). Add a Rust or node check, or a binding test in the language of the binding, that reads tests/sverif/generated/fresh_points.tsv through the Python module, compares `__all__` and the `.pyi` stub with the 38 names, maps codes 4, 5 and 6 to the base error, and passes ints above u64 and out of range. Files it may change: python/tests/, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F2 (D5.17 to D5.19, D5.20 and D5.21 Python part; no ignored test; D5.16 is closed). Add a Rust or node check, or a binding test in the language of the binding, that reads tests/sverif/generated/fresh_points.tsv through the Python module, maps codes 4, 5 and 6 to the base error, and passes ints above u64 and out of range. Files it may change: python/tests/, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the fresh TSV, when the Python replay runs, then each row equals the O column or its error kind (D5.19).
-2. Given `__all__` and the `.pyi` stub, when they are compared with the 38 Rust names, then they are equal (D5.16).
-3. Given an int above u64 or below zero, when it is passed, then the documented error class is raised (D5.17, D5.18).
+2. Given status codes 4, 5 and 6, when they reach the Python module, then each raises a subclass of the base `SequencesError` (D5.17).
+3. Given an int above u64 or below zero, when it is passed, then the documented error class is raised (D5.18).
 
 KEY_TAIL: SVERIF-FIX-R3-5-DOC-STATEMENTS
 TITLE: Sequences SVERIF fix R3 5: complete the function docs of D3.21, D3.33, D6.2, D6.3, D6.5
