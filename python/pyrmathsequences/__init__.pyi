@@ -2,7 +2,6 @@
 from collections.abc import Sequence
 
 __version__: str
-__all__: list[str]
 
 class SequencesError(Exception):
     status: int
