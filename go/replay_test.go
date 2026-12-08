@@ -27,12 +27,22 @@ type (
 	replayCase = []string
 )
 
+// valuesPath is the default replay table; replayFixture is switched to the fresh SVERIF table by
+// TestFreshPointsReplayEqualsOracle, which also turns off the values.tsv row counts.
+const valuesPath = "../tests/fixtures/values.tsv"
+
+var (
+	replayFixture = valuesPath
+	replayCounts  = true
+	replayedRows  = map[string]int{}
+)
+
 // read validates the columns and each list argument as signed 128-bit integers.
 func read(t replayTesting) []replayCase {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/values.tsv")
-	require(t, err == nil, "values.tsv: %v", err)
-	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tx", "values.tsv: columns")
+	table, err := fixture.Read(replayFixture)
+	require(t, err == nil, "%s: %v", replayFixture, err)
+	require(t, strings.Join(table.Columns, "\t") == "function\targs\terror\to\tx", "%s: columns", replayFixture)
 	for _, c := range table.Rows {
 		for _, a := range strings.Split(c[1], ";") {
 			if strings.HasPrefix(a, "[") {
@@ -178,6 +188,7 @@ func replay[R any](t replayTesting, name string, limit U128, f func(replayCase) 
 		failures = append(failures, fmt.Sprintf("%s(%s): got %s, want %s (X=%s)", name, c[1], actual, want, c[4]))
 		updateWorst(&report, actual, want, c[4])
 	}
+	replayedRows[name] += report.Rows
 	if report.Rows == 0 {
 		failures = append(failures, "no rows of "+name)
 	}
