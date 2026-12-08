@@ -2,9 +2,9 @@
 
 ## Status
 
-`python/pyrmsequences/` provides all 38 sequence functions. The package is built
-with maturin as abi3 platform wheels named `pyrmsequences`. The wheel uses the
-compiled pyo3 module `pyrmsequences._native_pyo3` (crate `python/pyo3/`); the
+`python/pyrmathsequences/` provides all 38 sequence functions. The package is built
+with maturin as abi3 platform wheels named `pyrmathsequences`. The wheel uses the
+compiled pyo3 module `pyrmathsequences._native_pyo3` (crate `python/pyo3/`); the
 ctypes layer over the C library is in the wheel too, and the package uses it only
 when the pyo3 module is not importable, for example from this checkout. The
 development tests use plain pytest, and the gate checks formatting and lint with ruff.
@@ -12,25 +12,25 @@ development tests use plain pytest, and the gate checks formatting and lint with
 ## Install
 
 ```sh
-pip install pyrmsequences
+pip install pyrmathsequences
 ```
 
 ```python
-import pyrmsequences
+import pyrmathsequences
 ```
 
 The wheel is `cp311-abi3-<platform>` (CPython 3.11 and later) and holds the
-compiled module `pyrmsequences/_native_pyo3.abi3.so` (`.pyd` on Windows), which
-`import pyrmsequences` uses, and the Python files of the ctypes layer. The wheel
+compiled module `pyrmathsequences/_native_pyo3.abi3.so` (`.pyd` on Windows), which
+`import pyrmathsequences` uses, and the Python files of the ctypes layer. The wheel
 does not hold the C library: the ctypes layer is a fallback, and it searches
 `RICEMATH_SEQUENCES_LIB` first, then `_lib/` next to the package, then
 `target/release/` of the checkout. `python/pyproject.toml` sets the maturin
-build (`bindings = "pyo3"`, `module-name = "pyrmsequences._native_pyo3"`,
+build (`bindings = "pyo3"`, `module-name = "pyrmathsequences._native_pyo3"`,
 `manifest-path = "pyo3/Cargo.toml"`); `python/pyo3/Cargo.toml` pins pyo3 with
 the `abi3-py311` feature. `tools/gate.sh` builds the wheel with
 `maturin build --release --offline --locked --manifest-path python/pyo3/Cargo.toml`,
 installs it in a fresh virtual environment, checks that the package uses
-`pyrmsequences._native_pyo3` from that environment and replays the fixtures
+`pyrmathsequences._native_pyo3` from that environment and replays the fixtures
 through it. `.github/workflows/wheels.yml` builds the wheels for Linux
 (manylinux and musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and
 Windows (x64) with maturin-action; it uploads them as an artifact and publishes
@@ -88,7 +88,7 @@ The [C library document](c-api.md) describes the ABI and native build requiremen
 
 ## API
 
-Import with `import pyrmsequences as rs`. All numbers are dimensionless.
+Import with `import pyrmathsequences as rs`. All numbers are dimensionless.
 The table lists every public export in `__all__`. Arguments shown as `out` and
 `work` are nonnegative buffer lengths, not Python output buffers. The wrapper
 allocates private buffers for the call and returns fresh lists; it accepts
@@ -143,7 +143,7 @@ transformed terms. Berlekamp-Massey takes `(seq, p, out, work)` and returns just
 the recurrence coefficients. Guessing takes `(seq, out, work)` and returns
 coefficients or `None`. Exact recurrence evaluation takes
 `(coeffs, init, n, work)`; modular evaluation takes `(coeffs, init, n, p, work)`.
-See the [type signatures](../python/pyrmsequences/__init__.pyi) for every
+See the [type signatures](../python/pyrmathsequences/__init__.pyi) for every
 parameter name and the [C buffer rules](c-api.md) for required lengths.
 Membership and guessing use `None` for absence, which is a successful call.
 

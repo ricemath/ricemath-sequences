@@ -1,9 +1,9 @@
 [package]
-name = "pyrmsequences-pyo3"
+name = "pyrmathsequences-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "pyo3 extension module pyrmsequences._native_pyo3 over ricemath-sequences."
+description = "pyo3 extension module pyrmathsequences._native_pyo3 over ricemath-sequences."
 license = "MIT OR Apache-2.0"
 publish = false
 

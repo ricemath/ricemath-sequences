@@ -14,12 +14,12 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmsequences
+import pyrmathsequences
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL_ENV = "RICEMATH_SEQUENCES_WHEEL"
-NAME = "pyrmsequences._native_pyo3"
+NAME = "pyrmathsequences._native_pyo3"
 FIBONACCI_10 = 55
 # The platforms of the wheels workflow before the move to maturin (cibuildwheel matrix).
 PLATFORMS = {
@@ -54,18 +54,18 @@ def _wheel() -> Path:
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when pyrmsequences is imported, then it uses _native_pyo3."""
+    """Given the installed wheel, when pyrmathsequences is imported, then it uses _native_pyo3."""
     _wheel()
 
-    backend = vars(pyrmsequences)["_backend"]
+    backend = vars(pyrmathsequences)["_backend"]
     _expect(backend is not None, "the package fell back to the ctypes layer")
     _expect(backend.__name__ == NAME, backend.__name__)
     _expect(sys.modules[NAME] is backend, "the backend is not the imported pyo3 module")
     module_file = Path(backend.__file__).resolve()
     _expect(module_file.is_relative_to(Path(sys.prefix).resolve()), module_file)
     _expect(not module_file.is_relative_to(ROOT / "python"), module_file)
-    _expect(pyrmsequences.fibonacci(10) == FIBONACCI_10, "fibonacci(10)")
-    _expect(pyrmsequences.SequencesError is backend.SequencesError, "error classes differ")
+    _expect(pyrmathsequences.fibonacci(10) == FIBONACCI_10, "fibonacci(10)")
+    _expect(pyrmathsequences.SequencesError is backend.SequencesError, "error classes differ")
 
 
 def test_pyproject_and_wheel_contents() -> None:
@@ -80,16 +80,16 @@ def test_pyproject_and_wheel_contents() -> None:
     _expect(any(feature.startswith("abi3") for feature in features), features)
     wheel = _wheel()
     _expect(
-        re.fullmatch(r"pyrmsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
+        re.fullmatch(r"pyrmathsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
         wheel.name,
     )
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
     _expect(
-        any(re.fullmatch(r"pyrmsequences/_native_pyo3\.(abi3\.so|pyd)", name) for name in names),
+        any(re.fullmatch(r"pyrmathsequences/_native_pyo3\.(abi3\.so|pyd)", name) for name in names),
         names,
     )
-    missing = [name for name in CTYPES_LAYER if f"pyrmsequences/{name}" not in names]
+    missing = [name for name in CTYPES_LAYER if f"pyrmathsequences/{name}" not in names]
     _expect(not missing, f"ctypes layer files missing from the wheel: {missing}")
 
 

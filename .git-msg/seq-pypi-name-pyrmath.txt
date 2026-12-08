@@ -1,0 +1,10 @@
+SEQ-PYPI-NAME-PYRMATH: rename the Python package to pyrmathsequences
+
+"rm" reads as the Linux remove command, so the Python package prefix
+changes to pyrmath. The folder, PyPI name, import package, pyo3 module,
+wheel names, gate names and documents follow. No alias is kept; nothing
+was published under the old name.
+
+Adds the gate step "Python: package name prefix is pyrmath".
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

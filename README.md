@@ -212,8 +212,8 @@ The wrapper and the module form the npm package `@ricemath/sequences` (`wasm/js/
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
-`python/pyrmsequences/` provides all 38 sequence functions through standard-library ctypes.
-The PyPI package name is `pyrmsequences` (platform wheels with the C library inside).
+`python/pyrmathsequences/` provides all 38 sequence functions through standard-library ctypes.
+The PyPI package name is `pyrmathsequences` (platform wheels with the C library inside).
 Setup, install and a checked example are in [docs/python.md](docs/python.md).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
