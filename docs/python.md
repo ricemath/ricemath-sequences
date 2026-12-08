@@ -2,10 +2,56 @@
 
 ## Status
 
-`python/ricemath_sequences/` provides all 38 sequence functions through the C
-library. The package is not published; there is no wheel. Use it from this
-checkout. The Python wrapper uses only the standard library; the development
-tests use plain pytest, and the gate checks formatting and lint with ruff.
+`python/pyrmsequences/` provides all 38 sequence functions. The package is built
+with maturin as abi3 platform wheels named `pyrmsequences`. The wheel uses the
+compiled pyo3 module `pyrmsequences._native_pyo3` (crate `python/pyo3/`); the
+ctypes layer over the C library is in the wheel too, and the package uses it only
+when the pyo3 module is not importable, for example from this checkout. The
+development tests use plain pytest, and the gate checks formatting and lint with ruff.
+
+## Install
+
+```sh
+pip install pyrmsequences
+```
+
+```python
+import pyrmsequences
+```
+
+The wheel is `cp311-abi3-<platform>` (CPython 3.11 and later) and holds the
+compiled module `pyrmsequences/_native_pyo3.abi3.so` (`.pyd` on Windows), which
+`import pyrmsequences` uses, and the Python files of the ctypes layer. The wheel
+does not hold the C library: the ctypes layer is a fallback, and it searches
+`RICEMATH_SEQUENCES_LIB` first, then `_lib/` next to the package, then
+`target/release/` of the checkout. `python/pyproject.toml` sets the maturin
+build (`bindings = "pyo3"`, `module-name = "pyrmsequences._native_pyo3"`,
+`manifest-path = "pyo3/Cargo.toml"`); `python/pyo3/Cargo.toml` pins pyo3 with
+the `abi3-py311` feature. `tools/gate.sh` builds the wheel with
+`maturin build --release --offline --locked --manifest-path python/pyo3/Cargo.toml`,
+installs it in a fresh virtual environment, checks that the package uses
+`pyrmsequences._native_pyo3` from that environment and replays the fixtures
+through it. `.github/workflows/wheels.yml` builds the wheels for Linux
+(manylinux and musllinux, x86_64 and aarch64), macOS (x86_64 and arm64) and
+Windows (x64) with maturin-action; it uploads them as an artifact and publishes
+nothing.
+
+## Call overhead: ctypes and pyo3
+
+A ctypes call converts each argument and result in Python code and goes through
+the generic `ctypes` foreign-function call; a pyo3 call converts them in compiled
+code. For the small integer functions of this library the call overhead is most of
+the time of a call, so the pyo3 module is about 8 times faster per call. Measured
+on one x86_64 Linux box with CPython 3.14 (best of 5 runs of 200 000 calls,
+release builds):
+
+| Call                     | ctypes layer | pyo3 module |
+|--------------------------|--------------|-------------|
+| `fibonacci(10)`          | 9.9 µs       | 1.3 µs      |
+| `primes_into(100)`       | 41.4 µs      | 5.0 µs      |
+
+The results are equal; only the time differs. The numbers are for orientation,
+not a benchmark guarantee.
 
 ## Why ctypes
 
@@ -42,7 +88,7 @@ The [C library document](c-api.md) describes the ABI and native build requiremen
 
 ## API
 
-Import with `import ricemath_sequences as rs`. All numbers are dimensionless.
+Import with `import pyrmsequences as rs`. All numbers are dimensionless.
 The table lists every public export in `__all__`. Arguments shown as `out` and
 `work` are nonnegative buffer lengths, not Python output buffers. The wrapper
 allocates private buffers for the call and returns fresh lists; it accepts
@@ -97,7 +143,7 @@ transformed terms. Berlekamp-Massey takes `(seq, p, out, work)` and returns just
 the recurrence coefficients. Guessing takes `(seq, out, work)` and returns
 coefficients or `None`. Exact recurrence evaluation takes
 `(coeffs, init, n, work)`; modular evaluation takes `(coeffs, init, n, p, work)`.
-See the [type signatures](../python/ricemath_sequences/__init__.pyi) for every
+See the [type signatures](../python/pyrmsequences/__init__.pyi) for every
 parameter name and the [C buffer rules](c-api.md) for required lengths.
 Membership and guessing use `None` for absence, which is a successful call.
 

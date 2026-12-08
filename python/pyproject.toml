@@ -1,0 +1,48 @@
+[build-system]
+# maturin builds the pyo3 module of python/pyo3 and packs it with the Python files of
+# pyrmsequences/ (the ctypes layer) into one abi3 wheel.
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmsequences"
+version = "0.1.0"
+description = "Exact integer sequences (Fibonacci, partitions, primes, transforms) over a compiled Rust module."
+readme = { content-type = "text/markdown", text = """
+# pyrmsequences
+
+Exact integer sequences for Python over the Rust crate `ricemath-sequences`.
+The abi3 platform wheel holds the compiled pyo3 module `pyrmsequences._native_pyo3`,
+which the package uses, and the ctypes layer over the C library of `capi/`.
+
+```python
+import pyrmsequences
+
+print(pyrmsequences.fibonacci(10))
+```
+""" }
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-sequences-rust"
+
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmsequences._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+# abi3-py311 and extension-module are set on pyo3 in pyo3/Cargo.toml.

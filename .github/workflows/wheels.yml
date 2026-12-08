@@ -1,0 +1,79 @@
+# abi3 platform wheels of the Python package pyrmsequences (python/), built with maturin.
+# Each wheel holds the pyo3 module pyrmsequences._native_pyo3 and the ctypes layer.
+# The wheels are uploaded as a workflow artifact only: no publish step and no secret.
+# The owner uploads to PyPI by hand.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.target }} ${{ matrix.manylinux }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64
+            manylinux: auto
+          - os: ubuntu-24.04
+            target: x86_64
+            manylinux: musllinux_1_2
+          - os: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: auto
+          - os: ubuntu-24.04-arm
+            target: aarch64
+            manylinux: musllinux_1_2
+          - os: macos-13
+            target: x86_64
+            manylinux: "off"
+          - os: macos-14
+            target: aarch64
+            manylinux: "off"
+          - os: windows-2022
+            target: x64
+            manylinux: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          working-directory: python
+          args: --release --locked --manifest-path pyo3/Cargo.toml --out ../wheelhouse
+      # The replay test runs against the installed wheel from a folder outside python/.
+      # A musllinux wheel does not install on the glibc runner, so it is not replayed here.
+      - name: Replay the fixtures through the installed wheel
+        if: matrix.manylinux != 'musllinux_1_2'
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --release --locked -p ricemath-sequences-wasm --example fixture_results \
+            > target/python/fixture_results.tsv
+          python -m venv target/wheel-venv
+          venv="target/wheel-venv/bin"
+          if [ "$RUNNER_OS" = Windows ]; then venv="target/wheel-venv/Scripts"; fi
+          "$venv/python" -m pip install pytest
+          "$venv/python" -m pip install --no-deps --no-index --find-links wheelhouse pyrmsequences
+          wheel_file="$(ls "$PWD"/wheelhouse/*.whl)"
+          export RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv"
+          export RICEMATH_SEQUENCES_WHEEL="$wheel_file"
+          python_path="$PWD/$venv/python"
+          tests="$PWD/python/tests"
+          cd "$RUNNER_TEMP"
+          "$python_path" -m pytest -c /dev/null -q -p no:cacheprovider --import-mode=importlib \
+            "$tests/test_replay.py" "$tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

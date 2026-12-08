@@ -84,10 +84,30 @@ function slots(value, type, input) {
   return type === 'U' ? 1 : 2;
 }
 
-/** Instantiate bytes or a compiled module without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module that the npm package ships next to this file. */
+const WASM_FILE = 'sequences.wasm';
+/** Read the packaged module: node:fs for a file URL (Node), fetch for any other URL (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>} */
+async function packaged() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Variable specifiers keep the browser bundle and the DOM-only type check free of Node modules.
+    const fsModule = 'node:fs/promises';
+    const urlModule = 'node:url';
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsModule), import(urlModule)]);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate bytes or a compiled module without imports. With no argument, load the module
+ * file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./sequences.d.ts').Sequences>} */
 export async function load(source) {
+  if (source === undefined) source = await packaged();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);

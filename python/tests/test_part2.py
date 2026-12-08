@@ -12,8 +12,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pyrmsequences as rs
 import pytest
-import ricemath_sequences as rs
 
 ROOT = Path(__file__).resolve().parents[2]
 PART2 = [

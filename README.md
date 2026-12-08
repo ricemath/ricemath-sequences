@@ -204,14 +204,16 @@ The package is not published; build, link and call examples are in [docs/c-api.m
 ## JavaScript and WebAssembly
 
 `wasm/` exposes all 38 sequence functions through a JavaScript wrapper and a WebAssembly module.
-The package is private and not published; build instructions and a checked Node example are in [docs/wasm.md](docs/wasm.md).
+The wrapper and the module form the npm package `@ricemath/sequences` (`wasm/js/`, built by
+`wasm/build-npm.sh`); build instructions and a checked Node example are in [docs/wasm.md](docs/wasm.md).
 
 - MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
-`python/ricemath_sequences/` provides all 38 sequence functions through standard-library ctypes.
-The package is not published and has no wheel; setup and a checked example are in [docs/python.md](docs/python.md).
+`python/pyrmsequences/` provides all 38 sequence functions through standard-library ctypes.
+The PyPI package name is `pyrmsequences` (platform wheels with the C library inside).
+Setup, install and a checked example are in [docs/python.md](docs/python.md).
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.

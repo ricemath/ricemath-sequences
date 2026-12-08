@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class LibraryNotFoundError(OSError):
-    """The shared library of ``capi/`` is at neither searched place."""
+    """The shared library of ``capi/`` is at none of the searched places."""
 
 
 class Detail(ctypes.Structure):
@@ -117,14 +117,20 @@ def load() -> ctypes.CDLL:
         The loaded library.
 
     Raises:
-        LibraryNotFoundError: The library is at neither searched place.
+        LibraryNotFoundError: The library is at none of the searched places.
 
     """
+    bundled = Path(__file__).resolve().parent / "_lib" / _library_name()
     default = ROOT / "target" / "release" / _library_name()
     given = os.environ.get(ENV)
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        message = f"library not found: {ENV}={given!r}; default {default}"
+        message = f"library not found: {ENV}={given!r}; wheel {bundled}; default {default}"
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     for name, kinds in PROTOTYPES.items():
