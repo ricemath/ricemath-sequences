@@ -5,3 +5,4 @@ No change to src/ or other limited paths.
 - sverif: 44 passed, 0 ignored (5.15 s). R2-2 and R2-3 tests close D2.3 D2.18 D2.20 D3.20 D3.22 D3.23 D3.25 D3.29 D3.32. Next: CMD checks for D1.x, a new test for D3.6/D3.17/D3.18.
 - D1.10 diff identical 38; D1.15 D1.21 commands ok; D1.16 via sympy 1.14.0 venv; D1.12 probe built in target/sverif-tmp. Next: add test for D3.6 D3.17 D3.18 D3.24.
 - added 3 tests (47 pass), clippy fixed. Next: report and followups.
+- report updated (grade B, base fd5cb56), followups R3-1..R3-6 written. Gate running with run-local TMPDIR; next: record gate result.
