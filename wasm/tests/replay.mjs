@@ -60,3 +60,6 @@ for (const [member, name, args] of [
 ]) assert.deepEqual(m.f64[member](...args), m.f64.call(name, args), member);
 if (differences) throw new Error(`${differences} replay differences`);
 console.log(`wasm replay: ${count} fixture rows with equal bits`);
+// SVERIF D5.8 to D5.11 and D5.21 (wasm): fresh oracle points, names, statuses, wide arguments.
+const { freshReplay } = await import('./fresh-replay.mjs');
+console.log(await freshReplay(m));

@@ -10,7 +10,7 @@ import { STATUS, SequencesError, load } from '../js/sequences.js';
 
 const root = new URL('../../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const snake = name => name.replace(/[A-Z]/gu, c => `_${c.toLowerCase()}`).replace(/(\D)(\d)/gu, '$1$2');
+const snake = name => name.replace(/[A-Z]/gu, c => `_${c.toLowerCase()}`);
 const TWO53 = 2n ** 53n;
 
 /** The `pub fn` items of src/*.rs: name to parameter names, in order. */
@@ -19,7 +19,7 @@ async function rustFunctions() {
   for (const file of (await readdir(new URL('src/', root))).filter(f => f.endsWith('.rs')).sort()) {
     const text = await read(`src/${file}`);
     for (const [, name, params] of text.matchAll(/^pub fn (\w+)(?:<[^>]*>)?\(([^)]*)\)/gmu))
-      out.set(name, params.split(',').map(p => p.trim()).filter(Boolean).map(p => p.split(':')[0].trim()));
+      out.set(name, params.split(',').map(p => p.trim()).filter(Boolean).map(p => p.split(':')[0].replace(/^mut\s+/u, '').trim()));
   }
   return out;
 }

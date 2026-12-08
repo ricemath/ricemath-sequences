@@ -4,3 +4,4 @@ through the wasm build, compares the 38 export names and .d.ts names with the Ru
 maps status values to names, and checks u64/u128/i128 args above 2^53. Then note it in
 docs/sverif/report.md and run tools/gate.sh.
 - explore: layout, gate, existing wasm tests.
+- fresh-replay.mjs written; 272 fresh rows, 38 names, 8 statuses, wide args pass. Hooked into replay.mjs (gate step). Next: report.md, gate.
