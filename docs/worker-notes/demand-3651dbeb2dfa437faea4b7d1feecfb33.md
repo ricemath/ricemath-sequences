@@ -5,3 +5,4 @@ maps status values to names, and checks u64/u128/i128 args above 2^53. Then note
 docs/sverif/report.md and run tools/gate.sh.
 - explore: layout, gate, existing wasm tests.
 - fresh-replay.mjs written; 272 fresh rows, 38 names, 8 statuses, wide args pass. Hooked into replay.mjs (gate step). Next: report.md, gate.
+- added checkBoundaries (D5.20 wasm, u64 limits via BigInt recurrences); report rows D5.8-D5.11, D5.20, D5.21, F2 updated. Full gate running.

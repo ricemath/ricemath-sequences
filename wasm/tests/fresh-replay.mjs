@@ -218,7 +218,8 @@ export async function freshReplay(m) {
   const [rows, big] = await replayFresh(m);
   assert(big.U > 0 && big.H > 0, `fresh rows with u64 and u128 arguments above 2^53: ${JSON.stringify(big)}`);
   const wide = checkWide(m);
-  return `wasm fresh replay: ${rows} fresh rows, ${names} names, ${statuses} statuses, ` +
+  const limits = checkBoundaries(m);
+  return `wasm fresh replay: ${rows} fresh rows, ${names} names, ${statuses} statuses, ${limits} u64 limits, ` +
     `arguments above 2^53: ${JSON.stringify(big)} fresh and ${wide} computed`;
 }
 
