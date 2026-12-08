@@ -57,4 +57,5 @@ export interface Sequences {
   readonly version: string; readonly exports: WebAssembly.Exports;
   readonly functionNames: readonly string[]; readonly f64: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sequences>;
+/** With no argument, load the .wasm file packaged next to sequences.js (Node: file read; browser: fetch). */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Sequences>;
