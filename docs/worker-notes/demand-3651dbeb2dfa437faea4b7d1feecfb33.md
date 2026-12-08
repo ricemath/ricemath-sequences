@@ -1,0 +1,6 @@
+# Worker notes: SEQ-SVERIF-FIX-R3-2-WASM-FRESH-REPLAY
+Plan: add a node script under wasm/tests/ that replays tests/sverif/generated/fresh_points.tsv
+through the wasm build, compares the 38 export names and .d.ts names with the Rust names,
+maps status values to names, and checks u64/u128/i128 args above 2^53. Then note it in
+docs/sverif/report.md and run tools/gate.sh.
+- explore: layout, gate, existing wasm tests.
