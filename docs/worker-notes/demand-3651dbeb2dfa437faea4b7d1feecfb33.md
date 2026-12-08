@@ -7,3 +7,4 @@ docs/sverif/report.md and run tools/gate.sh.
 - fresh-replay.mjs written; 272 fresh rows, 38 names, 8 statuses, wide args pass. Hooked into replay.mjs (gate step). Next: report.md, gate.
 - added checkBoundaries (D5.20 wasm, u64 limits via BigInt recurrences); report rows D5.8-D5.11, D5.20, D5.21, F2 updated. Full gate running.
 - 2026-12-08T05:52:45Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-3651dbeb2dfa437faea4b7d1feecfb33.md, wasm/tests/fresh-replay.mjs, wasm/tests/replay.mjs.
+- 2026-12-08T05:53:45Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-3651dbeb2dfa437faea4b7d1feecfb33.md, wasm/tests/fresh-replay.mjs, wasm/tests/replay.mjs.
