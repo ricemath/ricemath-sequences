@@ -231,3 +231,137 @@ func TestGoOverflowLimitsEqualRustLimits(t *testing.T) {
 	overflowLimits[U64](t)
 	overflowLimits[U128](t)
 }
+
+// partitionCounts returns p(0..n) (distinct=false) or q(0..n) (distinct=true) with math/big.
+func partitionCounts(n int, distinct bool) []*big.Int {
+	p := make([]*big.Int, n+1)
+	for i := range p {
+		p[i] = new(big.Int)
+	}
+	p[0].SetInt64(1)
+	for part := 1; part <= n; part++ {
+		if distinct {
+			for m := n; m >= part; m-- {
+				p[m].Add(p[m], p[m-part])
+			}
+			continue
+		}
+		for m := part; m <= n; m++ {
+			p[m].Add(p[m], p[m-part])
+		}
+	}
+	return p
+}
+
+func partitionLimit[T Uint[T]](t *testing.T, name string, f func([]T) error, distinct bool) {
+	t.Helper()
+	maxValue := toBig(typeLimit(reflect.TypeFor[T]()))
+	size := 64
+	for ; f(make([]T, size)) == nil; size *= 2 {
+		require(t, size < 1<<14, "%s: no Overflow", name)
+	}
+	low, high := size/2, size
+	for high-low > 1 {
+		mid := (low + high) / 2
+		if f(make([]T, mid)) == nil {
+			low = mid
+		} else {
+			high = mid
+		}
+	}
+	err := f(make([]T, high))
+	require(t, errors.Is(err, ErrOverflow), "%s(%d): %v", name, high, err)
+	counts := partitionCounts(high-1, distinct)
+	require(t, counts[high-2].Cmp(maxValue) <= 0 && counts[high-1].Cmp(maxValue) > 0, "%s %T: first Overflow length %d is not the exact limit", name, *new(T), high)
+}
+
+// D5.20 (Go part, D3.10): Given the Go partition prefixes, when the first Overflow length is
+// found, then it is the first length whose last exact value is above the type maximum (the Rust rule).
+func TestGoPartitionLimitsEqualExactLimits(t *testing.T) {
+	partitionLimit(t, "partitions_into", PartitionsInto[U64], false)
+	partitionLimit(t, "distinct_partitions_into", DistinctPartitionsInto[U64], true)
+	partitionLimit(t, "partitions_into", PartitionsInto[U128], false)
+	partitionLimit(t, "distinct_partitions_into", DistinctPartitionsInto[U128], true)
+}
+
+// D5.14: Given the Go package, when its imports are read, then no file imports cgo or a module
+// outside the standard library, and go.mod has no require line.
+func TestGoHasNoCgoAndNoDependency(t *testing.T) {
+	fset := token.NewFileSet()
+	files := 0
+	for _, dir := range []string{".", "internal/fixture"} {
+		entries, err := os.ReadDir(dir)
+		require(t, err == nil, "read %s: %v", dir, err)
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") {
+				continue
+			}
+			file, err := parser.ParseFile(fset, dir+"/"+e.Name(), nil, parser.ImportsOnly)
+			require(t, err == nil, "parse %s: %v", e.Name(), err)
+			files++
+			for _, spec := range file.Imports {
+				path := strings.Trim(spec.Path.Value, `"`)
+				local := strings.HasPrefix(path, "github.com/ricemath/ricemath-sequences-rust/go")
+				require(t, path != "C" && (local || !strings.Contains(strings.SplitN(path, "/", 2)[0], ".")), "%s imports %s", e.Name(), path)
+			}
+		}
+	}
+	mod, err := os.ReadFile("go.mod")
+	require(t, err == nil && files > 0 && !regexp.MustCompile(`(?m)^require`).Match(mod), "go.mod: %v", err)
+}
+
+// rustParams maps each public Rust function to its argument names in order.
+func rustParams(t *testing.T) map[string][]string {
+	t.Helper()
+	entries, err := os.ReadDir("../src")
+	require(t, err == nil, "read src: %v", err)
+	params := map[string][]string{}
+	signature := regexp.MustCompile(`(?s)\npub fn ([a-z0-9_]+)(?:<[^(]*>)?\((.*?)\)`)
+	for _, e := range entries {
+		source, err := os.ReadFile("../src/" + e.Name())
+		require(t, err == nil, "read %s: %v", e.Name(), err)
+		for _, m := range signature.FindAllStringSubmatch(string(source), -1) {
+			names := make([]string, 0)
+			for _, arg := range strings.Split(m[2], ",") {
+				if name, _, ok := strings.Cut(strings.TrimSpace(arg), ":"); ok {
+					names = append(names, strings.TrimPrefix(strings.TrimSpace(name), "mut "))
+				}
+			}
+			params[m[1]] = names
+		}
+	}
+	return params
+}
+
+// D5.21 (Go part): Given each exported Go function, when its parameter names are read, then they
+// are the Rust argument names in the Rust order (Go adds no parameter and drops none).
+func TestGoArgumentOrderEqualsRust(t *testing.T) {
+	rust := rustParams(t)
+	entries, err := os.ReadDir(".")
+	require(t, err == nil, "read package: %v", err)
+	fset := token.NewFileSet()
+	checked := 0
+	for _, e := range entries {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".go") || strings.HasSuffix(e.Name(), "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(fset, e.Name(), nil, parser.SkipObjectResolution)
+		require(t, err == nil, "parse %s: %v", e.Name(), err)
+		for _, d := range file.Decls {
+			f, ok := d.(*ast.FuncDecl)
+			if !ok || f.Recv != nil || !f.Name.IsExported() {
+				continue
+			}
+			names := make([]string, 0)
+			for _, field := range f.Type.Params.List {
+				for _, n := range field.Names {
+					names = append(names, n.Name)
+				}
+			}
+			want, found := rust[snake(f.Name.Name)]
+			require(t, found && slices.Equal(names, want), "%s: Go %v, Rust %v", f.Name.Name, names, want)
+			checked++
+		}
+	}
+	require(t, checked == 38, "checked %d functions", checked)
+}
