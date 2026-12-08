@@ -2,3 +2,4 @@
 Task SEQ-SVERIF-4-RECHECK-2: recheck open findings of docs/sverif/report.md after the R2 fix rows.
 Plan: read report/followups, run cargo test --test sverif incl. ignored, update report grade line and followups.
 No change to src/ or other limited paths.
+- sverif: 44 passed, 0 ignored (5.15 s). R2-2 and R2-3 tests close D2.3 D2.18 D2.20 D3.20 D3.22 D3.23 D3.25 D3.29 D3.32. Next: CMD checks for D1.x, a new test for D3.6/D3.17/D3.18.
