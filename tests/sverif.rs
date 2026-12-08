@@ -1632,7 +1632,7 @@ fn binomial_has_no_spurious_overflow() {
 }
 
 /// Test-local values of the arithmetic functions from a factorization: totient, mobius,
-/// divisor_count, sigma_1 (u128), omega and big_omega.
+/// `divisor_count`, `sigma_1` (u128), `omega` and `big_omega`.
 fn arithmetic_from_factors(f: &[(u64, u32)]) -> (u64, i8, u64, u128, u32, u32) {
     let (mut phi, mut tau, mut sigma) = (1_u128, 1_u64, 1_u128);
     let mut mu = 1_i8;
@@ -1641,18 +1641,17 @@ fn arithmetic_from_factors(f: &[(u64, u32)]) -> (u64, i8, u64, u128, u32, u32) {
         phi *= (p - 1) * p.pow(e - 1);
         tau *= u64::from(e) + 1;
         sigma *= (0..=e).map(|i| p.pow(i)).sum::<u128>();
-        mu = if e > 1 { 0 } else { -mu };
+        mu = if e > 1 || mu == 0 { 0 } else { -mu };
     }
-    let mu = if f.iter().any(|&(_, e)| e > 1) { 0 } else { mu };
-    let omega = f.len() as u32;
+    let omega = u32::try_from(f.len()).unwrap();
     let big = f.iter().map(|&(_, e)| e).sum();
     (u64::try_from(phi).unwrap(), mu, tau, sigma, omega, big)
 }
 
-/// D3.17, D3.18: Given n = u64::MAX (factored by test-local trial division), the largest
+/// D3.17, D3.18: Given n = `u64::MAX` (factored by test-local trial division), the largest
 /// prime below 2^64 and the largest prime square below 2^64 (both found with the test-local
 /// `prime_oracle`), when the arithmetic functions run, then each equals the value computed
-/// from the factorization, and divisor_sigma is Overflow exactly when the sum leaves the type.
+/// from the factorization, and `divisor_sigma` is Overflow exactly when the sum leaves the type.
 #[test]
 fn arithmetic_at_the_top_of_u64() {
     let mut n = u64::MAX;
@@ -1673,7 +1672,10 @@ fn arithmetic_at_the_top_of_u64() {
         max_factors.push((n, 1));
     }
     let p = (2..=u64::MAX).rev().find(|&m| prime_oracle(m)).unwrap();
-    let q = (2..=u64::from(u32::MAX)).rev().find(|&m| prime_oracle(m)).unwrap();
+    let q = (2..=u64::from(u32::MAX))
+        .rev()
+        .find(|&m| prime_oracle(m))
+        .unwrap();
     let cases = [
         (u64::MAX, max_factors),
         (p, vec![(p, 1)]),
@@ -1701,9 +1703,9 @@ fn arithmetic_at_the_top_of_u64() {
 }
 
 /// D3.24: Given p = 2, p = 3 and the largest prime below 2^64 (found with `prime_oracle`),
-/// and 8 terms of a_n = (p - 1) a_(n-1) + a_(n-2) mod p from 1, 1 (products in u128), when
-/// berlekamp_massey runs, then it gives length 2 and these two coefficients: no shorter
-/// recurrence exists (a_2 = 0 differs from a_1) and 8 terms fix a length-2 recurrence.
+/// and 8 terms of `a(n) = (p - 1) a(n-1) + a(n-2) mod p` from 1, 1 (products in u128), when
+/// `berlekamp_massey` runs, then it gives length 2 and these two coefficients: no shorter
+/// recurrence exists (`a(2) = 0` differs from `a(1)`) and 8 terms fix a length-2 recurrence.
 #[test]
 fn berlekamp_massey_at_small_and_largest_prime() {
     let big = (2..=u64::MAX).rev().find(|&m| prime_oracle(m)).unwrap();
@@ -1713,7 +1715,7 @@ fn berlekamp_massey_at_small_and_largest_prime() {
         for i in 2..8 {
             let v = (u128::from(c[0]) * u128::from(seq[i - 1]) + u128::from(seq[i - 2]))
                 % u128::from(p);
-            seq.push(v as u64);
+            seq.push(u64::try_from(v).unwrap());
         }
         let mut out = [0_u64; 8];
         assert_eq!(
