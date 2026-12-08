@@ -1,5 +1,7 @@
 //! Primality, the next and the previous prime, the first primes and the n-th prime, for u64.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `PRIMES` writes this module and its test file `tests/primes.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
@@ -177,6 +179,10 @@ fn prime_walk() -> impl Iterator<Item = u64> {
 /// - [`nth_prime`]: one prime by its position.
 /// - [`next_prime`]: continues from any start value.
 /// - [`is_prime`]: tests one number.
+///
+/// # Buffer state after an error
+///
+/// Not applicable: this function returns no error, and it writes every entry of `out`.
 pub fn primes_into(out: &mut [u64]) {
     for (slot, p) in out.iter_mut().zip(prime_walk()) {
         *slot = p;

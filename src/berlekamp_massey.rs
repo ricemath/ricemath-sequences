@@ -1,5 +1,7 @@
 //! The Berlekamp-Massey algorithm over the prime field GF(p): the shortest linear recurrence of a finite sequence.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `BERLEKAMP-MASSEY` writes this module and its test file `tests/berlekamp_massey.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!
@@ -80,6 +82,11 @@ use crate::error::{check_len, invalid};
 ///
 /// [`guess_linear_recurrence`](crate::guess_linear_recurrence) seeks integer coefficients.
 /// [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod) evaluates a known recurrence for a modulus of at least two.
+///
+/// # Buffer state after an error
+///
+/// After an error the contents of `out` and `work` are unspecified: they can hold partial
+/// values. Read `out` only after `Ok`.
 pub fn berlekamp_massey(
     seq: &[u64],
     p: u64,
