@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-import pyrmsequences as rs
+import pyrmathsequences as rs
 import pytest
 
 if TYPE_CHECKING:
@@ -72,7 +72,7 @@ MASK = (1 << 64) - 1
 ENV = "RICEMATH_SEQUENCES_RESULTS"
 COLUMN_COUNT = 9
 PYO3_ENV = "RICEMATH_SEQUENCES_PYO3"
-PYO3_NAME = "pyrmsequences._native_pyo3"
+PYO3_NAME = "pyrmathsequences._native_pyo3"
 PYO3_DEFAULT = (
     Path(__file__).resolve().parents[2] / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
 )
@@ -206,7 +206,7 @@ def _encode(value: object, codec: str) -> tuple[int, ...]:
 def compare_call(record: Record, module: ModuleType | None = None) -> str:
     """Call Python once and compare status, exact output bits and detail field.
 
-    ``module`` is a backend module such as ``pyrmsequences._native_pyo3``; the default
+    ``module`` is a backend module such as ``pyrmathsequences._native_pyo3``; the default
     is the public package.
 
     Returns:
@@ -238,7 +238,7 @@ def pyo3_module() -> ModuleType:
     """Return the pyo3 module: the one the package uses, else the built file in target/pyo3.
 
     Returns:
-        The extension module ``pyrmsequences._native_pyo3``.
+        The extension module ``pyrmathsequences._native_pyo3``.
 
     Raises:
         ImportError: No module spec can be made for the file.

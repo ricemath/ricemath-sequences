@@ -222,7 +222,7 @@ They are not a speed benchmark or a proof for all inputs.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmsequences`).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathsequences`).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

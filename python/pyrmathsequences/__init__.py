@@ -1,11 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Exact integer sequences over the C library of ``capi/``, or over the pyo3 module.
 
-The package uses ``pyrmsequences._native_pyo3`` when it is importable, else the ctypes layer.
+The package uses ``pyrmathsequences._native_pyo3`` when it is importable, else the ctypes layer.
 Both give the same names, parameters, results and error classes.
 """
 
 from importlib import import_module
+
+
+class LibraryNotFoundError(OSError):
+    """The shared library of ``capi/`` is at none of the searched places.
+
+    Defined here, once, so that both backends raise the same class.
+    """
+
 
 _FUNCTIONS = [
     "bell",
@@ -64,16 +72,12 @@ except ImportError:
 
 if _backend is None:
     from . import _errors, _functions
-    from ._native import LIB, LibraryNotFoundError
+    from ._native import LIB
 
     __version__ = LIB.rm_sequences_version().decode("ascii")
     globals().update({name: getattr(_errors, name) for name in _ERRORS})
     globals().update({name: getattr(_functions, name) for name in _FUNCTIONS})
 else:
-
-    class LibraryNotFoundError(OSError):
-        """The shared library of ``capi/`` is at none of the searched places."""
-
     __version__ = _backend.__version__
     globals().update({name: getattr(_backend, name) for name in (*_ERRORS, *_FUNCTIONS)})
 

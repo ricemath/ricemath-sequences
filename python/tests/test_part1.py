@@ -15,9 +15,9 @@ import re
 import sys
 from pathlib import Path
 
-import pyrmsequences as rs
+import pyrmathsequences as rs
 import pytest
-from pyrmsequences._functions import _TABLE
+from pyrmathsequences._functions import _TABLE
 
 ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_COUNT = 20
@@ -119,7 +119,7 @@ def test_argument_outside_the_c_type_is_refused() -> None:
 
 def test_stub_matches_the_package() -> None:
     """Every name of ``__all__`` is in the stub, with the same parameter names."""
-    tree = ast.parse((ROOT / "python" / "pyrmsequences" / "__init__.pyi").read_text("utf-8"))
+    tree = ast.parse((ROOT / "python" / "pyrmathsequences" / "__init__.pyi").read_text("utf-8"))
     functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
     others = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
     others |= {n.target.id for n in tree.body if isinstance(n, ast.AnnAssign)}  # type: ignore[attr-defined]
@@ -148,7 +148,7 @@ def test_missing_library_fails_the_import() -> None:
             sys.executable,
             "-I",
             "-c",
-            "import sys; sys.path.insert(0, sys.argv[1]); import pyrmsequences",
+            "import sys; sys.path.insert(0, sys.argv[1]); import pyrmathsequences",
             str(ROOT / "python"),
             env={"RICEMATH_SEQUENCES_LIB": str(ROOT / "target" / "no-such-library.so")},
             stderr=asyncio.subprocess.PIPE,

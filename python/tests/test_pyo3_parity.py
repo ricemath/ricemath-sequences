@@ -17,8 +17,8 @@ from array import array
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmsequences
-from pyrmsequences import _functions
+import pyrmathsequences
+from pyrmathsequences import _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -27,8 +27,8 @@ if TYPE_CHECKING:
 ENV = "RICEMATH_SEQUENCES_PYO3"
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT = ROOT / "target" / "pyo3" / "release" / "lib_native_pyo3.so"
-NAME = "pyrmsequences._native_pyo3"
-STUBS = ROOT / "python" / "pyrmsequences" / "__init__.pyi"
+NAME = "pyrmathsequences._native_pyo3"
+STUBS = ROOT / "python" / "pyrmathsequences" / "__init__.pyi"
 NAMES = tuple(vars(_functions)["_TABLE"])  # the public function names of the ctypes layer
 BIG = 2**64 - 1
 
@@ -111,7 +111,7 @@ def _load() -> ModuleType:
 
 # Every exception class a public function can raise; the test compares each of them.
 _COMPARED_ERRORS = (
-    pyrmsequences.SequencesError,
+    pyrmathsequences.SequencesError,
     ArithmeticError,
     BufferError,
     LookupError,
@@ -207,9 +207,9 @@ def test_stubs_cover_public_names() -> None:
     for node in tree.body:
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             stubs[node.target.id] = node
-    for name in pyrmsequences.__all__:
+    for name in pyrmathsequences.__all__:
         _expect(name in stubs, name)
-        value = getattr(pyrmsequences, name)
+        value = getattr(pyrmathsequences, name)
         if inspect.isclass(value) or isinstance(value, str):
             continue
         stub = stubs[name]
