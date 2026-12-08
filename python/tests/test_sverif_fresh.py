@@ -124,8 +124,11 @@ def test_codes_4_5_6_raise_a_sequences_error(code: int) -> None:
 def test_every_kind_has_a_class() -> None:
     """Given each non-zero kind 1 to 6, the module maps it; kinds 1 to 3 keep their own class."""
     _expect(set(_CLASSES) == set(range(1, 7)), f"kinds {sorted(_CLASSES)}")
-    for code, cls in ((1, rs.InvalidInputError), (2, rs.SequencesOverflowError),
-                      (3, rs.NoValueError)):
+    for code, cls in (
+        (1, rs.InvalidInputError),
+        (2, rs.SequencesOverflowError),
+        (3, rs.NoValueError),
+    ):
         with pytest.raises(cls):
             check(code, Detail())
     _expect(issubclass(rs.InvalidInputError, ValueError))
@@ -134,8 +137,10 @@ def test_every_kind_has_a_class() -> None:
 
 def test_ints_at_the_edge_of_each_c_type_pass_without_loss() -> None:
     """Given the largest u64, u128 and i128 values, the call takes them without a wrap (D5.18)."""
-    with pytest.raises(rs.NoValueError):
+    with pytest.raises(rs.SequencesOverflowError):
         rs.next_prime(U64 - 1)  # no prime above u64::MAX fits: the value reached C intact
+    below = rs.prev_prime(U64 - 1)
+    _expect(U64 - 2**16 < below < U64 and rs.is_prime(below) is True, f"prev_prime {below}")
     _expect(rs.fibonacci_index(2**128 - 1) is None)
     _expect(rs.binomial_transform([I128 - 1], 1) == [I128 - 1])
     _expect(rs.binomial_transform([-I128], 1) == [-I128])
