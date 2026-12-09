@@ -459,3 +459,18 @@ lint standard v1: self-test ok (3 planted faults found)
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/capi/examples/example.c.
 1756 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/capi/tests/smoke.c.
+5877 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+   Compiling ricemath-sequences-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/capi)
+   Compiling ricemath-sequences-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/wasm)
