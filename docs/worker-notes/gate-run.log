@@ -1522,3 +1522,7 @@ All checks passed!
 
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
    Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work)
+   Compiling ricemath-sequences-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/capi)
+   Compiling ricemath-sequences-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/wasm)
+    Finished `release` profile [optimized] target(s) in 5.37s
+types check: 3 value exports, 39 Functions members
