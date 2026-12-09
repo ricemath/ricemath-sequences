@@ -9,3 +9,4 @@ Plan: read src/arith.rs, write tests/mutants_1_arith.rs killing mutants, docs/mu
 - 2026-12-09T12:03:58Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/mutants/block.rs, docs/worker-notes/demand-5ebdf13bf53a49ab8f01275a3d43da41.md, src/arith.rs.
 - 2026-12-09T12:06:00Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/mutants/1-arith.md, docs/mutants/a.tmp, docs/mutants/block.rs, docs/worker-notes/demand-5ebdf13bf53a49ab8f01275a3d43da41.md, src/arith.rs.
 - 2026-12-09T12:07:00Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: docs/mutants/1-arith.md, docs/mutants/a.tmp, docs/mutants/block.rs, docs/worker-notes/demand-5ebdf13bf53a49ab8f01275a3d43da41.md, src/arith.rs.
+- 2026-12-09T12:09:01Z launcher: no commit for 60 s; 847 s elapsed. Files changed so far: docs/mutants/1-arith.md, docs/mutants/a.tmp, docs/mutants/block.rs, docs/worker-notes/demand-5ebdf13bf53a49ab8f01275a3d43da41.md, src/arith.rs.
