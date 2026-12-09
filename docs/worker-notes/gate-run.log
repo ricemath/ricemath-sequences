@@ -1724,3 +1724,5 @@ ok 22 - Given a wrapper member, when checking bindings, then each has one custom
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/excel-xll/tests/harness.c.
