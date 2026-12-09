@@ -1726,3 +1726,19 @@ fn berlekamp_massey_at_small_and_largest_prime() {
         assert_eq!(out[..2], c, "p {p}");
     }
 }
+
+/// Given docs/sverif/report.md, when D7.9 and D7.11 are read, then each row is yes and names
+/// its test or command.
+#[test]
+fn arith_probe_rows_are_yes() {
+    let report = include_str!("../docs/sverif/report.md");
+    for id in ["D7.9", "D7.11"] {
+        let head = "| ".to_string() + id + " | yes |";
+        assert!(report.lines().any(|l| l.starts_with(&head)), "{id}");
+    }
+    let d79 = report
+        .lines()
+        .find(|l| l.starts_with("| D7.9 |"))
+        .unwrap_or("");
+    assert!(d79.contains("cargo mutants") && d79.contains("53 mutants"));
+}

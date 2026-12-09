@@ -279,48 +279,224 @@ mod tests {
             .product()
     }
 
+    /// Test-local Euclid division (the crate uses the binary method).
+    fn ref_gcd(a: u128, b: u128) -> u128 {
+        let (mut a, mut b) = (a, b);
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        a
+    }
+
+    /// Test-local bisection for `floor(sqrt(n))` (checked products, no `isqrt`).
+    fn ref_isqrt(n: u128) -> u128 {
+        let (mut lo, mut hi) = (0_u128, 1_u128 << 64);
+        while hi - lo > 1 {
+            let mid = lo + (hi - lo) / 2;
+            if mid.checked_mul(mid).is_some_and(|sq| sq <= n) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    }
+
+    /// Test-local double-and-add `a b mod m` (no widening product).
+    fn ref_mul_mod(a: u64, b: u64, m: u64) -> u64 {
+        let m = u128::from(m);
+        let (mut acc, mut x, mut k) = (0_u128, u128::from(a) % m, b);
+        while k > 0 {
+            if k & 1 == 1 {
+                acc = (acc + x) % m;
+            }
+            x = (x + x) % m;
+            k >>= 1;
+        }
+        u64::try_from(acc).unwrap_or(0)
+    }
+
+    /// Test-local repeated multiplication `b^e mod m`.
+    fn ref_pow_mod(b: u64, e: u64, m: u64) -> u64 {
+        let mut r = 1 % m;
+        for _ in 0..e {
+            r = ref_mul_mod(r, b % m, m);
+        }
+        r
+    }
+
+    /// Test-local trial division primality.
+    fn ref_is_prime(n: u64) -> bool {
+        n >= 2
+            && (2..=u64::from(u32::MAX))
+                .take_while(|d| d * d <= n)
+                .all(|d| n % d != 0)
+    }
+
+    /// Test-local trial division factorization, ascending.
+    fn ref_factor(mut n: u64) -> (Factors, usize) {
+        let mut out: Factors = [(0, 0); MAX_FACTORS];
+        let mut len = 0;
+        let mut d = 2_u64;
+        while d * d <= n {
+            let mut e = 0;
+            while n % d == 0 {
+                n /= d;
+                e += 1;
+            }
+            if e > 0 {
+                *out.get_mut(len).unwrap_or(&mut (0, 0)) = (d, e);
+                len += 1;
+            }
+            d += 1;
+        }
+        if n > 1 {
+            *out.get_mut(len).unwrap_or(&mut (0, 0)) = (n, 1);
+            len += 1;
+        }
+        (out, len)
+    }
+
+    /// Test-local Lucas-Lehmer test of the Mersenne number `2^p - 1` (`p` an odd prime, `p < 64`).
+    fn lucas_lehmer(p: u32) -> bool {
+        let m = (1_u128 << p) - 1;
+        let mut s = 4_u128;
+        for _ in 0..p - 2 {
+            let mut sq = 0_u128;
+            let (mut x, mut k) = (s, s);
+            while k > 0 {
+                if k & 1 == 1 {
+                    sq = (sq + x) % m;
+                }
+                x = (x + x) % m;
+                k >>= 1;
+            }
+            s = (sq + m - 2) % m;
+        }
+        s == 0
+    }
+
     #[test]
     fn gcd_and_isqrt() {
-        assert_eq!(gcd(0, 0), 0);
-        assert_eq!(gcd(0, 12), 12);
-        assert_eq!(gcd(12, 18), 6);
-        assert_eq!(gcd(1 << 100, 3 << 90), 1 << 90);
-        assert_eq!(isqrt(u128::MAX), u128::from(u64::MAX));
-        assert_eq!(isqrt(99), 9);
-        assert_eq!(isqrt(100), 10);
+        for a in 0..80_u128 {
+            for b in 0..80_u128 {
+                assert_eq!(gcd(a, b), ref_gcd(a, b), "{a} {b}");
+            }
+        }
+        let big = [
+            1_u128 << 100,
+            3 << 90,
+            u128::MAX,
+            u128::MAX - 1,
+            7 << 120,
+            1 << 127,
+        ];
+        for &a in &big {
+            for &b in &big {
+                assert_eq!(gcd(a, b), ref_gcd(a, b), "{a} {b}");
+            }
+        }
+        for n in (0..3000_u128).chain([u128::MAX, u128::MAX - 1, 1 << 126, (1 << 64) - 1, 1 << 64])
+        {
+            assert_eq!(isqrt(n), ref_isqrt(n), "{n}");
+        }
+        let r = u128::from(u64::MAX);
+        assert_eq!(isqrt(r * r), r);
+        assert_eq!(isqrt(r * r - 1), r - 1);
     }
 
     #[test]
     fn modular_power() {
-        assert_eq!(pow_mod(2, 10, 1000), 24);
-        assert_eq!(pow_mod(5, 0, 1), 0);
-        assert_eq!(mul_mod(u64::MAX - 1, u64::MAX - 1, u64::MAX), 1);
+        let ms = [
+            1_u64,
+            2,
+            7,
+            1000,
+            65_537,
+            u64::MAX,
+            u64::MAX - 1,
+            (1 << 61) - 1,
+        ];
+        let bs = [0_u64, 1, 2, 3, 12_345, u64::MAX, u64::MAX - 1, 1 << 63];
+        for &m in &ms {
+            for &a in &bs {
+                for &b in &bs {
+                    assert_eq!(mul_mod(a, b, m), ref_mul_mod(a, b, m), "{a} {b} {m}");
+                }
+                for e in 0..40_u64 {
+                    assert_eq!(pow_mod(a, e, m), ref_pow_mod(a, e, m), "{a}^{e} mod {m}");
+                }
+            }
+        }
+        // a large exponent: the order of the group divides p - 1 (Fermat), via the p of Lucas-Lehmer
+        let p = (1_u64 << 61) - 1;
+        for a in [2_u64, 3, 12_345] {
+            assert_eq!(pow_mod(a, p - 1, p), 1);
+            assert_eq!(pow_mod(a, p, p), a);
+        }
     }
 
     #[test]
     fn mul_div_is_exact_without_a_spurious_overflow() {
-        // C(130, 65) / ... : a value near the top of u128 times a small factor
-        let big = u128::MAX / 3;
-        assert_eq!(checked_mul_div(big, 6, 3), Some(big * 2));
-        assert_eq!(checked_mul_div(big, 9, 2), None);
-        assert_eq!(checked_mul_div(10, 4, 8), Some(5));
+        for a in 0..40_u128 {
+            for b in 0..40_u128 {
+                for c in 1..40_u128 {
+                    if (a * b) % c == 0 {
+                        assert_eq!(checked_mul_div(a, b, c), Some(a * b / c), "{a} {b} {c}");
+                    }
+                }
+            }
+        }
+        // a b / c with c | b: the result is a (b / c), checked with the checked product
+        let tops = [u128::MAX, u128::MAX / 3, 1 << 127, (1 << 100) + 12_345];
+        for &a in &tops {
+            for c in [1_u128, 2, 3, 6, 1 << 64] {
+                for k in [1_u128, 2, 3, 9, 1 << 30] {
+                    let b = c * k;
+                    assert_eq!(checked_mul_div(a, b, c), a.checked_mul(k), "{a} {b} {c}");
+                }
+            }
+        }
+        // c | a: the result is (a / c) b
+        for &a in &tops {
+            for c in [1_u128, 5, 1 << 20] {
+                let a = a - a % c;
+                for b in [0_u128, 1, 2, 7, 1 << 64] {
+                    assert_eq!(
+                        checked_mul_div(a, b, c),
+                        (a / c).checked_mul(b),
+                        "{a} {b} {c}"
+                    );
+                }
+            }
+        }
+        assert_eq!(checked_mul_div(5, 5, 0), None);
     }
 
     #[test]
     fn primality_of_small_and_large_numbers() {
-        let small: [u64; 10] = [0, 1, 2, 3, 4, 9, 97, 2401, 2403, 7919];
-        let want = [
-            false, false, true, true, false, false, true, false, false, true,
-        ];
-        for (n, w) in small.iter().zip(want) {
-            assert_eq!(is_prime(*n), w, "{n}");
+        for n in 0..20_000_u64 {
+            assert_eq!(is_prime(n), ref_is_prime(n), "{n}");
         }
-        // 2^61 - 1 is prime; 2^64 - 59 is the largest prime below 2^64
-        assert!(is_prime((1 << 61) - 1));
-        assert!(is_prime(u64::MAX - 58));
-        // a strong pseudoprime to the bases 2, 3, 5, 7 (3215031751 = 151 751 28351)
-        assert!(!is_prime(3_215_031_751));
-        assert!(!is_prime(4_294_967_297));
+        for n in (1_u64 << 40..).step_by(1_000_003).take(60) {
+            assert_eq!(is_prime(n), ref_is_prime(n), "{n}");
+        }
+        // Mersenne numbers 2^p - 1 for the odd primes p below 64, by Lucas-Lehmer
+        for p in (3..64_u32).filter(|&p| ref_is_prime(u64::from(p))) {
+            assert_eq!(is_prime((1_u64 << p) - 1), lucas_lehmer(p), "2^{p}-1");
+        }
+        // products of two primes are composite; the strong pseudoprime 3215031751 = 151 751 28351
+        let ps = [151_u64, 751, 28_351, 65_537, 2_147_483_647, 4_294_967_291];
+        for (i, &p) in ps.iter().enumerate() {
+            for &q in ps.iter().skip(i) {
+                if let Some(n) = p.checked_mul(q) {
+                    assert!(!is_prime(n), "{p} {q}");
+                }
+            }
+        }
+        assert_eq!(151 * 751 * 28_351, 3_215_031_751_u64);
+        assert!(is_prime(4_294_967_291));
+        assert!(!is_prime(u64::MAX));
     }
 
     #[test]
@@ -339,6 +515,11 @@ mod tests {
             let mut f: Factors = [(0, 0); MAX_FACTORS];
             let len = factor(n, &mut f);
             assert_eq!(product(&f, len), u128::from(n), "{n}");
+            if n < 1 << 50 {
+                let (want, wl) = ref_factor(n);
+                assert_eq!(len, wl, "{n}");
+                assert!(f.iter().take(len).eq(want.iter().take(wl)), "{n}");
+            }
             for &(p, e) in f.iter().take(len) {
                 assert!(is_prime(p) && e > 0, "{n}: {p}");
             }
@@ -348,6 +529,13 @@ mod tests {
                     .zip(f.iter().skip(1).take(len.saturating_sub(1)))
                     .all(|(a, b)| a.0 < b.0)
             );
+        }
+        for n in 2..3000_u64 {
+            let mut f: Factors = [(0, 0); MAX_FACTORS];
+            let len = factor(n, &mut f);
+            let (want, wl) = ref_factor(n);
+            assert_eq!(len, wl, "{n}");
+            assert!(f.iter().take(len).eq(want.iter().take(wl)), "{n}");
         }
         let mut f: Factors = [(0, 0); MAX_FACTORS];
         assert_eq!(factor(1, &mut f), 0);
