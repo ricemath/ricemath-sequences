@@ -1407,3 +1407,31 @@ perl/t/13-arithmetic.t ........ ok
 perl/t/14-berlekamp_massey.t .. ok
 perl/t/15-elementary.t ........ ok
 perl/t/16-guess.t ............. ok
+perl/t/17-partitions.t ........ ok
+perl/t/20-docs.t .............. ok
+perl/t/21-dist.t .............. ok
+All tests successful.
+Files=9, Tests=6667, 86 wallclock secs ( 1.11 usr  0.10 sys + 82.34 cusr  0.74 csys = 84.29 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+766 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Python: ruff check and format of python/ (ruff.toml, all rules)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+22 files already formatted
+
+== Python: pyo3 module pyrmathsequences._native_pyo3 (python/pyo3): fmt, clippy, build
