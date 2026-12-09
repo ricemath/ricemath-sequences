@@ -938,3 +938,213 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == validation report equals docs/validation-report.json
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
      Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.47s
+     Running unittests src/lib.rs (target/debug/build/ricemath-sequences/ecb060fa407ff67f/out/ricemath_sequences-ecb060fa407ff67f)
+
+running 27 tests
+test arith::tests::gcd_and_isqrt ... ok
+test arith::tests::modular_power ... ok
+test arith::tests::factorization_of_a_primorial_has_fifteen_primes ... ok
+test arith::tests::factorization_multiplies_back ... ok
+test arith::tests::primality_of_small_and_large_numbers ... ok
+test error::tests::helpers_make_the_variants ... ok
+test arith::tests::mul_div_is_exact_without_a_spurious_overflow ... ok
+test berlekamp_massey::tests::subtraction_at_boundaries ... ok
+test euler_transform::tests::moebius_detects_square_factors_and_parity ... ok
+test guess::tests::exact_check_overflow_and_early_mismatch ... ok
+test linear_recurrence::tests::add_mod_reduces_a_sum_past_the_modulus ... ok
+test linear_recurrence::tests::checked_step_sums_in_ascending_j_and_stops ... ok
+test linear_recurrence::tests::mul_reduce_reduces_from_the_high_degree ... ok
+test partitions::tests::addition_checks_both_widths ... ok
+test fibonacci::tests::term_stops_at_the_first_overflow ... ok
+test guess::tests::crt_symmetric_boundaries ... ok
+test elementary::tests::reduced_products_cover_zero_and_large_factors ... ok
+test partitions::tests::initialization_replaces_contents ... ok
+test primes::tests::walk_starts_with_two_then_odd_primes ... ok
+test transform::tests::binomial_row_follows_the_recurrence ... ok
+test arithmetic::tests::factor_buffer_has_empty_identity_and_sorted_factors ... ok
+test transform::tests::term_multiplies_then_negates_then_adds ... ok
+test transform::tests::mu_inverts_the_constant_one ... ok
+test tests::version_is_set ... ok
+test uint::tests::fit_refuses_a_value_above_the_type ... ok
+test transform::tests::mu_term_skips_zero_and_negates_minus_one ... ok
+test combinatorial::tests::band_checks_domain_before_special_cases ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/arithmetic.rs (target/debug/build/ricemath-sequences/ce94a0fef9d0547e/out/arithmetic-ce94a0fef9d0547e)
+
+running 9 tests
+test divisor_identities ... ok
+test zero_is_invalid_n ... ok
+test divisor_count_replays ... ok
+test mobius_replays ... ok
+test omega_replays ... ok
+test totient_replays ... ok
+test big_omega_replays ... ok
+test coprime_multiplicativity ... ok
+test divisor_sigma_replays ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/berlekamp_massey.rs (target/debug/build/ricemath-sequences/d7d0f675d81cc5f0/out/berlekamp_massey-d7d0f675d81cc5f0)
+
+running 3 tests
+test known_recurrences_and_lcg ... ok
+test input_check_order_and_buffers ... ok
+test replay_and_fixture_reproduction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/combinatorial.rs (target/debug/build/ricemath-sequences/9941eed262bb018a/out/combinatorial-9941eed262bb018a)
+
+running 14 tests
+test bell_and_stirling_sums ... ok
+test catalan_convolution ... ok
+test binomial_replays_u64 ... ok
+test bell_replays_u64 ... ok
+test catalan_replays_u64 ... ok
+test binomial_replays_u128 ... ok
+test catalan_replays_u128 ... ok
+test bell_replays_u128 ... ok
+test stirling1_replays_u128 ... ok
+test stirling2_replays_u64 ... ok
+test stirling2_replays_u128 ... ok
+test stirling1_replays_u64 ... ok
+test binomial_identities ... ok
+test output_types_agree ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.86s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-sequences/425f0418c560caf0/out/doc_examples-425f0418c560caf0)
+
+running 16 tests
+choices=10, Catalan=42
+Bell=52, S2=15, unsigned S1=50
+binomial=[1, 2, 4, 8]; euler=[1, 2, 3, 5, 7]
+F(10)=55, L(10)=123; [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
+test binomial_catalan_bell_and_stirling_numbers_block_1 ... ok
+test binomial_mobius_and_euler_transforms_block_1 ... ok
+a(10)=55; order=2
+test fibonacci_and_lucas_numbers_block_1 ... ok
+test find_and_evaluate_linear_recurrences_block_1 ... ok
+test given_readme_when_scanned_then_sections_and_root_functions_are_present ... ok
+p(n)=[1, 1, 2, 3, 5, 7]; q(n)=[1, 1, 1, 2, 2, 3]
+test given_guides_when_read_then_sections_and_executable_blocks_match ... ok
+test given_rust_blocks_when_read_then_each_matches_its_test_body ... ok
+test given_metadata_when_checked_then_search_fields_meet_package_limits ... ok
+17 prime: true; below=13, above=19
+first primes=[2, 3, 5, 7, 11]
+test integer_partition_numbers_block_1 ... ok
+d(12)=6, sigma_1(12)=28
+test given_validation_report_when_summed_then_readme_counts_match ... ok
+test readme_quick_start_block_1 ... ok
+test test_primality_and_find_primes_block_1 ... ok
+test totient_mobius_and_divisor_functions_block_1 ... ok
+n!=120, n!!=15, !n=44
+polygonal=15, pyramidal=35
+test given_readme_and_guides_when_links_followed_then_every_file_exists ... ok
+test factorials_and_figurate_numbers_block_1 ... ok
+test documentation_examples_replay_the_definition ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/elementary.rs (target/debug/build/ricemath-sequences/cf237348eae797ee/out/elementary-cf237348eae797ee)
+
+running 10 tests
+test factorial_identities ... ok
+test input_checks_precede_arithmetic ... ok
+test figurate_differences_and_membership ... ok
+test output_types_agree ... ok
+test polygonal_index_replays ... ok
+test pyramidal_replays ... ok
+test double_factorial_replays ... ok
+test factorial_replays ... ok
+test polygonal_replays ... ok
+test subfactorial_replays ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/euler_transform.rs (target/debug/build/ricemath-sequences/1d8b251eff7302e8/out/euler_transform-1d8b251eff7302e8)
+
+running 4 tests
+test inverse_recovers_signed_sequences ... ok
+test transforms_match_partition_products ... ok
+test inverse_replays ... ok
+test forward_replays ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/fibonacci.rs (target/debug/build/ricemath-sequences/a27fc291d73e5a2f/out/fibonacci-a27fc291d73e5a2f)
+
+running 7 tests
+test errors_display_their_reason ... ok
+test types_and_forms_agree ... ok
+test fibonacci_index_replays ... ok
+test fibonacci_into_replays_u64_and_u128 ... ok
+test fibonacci_replays_u64_and_u128 ... ok
+test lucas_replays_u64_and_u128 ... ok
+test identities_hold ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-sequences/1bdbd1da9cf21d74/out/fn_docs-1bdbd1da9cf21d74)
+
+running 5 tests
+test given_headings_in_example_when_checked_then_they_do_not_count ... ok
+test given_nonpublic_items_and_literals_when_checked_then_they_are_ignored ... ok
+test given_result_signature_when_multiline_then_errors_are_required ... ok
+test given_complete_crate_when_checked_then_it_passes ... ok
+test given_missing_sections_when_checked_then_all_are_reported ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/guess.rs (target/debug/build/ricemath-sequences/878236882ec5de12/out/guess-878236882ec5de12)
+
+running 4 tests
+test crt_and_modular_degeneracies ... ok
+test input_order_and_buffer_boundaries ... ok
+test known_orders_scaling_and_short_prefixes ... ok
+test replay_and_fixture_reproduction ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/linear_recurrence.rs (target/debug/build/ricemath-sequences/ec9601934e0955fa/out/linear_recurrence-ec9601934e0955fa)
+
+running 6 tests
+test fibonacci_mod_2_has_period_3 ... ok
+test mod_form_shifts_with_the_start ... ok
+test exact_fibonacci_recurrence_matches_fibonacci ... ok
+test linear_recurrence_nth_mod_replays ... ok
+test exact_form_mod_p_matches_the_mod_form ... ok
+test linear_recurrence_nth_replays ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-sequences/70583b501345216b/out/lint_standard-70583b501345216b)
+
+running 3 tests
+test given_conditional_expect_when_counted_then_each_lint_needs_a_baseline_entry ... ok
+test given_forbidden_attributes_when_counted_then_faults_name_the_file ... ok
+test given_repository_when_lint_self_test_runs_then_clean_and_mutated_copies_are_checked ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-sequences/664cc4148edbbfe5/out/oracle_density-664cc4148edbbfe5)
+
+running 2 tests
+test density_grids_preserve_points_and_scale_until_saturated ... ok
+test default_writer_accepts_density_marked_reference ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+
+     Running tests/partitions.rs (target/debug/build/ricemath-sequences/f09f021ad73a8a5c/out/partitions-f09f021ad73a8a5c)
+
+running 5 tests
+test odd_parts_and_order ... ok
+test pentagonal_recurrence ... ok
+test prefixes_and_types_agree ... ok
+test partitions_replay ... ok
