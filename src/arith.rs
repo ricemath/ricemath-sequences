@@ -327,7 +327,7 @@ mod tests {
 
     /// Test-local trial division primality.
     fn ref_is_prime(n: u64) -> bool {
-        n >= 2 && (2..).take_while(|d| d * d <= n).all(|d| n % d != 0)
+        n >= 2 && (2..=u64::from(u32::MAX)).take_while(|d| d * d <= n).all(|d| n % d != 0)
     }
 
     /// Test-local trial division factorization, ascending.
