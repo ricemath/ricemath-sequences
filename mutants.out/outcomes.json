@@ -305,12 +305,282 @@
           ]
         }
       ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:31:20: replace | with & in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 31,
+              "column": 20
+            },
+            "end": {
+              "line": 31,
+              "column": 21
+            }
+          },
+          "replacement": "&",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_31_col_20.log",
+      "diff_path": "diff/src__arith.rs_line_31_col_20.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.236394807,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.152314891,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:31:20: replace | with ^ in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 31,
+              "column": 20
+            },
+            "end": {
+              "line": 31,
+              "column": 21
+            }
+          },
+          "replacement": "^",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_31_col_20_001.log",
+      "diff_path": "diff/src__arith.rs_line_31_col_20_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.204149423,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.252184841,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:32:7: replace >>= with <<= in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 32,
+              "column": 7
+            },
+            "end": {
+              "line": 32,
+              "column": 10
+            }
+          },
+          "replacement": "<<=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/src__arith.rs_line_32_col_7.log",
+      "diff_path": "diff/src__arith.rs_line_32_col_7.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.2418868459999999,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 20.045833833,
+          "process_status": "Timeout",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:33:13: replace != with == in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 33,
+              "column": 13
+            },
+            "end": {
+              "line": 33,
+              "column": 15
+            }
+          },
+          "replacement": "==",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_33_col_13.log",
+      "diff_path": "diff/src__arith.rs_line_33_col_13.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.156113825,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.151566468,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
     }
   ],
-  "total_mutants": 4,
+  "total_mutants": 8,
   "missed": 0,
-  "caught": 4,
-  "timeout": 0,
+  "caught": 7,
+  "timeout": 1,
   "unviable": 0,
   "success": 0,
   "start_time": "2026-12-09T12:24:37.614487334Z",

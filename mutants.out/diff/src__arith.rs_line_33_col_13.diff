@@ -1,0 +1,21 @@
+--- src/arith.rs
++++ replace != with == in gcd
+@@ -25,17 +25,17 @@
+     if a == 0 {
+         return b;
+     }
+     if b == 0 {
+         return a;
+     }
+     let shift = (a | b).trailing_zeros();
+     a >>= a.trailing_zeros();
+-    while b != 0 {
++    while b == /* ~ changed by cargo-mutants ~ */ 0 {
+         b >>= b.trailing_zeros();
+         if a > b {
+             core::mem::swap(&mut a, &mut b);
+         }
+         b -= a;
+     }
+     a << shift
+ }

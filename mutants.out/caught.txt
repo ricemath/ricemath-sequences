@@ -2,3 +2,6 @@ src/arith.rs:25:5: replace gcd -> u128 with 0
 src/arith.rs:25:5: replace gcd -> u128 with 1
 src/arith.rs:25:10: replace == with != in gcd
 src/arith.rs:28:10: replace == with != in gcd
+src/arith.rs:31:20: replace | with & in gcd
+src/arith.rs:31:20: replace | with ^ in gcd
+src/arith.rs:33:13: replace != with == in gcd

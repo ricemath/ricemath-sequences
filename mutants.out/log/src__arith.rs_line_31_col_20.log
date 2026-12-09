@@ -50,3 +50,63 @@
      Running `/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name replay_guard --edition=2024 tests/replay_guard.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=cd87fb64f9293819 -C extra-filename=-fe834a1cea416947 --out-dir /tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/fe834a1cea416947/out -C incremental=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/incremental --extern ricemath_sequences=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/5c9b4271173fb6f5/out/libricemath_sequences-5c9b4271173fb6f5.rlib --force-warn=unused_crate_dependencies`
      Running `/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name version_gate --edition=2024 tests/version_gate.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=b638a94961934bad -C extra-filename=-80705ab2b66aae13 --out-dir /tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/80705ab2b66aae13/out -C incremental=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/incremental --extern ricemath_sequences=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/5c9b4271173fb6f5/out/libricemath_sequences-5c9b4271173fb6f5.rlib --force-warn=unused_crate_dependencies`
      Running `/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name elementary --edition=2024 tests/elementary.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --deny=rust_2018_idioms '--deny=clippy::pedantic' '--deny=clippy::all' '--deny=clippy::unwrap_used' --deny=unused_qualifications --deny=unsafe_op_in_unsafe_fn --deny=unreachable_pub '--deny=clippy::unreachable' '--deny=clippy::unimplemented' '--deny=clippy::undocumented_unsafe_blocks' --deny=trivial_numeric_casts --deny=trivial_casts '--deny=clippy::todo' '--deny=clippy::std_instead_of_core' '--deny=clippy::print_stdout' '--deny=clippy::print_stderr' '--deny=clippy::panic' '--deny=clippy::multiple_unsafe_ops_per_block' --deny=missing_docs --deny=missing_debug_implementations '--allow=clippy::many_single_char_names' '--deny=clippy::lossy_float_literal' '--deny=clippy::indexing_slicing' '--deny=clippy::float_cmp_const' '--deny=clippy::expect_used' '--deny=clippy::dbg_macro' '--deny=clippy::cognitive_complexity' '--deny=clippy::allow_attributes_without_reason' '--deny=clippy::allow_attributes' --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=e23a49ea75689867 -C extra-filename=-e9b84d2244f69056 --out-dir /tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/e9b84d2244f69056/out -C incremental=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/incremental --extern ricemath_sequences=/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/5c9b4271173fb6f5/out/libricemath_sequences-5c9b4271173fb6f5.rlib --force-warn=unused_crate_dependencies`
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.19s
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/8acc0806927331a3/out/ricemath_sequences-8acc0806927331a3`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/4864e4f01a3926d9/out/arithmetic-4864e4f01a3926d9`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/dde1e1b32b3bbd03/out/berlekamp_massey-dde1e1b32b3bbd03`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/d4682128c592d559/out/combinatorial-d4682128c592d559`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/a0157780bbc01a87/out/doc_examples-a0157780bbc01a87`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/e9b84d2244f69056/out/elementary-e9b84d2244f69056`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/093001bd00a0f2a9/out/euler_transform-093001bd00a0f2a9`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/c1a4bb0d79b2ece4/out/fibonacci-c1a4bb0d79b2ece4`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/ca200875c7139f4c/out/fn_docs-ca200875c7139f4c`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/7f77dc3d013d96c4/out/guess-7f77dc3d013d96c4`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/cc6dd80fd53af8ef/out/linear_recurrence-cc6dd80fd53af8ef`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/e07a7e166d7a6a23/out/lint_standard-e07a7e166d7a6a23`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/e61d6266f752e915/out/oracle_density-e61d6266f752e915`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/a9a904815ff25832/out/partitions-a9a904815ff25832`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/db314ac58bf50dd8/out/primes-db314ac58bf50dd8`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/a5327e82f2f02511/out/readme_for_users-a5327e82f2f02511`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/fe834a1cea416947/out/replay_guard-fe834a1cea416947`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/75b1e057106cd62c/out/sverif-75b1e057106cd62c`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/ded9efc01ccac106/out/transform-ded9efc01ccac106`
+  Executable `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/80705ab2b66aae13/out/version_gate-80705ab2b66aae13`
+
+*** result: Success
+
+*** /home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo test --verbose --package=ricemath-sequences@0.1.1 --offline --lib arith::
+       Fresh ricemath-sequences v0.1.1 (/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `/tmp/skybuild-worker-demand-15e88d9c1f71477ea201c8b8723d6d14/cargo-mutants-work-NmLd6m.tmp/target/debug/build/ricemath-sequences/8acc0806927331a3/out/ricemath_sequences-8acc0806927331a3 'arith::'`
+
+running 6 tests
+test arith::tests::factorization_of_a_primorial_has_fifteen_primes ... ok
+test arith::tests::gcd_and_isqrt ... FAILED
+test arith::tests::mul_div_is_exact_without_a_spurious_overflow ... FAILED
+test arith::tests::factorization_multiplies_back ... ok
+test arith::tests::modular_power ... ok
+test arith::tests::primality_of_small_and_large_numbers ... ok
+
+failures:
+
+---- arith::tests::gcd_and_isqrt stdout ----
+
+thread 'arith::tests::gcd_and_isqrt' (2275609) panicked at src/arith.rs:40:5:
+attempt to shift left with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- arith::tests::mul_div_is_exact_without_a_spurious_overflow stdout ----
+
+thread 'arith::tests::mul_div_is_exact_without_a_spurious_overflow' (2275611) panicked at src/arith.rs:40:5:
+attempt to shift left with overflow
+
+
+failures:
+    arith::tests::gcd_and_isqrt
+    arith::tests::mul_div_is_exact_without_a_spurious_overflow
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.11s
+
+error: test failed, to rerun pass `-p ricemath-sequences --lib`
+
+*** result: Failure(101)
