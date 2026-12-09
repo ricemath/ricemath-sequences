@@ -9,6 +9,18 @@
 | 3: wrapper types and fixture gate | done |
 | 4: wrapper guide and example | done |
 
+## Install from npm
+
+Run this command in your project:
+
+```sh
+npm install @ricemath/sequences
+```
+
+Use Node 22 or later. The package is an ES module only.
+The npm page is https://www.npmjs.com/package/@ricemath/sequences.
+The source is at https://github.com/ricemath/ricemath-sequences.
+
 ## Build
 
 The owner installs the target once with `rustup target add wasm32-unknown-unknown`.
