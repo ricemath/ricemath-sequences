@@ -1424,3 +1424,10 @@ All checks passed!
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
+   Compiling pyrmathsequences-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 21.05s
+
+== Python: pytest of python/tests over the C library and the pyo3 module
+........................................................................ [ 44%]
+......................................................ss................ [ 88%]
+.................
