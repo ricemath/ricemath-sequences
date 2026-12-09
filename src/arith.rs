@@ -370,7 +370,7 @@ mod mutant_tests {
     fn fac(n: u64) -> Vec<(u64, u32)> {
         let mut out: Factors = [(0, 0); MAX_FACTORS];
         let k = factor(n, &mut out);
-        out[..k].to_vec()
+        out.iter().take(k).copied().collect()
     }
 
     #[test]
