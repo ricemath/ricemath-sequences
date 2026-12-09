@@ -1812,7 +1812,10 @@ fn python_stub_parameters_follow_rust_order() {
         let rs = rust_params(name);
         let mut it = rs.iter();
         for p in &py {
-            assert!(it.any(|r| r == p), "{name}: python `{p}` not in Rust order {rs:?}");
+            assert!(
+                it.any(|r| r == p),
+                "{name}: python `{p}` not in Rust order {rs:?}"
+            );
         }
         checked += 1;
     }
