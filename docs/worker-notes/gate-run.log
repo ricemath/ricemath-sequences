@@ -1376,3 +1376,12 @@ perl/Makefile.PL source OK
 perl/t/00-dist.t source OK
 perl/t/12-uint.t source OK
 perl/t/13-arithmetic.t source OK
+perl/t/14-berlekamp_massey.t source OK
+perl/t/15-elementary.t source OK
+perl/t/16-guess.t source OK
+perl/t/17-partitions.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
