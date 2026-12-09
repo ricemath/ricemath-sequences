@@ -27,8 +27,8 @@ sub reason  { my ($self) = @_; return $self->{reason} }
 sub message { my ($self) = @_; return $self->kind . q{: } . $self->reason }
 
 use Math::RiceMath::Sequences::Error::InvalidInput ();
-use Math::RiceMath::Sequences::Error::Overflow ();
-use Math::RiceMath::Sequences::Error::NoValue ();
+use Math::RiceMath::Sequences::Error::Overflow     ();
+use Math::RiceMath::Sequences::Error::NoValue      ();
 
 1;
 
