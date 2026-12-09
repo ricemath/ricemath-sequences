@@ -23,22 +23,31 @@ import sys
 
 JOB = re.compile(r"^  ([A-Za-z][A-Za-z0-9_-]*):\s*$")
 JOB_IF = re.compile(r"^    if:\s*(.*)$")
-ENVIRONMENT = re.compile(r"^    environment:\s*npm\s*$|^    environment:\s*\n      name:\s*npm\s*$", re.MULTILINE)
+ENVIRONMENT = re.compile(
+    r"^    environment:\s*npm\s*$|^    environment:\s*\n      name:\s*npm\s*$",
+    re.MULTILINE,
+)
 PUBLISH = re.compile(r"\bnpm publish\b")
 DRY_RUN = "npm publish --dry-run"
 TAG_VALUE = re.compile(r"""['"]([^'"]+)['"]""")
 NPM_INSTALL = re.compile(r"npm install -g npm@(\S+)")
 NPM_VERSION = re.compile(r"11\.(\d+)\.(\d+)")
+NPM_MINIMUM = (5, 1)
 USES = re.compile(r"^\s*-?\s*uses:\s*([^\s#]+)")
 SHA = re.compile(r"[0-9a-f]{40}")
 TAG_CONDITION = "github.ref_type == 'tag'"
 TAG_PREFIX = "startsWith(github.ref_name, 'npm-v')"
+WINDOW = 6
+
+Fault = tuple[int, str]
 
 
-def owners(lines):
-    """Map each 1-based line number to the job that holds it, or None outside jobs."""
-    owner = {}
-    current = None
+def index(lines: list[str]) -> tuple[dict[int, str | None], dict[str, str], dict[str, str]]:
+    """Return the job of each line, the job-level if of each job and the text of each job."""
+    owner: dict[int, str | None] = {}
+    rows: dict[str, list[str]] = {}
+    conditions: dict[str, str] = {}
+    current: str | None = None
     in_jobs = False
     for number, line in enumerate(lines, start=1):
         if line.startswith("jobs:"):
@@ -47,78 +56,135 @@ def owners(lines):
         elif line and not line[0].isspace():
             in_jobs = False
             current = None
-        elif in_jobs:
-            match = JOB.match(line)
-            if match:
-                current = match.group(1)
+        elif in_jobs and JOB.match(line):
+            current = JOB.match(line).group(1)  # type: ignore[union-attr]
         owner[number] = current
-    return owner
-
-
-def faults_of(text):
-    """Return a list of (line number, message) for every rule the text breaks."""
-    lines = text.splitlines()
-    owner = owners(lines)
-    job_lines = {}
-    job_if = {}
-    for number, line in enumerate(lines, start=1):
-        name = owner[number]
-        if name is None:
+        if current is None:
             continue
-        job_lines.setdefault(name, []).append(line)
+        rows.setdefault(current, []).append(line)
         match = JOB_IF.match(line)
         if match:
-            job_if.setdefault(name, match.group(1))
-    job_text = {name: "\n".join(rows) for name, rows in job_lines.items()}
-    faults = []
-    npm_pins = 0
+            conditions.setdefault(current, match.group(1))
+    texts = {name: "\n".join(row) for name, row in rows.items()}
+    return owner, conditions, texts
+
+
+def publish_faults(lines: list[str], owner: dict[int, str | None],
+                   conditions: dict[str, str], texts: dict[str, str]) -> list[Fault]:
+    """R1 and R2: a publish without --dry-run is gated by tag and environment npm."""
+    faults: list[Fault] = []
     for number, line in enumerate(lines, start=1):
         code = line.split("#", 1)[0]
+        if not PUBLISH.search(code) or DRY_RUN in code:
+            continue
         name = owner[number]
-        if "tags:" in code and re.match(r"^\s*tags:", code):
-            values = TAG_VALUE.findall(code.split(":", 1)[1])
+        condition = conditions.get(name or "", "")
+        if TAG_CONDITION not in condition or TAG_PREFIX not in condition:
+            faults.append((number, "R1 npm publish without --dry-run can run on "
+                           f"workflow_dispatch (job {name}): the job must require "
+                           "a tag npm-v*"))
+        if not ENVIRONMENT.search(texts.get(name or "", "")):
+            faults.append((number, f"R2 npm publish has no environment: npm (job {name})"))
+    return faults
+
+
+def tag_faults(lines: list[str]) -> list[Fault]:
+    """R3: every tags trigger is exactly npm-v*."""
+    faults: list[Fault] = []
+    for number, line in enumerate(lines, start=1):
+        if re.match(r"^\s*tags:", line):
+            values = TAG_VALUE.findall(line.split(":", 1)[1])
             if values != ["npm-v*"]:
                 faults.append((number, f"R3 tag pattern is not npm-v*: {values}"))
-        if PUBLISH.search(code) and DRY_RUN not in code:
-            condition = job_if.get(name, "")
-            if TAG_CONDITION not in condition or TAG_PREFIX not in condition:
-                faults.append((number, f"R1 npm publish without --dry-run can run on workflow_dispatch "
-                                       f"(job {name}): the job must require a tag npm-v*"))
-            if not ENVIRONMENT.search(job_text.get(name, "")):
-                faults.append((number, f"R2 npm publish has no environment: npm (job {name})"))
-        if DRY_RUN in code:
-            window = lines[max(0, number - 6):number]
-            if not any("workflow_dispatch" in row for row in window):
-                faults.append((number, "R5 the npm publish dry run is not limited to workflow_dispatch"))
-        if "id-token: write" in code and name is not None:
-            if not ENVIRONMENT.search(job_text.get(name, "")):
-                faults.append((number, f"R8 id-token: write outside the publish job (job {name})"))
-        match = NPM_INSTALL.search(code)
-        if match:
-            npm_pins += 1
-            version = NPM_VERSION.fullmatch(match.group(1))
-            if not version or (int(version.group(1)), int(version.group(2))) < (5, 1):
-                faults.append((number, f"R6 npm must be an exact 11.x version, 11.5.1 or later: "
-                                       f"{match.group(1)}"))
-        match = USES.match(line)
-        if match:
-            target = match.group(1).strip("'\"")
-            if not target.startswith("./") and "@" in target:
-                ref = target.rsplit("@", 1)[1]
-                if not SHA.fullmatch(ref):
-                    faults.append((number, f"R7 action is not pinned by a 40-character sha: {target}"))
-    whole = "\n".join(lines)
-    if not re.search(r"^  push:", whole, re.MULTILINE) or not re.search(r"^  workflow_dispatch:", whole, re.MULTILINE):
-        faults.append((1, "push and workflow_dispatch triggers are both required"))
-    if not any(re.match(r"^\s*tags:", row) for row in lines):
-        faults.append((1, "R3 the push tag trigger is missing"))
-    if "package.json" not in whole or "github.ref_name" not in whole or "npm-v" not in whole:
-        faults.append((1, "R4 tag/version check is missing"))
-    if npm_pins == 0:
-        faults.append((1, "R6 npm install pin is missing"))
-    if not any(DRY_RUN in row for row in lines):
+    return faults
+
+
+def dispatch_faults(lines: list[str]) -> list[Fault]:
+    """R5: the dry run is limited to workflow_dispatch and is present."""
+    faults: list[Fault] = []
+    found = False
+    for number, line in enumerate(lines, start=1):
+        if DRY_RUN not in line:
+            continue
+        found = True
+        if not any("workflow_dispatch" in row for row in lines[max(0, number - WINDOW):number]):
+            faults.append((number, "R5 the npm publish dry run is not limited "
+                                   "to workflow_dispatch"))
+    if not found:
         faults.append((1, "R5 the manual run has no npm publish --dry-run"))
     return faults
+
+
+def token_faults(lines: list[str], owner: dict[int, str | None],
+                 texts: dict[str, str]) -> list[Fault]:
+    """R8: id-token: write appears only in a job with environment npm."""
+    faults: list[Fault] = []
+    for number, line in enumerate(lines, start=1):
+        name = owner[number]
+        if "id-token: write" in line and name is not None and not ENVIRONMENT.search(
+            texts.get(name, "")
+        ):
+            faults.append((number, f"R8 id-token: write outside the publish job (job {name})"))
+    return faults
+
+
+def npm_faults(lines: list[str]) -> list[Fault]:
+    """R6: npm is installed as an exact 11.x version, 11.5.1 or later."""
+    faults: list[Fault] = []
+    pins = 0
+    for number, line in enumerate(lines, start=1):
+        match = NPM_INSTALL.search(line.split("#", 1)[0])
+        if not match:
+            continue
+        pins += 1
+        version = NPM_VERSION.fullmatch(match.group(1))
+        if not version or (int(version.group(1)), int(version.group(2))) < NPM_MINIMUM:
+            faults.append((number, "R6 npm must be an exact 11.x version, 11.5.1 or later: "
+                           + match.group(1)))
+    if pins == 0:
+        faults.append((1, "R6 npm install pin is missing"))
+    return faults
+
+
+def pin_faults(lines: list[str]) -> list[Fault]:
+    """R7: every uses line names a 40-character commit sha."""
+    faults: list[Fault] = []
+    for number, line in enumerate(lines, start=1):
+        match = USES.match(line)
+        if not match:
+            continue
+        target = match.group(1).strip("'\"")
+        if target.startswith("./") or "@" not in target:
+            continue
+        if not SHA.fullmatch(target.rsplit("@", 1)[1]):
+            faults.append((number, f"R7 action is not pinned by a 40-character sha: {target}"))
+    return faults
+
+
+def shape_faults(text: str) -> list[Fault]:
+    """R4 and the trigger rule: both triggers exist and the tag/version check is present."""
+    faults: list[Fault] = []
+    if not re.search(r"^  push:", text, re.MULTILINE):
+        faults.append((1, "push trigger is missing"))
+    if not re.search(r"^  workflow_dispatch:", text, re.MULTILINE):
+        faults.append((1, "workflow_dispatch trigger is missing"))
+    if "package.json" not in text or "github.ref_name" not in text or "npm-v" not in text:
+        faults.append((1, "R4 tag/version check is missing"))
+    return faults
+
+
+def faults_of(text: str) -> list[Fault]:
+    """Return a list of (line number, message) for every rule the text breaks."""
+    lines = text.splitlines()
+    owner, conditions, texts = index(lines)
+    faults = publish_faults(lines, owner, conditions, texts)
+    faults += tag_faults(lines)
+    faults += dispatch_faults(lines)
+    faults += token_faults(lines, owner, texts)
+    faults += npm_faults(lines)
+    faults += pin_faults(lines)
+    faults += shape_faults(text)
+    return sorted(faults)
 
 
 GOOD_HEAD = """name: npm
@@ -166,52 +232,61 @@ PUBLISH_JOB = """  publish:
         working-directory: wasm/js
 """
 GOOD = GOOD_HEAD + TAG_CHECK + DRY_RUN_STEP + PUBLISH_JOB
+JOB_GATE = "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+PIN = "11bd71901bbe5b1630ceea73d27597364c9af683"
 
 
-def self_test():
-    """Check one good file and one bad file per rule; return 0 when all cases behave."""
+def publish_line(text: str) -> int:
+    """Return the line number of the real publish command in text."""
+    for number, line in enumerate(text.splitlines(), start=1):
+        if "npm publish --provenance" in line:
+            return number
+    return 0
+
+
+def self_test() -> int:
+    """Check one good file and one bad file per failure; return 0 when all cases behave."""
     cases = [
-        ("good file", GOOD, None),
-        ("publish on dispatch", GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""),
-         "workflow_dispatch"),
-        ("publish without environment", GOOD.replace("    environment: npm\n", ""), "environment: npm"),
-        ("tag pattern", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']", 1), "tag pattern"),
-        ("tag check missing", GOOD.replace(TAG_CHECK, ""), "tag/version check"),
-        ("action not pinned", GOOD.replace("11bd71901bbe5b1630ceea73d27597364c9af683", "v4"), "40-character sha"),
+        ("good file", GOOD, None, False),
+        ("publish on dispatch", GOOD.replace(JOB_GATE, ""), "workflow_dispatch", True),
+        ("publish without environment", GOOD.replace("    environment: npm\n", ""),
+         "environment: npm", True),
+        ("tag pattern", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']", 1),
+         "tag pattern", False),
+        ("tag check missing", GOOD.replace(TAG_CHECK, ""), "tag/version check", False),
+        ("action not pinned", GOOD.replace(PIN, "v4"), "40-character sha", False),
     ]
     status = 0
-    for label, text, expected in cases:
+    for label, text, token, at_publish in cases:
         faults = faults_of(text)
-        if expected is None:
+        if token is None:
             ok = not faults
         else:
-            publish_line = next((n for n, row in enumerate(text.splitlines(), 1)
-                                 if "npm publish" in row and "--dry-run" not in row), None)
-            ok = any(expected in message for _, message in faults)
-            if label == "publish on dispatch" or label == "publish without environment":
-                ok = ok and any(number == publish_line for number, _ in faults)
+            line = publish_line(text) if at_publish else 0
+            ok = any(token in message and (not at_publish or number == line)
+                     for number, message in faults)
         if not ok:
-            print(f"check_npm_workflow: self-test failed: {label}: {faults}", file=sys.stderr)
+            sys.stderr.write(f"check_npm_workflow: self-test failed: {label}: {faults}\n")
             status = 1
     if status == 0:
-        print("check_npm_workflow: self-test ok")
+        sys.stdout.write("check_npm_workflow: self-test ok\n")
     return status
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Check the workflow file named on the command line, or run the self-test."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
-        print("usage: check_npm_workflow.py <npm.yml> | --self-test", file=sys.stderr)
+        sys.stderr.write("usage: check_npm_workflow.py <npm.yml> | --self-test\n")
         return 2
     path = pathlib.Path(argv[0])
     faults = faults_of(path.read_text(encoding="utf-8"))
     for number, message in faults:
-        print(f"check_npm_workflow: {path}:{number}: {message}", file=sys.stderr)
+        sys.stderr.write(f"check_npm_workflow: {path}:{number}: {message}\n")
     if faults:
         return 1
-    print("npm workflow: ok")
+    sys.stdout.write("npm workflow: ok\n")
     return 0
 
 
