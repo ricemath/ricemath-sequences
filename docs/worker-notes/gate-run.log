@@ -1509,3 +1509,16 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathsequences-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+........                                                                 [100%]
+============================== slowest durations ===============================
+1.03s call     ::test_replay_pyo3_equal_bits
+0.98s call     ::test_fixture_rows_replay
+0.08s call     ::test_comparison_detects_changed_bits_status_and_field
+0.07s call     ::test_every_function_covered
+
+(20 durations < 0.005s hidden.  Use -vv to show these durations.)
+8 passed in 6.61s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work)
