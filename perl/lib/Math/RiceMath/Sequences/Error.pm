@@ -8,7 +8,7 @@ use overload
     q{""}    => sub { $_[0]->message },
     fallback => 1;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 sub new {
     my ( $class, %arg ) = @_;

@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
 my $TYPE = Math::RiceMath::Sequences::Uint->u128;
 sub _fit { my ($v) = @_; return $TYPE->fit( $v, 'the term does not fit the output type' ) }
