@@ -1,0 +1,21 @@
+--- src/arith.rs
++++ replace -= with /= in gcd
+@@ -30,17 +30,17 @@
+     }
+     let shift = (a | b).trailing_zeros();
+     a >>= a.trailing_zeros();
+     while b != 0 {
+         b >>= b.trailing_zeros();
+         if a > b {
+             core::mem::swap(&mut a, &mut b);
+         }
+-        b -= a;
++        b /= /* ~ changed by cargo-mutants ~ */ a;
+     }
+     a << shift
+ }
+ 
+ /// `floor(sqrt(n))`.
+ pub(crate) const fn isqrt(n: u128) -> u128 {
+     n.isqrt()
+ }
