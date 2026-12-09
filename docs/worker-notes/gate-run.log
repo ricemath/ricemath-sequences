@@ -1148,3 +1148,184 @@ test odd_parts_and_order ... ok
 test pentagonal_recurrence ... ok
 test prefixes_and_types_agree ... ok
 test partitions_replay ... ok
+test distinct_partitions_replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.11s
+
+     Running tests/primes.rs (target/debug/build/ricemath-sequences/73b136b0adbce232/out/primes-73b136b0adbce232)
+
+running 7 tests
+test boundaries_are_exact ... ok
+test is_prime_replays ... ok
+test prev_prime_replays ... ok
+test next_prime_replays ... ok
+test primes_into_replays ... ok
+test nth_prime_replays ... ok
+test prefix_neighbors_and_terms_agree ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.91s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-sequences/b979e438ccbf7e72/out/readme_for_users-b979e438ccbf7e72)
+
+running 4 tests
+test given_language_folders_when_readme_read_then_each_has_a_header_status_and_link ... ok
+test given_readme_when_read_then_install_comes_before_example_and_citations ... ok
+test given_readme_when_read_then_it_starts_with_the_crate_name_and_a_description ... ok
+test given_readme_when_searched_then_it_has_no_repository_work_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-sequences/bf6a97285d39faf0/out/replay_guard-bf6a97285d39faf0)
+
+running 9 tests
+test replay_rejects_a_value_where_there_is_an_overflow - should panic ... ok
+test error_rows_have_a_known_token_and_no_value ... ok
+test replay_rejects_a_value_that_differs_from_route_x - should panic ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_a_value_above_the_type - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_wrong_value - should panic ... ok
+test the_fixture_file_holds_the_plan ... ok
+test replay_accepts_the_fixture_data_of_every_function ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-sequences/e3fa21d4e6aca579/out/sverif-e3fa21d4e6aca579)
+
+running 47 tests
+test berlekamp_massey_at_small_and_largest_prime ... ok
+test berlekamp_massey_boundary_lengths ... ok
+test doubling_recurrence_overflow_boundary ... ok
+test empty_input_of_every_transform_is_ok ... ok
+test doc_examples_each_test_asserts ... ok
+test error_variants_reachable ... ok
+test arithmetic_at_the_top_of_u64 ... ok
+test error_order_for_each_invalid_pair ... ok
+test combinatorial_and_polygonal_argument_errors ... ok
+test euler_out_and_work_length_permutations ... ok
+test fibonacci_limits_and_into ... ok
+test fresh_header_names_generator_date_and_mpmath ... ok
+test fixture_header_names_versions ... ok
+test fixture_rows_have_o_and_x_or_a_reason ... ok
+test fresh_rows_are_not_fixture_rows ... ok
+test fixture_has_rule_overflow_where_exact_value_fits ... ok
+test guess_buffer_sizes ... ok
+test module_test_files_name_their_functions ... ok
+test fresh_width_boundary_neighbours ... ok
+test fresh_transforms_and_recurrences ... ok
+test primes_and_arithmetic_edges ... ok
+test oracle_does_not_call_the_crate ... ok
+test fresh_sample_sizes ... ok
+test property_arithmetic_identities ... ok
+test property_combinatorial_rows ... ok
+test property_fibonacci_lucas ... ok
+test property_factorial_identities ... ok
+test property_guess_rejects_unexplained_terminal_term ... ok
+test property_arithmetic_multiplicativity ... ok
+test property_polygonal_membership ... ok
+test property_partition_identities ... ok
+test property_recurrence_inference_and_consistency ... ok
+test no_tolerance_no_allow_and_ignore_has_reason ... ok
+test property_stirling_rows ... ok
+test property_thousand_boundary_primality_points ... ok
+test property_type_independence ... ok
+test recurrence_argument_errors ... ok
+test report_covers_each_statement_and_names_grade ... ok
+test transform_argument_errors ... ok
+test transform_out_length_boundary ... ok
+test property_prime_and_arithmetic_identities ... ok
+test property_transform_round_trips_and_linearity ... ok
+test property_monotonic_growth_to_overflow ... ok
+test binomial_has_no_spurious_overflow ... ok
+test fresh_fibonacci_family ... ok
+test fresh_combinatorial_and_elementary ... ok
+test fresh_partitions_primes_arithmetic ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+
+     Running tests/transform.rs (target/debug/build/ricemath-sequences/a2d89852d90eecf1/out/transform-a2d89852d90eecf1)
+
+running 8 tests
+test a_longer_output_keeps_its_tail ... ok
+test binomial_transform_of_ones_is_powers_of_two ... ok
+test inverses_undo_the_transforms ... ok
+test mobius_transform_of_ones_is_one_then_zeros ... ok
+test mobius_transform_replays ... ok
+test binomial_transform_replays ... ok
+test inverse_binomial_transform_replays ... ok
+test inverse_mobius_transform_replays ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/version_gate.rs (target/debug/build/ricemath-sequences/996e2543b0aab1fd/out/version_gate-996e2543b0aab1fd)
+
+running 2 tests
+test given_a_different_python_version_when_the_gate_step_runs_then_it_fails ... ok
+test given_equal_versions_when_the_gate_step_runs_then_it_passes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+   Doc-tests ricemath_sequences
+
+running 40 tests
+test src/combinatorial.rs - combinatorial::bell (line 146) ... ok
+test src/arithmetic.rs - arithmetic::divisor_sigma (line 173) ... ok
+test src/arithmetic.rs - arithmetic::big_omega (line 239) ... ok
+test src/arithmetic.rs - arithmetic::mobius (line 106) ... ok
+test src/arithmetic.rs - arithmetic::totient (line 75) ... ok
+test src/combinatorial.rs - combinatorial::binomial (line 79) ... ok
+test src/combinatorial.rs - combinatorial::catalan (line 113) ... ok
+test src/arithmetic.rs - arithmetic::divisor_count (line 140) ... ok
+test src/arithmetic.rs - arithmetic::omega (line 210) ... ok
+test src/combinatorial.rs - combinatorial::stirling2 (line 198) ... ok
+test src/elementary.rs - elementary::factorial (line 73) ... ok
+test src/elementary.rs - elementary::double_factorial (line 103) ... ok
+test src/elementary.rs - elementary::polygonal (line 201) ... ok
+test src/elementary.rs - elementary::polygonal_index (line 268) ... ok
+test src/elementary.rs - elementary::pyramidal (line 234) ... ok
+test src/elementary.rs - elementary::subfactorial (line 132) ... ok
+test src/euler_transform.rs - euler_transform::euler_transform (line 105) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_index (line 168) ... ok
+test src/berlekamp_massey.rs - berlekamp_massey::berlekamp_massey (line 70) ... ok
+test src/guess.rs - guess::guess_linear_recurrence (line 76) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_into (line 122) ... ok
+test src/combinatorial.rs - combinatorial::stirling1 (line 225) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth (line 195) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth_mod (line 272) ... ok
+test src/partitions.rs - partitions::partitions_into (line 65) ... ok
+test src/partitions.rs - partitions::distinct_partitions_into (line 111) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci (line 50) ... ok
+test src/primes.rs - primes::next_prime (line 89) ... ok
+test src/primes.rs - primes::is_prime (line 56) ... ok
+test src/euler_transform.rs - euler_transform::inverse_euler_transform (line 188) ... ok
+test src/transform.rs - transform::inverse_mobius_transform (line 314) ... ok
+test src/transform.rs - transform::binomial_transform (line 173) ... ok
+test src/primes.rs - primes::primes_into (line 170) ... ok
+test src/fibonacci.rs - fibonacci::lucas (line 87) ... ok
+test src/transform.rs - transform::inverse_binomial_transform (line 221) ... ok
+test src/transform.rs - transform::mobius_transform (line 266) ... ok
+test src/primes.rs - primes::nth_prime (line 208) ... ok
+test src/primes.rs - primes::prev_prime (line 128) ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.69s; merged doctests compilation took 0.65s
+
+== cargo doc, warnings are errors
+    Checking ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+ Documenting ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+    Checking ricemath-sequences-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/capi)
+ Documenting ricemath-sequences-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/capi)
+ Documenting ricemath-sequences-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.99s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/target/doc/ricemath_sequences/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.32s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
