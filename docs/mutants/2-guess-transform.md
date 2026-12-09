@@ -5,7 +5,7 @@ Killed by `tests/mutants_2_guess_transform.rs`: the three mutants of `lift` in `
 | Location | Mutation | Why it is equal |
 |---|---|---|
 | src/berlekamp_massey.rs `berlekamp_massey` `split_at_mut(size + 1)` | `+` to `*` | The last cell of `previous` is read only at index `size`, and the index `(j + 1) - shift` is at most `size - 1`, so the shorter slice is never read there. |
-| src/combinatorial.rs `catalan` `n > 1000` | `>` to `==` | `catalan` for n above 1000 overflows `u128` in the loop long before n = 70 steps end, so the same `Error::Overflow` comes back. |
+| src/combinatorial.rs `catalan` `n > 1000` | `>` to `==` | `catalan` for n above 1000 overflows `u128` inside the loop, so the same `Error::Overflow` comes back. |
 | src/combinatorial.rs `catalan` `n > 1000` | `>` to `>=` | `catalan(1000)` does not fit `u128`, so the loop returns the same `Error::Overflow` as the guard. |
 | src/elementary.rs `double_factorial` `2 - n % 2` | `-` to `+` | For odd n the range starts at 3 instead of 1, and the factor 1 does not change the product (n = 1 gives an empty range and the product 1). |
 | src/fibonacci.rs `fibonacci_index` `a > x` | `>` to `==` | `a == x` returns before this test, so the test never holds; the loop ends at the overflow branch, which returns `None` for any `x` that is not a term. |
