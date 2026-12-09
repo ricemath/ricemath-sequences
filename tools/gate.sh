@@ -52,6 +52,14 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflows do not name retired macOS runners"
+for workflow in .github/workflows/*.yml; do
+  [[ -f "$workflow" ]] || continue
+  if grep -n -E 'macos-1[34]([^0-9]|$)' "$workflow"; then
+    fail "workflow names a retired macOS runner (use macos-15-intel or macos-15): $workflow"
+  fi
+done
+
 step "wheels workflow: py-v tag publish job"
 python3 -I - .github/workflows/wheels.yml <<'PY'
 import re
@@ -141,6 +149,26 @@ try:
         require(creator['orcid'] == '', 'creator orcid must be empty')
 except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f'release files: {error}')
+PY
+
+step "Python version equals the crate version"
+python3 -I - <<'PY'
+import pathlib
+import sys
+import tomllib
+
+
+def version(path, table):
+    try:
+        return tomllib.loads(pathlib.Path(path).read_text(encoding='utf-8'))[table]['version']
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f'package versions: cannot read the version of {path}: {error!r}')
+
+
+crate = version('Cargo.toml', 'package')
+python = version('python/pyproject.toml', 'project')
+if python != crate:
+    sys.exit(f'package versions: python/pyproject.toml has {python}, Cargo.toml has {crate}')
 PY
 
 step "crates.io package: file list and size"
@@ -379,7 +407,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
   wheel_file="$PWD/${wheels[0]}"
-  [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
+  [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run

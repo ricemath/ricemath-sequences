@@ -11,8 +11,8 @@ Each wheel has the Python tag `cp311` and the ABI tag `abi3`.
 | Linux with musl | x86_64 | `musllinux_1_2` | `ubuntu-24.04` | abi3 |
 | Linux with glibc | aarch64 | `manylinux` | `ubuntu-24.04-arm` | abi3 |
 | Linux with musl | aarch64 | `musllinux_1_2` | `ubuntu-24.04-arm` | abi3 |
-| macOS | x86_64 | `macosx` | `macos-13` | abi3 |
-| macOS | arm64 | `macosx` | `macos-14` | abi3 |
+| macOS | x86_64 | `macosx` | `macos-15-intel` | abi3 |
+| macOS | arm64 | `macosx` | `macos-15` | abi3 |
 | Windows | x64 | `win_amd64` | `windows-2022` | abi3 |
 
 For the glibc wheels, the workflow sets `manylinux: auto`.

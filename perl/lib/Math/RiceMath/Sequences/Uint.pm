@@ -6,7 +6,7 @@ use warnings;
 use Math::BigInt                     ();
 use Math::RiceMath::Sequences::Error ();
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 sub new {
     my ( $class, $bits ) = @_;

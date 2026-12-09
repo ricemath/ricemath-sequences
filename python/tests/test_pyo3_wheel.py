@@ -25,8 +25,8 @@ FIBONACCI_10 = 55
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-13", "x86_64"),
-    ("macos-14", "aarch64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "aarch64"),
     ("windows-2022", "x64"),
 }
 CTYPES_LAYER = (
@@ -80,7 +80,7 @@ def test_pyproject_and_wheel_contents() -> None:
     _expect(any(feature.startswith("abi3") for feature in features), features)
     wheel = _wheel()
     _expect(
-        re.fullmatch(r"pyrmathsequences-0\.1\.0-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
+        re.fullmatch(r"pyrmathsequences-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
         wheel.name,
     )
     with zipfile.ZipFile(wheel) as archive:
