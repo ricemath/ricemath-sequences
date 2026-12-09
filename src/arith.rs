@@ -363,7 +363,7 @@ mod tests {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod mutant_tests {
     use super::*;
 
