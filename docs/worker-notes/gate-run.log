@@ -1732,3 +1732,8 @@ ok 22 - Given a wrapper member, when checking bindings, then each has one custom
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/target/xll/wine'
+replay: 2698 R lines, 2348 replayed, 0 not registered, 167 slice rows skipped, 183 too large for a double, 0 differences
+docs: 0 differences
+harness: 38 rows registered, 0 failures
+
+GATE GREEN
