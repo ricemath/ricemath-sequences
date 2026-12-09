@@ -1464,3 +1464,8 @@ All checks passed!
    Compiling pyo3 v0.30.1
    Compiling once_cell v1.21.4
    Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathsequences-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 30.60s
+
+== Python: pytest of python/tests over the C library and the pyo3 module
