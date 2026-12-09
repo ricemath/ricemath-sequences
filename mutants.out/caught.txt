@@ -5,3 +5,5 @@ src/arith.rs:28:10: replace == with != in gcd
 src/arith.rs:31:20: replace | with & in gcd
 src/arith.rs:31:20: replace | with ^ in gcd
 src/arith.rs:33:13: replace != with == in gcd
+src/arith.rs:35:14: replace > with == in gcd
+src/arith.rs:35:14: replace > with < in gcd

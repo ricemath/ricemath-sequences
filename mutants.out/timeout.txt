@@ -1,1 +1,2 @@
 src/arith.rs:32:7: replace >>= with <<= in gcd
+src/arith.rs:34:11: replace >>= with <<= in gcd
