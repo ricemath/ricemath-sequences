@@ -3,6 +3,9 @@
 lib/Math/RiceMath/Sequences.pm
 lib/Math/RiceMath/Sequences/Arithmetic.pm
 lib/Math/RiceMath/Sequences/Error.pm
+lib/Math/RiceMath/Sequences/Error/InvalidInput.pm
+lib/Math/RiceMath/Sequences/Error/NoValue.pm
+lib/Math/RiceMath/Sequences/Error/Overflow.pm
 lib/Math/RiceMath/Sequences/Uint.pm
 Makefile.PL
 MANIFEST
