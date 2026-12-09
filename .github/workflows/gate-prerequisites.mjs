@@ -325,3 +325,30 @@ test("Given the release workflow, when read, then it publishes only from a tag w
     assert.ok(check.includes(line.trim()), `check differs from ci.yml: ${line.trim()}`);
   }
 });
+
+test("the gate fails when a workflow names a retired macOS runner", () => {
+  const gateText = gate.match(/step "workflows do not name retired macOS runners"\n([\s\S]*?)\n(?=step ")/);
+  assert.ok(gateText, "the gate must check for retired macOS runners");
+  const body = gateText[1];
+  const run = (runner) => {
+    const root = mkdtempSync(join(tmpdir(), "gate-runner-"));
+    try {
+      mkdirSync(join(root, ".github", "workflows"), { recursive: true });
+      writeFileSync(join(root, ".github", "workflows", "wheels.yml"), `    runs-on: ${runner}\n`);
+      const script = "fail() { printf 'gate: ERROR: %s\\n' \"$*\" >&2; exit 1; }\n" + body;
+      return spawnSync("/bin/bash", ["-euc", script], {
+        cwd: root, encoding: "utf8", timeout: 5_000,
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+  for (const retired of ["macos-13", "macos-14"]) {
+    const result = run(retired);
+    assert.notEqual(result.status, 0, `${retired} must fail the gate`);
+  }
+  for (const current of ["macos-15-intel", "macos-15"]) {
+    const result = run(current);
+    assert.equal(result.status, 0, `${current} must pass the gate: ${result.stderr}`);
+  }
+});

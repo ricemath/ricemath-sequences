@@ -52,6 +52,14 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "workflows do not name retired macOS runners"
+for workflow in .github/workflows/*.yml; do
+  [[ -f "$workflow" ]] || continue
+  if grep -n -E 'macos-1[34]([^0-9]|$)' "$workflow"; then
+    fail "workflow names a retired macOS runner (use macos-15-intel or macos-15): $workflow"
+  fi
+done
+
 step "wheels workflow: py-v tag publish job"
 python3 -I - .github/workflows/wheels.yml <<'PY'
 import re
