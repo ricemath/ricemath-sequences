@@ -334,8 +334,9 @@ mod tests {
     }
 
     /// Test-local trial division factorization, ascending.
-    fn ref_factor(mut n: u64) -> Vec<(u64, u32)> {
-        let mut out = Vec::new();
+    fn ref_factor(mut n: u64) -> (Factors, usize) {
+        let mut out: Factors = [(0, 0); MAX_FACTORS];
+        let mut len = 0;
         let mut d = 2_u64;
         while d * d <= n {
             let mut e = 0;
@@ -344,14 +345,16 @@ mod tests {
                 e += 1;
             }
             if e > 0 {
-                out.push((d, e));
+                *out.get_mut(len).unwrap_or(&mut (0, 0)) = (d, e);
+                len += 1;
             }
             d += 1;
         }
         if n > 1 {
-            out.push((n, 1));
+            *out.get_mut(len).unwrap_or(&mut (0, 0)) = (n, 1);
+            len += 1;
         }
-        out
+        (out, len)
     }
 
     /// Test-local Lucas-Lehmer test of the Mersenne number `2^p - 1` (`p` an odd prime, `p < 64`).
@@ -513,8 +516,9 @@ mod tests {
             let len = factor(n, &mut f);
             assert_eq!(product(&f, len), u128::from(n), "{n}");
             if n < 1 << 50 {
-                let want = ref_factor(n);
-                assert_eq!(f.iter().take(len).copied().collect::<Vec<_>>(), want, "{n}");
+                let (want, wl) = ref_factor(n);
+                assert_eq!(len, wl, "{n}");
+                assert!(f.iter().take(len).eq(want.iter().take(wl)), "{n}");
             }
             for &(p, e) in f.iter().take(len) {
                 assert!(is_prime(p) && e > 0, "{n}: {p}");
@@ -529,11 +533,9 @@ mod tests {
         for n in 2..3000_u64 {
             let mut f: Factors = [(0, 0); MAX_FACTORS];
             let len = factor(n, &mut f);
-            assert_eq!(
-                f.iter().take(len).copied().collect::<Vec<_>>(),
-                ref_factor(n),
-                "{n}"
-            );
+            let (want, wl) = ref_factor(n);
+            assert_eq!(len, wl, "{n}");
+            assert!(f.iter().take(len).eq(want.iter().take(wl)), "{n}");
         }
         let mut f: Factors = [(0, 0); MAX_FACTORS];
         assert_eq!(factor(1, &mut f), 0);
