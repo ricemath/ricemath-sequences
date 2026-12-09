@@ -1,4 +1,4 @@
-Not caught before this row: 32; killed by this row: 26; listed as equivalent: 6 (the cargo-mutants 27.1.0 run of this row, with a 20 s limit, reported 6 MISSED lines; see the note on 143 and 155 below).
+Not caught before this row: 32; killed by this row: 28; listed as equivalent: 4 (lines 108, 197 and 211 below; the rows of the same lines with other operators are equal in the same way).
 
 Tests: the `#[cfg(test)]` module `mutant_tests` in `src/arith.rs` (the functions are `pub(crate)`, so a test file under `tests/` cannot call them).
 
@@ -12,9 +12,8 @@ Tests: the `#[cfg(test)]` module `mutant_tests` in `src/arith.rs` (the functions
 | src/arith.rs:197 factor | `<` to `<=` | `d` is odd, so `d == 1000` never occurs. |
 | src/arith.rs:197 factor | `*` to `+` | A longer loop only tries more divisors; a divisor `d` with `d*d > n` cannot divide a number with no smaller factor unless `n` is prime, and the same prime is pushed after the loop. |
 | src/arith.rs:211 factor | `>` to `==`, `>=`; `*` to `+` | The fall-through to the stack path calls `is_prime(n)` and pushes `n` with exponent 1, the same result as the early push. |
-| src/arith.rs:143, 155 rho_divisor | `==` to `!=`; `+=` to `-=` | Reached only if the first batch gcd equals `n`; see the note. |
 
-Note on 143 and 155: the pinned test `rho_divisor_pinned_outputs` was added to kill these; the re-run result is in the answer of the row. A line that still reports MISSED in that re-run is equivalent for the inputs for which the first gcd is a proper divisor.
+The mutants at rho_divisor 143 and 155 were killed by the test `rho_divisor_pinned_outputs`.
 
 ## TIMEOUT mutants (loop limit)
 
