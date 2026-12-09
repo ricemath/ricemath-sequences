@@ -22,3 +22,4 @@ src/arith.rs:57:22: replace % with / in pow_mod
 src/arith.rs:57:22: replace % with + in pow_mod
 src/arith.rs:58:19: replace % with / in pow_mod
 src/arith.rs:58:19: replace % with + in pow_mod
+src/arith.rs:59:13: replace > with < in pow_mod
