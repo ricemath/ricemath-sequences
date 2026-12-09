@@ -1468,3 +1468,26 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathsequences-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+........                                                                 [100%]
+============================== slowest durations ===============================
+0.98s call     ::test_fixture_rows_replay
+0.96s call     ::test_replay_pyo3_equal_bits
+0.08s call     ::test_comparison_detects_changed_bits_status_and_field
+0.06s call     ::test_every_function_covered
+
+(20 durations < 0.005s hidden.  Use -vv to show these durations.)
+8 passed in 5.53s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.06s
+types check: 3 value exports, 39 Functions members
+wasm replay: 2698 fixture rows with equal bits
+wasm fresh replay: 272 fresh rows, 38 names, 8 statuses, 10 u64 limits, arguments above 2^53: {"U":50,"H":4,"I":0} fresh and 8 computed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
