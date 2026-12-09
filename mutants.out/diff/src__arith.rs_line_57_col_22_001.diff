@@ -1,0 +1,21 @@
+--- src/arith.rs
++++ replace % with + in pow_mod
+@@ -49,17 +49,17 @@
+ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
+     let r = u128::from(a) * u128::from(b) % u128::from(m);
+     // r < m <= u64::MAX
+     u64::try_from(r).unwrap_or(0)
+ }
+ 
+ /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).
+ pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {
+-    let mut base = b % m;
++    let mut base = b + /* ~ changed by cargo-mutants ~ */ m;
+     let mut r = 1 % m;
+     while e > 0 {
+         if e & 1 == 1 {
+             r = mul_mod(r, base, m);
+         }
+         base = mul_mod(base, base, m);
+         e >>= 1;
+     }

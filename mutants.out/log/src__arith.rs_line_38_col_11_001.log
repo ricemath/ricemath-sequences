@@ -84,3 +84,5 @@ test arith::tests::factorization_of_a_primorial_has_fifteen_primes ... ok
 test arith::tests::factorization_multiplies_back ... ok
 test arith::tests::modular_power ... ok
 test arith::tests::primality_of_small_and_large_numbers ... ok
+
+*** result: Timeout

@@ -909,12 +909,1098 @@
           ]
         }
       ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:38:11: replace -= with /= in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 38,
+              "column": 11
+            },
+            "end": {
+              "line": 38,
+              "column": 13
+            }
+          },
+          "replacement": "/=",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "Timeout",
+      "log_path": "log/src__arith.rs_line_38_col_11_001.log",
+      "diff_path": "diff/src__arith.rs_line_38_col_11_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.2588767029999999,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 20.045281204,
+          "process_status": "Timeout",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:40:7: replace << with >> in gcd",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "gcd",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 23,
+                "column": 1
+              },
+              "end": {
+                "line": 41,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 40,
+              "column": 7
+            },
+            "end": {
+              "line": 40,
+              "column": 9
+            }
+          },
+          "replacement": ">>",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_40_col_7.log",
+      "diff_path": "diff/src__arith.rs_line_40_col_7.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.208998445,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.202564857,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:45:5: replace isqrt -> u128 with 0",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "isqrt",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 43,
+                "column": 1
+              },
+              "end": {
+                "line": 46,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 45,
+              "column": 5
+            },
+            "end": {
+              "line": 45,
+              "column": 14
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_45_col_5.log",
+      "diff_path": "diff/src__arith.rs_line_45_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.189323792,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.202267769,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:45:5: replace isqrt -> u128 with 1",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "isqrt",
+            "return_type": "-> u128",
+            "span": {
+              "start": {
+                "line": 43,
+                "column": 1
+              },
+              "end": {
+                "line": 46,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 45,
+              "column": 5
+            },
+            "end": {
+              "line": 45,
+              "column": 14
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_45_col_5_001.log",
+      "diff_path": "diff/src__arith.rs_line_45_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.245101892,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.15170759,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:5: replace mul_mod -> u64 with 0",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 5
+            },
+            "end": {
+              "line": 52,
+              "column": 34
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_5.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.346526932,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.056834833,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:5: replace mul_mod -> u64 with 1",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 5
+            },
+            "end": {
+              "line": 52,
+              "column": 34
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_5_001.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.187910767,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051638456,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:43: replace % with / in mul_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 43
+            },
+            "end": {
+              "line": 50,
+              "column": 44
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_43.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_43.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.244869099,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051917247,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:43: replace % with + in mul_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 43
+            },
+            "end": {
+              "line": 50,
+              "column": 44
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_43_001.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_43_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.2340374060000001,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051624231,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:27: replace * with + in mul_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 27
+            },
+            "end": {
+              "line": 50,
+              "column": 28
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_27.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_27.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.19456711,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051610615,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:50:27: replace * with / in mul_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "mul_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 48,
+                "column": 1
+              },
+              "end": {
+                "line": 53,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 50,
+              "column": 27
+            },
+            "end": {
+              "line": 50,
+              "column": 28
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_50_col_27_001.log",
+      "diff_path": "diff/src__arith.rs_line_50_col_27_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.204493812,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051436729,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:57:5: replace pow_mod -> u64 with 0",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 5
+            },
+            "end": {
+              "line": 66,
+              "column": 6
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_57_col_5.log",
+      "diff_path": "diff/src__arith.rs_line_57_col_5.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.20395004,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.101778724,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:57:5: replace pow_mod -> u64 with 1",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 5
+            },
+            "end": {
+              "line": 66,
+              "column": 6
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_57_col_5_001.log",
+      "diff_path": "diff/src__arith.rs_line_57_col_5_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.2315406740000001,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.051529766,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:57:22: replace % with / in pow_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 22
+            },
+            "end": {
+              "line": 57,
+              "column": 23
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_57_col_22.log",
+      "diff_path": "diff/src__arith.rs_line_57_col_22.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.245561537,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102140977,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:57:22: replace % with + in pow_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 57,
+              "column": 22
+            },
+            "end": {
+              "line": 57,
+              "column": 23
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_57_col_22_001.log",
+      "diff_path": "diff/src__arith.rs_line_57_col_22_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.125907619,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.20214919,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:58:19: replace % with / in pow_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 58,
+              "column": 19
+            },
+            "end": {
+              "line": 58,
+              "column": 20
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_58_col_19.log",
+      "diff_path": "diff/src__arith.rs_line_58_col_19.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.146287311,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.102078147,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "src/arith.rs:58:19: replace % with + in pow_mod",
+          "package": "ricemath-sequences",
+          "file": "src/arith.rs",
+          "function": {
+            "function_name": "pow_mod",
+            "return_type": "-> u64",
+            "span": {
+              "start": {
+                "line": 55,
+                "column": 1
+              },
+              "end": {
+                "line": 67,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 58,
+              "column": 19
+            },
+            "end": {
+              "line": 58,
+              "column": 20
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/src__arith.rs_line_58_col_19_001.log",
+      "diff_path": "diff/src__arith.rs_line_58_col_19_001.diff",
+      "phase_results": [
+        {
+          "phase": "Build",
+          "duration": 1.155124593,
+          "process_status": "Success",
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--no-run",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1"
+          ]
+        },
+        {
+          "phase": "Test",
+          "duration": 0.202358956,
+          "process_status": {
+            "Failure": 101
+          },
+          "argv": [
+            "/home/kevin/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/cargo",
+            "test",
+            "--verbose",
+            "--package=ricemath-sequences@0.1.1",
+            "--offline",
+            "--lib",
+            "arith::"
+          ]
+        }
+      ]
     }
   ],
-  "total_mutants": 13,
+  "total_mutants": 29,
   "missed": 1,
-  "caught": 9,
-  "timeout": 3,
+  "caught": 24,
+  "timeout": 4,
   "unviable": 0,
   "success": 0,
   "start_time": "2026-12-09T12:24:37.614487334Z",

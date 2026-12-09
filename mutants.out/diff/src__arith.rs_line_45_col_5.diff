@@ -1,0 +1,21 @@
+--- src/arith.rs
++++ replace isqrt -> u128 with 0
+@@ -37,17 +37,17 @@
+         }
+         b -= a;
+     }
+     a << shift
+ }
+ 
+ /// `floor(sqrt(n))`.
+ pub(crate) const fn isqrt(n: u128) -> u128 {
+-    n.isqrt()
++    0 /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// `a b mod m` (`m > 0`).
+ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
+     let r = u128::from(a) * u128::from(b) % u128::from(m);
+     // r < m <= u64::MAX
+     u64::try_from(r).unwrap_or(0)
+ }
