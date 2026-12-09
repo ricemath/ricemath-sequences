@@ -1,0 +1,1698 @@
+[
+  {
+    "diff": "--- src/arith.rs\n+++ replace gcd -> u128 with 0\n@@ -17,32 +17,17 @@\n /// The largest number of distinct prime factors of a `u64` (2 3 5 ... 47 is below 2^64).\n pub(crate) const MAX_FACTORS: usize = 15;\n \n /// The prime factors of a `u64` with their exponents, `(prime, exponent)`, ascending.\n pub(crate) type Factors = [(u64, u32); MAX_FACTORS];\n \n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n-    if a == 0 {\n-        return b;\n-    }\n-    if b == 0 {\n-        return a;\n-    }\n-    let shift = (a | b).trailing_zeros();\n-    a >>= a.trailing_zeros();\n-    while b != 0 {\n-        b >>= b.trailing_zeros();\n-        if a > b {\n-            core::mem::swap(&mut a, &mut b);\n-        }\n-        b -= a;\n-    }\n-    a << shift\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:25:5: replace gcd -> u128 with 0",
+    "package": "ricemath-sequences",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 40
+      },
+      "start": {
+        "column": 5,
+        "line": 25
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace gcd -> u128 with 1\n@@ -17,32 +17,17 @@\n /// The largest number of distinct prime factors of a `u64` (2 3 5 ... 47 is below 2^64).\n pub(crate) const MAX_FACTORS: usize = 15;\n \n /// The prime factors of a `u64` with their exponents, `(prime, exponent)`, ascending.\n pub(crate) type Factors = [(u64, u32); MAX_FACTORS];\n \n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n-    if a == 0 {\n-        return b;\n-    }\n-    if b == 0 {\n-        return a;\n-    }\n-    let shift = (a | b).trailing_zeros();\n-    a >>= a.trailing_zeros();\n-    while b != 0 {\n-        b >>= b.trailing_zeros();\n-        if a > b {\n-            core::mem::swap(&mut a, &mut b);\n-        }\n-        b -= a;\n-    }\n-    a << shift\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:25:5: replace gcd -> u128 with 1",
+    "package": "ricemath-sequences",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 40
+      },
+      "start": {
+        "column": 5,
+        "line": 25
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace == with != in gcd\n@@ -17,17 +17,17 @@\n /// The largest number of distinct prime factors of a `u64` (2 3 5 ... 47 is below 2^64).\n pub(crate) const MAX_FACTORS: usize = 15;\n \n /// The prime factors of a `u64` with their exponents, `(prime, exponent)`, ascending.\n pub(crate) type Factors = [(u64, u32); MAX_FACTORS];\n \n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n-    if a == 0 {\n+    if a != /* ~ changed by cargo-mutants ~ */ 0 {\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:25:10: replace == with != in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 12,
+        "line": 25
+      },
+      "start": {
+        "column": 10,
+        "line": 25
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace == with != in gcd\n@@ -20,17 +20,17 @@\n /// The prime factors of a `u64` with their exponents, `(prime, exponent)`, ascending.\n pub(crate) type Factors = [(u64, u32); MAX_FACTORS];\n \n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n     if a == 0 {\n         return b;\n     }\n-    if b == 0 {\n+    if b != /* ~ changed by cargo-mutants ~ */ 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:28:10: replace == with != in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 12,
+        "line": 28
+      },
+      "start": {
+        "column": 10,
+        "line": 28
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace | with & in gcd\n@@ -23,17 +23,17 @@\n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n     if a == 0 {\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n-    let shift = (a | b).trailing_zeros();\n+    let shift = (a & /* ~ changed by cargo-mutants ~ */ b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:31:20: replace | with & in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "&",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 31
+      },
+      "start": {
+        "column": 20,
+        "line": 31
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace | with ^ in gcd\n@@ -23,17 +23,17 @@\n /// The greatest common divisor; `gcd(0, 0) = 0`.\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n     if a == 0 {\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n-    let shift = (a | b).trailing_zeros();\n+    let shift = (a ^ /* ~ changed by cargo-mutants ~ */ b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:31:20: replace | with ^ in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 21,
+        "line": 31
+      },
+      "start": {
+        "column": 20,
+        "line": 31
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace >>= with <<= in gcd\n@@ -24,17 +24,17 @@\n pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {\n     if a == 0 {\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n-    a >>= a.trailing_zeros();\n+    a <<= /* ~ changed by cargo-mutants ~ */ a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:32:7: replace >>= with <<= in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "<<=",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 32
+      },
+      "start": {
+        "column": 7,
+        "line": 32
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace != with == in gcd\n@@ -25,17 +25,17 @@\n     if a == 0 {\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n-    while b != 0 {\n+    while b == /* ~ changed by cargo-mutants ~ */ 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:33:13: replace != with == in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 33
+      },
+      "start": {
+        "column": 13,
+        "line": 33
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace >>= with <<= in gcd\n@@ -26,17 +26,17 @@\n         return b;\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n-        b >>= b.trailing_zeros();\n+        b <<= /* ~ changed by cargo-mutants ~ */ b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:34:11: replace >>= with <<= in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "<<=",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 34
+      },
+      "start": {
+        "column": 11,
+        "line": 34
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with == in gcd\n@@ -27,17 +27,17 @@\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n-        if a > b {\n+        if a == /* ~ changed by cargo-mutants ~ */ b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:35:14: replace > with == in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 35
+      },
+      "start": {
+        "column": 14,
+        "line": 35
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with < in gcd\n@@ -27,17 +27,17 @@\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n-        if a > b {\n+        if a < /* ~ changed by cargo-mutants ~ */ b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:35:14: replace > with < in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 35
+      },
+      "start": {
+        "column": 14,
+        "line": 35
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with >= in gcd\n@@ -27,17 +27,17 @@\n     }\n     if b == 0 {\n         return a;\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n-        if a > b {\n+        if a >= /* ~ changed by cargo-mutants ~ */ b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:35:14: replace > with >= in gcd",
+    "package": "ricemath-sequences",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 35
+      },
+      "start": {
+        "column": 14,
+        "line": 35
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace -= with += in gcd\n@@ -30,17 +30,17 @@\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n-        b -= a;\n+        b += /* ~ changed by cargo-mutants ~ */ a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:38:11: replace -= with += in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "+=",
+    "span": {
+      "end": {
+        "column": 13,
+        "line": 38
+      },
+      "start": {
+        "column": 11,
+        "line": 38
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace -= with /= in gcd\n@@ -30,17 +30,17 @@\n     }\n     let shift = (a | b).trailing_zeros();\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n-        b -= a;\n+        b /= /* ~ changed by cargo-mutants ~ */ a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:38:11: replace -= with /= in gcd",
+    "package": "ricemath-sequences",
+    "replacement": "/=",
+    "span": {
+      "end": {
+        "column": 13,
+        "line": 38
+      },
+      "start": {
+        "column": 11,
+        "line": 38
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace << with >> in gcd\n@@ -32,17 +32,17 @@\n     a >>= a.trailing_zeros();\n     while b != 0 {\n         b >>= b.trailing_zeros();\n         if a > b {\n             core::mem::swap(&mut a, &mut b);\n         }\n         b -= a;\n     }\n-    a << shift\n+    a >> /* ~ changed by cargo-mutants ~ */ shift\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "gcd",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 41
+        },
+        "start": {
+          "column": 1,
+          "line": 23
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:40:7: replace << with >> in gcd",
+    "package": "ricemath-sequences",
+    "replacement": ">>",
+    "span": {
+      "end": {
+        "column": 9,
+        "line": 40
+      },
+      "start": {
+        "column": 7,
+        "line": 40
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace isqrt -> u128 with 0\n@@ -37,17 +37,17 @@\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n-    n.isqrt()\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "isqrt",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 46
+        },
+        "start": {
+          "column": 1,
+          "line": 43
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:45:5: replace isqrt -> u128 with 0",
+    "package": "ricemath-sequences",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 45
+      },
+      "start": {
+        "column": 5,
+        "line": 45
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace isqrt -> u128 with 1\n@@ -37,17 +37,17 @@\n         }\n         b -= a;\n     }\n     a << shift\n }\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n-    n.isqrt()\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "isqrt",
+      "return_type": "-> u128",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 46
+        },
+        "start": {
+          "column": 1,
+          "line": 43
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:45:5: replace isqrt -> u128 with 1",
+    "package": "ricemath-sequences",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 45
+      },
+      "start": {
+        "column": 5,
+        "line": 45
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace mul_mod -> u64 with 0\n@@ -42,19 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n-    // r < m <= u64::MAX\n-    u64::try_from(r).unwrap_or(0)\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n         if e & 1 == 1 {\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:50:5: replace mul_mod -> u64 with 0",
+    "package": "ricemath-sequences",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 52
+      },
+      "start": {
+        "column": 5,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace mul_mod -> u64 with 1\n@@ -42,19 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n-    // r < m <= u64::MAX\n-    u64::try_from(r).unwrap_or(0)\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n         if e & 1 == 1 {\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:50:5: replace mul_mod -> u64 with 1",
+    "package": "ricemath-sequences",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 34,
+        "line": 52
+      },
+      "start": {
+        "column": 5,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with / in mul_mod\n@@ -42,17 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n+    let r = u128::from(a) * u128::from(b) / /* ~ changed by cargo-mutants ~ */ u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:50:43: replace % with / in mul_mod",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 44,
+        "line": 50
+      },
+      "start": {
+        "column": 43,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with + in mul_mod\n@@ -42,17 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n+    let r = u128::from(a) * u128::from(b) + /* ~ changed by cargo-mutants ~ */ u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:50:43: replace % with + in mul_mod",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 44,
+        "line": 50
+      },
+      "start": {
+        "column": 43,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace * with + in mul_mod\n@@ -42,17 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n+    let r = u128::from(a) + /* ~ changed by cargo-mutants ~ */ u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:50:27: replace * with + in mul_mod",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 50
+      },
+      "start": {
+        "column": 27,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace * with / in mul_mod\n@@ -42,17 +42,17 @@\n \n /// `floor(sqrt(n))`.\n pub(crate) const fn isqrt(n: u128) -> u128 {\n     n.isqrt()\n }\n \n /// `a b mod m` (`m > 0`).\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n-    let r = u128::from(a) * u128::from(b) % u128::from(m);\n+    let r = u128::from(a) / /* ~ changed by cargo-mutants ~ */ u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "mul_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 53
+        },
+        "start": {
+          "column": 1,
+          "line": 48
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:50:27: replace * with / in mul_mod",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 28,
+        "line": 50
+      },
+      "start": {
+        "column": 27,
+        "line": 50
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace pow_mod -> u64 with 0\n@@ -49,26 +49,17 @@\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n-    let mut base = b % m;\n-    let mut r = 1 % m;\n-    while e > 0 {\n-        if e & 1 == 1 {\n-            r = mul_mod(r, base, m);\n-        }\n-        base = mul_mod(base, base, m);\n-        e >>= 1;\n-    }\n-    r\n+    0 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n     let g = gcd(a, c);\n     let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);\n     a1.checked_mul(b.checked_div(c1)?)\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:57:5: replace pow_mod -> u64 with 0",
+    "package": "ricemath-sequences",
+    "replacement": "0",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 66
+      },
+      "start": {
+        "column": 5,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace pow_mod -> u64 with 1\n@@ -49,26 +49,17 @@\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n-    let mut base = b % m;\n-    let mut r = 1 % m;\n-    while e > 0 {\n-        if e & 1 == 1 {\n-            r = mul_mod(r, base, m);\n-        }\n-        base = mul_mod(base, base, m);\n-        e >>= 1;\n-    }\n-    r\n+    1 /* ~ changed by cargo-mutants ~ */\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n     let g = gcd(a, c);\n     let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);\n     a1.checked_mul(b.checked_div(c1)?)\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:57:5: replace pow_mod -> u64 with 1",
+    "package": "ricemath-sequences",
+    "replacement": "1",
+    "span": {
+      "end": {
+        "column": 6,
+        "line": 66
+      },
+      "start": {
+        "column": 5,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with / in pow_mod\n@@ -49,17 +49,17 @@\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n-    let mut base = b % m;\n+    let mut base = b / /* ~ changed by cargo-mutants ~ */ m;\n     let mut r = 1 % m;\n     while e > 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:57:22: replace % with / in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 57
+      },
+      "start": {
+        "column": 22,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with + in pow_mod\n@@ -49,17 +49,17 @@\n pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n-    let mut base = b % m;\n+    let mut base = b + /* ~ changed by cargo-mutants ~ */ m;\n     let mut r = 1 % m;\n     while e > 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:57:22: replace % with + in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 23,
+        "line": 57
+      },
+      "start": {
+        "column": 22,
+        "line": 57
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with / in pow_mod\n@@ -50,17 +50,17 @@\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n-    let mut r = 1 % m;\n+    let mut r = 1 / /* ~ changed by cargo-mutants ~ */ m;\n     while e > 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:58:19: replace % with / in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 58
+      },
+      "start": {
+        "column": 19,
+        "line": 58
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with + in pow_mod\n@@ -50,17 +50,17 @@\n     let r = u128::from(a) * u128::from(b) % u128::from(m);\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n-    let mut r = 1 % m;\n+    let mut r = 1 + /* ~ changed by cargo-mutants ~ */ m;\n     while e > 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:58:19: replace % with + in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 58
+      },
+      "start": {
+        "column": 19,
+        "line": 58
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with == in pow_mod\n@@ -51,17 +51,17 @@\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n-    while e > 0 {\n+    while e == /* ~ changed by cargo-mutants ~ */ 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:59:13: replace > with == in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 59
+      },
+      "start": {
+        "column": 13,
+        "line": 59
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with < in pow_mod\n@@ -51,17 +51,17 @@\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n-    while e > 0 {\n+    while e < /* ~ changed by cargo-mutants ~ */ 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:59:13: replace > with < in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "<",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 59
+      },
+      "start": {
+        "column": 13,
+        "line": 59
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace > with >= in pow_mod\n@@ -51,17 +51,17 @@\n     // r < m <= u64::MAX\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n-    while e > 0 {\n+    while e >= /* ~ changed by cargo-mutants ~ */ 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:59:13: replace > with >= in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": ">=",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 59
+      },
+      "start": {
+        "column": 13,
+        "line": 59
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace == with != in pow_mod\n@@ -52,17 +52,17 @@\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n-        if e & 1 == 1 {\n+        if e & 1 != /* ~ changed by cargo-mutants ~ */ 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:60:18: replace == with != in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 60
+      },
+      "start": {
+        "column": 18,
+        "line": 60
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace & with | in pow_mod\n@@ -52,17 +52,17 @@\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n-        if e & 1 == 1 {\n+        if e | /* ~ changed by cargo-mutants ~ */ 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:60:14: replace & with | in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "|",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 60
+      },
+      "start": {
+        "column": 14,
+        "line": 60
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace & with ^ in pow_mod\n@@ -52,17 +52,17 @@\n     u64::try_from(r).unwrap_or(0)\n }\n \n /// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n-        if e & 1 == 1 {\n+        if e ^ /* ~ changed by cargo-mutants ~ */ 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n         e >>= 1;\n     }\n     r\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:60:14: replace & with ^ in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "^",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 60
+      },
+      "start": {
+        "column": 14,
+        "line": 60
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace >>= with <<= in pow_mod\n@@ -56,17 +56,17 @@\n pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {\n     let mut base = b % m;\n     let mut r = 1 % m;\n     while e > 0 {\n         if e & 1 == 1 {\n             r = mul_mod(r, base, m);\n         }\n         base = mul_mod(base, base, m);\n-        e >>= 1;\n+        e <<= /* ~ changed by cargo-mutants ~ */ 1;\n     }\n     r\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n     let g = gcd(a, c);\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "pow_mod",
+      "return_type": "-> u64",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 67
+        },
+        "start": {
+          "column": 1,
+          "line": 55
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:64:11: replace >>= with <<= in pow_mod",
+    "package": "ricemath-sequences",
+    "replacement": "<<=",
+    "span": {
+      "end": {
+        "column": 14,
+        "line": 64
+      },
+      "start": {
+        "column": 11,
+        "line": 64
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace checked_mul_div -> Option<u128> with None\n@@ -64,19 +64,17 @@\n         e >>= 1;\n     }\n     r\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n-    let g = gcd(a, c);\n-    let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);\n-    a1.checked_mul(b.checked_div(c1)?)\n+    None /* ~ changed by cargo-mutants ~ */\n }\n \n /// The strong probable-prime test of the odd `n > 2` to the base `a`.\n fn strong_probable_prime(n: u64, a: u64) -> bool {\n     let d0 = n - 1;\n     let s = d0.trailing_zeros();\n     let d = d0 >> s;\n     let mut x = pow_mod(a, d, n);\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "checked_mul_div",
+      "return_type": "-> Option<u128>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 75
+        },
+        "start": {
+          "column": 1,
+          "line": 69
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:72:5: replace checked_mul_div -> Option<u128> with None",
+    "package": "ricemath-sequences",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 39,
+        "line": 74
+      },
+      "start": {
+        "column": 5,
+        "line": 72
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace checked_mul_div -> Option<u128> with Some(0)\n@@ -64,19 +64,17 @@\n         e >>= 1;\n     }\n     r\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n-    let g = gcd(a, c);\n-    let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);\n-    a1.checked_mul(b.checked_div(c1)?)\n+    Some(0) /* ~ changed by cargo-mutants ~ */\n }\n \n /// The strong probable-prime test of the odd `n > 2` to the base `a`.\n fn strong_probable_prime(n: u64, a: u64) -> bool {\n     let d0 = n - 1;\n     let s = d0.trailing_zeros();\n     let d = d0 >> s;\n     let mut x = pow_mod(a, d, n);\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "checked_mul_div",
+      "return_type": "-> Option<u128>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 75
+        },
+        "start": {
+          "column": 1,
+          "line": 69
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:72:5: replace checked_mul_div -> Option<u128> with Some(0)",
+    "package": "ricemath-sequences",
+    "replacement": "Some(0)",
+    "span": {
+      "end": {
+        "column": 39,
+        "line": 74
+      },
+      "start": {
+        "column": 5,
+        "line": 72
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace checked_mul_div -> Option<u128> with Some(1)\n@@ -64,19 +64,17 @@\n         e >>= 1;\n     }\n     r\n }\n \n /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.\n /// The gcd reduction makes the product overflow only when the result overflows.\n pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {\n-    let g = gcd(a, c);\n-    let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);\n-    a1.checked_mul(b.checked_div(c1)?)\n+    Some(1) /* ~ changed by cargo-mutants ~ */\n }\n \n /// The strong probable-prime test of the odd `n > 2` to the base `a`.\n fn strong_probable_prime(n: u64, a: u64) -> bool {\n     let d0 = n - 1;\n     let s = d0.trailing_zeros();\n     let d = d0 >> s;\n     let mut x = pow_mod(a, d, n);\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "checked_mul_div",
+      "return_type": "-> Option<u128>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 75
+        },
+        "start": {
+          "column": 1,
+          "line": 69
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:72:5: replace checked_mul_div -> Option<u128> with Some(1)",
+    "package": "ricemath-sequences",
+    "replacement": "Some(1)",
+    "span": {
+      "end": {
+        "column": 39,
+        "line": 74
+      },
+      "start": {
+        "column": 5,
+        "line": 72
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace is_prime -> bool with true\n@@ -89,34 +89,17 @@\n             return true;\n         }\n     }\n     false\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n-    if n < 2 {\n-        return false;\n-    }\n-    for p in SMALL_PRIMES {\n-        if n == p {\n-            return true;\n-        }\n-        if n % p == 0 {\n-            return false;\n-        }\n-    }\n-    if n < 49 * 49 {\n-        return true;\n-    }\n-    SMALL_PRIMES\n-        .iter()\n-        .take(12)\n-        .all(|&a| strong_probable_prime(n, a))\n+    true /* ~ changed by cargo-mutants ~ */\n }\n \n /// A nontrivial divisor of the odd composite `n` (Brent's form of Pollard's rho method,\n /// `x -> x^2 + c mod n`, `c = 1, 2, ...`, batches of 128 products per gcd).\n fn rho_divisor(n: u64) -> u64 {\n     let mut c = 1_u64;\n     loop {\n         let f = |x: u64| (mul_mod(x, x, n) + c) % n;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:97:5: replace is_prime -> bool with true",
+    "package": "ricemath-sequences",
+    "replacement": "true",
+    "span": {
+      "end": {
+        "column": 47,
+        "line": 114
+      },
+      "start": {
+        "column": 5,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace is_prime -> bool with false\n@@ -89,34 +89,17 @@\n             return true;\n         }\n     }\n     false\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n-    if n < 2 {\n-        return false;\n-    }\n-    for p in SMALL_PRIMES {\n-        if n == p {\n-            return true;\n-        }\n-        if n % p == 0 {\n-            return false;\n-        }\n-    }\n-    if n < 49 * 49 {\n-        return true;\n-    }\n-    SMALL_PRIMES\n-        .iter()\n-        .take(12)\n-        .all(|&a| strong_probable_prime(n, a))\n+    false /* ~ changed by cargo-mutants ~ */\n }\n \n /// A nontrivial divisor of the odd composite `n` (Brent's form of Pollard's rho method,\n /// `x -> x^2 + c mod n`, `c = 1, 2, ...`, batches of 128 products per gcd).\n fn rho_divisor(n: u64) -> u64 {\n     let mut c = 1_u64;\n     loop {\n         let f = |x: u64| (mul_mod(x, x, n) + c) % n;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "src/arith.rs:97:5: replace is_prime -> bool with false",
+    "package": "ricemath-sequences",
+    "replacement": "false",
+    "span": {
+      "end": {
+        "column": 47,
+        "line": 114
+      },
+      "start": {
+        "column": 5,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with == in is_prime\n@@ -89,17 +89,17 @@\n             return true;\n         }\n     }\n     false\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n-    if n < 2 {\n+    if n == /* ~ changed by cargo-mutants ~ */ 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:97:10: replace < with == in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 97
+      },
+      "start": {
+        "column": 10,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with > in is_prime\n@@ -89,17 +89,17 @@\n             return true;\n         }\n     }\n     false\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n-    if n < 2 {\n+    if n > /* ~ changed by cargo-mutants ~ */ 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:97:10: replace < with > in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": ">",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 97
+      },
+      "start": {
+        "column": 10,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with <= in is_prime\n@@ -89,17 +89,17 @@\n             return true;\n         }\n     }\n     false\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n-    if n < 2 {\n+    if n <= /* ~ changed by cargo-mutants ~ */ 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:97:10: replace < with <= in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "<=",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 97
+      },
+      "start": {
+        "column": 10,
+        "line": 97
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace == with != in is_prime\n@@ -93,17 +93,17 @@\n }\n \n /// `true` when `n` is a prime number (deterministic for every `u64`).\n pub(crate) fn is_prime(n: u64) -> bool {\n     if n < 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n-        if n == p {\n+        if n != /* ~ changed by cargo-mutants ~ */ p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n     if n < 49 * 49 {\n         return true;\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:101:14: replace == with != in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 101
+      },
+      "start": {
+        "column": 14,
+        "line": 101
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace == with != in is_prime\n@@ -96,17 +96,17 @@\n pub(crate) fn is_prime(n: u64) -> bool {\n     if n < 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n-        if n % p == 0 {\n+        if n % p != /* ~ changed by cargo-mutants ~ */ 0 {\n             return false;\n         }\n     }\n     if n < 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:104:18: replace == with != in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "!=",
+    "span": {
+      "end": {
+        "column": 20,
+        "line": 104
+      },
+      "start": {
+        "column": 18,
+        "line": 104
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with / in is_prime\n@@ -96,17 +96,17 @@\n pub(crate) fn is_prime(n: u64) -> bool {\n     if n < 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n-        if n % p == 0 {\n+        if n / /* ~ changed by cargo-mutants ~ */ p == 0 {\n             return false;\n         }\n     }\n     if n < 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:104:14: replace % with / in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 104
+      },
+      "start": {
+        "column": 14,
+        "line": 104
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace % with + in is_prime\n@@ -96,17 +96,17 @@\n pub(crate) fn is_prime(n: u64) -> bool {\n     if n < 2 {\n         return false;\n     }\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n-        if n % p == 0 {\n+        if n + /* ~ changed by cargo-mutants ~ */ p == 0 {\n             return false;\n         }\n     }\n     if n < 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:104:14: replace % with + in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 15,
+        "line": 104
+      },
+      "start": {
+        "column": 14,
+        "line": 104
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with == in is_prime\n@@ -100,17 +100,17 @@\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n-    if n < 49 * 49 {\n+    if n == /* ~ changed by cargo-mutants ~ */ 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n         .take(12)\n         .all(|&a| strong_probable_prime(n, a))\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:108:10: replace < with == in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "==",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 108
+      },
+      "start": {
+        "column": 10,
+        "line": 108
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with > in is_prime\n@@ -100,17 +100,17 @@\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n-    if n < 49 * 49 {\n+    if n > /* ~ changed by cargo-mutants ~ */ 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n         .take(12)\n         .all(|&a| strong_probable_prime(n, a))\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:108:10: replace < with > in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": ">",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 108
+      },
+      "start": {
+        "column": 10,
+        "line": 108
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace < with <= in is_prime\n@@ -100,17 +100,17 @@\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n-    if n < 49 * 49 {\n+    if n <= /* ~ changed by cargo-mutants ~ */ 49 * 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n         .take(12)\n         .all(|&a| strong_probable_prime(n, a))\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:108:10: replace < with <= in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "<=",
+    "span": {
+      "end": {
+        "column": 11,
+        "line": 108
+      },
+      "start": {
+        "column": 10,
+        "line": 108
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace * with + in is_prime\n@@ -100,17 +100,17 @@\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n-    if n < 49 * 49 {\n+    if n < 49 + /* ~ changed by cargo-mutants ~ */ 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n         .take(12)\n         .all(|&a| strong_probable_prime(n, a))\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:108:15: replace * with + in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "+",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 108
+      },
+      "start": {
+        "column": 15,
+        "line": 108
+      }
+    }
+  },
+  {
+    "diff": "--- src/arith.rs\n+++ replace * with / in is_prime\n@@ -100,17 +100,17 @@\n     for p in SMALL_PRIMES {\n         if n == p {\n             return true;\n         }\n         if n % p == 0 {\n             return false;\n         }\n     }\n-    if n < 49 * 49 {\n+    if n < 49 / /* ~ changed by cargo-mutants ~ */ 49 {\n         return true;\n     }\n     SMALL_PRIMES\n         .iter()\n         .take(12)\n         .all(|&a| strong_probable_prime(n, a))\n }\n \n",
+    "file": "src/arith.rs",
+    "function": {
+      "function_name": "is_prime",
+      "return_type": "-> bool",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 115
+        },
+        "start": {
+          "column": 1,
+          "line": 95
+        }
+      }
+    },
+    "genre": "BinaryOperator",
+    "name": "src/arith.rs:108:15: replace * with / in is_prime",
+    "package": "ricemath-sequences",
+    "replacement": "/",
+    "span": {
+      "end": {
+        "column": 16,
+        "line": 108
+      },
+      "start": {
+        "column": 15,
+        "line": 108
+      }
+    }
+  }
+]

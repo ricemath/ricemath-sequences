@@ -1,0 +1,36 @@
+--- src/arith.rs
++++ replace gcd -> u128 with 1
+@@ -17,32 +17,17 @@
+ /// The largest number of distinct prime factors of a `u64` (2 3 5 ... 47 is below 2^64).
+ pub(crate) const MAX_FACTORS: usize = 15;
+ 
+ /// The prime factors of a `u64` with their exponents, `(prime, exponent)`, ascending.
+ pub(crate) type Factors = [(u64, u32); MAX_FACTORS];
+ 
+ /// The greatest common divisor; `gcd(0, 0) = 0`.
+ pub(crate) fn gcd(mut a: u128, mut b: u128) -> u128 {
+-    if a == 0 {
+-        return b;
+-    }
+-    if b == 0 {
+-        return a;
+-    }
+-    let shift = (a | b).trailing_zeros();
+-    a >>= a.trailing_zeros();
+-    while b != 0 {
+-        b >>= b.trailing_zeros();
+-        if a > b {
+-            core::mem::swap(&mut a, &mut b);
+-        }
+-        b -= a;
+-    }
+-    a << shift
++    1 /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// `floor(sqrt(n))`.
+ pub(crate) const fn isqrt(n: u128) -> u128 {
+     n.isqrt()
+ }
+ 
+ /// `a b mod m` (`m > 0`).
