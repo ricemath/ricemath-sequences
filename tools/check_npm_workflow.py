@@ -80,9 +80,11 @@ def publish_faults(lines: list[str], owner: dict[int, str | None],
         name = owner[number]
         condition = conditions.get(name or "", "")
         if TAG_CONDITION not in condition or TAG_PREFIX not in condition:
-            faults.append((number, "R1 npm publish without --dry-run can run on "
-                           f"workflow_dispatch (job {name}): the job must require "
-                           "a tag npm-v*"))
+            message = (
+                "R1 npm publish without --dry-run can run on "
+                f"workflow_dispatch (job {name}): the job must require a tag npm-v*"
+            )
+            faults.append((number, message))
         if not ENVIRONMENT.search(texts.get(name or "", "")):
             faults.append((number, f"R2 npm publish has no environment: npm (job {name})"))
     return faults
@@ -108,8 +110,8 @@ def dispatch_faults(lines: list[str]) -> list[Fault]:
             continue
         found = True
         if not any("workflow_dispatch" in row for row in lines[max(0, number - WINDOW):number]):
-            faults.append((number, "R5 the npm publish dry run is not limited "
-                                   "to workflow_dispatch"))
+            message = "R5 the npm publish dry run is not limited to workflow_dispatch"
+            faults.append((number, message))
     if not found:
         faults.append((1, "R5 the manual run has no npm publish --dry-run"))
     return faults
@@ -139,8 +141,8 @@ def npm_faults(lines: list[str]) -> list[Fault]:
         pins += 1
         version = NPM_VERSION.fullmatch(match.group(1))
         if not version or (int(version.group(1)), int(version.group(2))) < NPM_MINIMUM:
-            faults.append((number, "R6 npm must be an exact 11.x version, 11.5.1 or later: "
-                           + match.group(1)))
+            message = "R6 npm must be an exact 11.x version, 11.5.1 or later: " + match.group(1)
+            faults.append((number, message))
     if pins == 0:
         faults.append((1, "R6 npm install pin is missing"))
     return faults
