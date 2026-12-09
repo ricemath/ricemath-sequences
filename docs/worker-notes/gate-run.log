@@ -858,3 +858,83 @@ test statuses_five_and_six_are_named_gaps ... ok
 test header_names_equal_rust_names ... ok
 test wide_integers_round_trip ... ok
 test four_threads_match_serial ... ok
+test fresh_points_through_c_equal_oracle ... ok
+test core_variants_map_and_no_replay_reaches_five_or_six ... ok
+test fixture_replay ... ok
+test every_function_has_rows_and_kinds_one_to_four_are_reached ... ok
+test c_partition_limits_equal_rust_limits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.61s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sequences-wasm/27ce8ff37648f111/out/ricemath_sequences_wasm-27ce8ff37648f111)
+
+running 3 tests
+test tests::names_and_malformed_calls ... ok
+test tests::every_function_matches_direct_core_bits ... ok
+test tests::every_module_error_preserves_c_detail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_sequences
+
+running 40 tests
+test src/berlekamp_massey.rs - berlekamp_massey::berlekamp_massey (line 70) ... ok
+test src/arithmetic.rs - arithmetic::omega (line 210) ... ok
+test src/arithmetic.rs - arithmetic::divisor_count (line 140) ... ok
+test src/combinatorial.rs - combinatorial::bell (line 146) ... ok
+test src/arithmetic.rs - arithmetic::divisor_sigma (line 173) ... ok
+test src/arithmetic.rs - arithmetic::totient (line 75) ... ok
+test src/arithmetic.rs - arithmetic::big_omega (line 239) ... ok
+test src/arithmetic.rs - arithmetic::mobius (line 106) ... ok
+test src/combinatorial.rs - combinatorial::catalan (line 113) ... ok
+test src/combinatorial.rs - combinatorial::stirling1 (line 225) ... ok
+test src/combinatorial.rs - combinatorial::binomial (line 79) ... ok
+test src/elementary.rs - elementary::double_factorial (line 103) ... ok
+test src/combinatorial.rs - combinatorial::stirling2 (line 198) ... ok
+test src/elementary.rs - elementary::factorial (line 73) ... ok
+test src/elementary.rs - elementary::polygonal (line 201) ... ok
+test src/elementary.rs - elementary::subfactorial (line 132) ... ok
+test src/euler_transform.rs - euler_transform::euler_transform (line 105) ... ok
+test src/elementary.rs - elementary::polygonal_index (line 268) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_index (line 168) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci (line 50) ... ok
+test src/guess.rs - guess::guess_linear_recurrence (line 76) ... ok
+test src/elementary.rs - elementary::pyramidal (line 234) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_into (line 122) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth (line 195) ... ok
+test src/euler_transform.rs - euler_transform::inverse_euler_transform (line 188) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/primes.rs - primes::next_prime (line 89) ... ok
+test src/fibonacci.rs - fibonacci::lucas (line 87) ... ok
+test src/primes.rs - primes::nth_prime (line 208) ... ok
+test src/primes.rs - primes::prev_prime (line 128) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth_mod (line 272) ... ok
+test src/partitions.rs - partitions::partitions_into (line 65) ... ok
+test src/partitions.rs - partitions::distinct_partitions_into (line 111) ... ok
+test src/primes.rs - primes::primes_into (line 170) ... ok
+test src/transform.rs - transform::inverse_mobius_transform (line 314) ... ok
+test src/transform.rs - transform::mobius_transform (line 266) ... ok
+test src/transform.rs - transform::inverse_binomial_transform (line 221) ... ok
+test src/transform.rs - transform::binomial_transform (line 173) ... ok
+test src/primes.rs - primes::is_prime (line 56) ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.72s; merged doctests compilation took 0.68s
+   Doc-tests ricemath_sequences_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sequences_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report equals docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
