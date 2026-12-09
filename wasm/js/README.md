@@ -1,9 +1,8 @@
 # @ricemath/sequences
 
-Exact integer sequences (number theory, combinatorics, recurrences) as a WebAssembly module with a
-small JavaScript wrapper. The module does all the arithmetic; the wrapper computes nothing. Every
-result is exact: 64-bit and 128-bit values are `bigint`, and an overflow is an error, never a
-rounded value.
+This package calculates exact integer sequences: number theory, combinatorics and linear recurrences.
+Every number comes from the packaged `.wasm` file.
+The JavaScript wrapper only passes values in and out. It calculates nothing.
 
 ## Install
 
@@ -11,29 +10,81 @@ rounded value.
 npm install @ricemath/sequences
 ```
 
-Node 22 or later. The package has no dependencies.
+Use Node 22 or later.
+The package is an ES module only.
+The package has no dependencies.
 
 ## Example (Node)
 
 ```js
 import { load, SequencesError } from '@ricemath/sequences';
 
-const m = await load(); // loads the sequences.wasm file of the package
-console.log(m.version);
+const m = await load(); // loads sequences.wasm from the package
 console.log(m.f64.fibonacci(90)); // 2880067194370816120n
+console.log(m.f64.binomial(10n, 3n)); // 120n
 try {
-  m.f64.factorial(100); // does not fit u128
+  m.f64.factorial(100); // the result does not fit the result type
 } catch (e) {
   if (e instanceof SequencesError) console.log(e.code); // overflow
 }
 ```
 
-`load(bytes)` also takes the module bytes or a compiled `WebAssembly.Module`, for example in a
-browser or a bundler that serves the `.wasm` file itself. In a browser, `load()` with no argument
-fetches `sequences.wasm` next to `sequences.js`.
+## Example (browser)
 
-The functions, the argument types and the error model are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-sequences-rust/blob/HEAD/docs/wasm.md).
+Call `load()` with no argument.
+In a browser, it fetches `sequences.wasm` from the folder of `sequences.js`.
+A bundler can move the `.wasm` file.
+Then you get the bytes yourself and pass them to `load`.
+You can also pass a compiled `WebAssembly.Module`.
+
+```js
+import { load } from '@ricemath/sequences';
+
+const bytes = await (await fetch('/assets/sequences.wasm')).arrayBuffer();
+const m = await load(bytes); // or load(await WebAssembly.compileStreaming(fetch(url)))
+console.log(m.f64.totient(36n)); // 12n
+```
+
+## Functions
+
+All functions are members of `m.f64`. `m.f64.call(name, args)` calls a function by its core name.
+
+| Function | What it gives |
+|---|---|
+| `totient`, `mobius`, `divisorCount`, `divisorSigma`, `omega`, `bigOmega` | Arithmetic functions of one integer. |
+| `binomial`, `catalan`, `bell`, `stirling1`, `stirling2` | Counting numbers. |
+| `factorial`, `doubleFactorial`, `subfactorial` | Factorial family. |
+| `polygonal`, `pyramidal`, `polygonalIndex` | Figurate numbers and their index. |
+| `fibonacci`, `lucas`, `fibonacciInto`, `fibonacciIndex` | Fibonacci and Lucas numbers. |
+| `partitionsInto`, `distinctPartitionsInto` | Partition counts, as a list. |
+| `primesInto`, `isPrime`, `nextPrime`, `prevPrime`, `nthPrime` | Primes. |
+| `berlekampMassey`, `guessLinearRecurrence`, `linearRecurrenceNth`, `linearRecurrenceNthMod` | Linear recurrences. |
+| `eulerTransform`, `inverseEulerTransform`, `binomialTransform`, `inverseBinomialTransform`, `mobiusTransform`, `inverseMobiusTransform` | Sequence transforms. |
+
+`load()` also returns `version`, `exports` (the raw module exports) and `functionNames`.
+
+## Errors
+
+Every error is a `SequencesError`.
+It has `status`, `code`, `input`, `reason` and `detail`.
+The `code` is the name of the error kind, for example `invalid_input`, `overflow` or `no_value`.
+The numbers of `status` are in the exported `STATUS` object.
+An overflow is always an error. The package never gives a rounded value.
+A wrong call, such as an unknown function name or a wrong argument type, gives `status` 100 and `code` `bad_call`.
+
+## Numbers and accuracy
+
+Arguments and results of 64 bits or more are `bigint`.
+Small counts, such as `n` of `fibonacci`, are `number`.
+List arguments are arrays of `bigint`.
+The arguments `out` and `work` are lengths, not buffers.
+Every successful result is exact.
+The checks use integer equality, not an error tolerance.
+The results are not a speed benchmark or a proof for all inputs.
+
+## Documentation
+
+The full guide is at https://github.com/ricemath/ricemath-sequences/blob/HEAD/docs/wasm.md
 
 ## Licence
 
