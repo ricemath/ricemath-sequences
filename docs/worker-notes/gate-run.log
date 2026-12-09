@@ -772,3 +772,169 @@ test property_transform_round_trips_and_linearity ... ok
 test fresh_combinatorial_and_elementary ... ok
 test property_monotonic_growth_to_overflow ... ok
 test binomial_has_no_spurious_overflow ... ok
+test fresh_partitions_primes_arithmetic ... ok
+
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.53s
+
+     Running tests/transform.rs (target/debug/build/ricemath-sequences/ded9efc01ccac106/out/transform-ded9efc01ccac106)
+
+running 8 tests
+test a_longer_output_keeps_its_tail ... ok
+test binomial_transform_of_ones_is_powers_of_two ... ok
+test mobius_transform_of_ones_is_one_then_zeros ... ok
+test inverses_undo_the_transforms ... ok
+test mobius_transform_replays ... ok
+test inverse_mobius_transform_replays ... ok
+test binomial_transform_replays ... ok
+test inverse_binomial_transform_replays ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/version_gate.rs (target/debug/build/ricemath-sequences/80705ab2b66aae13/out/version_gate-80705ab2b66aae13)
+
+running 2 tests
+test given_a_different_python_version_when_the_gate_step_runs_then_it_fails ... ok
+test given_equal_versions_when_the_gate_step_runs_then_it_passes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sequences-capi/e337a191c66aa1ca/out/ricemath_sequences_capi-e337a191c66aa1ca)
+
+running 43 tests
+test tests::berlekamp_massey_null_pointers_are_positioned ... ok
+test tests::detail_has_c_layout ... ok
+test tests::berlekamp_massey_matches_fixtures_and_preserves_errors ... ok
+test tests::divisor_count ... ok
+test tests::binomial ... ok
+test tests::errors_preserve_output_and_null_detail_preserves_code ... ok
+test tests::big_omega ... ok
+test tests::euler_transform_length_error_and_nulls ... ok
+test tests::double_factorial ... ok
+test tests::bell ... ok
+test tests::catalan ... ok
+test tests::guess_null_work ... ok
+test tests::factorial ... ok
+test tests::euler_transforms_match_core ... ok
+test tests::kinds_aliases_and_version_are_stateless ... ok
+test tests::fibonacci ... ok
+test tests::inverse_mobius_transform ... ok
+test tests::divisor_sigma ... ok
+test tests::mobius ... ok
+test tests::fibonacci_into_and_guess_match_core ... ok
+test tests::linear_recurrence_nth_mod ... ok
+test tests::lucas ... ok
+test tests::next_prime ... ok
+test tests::option_exports_null_pointers ... ok
+test tests::panic_becomes_stateless_fault ... ok
+test tests::omega ... ok
+test tests::polygonal ... ok
+test tests::mobius_transform ... ok
+test tests::inverse_binomial_transform ... ok
+test tests::prev_prime ... ok
+test tests::polygonal_index_and_fibonacci_index_match_core ... ok
+test tests::primality_matches_core ... ok
+test tests::pyramidal ... ok
+test tests::binomial_transform ... ok
+test tests::subfactorial ... ok
+test tests::totient_matches_fixture_inputs_and_core_bits ... ok
+test tests::primes_into ... ok
+test tests::stirling2 ... ok
+test tests::partitions_into ... ok
+test tests::stirling1 ... ok
+test tests::distinct_partitions_into ... ok
+test tests::linear_recurrence_nth ... ok
+test tests::nth_prime ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.82s
+
+     Running tests/replay.rs (target/debug/build/ricemath-sequences-capi/07df116555a2ef20/out/replay-07df116555a2ef20)
+
+running 13 tests
+test detail_for_invalid_input_and_overflow ... ok
+test c_overflow_limits_equal_rust_limits ... ok
+test c_argument_order_equals_spec_signatures ... ok
+test header_names_equal_rust_names ... ok
+test statuses_five_and_six_are_named_gaps ... ok
+test wide_integers_round_trip ... ok
+test every_null_pointer_position_returns_null_pointer_status ... ok
+test four_threads_match_serial ... ok
+test fresh_points_through_c_equal_oracle ... ok
+test fixture_replay ... ok
+test core_variants_map_and_no_replay_reaches_five_or_six ... ok
+test every_function_has_rows_and_kinds_one_to_four_are_reached ... ok
+test c_partition_limits_equal_rust_limits ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.13s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-sequences-wasm/27ce8ff37648f111/out/ricemath_sequences_wasm-27ce8ff37648f111)
+
+running 3 tests
+test tests::names_and_malformed_calls ... ok
+test tests::every_function_matches_direct_core_bits ... ok
+test tests::every_module_error_preserves_c_detail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_sequences
+
+running 40 tests
+test src/arithmetic.rs - arithmetic::mobius (line 106) ... ok
+test src/arithmetic.rs - arithmetic::big_omega (line 239) ... ok
+test src/arithmetic.rs - arithmetic::divisor_sigma (line 173) ... ok
+test src/arithmetic.rs - arithmetic::totient (line 75) ... ok
+test src/combinatorial.rs - combinatorial::bell (line 146) ... ok
+test src/arithmetic.rs - arithmetic::divisor_count (line 140) ... ok
+test src/berlekamp_massey.rs - berlekamp_massey::berlekamp_massey (line 70) ... ok
+test src/arithmetic.rs - arithmetic::omega (line 210) ... ok
+test src/combinatorial.rs - combinatorial::stirling1 (line 225) ... ok
+test src/combinatorial.rs - combinatorial::catalan (line 113) ... ok
+test src/combinatorial.rs - combinatorial::stirling2 (line 198) ... ok
+test src/combinatorial.rs - combinatorial::binomial (line 79) ... ok
+test src/elementary.rs - elementary::polygonal (line 201) ... ok
+test src/elementary.rs - elementary::factorial (line 73) ... ok
+test src/elementary.rs - elementary::pyramidal (line 234) ... ok
+test src/elementary.rs - elementary::subfactorial (line 132) ... ok
+test src/euler_transform.rs - euler_transform::euler_transform (line 105) ... ok
+test src/elementary.rs - elementary::double_factorial (line 103) ... ok
+test src/euler_transform.rs - euler_transform::inverse_euler_transform (line 188) ... ok
+test src/elementary.rs - elementary::polygonal_index (line 268) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci (line 50) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_index (line 168) ... ok
+test src/fibonacci.rs - fibonacci::fibonacci_into (line 122) ... ok
+test src/fibonacci.rs - fibonacci::lucas (line 87) ... ok
+test src/lib.rs - (line 22) ... ok
+test src/guess.rs - guess::guess_linear_recurrence (line 76) ... ok
+test src/lib.rs - (line 31) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth (line 195) ... ok
+test src/partitions.rs - partitions::partitions_into (line 65) ... ok
+test src/primes.rs - primes::nth_prime (line 208) ... ok
+test src/primes.rs - primes::next_prime (line 89) ... ok
+test src/partitions.rs - partitions::distinct_partitions_into (line 111) ... ok
+test src/transform.rs - transform::binomial_transform (line 173) ... ok
+test src/primes.rs - primes::is_prime (line 56) ... ok
+test src/linear_recurrence.rs - linear_recurrence::linear_recurrence_nth_mod (line 272) ... ok
+test src/primes.rs - primes::prev_prime (line 128) ... ok
+test src/transform.rs - transform::inverse_binomial_transform (line 221) ... ok
+test src/primes.rs - primes::primes_into (line 170) ... ok
+test src/transform.rs - transform::inverse_mobius_transform (line 314) ... ok
+test src/transform.rs - transform::mobius_transform (line 266) ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.58s; merged doctests compilation took 0.56s
+   Doc-tests ricemath_sequences_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_sequences_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report equals docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running `target/debug/examples/validation_report target/validation-report.json`
