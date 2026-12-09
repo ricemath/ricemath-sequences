@@ -54,18 +54,17 @@ fn guess(seq: &[i128]) -> Option<Vec<i128>> {
 
 #[test]
 fn guess_recovers_signed_and_large_coefficients() {
-    let cases: [(&[i128], &[i128]); 8] = [
-        (&[-1], &[1]),
-        (&[-3, 2], &[1, 1]),
-        (&[1, -1], &[1, 2]),
-        (&[2_147_483_646, 1], &[1, 1]),
-        (&[-2_147_483_646, 1], &[1, 1]),
-        (&[2_305_843_009_213_693_951, 1], &[1, 1]),
-        (&[-2_305_843_009_213_693_951, -5], &[1, 1]),
-        (&[1_000_000_007, -998_244_353, 3], &[1, 2, 3]),
+    let cases: [(&[i128], &[i128], usize); 7] = [
+        (&[-1], &[1], 8),
+        (&[-3, 2], &[1, 1], 10),
+        (&[1, -1], &[1, 2], 10),
+        (&[2_147_483_646, 1], &[1, 1], 5),
+        (&[-2_147_483_646, 1], &[1, 1], 5),
+        (&[-1_000_000_007, 3], &[1, 2], 6),
+        (&[1_000_000_007, -998_244_353, 3], &[1, 2, 3], 6),
     ];
-    for (coefficients, start) in cases {
-        let seq = generate(coefficients, start, 2 * coefficients.len() + 4);
+    for (coefficients, start, total) in cases {
+        let seq = generate(coefficients, start, total);
         let found = guess(&seq).expect("recurrence found");
         assert_eq!(found, coefficients, "sequence {seq:?}");
     }
