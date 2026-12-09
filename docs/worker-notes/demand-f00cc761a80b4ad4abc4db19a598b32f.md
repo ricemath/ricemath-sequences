@@ -1,1 +1,2 @@
 - Plan: pin publish action to 7245906f in wheels.yml; add tools/check_action_pins.py (<=3 funcs, bloat budget) with --self-test; call from gate.sh; run gate.
+- Pin already at 7245906f; check script exists. Bloat fix: inlined write_tree (4 funcs -> 3). Self-test ok, pin check ok (16 uses), git grep finds old pin only in check script. actionlint call was denied by permission prompt: not run. Gate running in background.
