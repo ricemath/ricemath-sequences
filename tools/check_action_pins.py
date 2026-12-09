@@ -48,13 +48,6 @@ def check_tree(root: pathlib.Path) -> tuple[list[str], int]:
     return faults, count
 
 
-def write_tree(root: pathlib.Path, text: str) -> None:
-    """Write one workflow file with the given text under root."""
-    folder = root / ".github" / "workflows"
-    folder.mkdir(parents=True)
-    (folder / "wheels.yml").write_text(text, encoding="utf-8")
-
-
 def self_test() -> int:
     """Check the three self-test cases; return 0 when all behave as specified."""
     good = "jobs:\n  p:\n    steps:\n      - uses: actions/checkout@" + "a" * 40 + " # v4\n"
@@ -68,7 +61,9 @@ def self_test() -> int:
     for name, text, must_fail in cases:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            write_tree(root, text)
+            folder = root / ".github" / "workflows"
+            folder.mkdir(parents=True)
+            (folder / "wheels.yml").write_text(text, encoding="utf-8")
             faults, _ = check_tree(root)
         if bool(faults) != must_fail:
             sys.stdout.write(f"check_action_pins: self-test '{name}' gave {faults}\n")
