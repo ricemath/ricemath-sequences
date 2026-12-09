@@ -1516,3 +1516,156 @@ MATLAB replay: 2698 rows, 674 errors, 38 functions, 0 differences
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when generated and checked, then 38 typed functions match
+ok 1 - Given JSDoc, when generated and checked, then 38 typed functions match
+  ---
+  duration_ms: 187.821989
+  type: 'test'
+  ...
+# Subtest: Given changed or missing parameter text, when checked, then function is named without writes
+ok 2 - Given changed or missing parameter text, when checked, then function is named without writes
+  ---
+  duration_ms: 339.928596
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then invalid XML, namespace, version and resources fail
+ok 3 - Given a manifest, when checked, then invalid XML, namespace, version and resources fail
+  ---
+  duration_ms: 457.287611
+  type: 'test'
+  ...
+# Subtest: Given registration, when ids are read, then each metadata id occurs exactly once
+ok 4 - Given registration, when ids are read, then each metadata id occurs exactly once
+  ---
+  duration_ms: 5.373448
+  type: 'test'
+  ...
+# Subtest: Given a wasm build, when assembled, then the runtime loads and registers working functions
+ok 5 - Given a wasm build, when assembled, then the runtime loads and registers working functions
+  ---
+  duration_ms: 6211.443511
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then initialization fails
+ok 6 - Given no engine, when accessed, then initialization fails
+  ---
+  duration_ms: 2.989672
+  type: 'test'
+  ...
+# Subtest: Given valid integers, when dispatched, then wrapper results agree exactly
+ok 7 - Given valid integers, when dispatched, then wrapper results agree exactly
+  ---
+  duration_ms: 8.711761
+  type: 'test'
+  ...
+# Subtest: Given invalid integers, when dispatched, then NUM names the input
+ok 8 - Given invalid integers, when dispatched, then NUM names the input
+  ---
+  duration_ms: 3.346542
+  type: 'test'
+  ...
+# Subtest: Given wrapper faults, when mapped, then Excel codes and factory are used
+ok 9 - Given wrapper faults, when mapped, then Excel codes and factory are used
+  ---
+  duration_ms: 1.151633
+  type: 'test'
+  ...
+# Subtest: Given required tools, when Excel gate runs, then checks execute and failures stop it
+ok 10 - Given required tools, when Excel gate runs, then checks execute and failures stop it
+  ---
+  duration_ms: 153.638358
+  type: 'test'
+  ...
+# Subtest: Given malformed lint suppression, when gate scans, then file and line fail
+ok 11 - Given malformed lint suppression, when gate scans, then file and line fail
+  ---
+  duration_ms: 219.593352
+  type: 'test'
+  ...
+# Subtest: Given the document, when the Node example runs, then its output matches every line
+ok 12 - Given the document, when the Node example runs, then its output matches every line
+  ---
+  duration_ms: 272.647348
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the diagnostic names that line
+ok 13 - Given one changed output line, when compared, then the diagnostic names that line
+  ---
+  duration_ms: 13.765296
+  type: 'test'
+  ...
+# Subtest: Given the example source, when the ts block is read, then it is an exact copy
+ok 14 - Given the example source, when the ts block is read, then it is an exact copy
+  ---
+  duration_ms: 15.895865
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the guide is read, then every id and required section is documented
+ok 15 - Given metadata, when the guide is read, then every id and required section is documented
+  ---
+  duration_ms: 11.919493
+  type: 'test'
+  ...
+# Subtest: Given the README, when bindings are read, then the Excel guide has one bullet
+ok 16 - Given the README, when bindings are read, then the Excel guide has one bullet
+  ---
+  duration_ms: 15.996475
+  type: 'test'
+  ...
+# Subtest: Given numeric and text cells, when displayed, then precision and exact text are preserved
+ok 17 - Given numeric and text cells, when displayed, then precision and exact text are preserved
+  ---
+  duration_ms: 0.727822
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs per new function, when Excel calls wasm, then every result bit agrees
+ok 18 - Given two valid inputs per new function, when Excel calls wasm, then every result bit agrees
+  ---
+  duration_ms: 30.843281
+  type: 'test'
+  ...
+# Subtest: Given an error input per module, when dispatched, then Excel reports its mapped fault
+ok 19 - Given an error input per module, when dispatched, then Excel reports its mapped fault
+  ---
+  duration_ms: 3.910122
+  type: 'test'
+  ...
+# Excel replay: 2698 bound rows with equal bits or mapped errors (164 exact-input injections); 0 not bound
+# Subtest: Given native fixture rows, when bound functions run, then bits and Excel faults agree
+ok 20 - Given native fixture rows, when bound functions run, then bits and Excel faults agree
+  ---
+  duration_ms: 2767.480667
+  type: 'test'
+  ...
+# Subtest: Given Excel ranges and invalid numbers, when dispatched, then row order and input checks hold
+ok 21 - Given Excel ranges and invalid numbers, when dispatched, then row order and input checks hold
+  ---
+  duration_ms: 2.117928
+  type: 'test'
+  ...
+# Subtest: Given a wrapper member, when checking bindings, then each has one custom function or a named failure
+ok 22 - Given a wrapper member, when checking bindings, then each has one custom function or a named failure
+  ---
+  duration_ms: 45.20203
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7581.838816
+
+== Excel: add-in build
