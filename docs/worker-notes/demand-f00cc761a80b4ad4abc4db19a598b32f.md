@@ -1,1 +1,2 @@
 - Plan: pin publish action to 7245906f in wheels.yml, add tools/check_action_pins.py with --self-test, call from gate.sh.
+- 2026-12-09T02:21:11Z launcher: no commit for 60 s; 244 s elapsed. Files changed so far: CITATION.cff, Cargo.lock, Cargo.toml, capi/Cargo.toml, capi/tests/smoke.c, docs/perl.md, docs/python-release.md, docs/worker-notes/demand-f00cc761a80b4ad4abc4db19a598b32f.md, docs/worker-notes/gate-run.log, excel/manifest.xml, excel/package.json, excel/tests/addin.test.ts.
