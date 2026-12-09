@@ -5,7 +5,7 @@ use warnings;
 use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK
     = qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 my $MIN = Math::BigInt->new(2)->bpow(127)->bneg;
