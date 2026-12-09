@@ -29,6 +29,34 @@ test('package.json: public, version of the root Cargo.toml, files list', async (
   assert.match(cargo, new RegExp(`^repository\\s*=\\s*"${pkg.repository.url.replace(/^git\+|\.git$/gu, '')}"`, 'mu'));
 });
 
+test('package.json: repository, homepage, bugs and version agree with the root Cargo.toml', async () => {
+  const cargo = await readFile(join(root, 'Cargo.toml'), 'utf8');
+  const repository = /^repository\s*=\s*"([^"]+)"/mu.exec(cargo)?.[1];
+  assert(repository, 'root Cargo.toml: repository field is missing');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'package.json field repository.url');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'package.json field repository.directory');
+  assert(String(pkg.homepage ?? '').startsWith(repository), 'package.json field homepage');
+  assert(String(pkg.bugs?.url ?? '').startsWith(repository), 'package.json field bugs.url');
+  assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field keywords');
+  const version = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/msu.exec(cargo)?.[1];
+  assert.equal(pkg.version, version, 'package.json field version');
+});
+
+test('npm tarball contents do not name the old repository', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'ricemath-npm-old-'));
+  try {
+    const { stdout } = await run('npm', ['pack', '--json', '--pack-destination', tmp], { cwd: pkgDir });
+    const [packed] = JSON.parse(stdout);
+    await run('tar', ['-xzf', join(tmp, packed.filename), '-C', tmp]);
+    for (const f of packed.files) {
+      const text = await readFile(join(tmp, 'package', f.path)).catch(() => Buffer.alloc(0));
+      assert(!text.includes('ricemath-sequences-rust'), `tarball file ${f.path} names ricemath-sequences-rust`);
+    }
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
 test('build-npm.sh output: the wasm module and the licence files are in wasm/js/', async () => {
   const wasm = await readFile(join(pkgDir, 'sequences.wasm')).catch(() => null);
   assert(wasm, 'wasm/js/sequences.wasm is missing: run wasm/build-npm.sh first');
