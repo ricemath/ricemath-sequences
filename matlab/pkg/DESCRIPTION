@@ -1,0 +1,10 @@
+Name: ricemath-sequences
+Version: 0.1.1
+Date: 2026-12-06
+Title: Exact integer sequences through the RiceMath C library
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB-compatible functions for integer sequences, primes,
+ transforms and linear recurrences through a prebuilt MEX gateway.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

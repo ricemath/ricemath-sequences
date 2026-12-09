@@ -1,0 +1,31 @@
+# Draft only; not an active spec or an implemented API.
+name: lucas_into
+module: fibonacci
+status: proposed
+row: EXPANSION-C1
+functions: [lucas_into]
+signatures: |
+  pub fn lucas_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+summary: "A caller-owned prefix of Lucas numbers, starting at L(0)."
+fixture: values.tsv
+oeis: []
+formula: "L(0)=2, L(1)=1, L(n)=L(n-1)+L(n-2); checked u128 recurrence, converting each written term to T. Do not compute an unused next term. O(length) time, constant extra space."
+range_note: "Empty out succeeds; every written term must fit T, otherwise Overflow. No invalid input. Contents unspecified on Overflow. No spurious overflow: only requested terms are computed."
+citations:
+  - source: "The Lucas recurrence; repository spec/fibonacci.yaml; no external source text read"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0, BSD-3-Clause; lucas already named by spec/fibonacci.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated lengths including empty, singleton, last fitting and first overflowing prefixes for both types, when replayed, then match an independent exact recurrence or Overflow; generator integration is a separate authorized row."
+    test: tests/fibonacci.rs
+  - route: X
+    what: "Given fitting indices, when compared with sympy lucas values, then each prefix term agrees exactly; no upstream source is ported."
+    test: tests/fibonacci.rs
+  - route: P
+    what: "Given fitting lengths, when prefix terms are compared to lucas(n) and the recurrence, then they agree in both types; empty output succeeds and no unused successor causes overflow."
+    test: tests/fibonacci.rs
+types: [u64, u128]

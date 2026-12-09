@@ -1,0 +1,21 @@
+{
+  "name": "@ricemath/sequences",
+  "version": "0.1.1",
+  "description": "Exact integer sequences as a WebAssembly module with a small JavaScript wrapper.",
+  "type": "module",
+  "main": "./sequences.js",
+  "types": "./sequences.d.ts",
+  "exports": { ".": { "types": "./sequences.d.ts", "import": "./sequences.js" } },
+  "files": ["sequences.js", "sequences.d.ts", "sequences.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-sequences.git",
+    "directory": "wasm/js"
+  },
+  "homepage": "https://github.com/ricemath/ricemath-sequences/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-sequences/issues" },
+  "keywords": ["integer-sequences", "fibonacci", "combinatorics", "berlekamp-massey", "no-std", "webassembly", "wasm"],
+  "engines": { "node": ">=22" },
+  "license": "MIT OR Apache-2.0"
+}

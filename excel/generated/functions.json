@@ -1,0 +1,812 @@
+{
+  "functions": [
+    {
+      "id": "TOTIENT",
+      "name": "TOTIENT",
+      "description": "Count the integers from 1 through n that are coprime to n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOBIUS",
+      "name": "MOBIUS",
+      "description": "Return zero for a square factor, otherwise the parity sign of prime factors.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVISOR_COUNT",
+      "name": "DIVISOR_COUNT",
+      "description": "Count the positive divisors of n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVISOR_SIGMA",
+      "name": "DIVISOR_SIGMA",
+      "description": "Sum the k-th powers of the positive divisors of n.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Dimensionless integer exponent, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA",
+      "name": "OMEGA",
+      "description": "Count distinct prime factors.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIG_OMEGA",
+      "name": "BIG_OMEGA",
+      "description": "Count prime factors with multiplicity.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL",
+      "name": "BINOMIAL",
+      "description": "Count k-element subsets of n elements.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CATALAN",
+      "name": "CATALAN",
+      "description": "Return the n-th Catalan number.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BELL",
+      "name": "BELL",
+      "description": "Count partitions of an n-element set.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STIRLING2",
+      "name": "STIRLING2",
+      "description": "Count partitions into k nonempty sets.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer element count, 0 through 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STIRLING1",
+      "name": "STIRLING1",
+      "description": "Count permutations with k cycles (unsigned).",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer element count, 0 through 65535.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FACTORIAL",
+      "name": "FACTORIAL",
+      "description": "Count permutations of n elements.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DOUBLE_FACTORIAL",
+      "name": "DOUBLE_FACTORIAL",
+      "description": "Multiply every second integer through n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUBFACTORIAL",
+      "name": "SUBFACTORIAL",
+      "description": "Count permutations with no fixed points.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYGONAL",
+      "name": "POLYGONAL",
+      "description": "Return the n-th s-gonal number.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Integer side count, 3 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PYRAMIDAL",
+      "name": "PYRAMIDAL",
+      "description": "Sum s-gonal numbers through index n.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Integer side count, 3 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIBONACCI",
+      "name": "FIBONACCI",
+      "description": "Return the Fibonacci number with F(0) = 0 and F(1) = 1.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index or count, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYGONAL_INDEX",
+      "name": "POLYGONAL_INDEX",
+      "description": "Find the index of an s-gonal number.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Integer side count, 3 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BERLEKAMP_MASSEY",
+      "name": "BERLEKAMP_MASSEY",
+      "description": "Find the shortest linear recurrence over the prime field GF(p).",
+      "parameters": [
+        {
+          "name": "seq",
+          "description": "Integer residue range, row by row; each value from 0 through p - 1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Integer prime, 2 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "out",
+          "description": "Integer buffer length, at least the number N of residues, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least 2 N + 2, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EULER_TRANSFORM",
+      "name": "EULER_TRANSFORM",
+      "description": "Apply the Euler transform to an integer sequence indexed from one.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Integer range in i128, row by row, indexed from one.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_EULER_TRANSFORM",
+      "name": "INVERSE_EULER_TRANSFORM",
+      "description": "Recover the integer sequence from its Euler transform, indexed from one.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Integer range in i128, row by row, indexed from one.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LUCAS",
+      "name": "LUCAS",
+      "description": "Return the Lucas number with L(0) = 2 and L(1) = 1.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIBONACCI_INTO",
+      "name": "FIBONACCI_INTO",
+      "description": "List Fibonacci numbers starting at F(0) = 0.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Integer term count, 0 through 16777216; u64 holds at most 94 terms.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIBONACCI_INDEX",
+      "name": "FIBONACCI_INDEX",
+      "description": "Find the smallest Fibonacci index for a value.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Integer value, 0 through u128::MAX; largest Excel input 2^128 - 2^75.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GUESS_LINEAR_RECURRENCE",
+      "name": "GUESS_LINEAR_RECURRENCE",
+      "description": "Infer an integer linear recurrence from a sequence prefix.",
+      "parameters": [
+        {
+          "name": "seq",
+          "description": "Integer range in i128, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer coefficient buffer length, at least N terms, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least 5 N + 2, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINEAR_RECURRENCE_NTH",
+      "name": "LINEAR_RECURRENCE_NTH",
+      "description": "Evaluate a linear recurrence with checked i128 products and partial sums.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Nonempty integer coefficient range in i128, row by row, length L.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "init",
+          "description": "Integer initial term range in i128, row by row, exactly L terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least L, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LINEAR_RECURRENCE_NTH_MOD",
+      "name": "LINEAR_RECURRENCE_NTH_MOD",
+      "description": "Evaluate a linear recurrence modulo p, which need not be prime.",
+      "parameters": [
+        {
+          "name": "coeffs",
+          "description": "Nonempty integer residue range, row by row, 0 through p - 1, length L.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "init",
+          "description": "Integer residue range, row by row, 0 through p - 1, exactly L terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Integer modulus, 2 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "work",
+          "description": "Integer scratch length, at least 4 L, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARTITIONS_INTO",
+      "name": "PARTITIONS_INTO",
+      "description": "List partition counts starting at p(0) = 1.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Integer term count, 0 through 16777216; u64 holds at most 417 terms.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTINCT_PARTITIONS_INTO",
+      "name": "DISTINCT_PARTITIONS_INTO",
+      "description": "List counts of partitions into distinct parts starting at q(0) = 1.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Integer term count, 0 through 16777216; u64 holds at most 792 terms.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "IS_PRIME",
+      "name": "IS_PRIME",
+      "description": "Test primality deterministically for a u64 integer.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEXT_PRIME",
+      "name": "NEXT_PRIME",
+      "description": "Find the smallest prime strictly above n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PREV_PRIME",
+      "name": "PREV_PRIME",
+      "description": "Find the largest prime strictly below n.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRIMES_INTO",
+      "name": "PRIMES_INTO",
+      "description": "List primes starting at 2.",
+      "parameters": [
+        {
+          "name": "out",
+          "description": "Integer prime count, 0 through 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NTH_PRIME",
+      "name": "NTH_PRIME",
+      "description": "Return the n-th prime, with prime 1 equal to 2.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index, 1 through u32::MAX (4294967295).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BINOMIAL_TRANSFORM",
+      "name": "BINOMIAL_TRANSFORM",
+      "description": "Apply the binomial transform to terms indexed from zero.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Integer range in i128, row by row, at most 128 terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_BINOMIAL_TRANSFORM",
+      "name": "INVERSE_BINOMIAL_TRANSFORM",
+      "description": "Invert the binomial transform of terms indexed from zero.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Integer range in i128, row by row, at most 128 terms.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOBIUS_TRANSFORM",
+      "name": "MOBIUS_TRANSFORM",
+      "description": "Apply the Moebius transform to terms indexed from one.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Integer range in i128, row by row, indexed from one.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE_MOBIUS_TRANSFORM",
+      "name": "INVERSE_MOBIUS_TRANSFORM",
+      "description": "Invert the Moebius transform by summing over divisors.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Integer range in i128, row by row, indexed from one.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Integer output length, at least the input length, at most 16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}

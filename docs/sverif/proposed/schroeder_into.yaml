@@ -1,0 +1,29 @@
+# Draft only; not an active spec or an implemented API.
+name: schroeder_into
+module: schroeder
+status: proposed
+row: EXPANSION-S2
+functions: [schroeder_into]
+signatures: |
+  pub fn schroeder_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+summary: "Large Schroeder numbers by semilength, with R(0)=1; not the small normalization."
+fixture: values.tsv
+oeis: []
+formula: "R(0)=1; R(n)=R(n-1)+sum over i=0..n-1 of R(i)*R(n-1-i) for n>=1. Use earlier output terms with checked u128 products and sums, converting each term to T. Equivalently R(x)=1+x*R(x)+x*R(x)^2. O(length squared) time, constant extra space."
+range_note: "No invalid input. Empty out succeeds. Overflow iff a requested term exceeds T; nonnegative products and partial sums never exceed that term. Do not compute an unused next term; contents unspecified on Overflow. Index n counts paths from (0,0) to (n,n) staying at or below the diagonal."
+x_note: "No X route claimed: sympy 1.14.0 public names and conventions were not inspected; use independent O and S."
+citations:
+  - source: "The decomposition of large Schroeder paths with steps (1,0), (0,1), (1,1); PLAN.md cut 7 names this family; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given small n, when independently enumerating paths to (n,n) that stay at or below the diagonal, then counts equal generated fixtures; larger cases use exact grid dynamic programming independent of the crate convolution."
+    test: tests/schroeder.rs
+  - route: S
+    what: "Given ordinary and boundary n, when evaluating the independent exact sum over k=0..n of binomial(n+k,2k)*Catalan(k), then agree with route O; generate all data in a separately authorized oracle/fixture row."
+    test: tests/schroeder.rs
+  - route: P
+    what: "Given fitting prefixes, when forming coefficients of R-1-xR-xR^2 in Rust, then they vanish and both types agree. Given empty, singleton and oracle-derived type boundaries, when called, then empty succeeds and only a requested overflowing term fails."
+    test: tests/schroeder.rs
+types: [u64, u128]

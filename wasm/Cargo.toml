@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-sequences-wasm"
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "WebAssembly bindings for exact integer sequences. Not published."
+[lib]
+name = "ricemath_sequences_wasm"
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ricemath-sequences = { path = "..", default-features = false }
+ricemath-sequences-capi = { path = "../capi" }
+[features]
+default = ["std"]
+std = ["ricemath-sequences/std"]
+[lints]
+workspace = true

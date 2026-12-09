@@ -6,8 +6,8 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
         "## Install",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",

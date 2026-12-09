@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `python/`: ctypes package for all 38 sequence functions, exact fixture replay, thread tests and a checked example in `docs/python.md`.
+- `wasm/`: WebAssembly module for 38 sequence functions, private JavaScript wrapper, types, fixture replay and a checked Node example in `docs/wasm.md`.
+- `capi/`: C ABI for 38 sequence functions and 3 helpers, with tests, documentation and a checked static/shared example.
+
 ## 0.1.0 (not yet published)
 
 - Repository seeded (gate with lint standard v1, rules, licences).

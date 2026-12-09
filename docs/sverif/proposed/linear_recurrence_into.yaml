@@ -1,0 +1,31 @@
+# Draft only; not an active spec or an implemented API.
+name: linear_recurrence_into
+module: linear_recurrence
+status: proposed
+row: EXPANSION-C3
+functions: [linear_recurrence_into]
+signatures: |
+  pub fn linear_recurrence_into(coeffs: &[i128], init: &[i128], out: &mut [i128]) -> Result<(), Error>
+summary: "A recurrence prefix without repeated nth-term calls or separate workspace."
+fixture: values.tsv
+oeis: []
+formula: "L=coeffs.len(); a(n)=sum over j=0..L-1 of coeffs[j]*a(n-1-j), for n>=L. Copy requested initial terms, then use earlier output as history. Checked i128 products and left-to-right checked sums in increasing j, matching the exact nth API. O(out.len()*L) time, constant extra space."
+range_note: "Check coeffs nonempty, then init.len()==L (InvalidInput coeffs, init), even for empty out; valid empty output succeeds. No work buffer; short outputs receive only the requested initial prefix. Overflow on any specified product or partial sum, even if the final exact value fits. No unused next term; contents unspecified on Overflow."
+citations:
+  - source: "The constant-coefficient recurrence; repository spec/linear_recurrence.yaml; no external source text read"
+    locator: "missing"
+    read: none
+  - source: "sympy 1.14.0, BSD-3-Clause; linrec already named by spec/linear_recurrence.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given generated small recurrences and signed initial data, when replayed, then equal independently powered exact companion matrices on safe cases; a separate Python rule simulation covers specified product/partial-sum overflow."
+    test: tests/linear_recurrence.rs
+  - route: X
+    what: "Given safe small n, when compared with sympy linrec using the existing coefficient convention, then every term agrees."
+    test: tests/linear_recurrence.rs
+  - route: P
+    what: "Given safe recurrences including Fibonacci and Lucas, when prefixes are compared with nth calls, then terms agree. Given invalid coeffs/init, empty/short outputs and cancellation or product overflow, when called, then validation order, no unused term and the stated overflow rule hold."
+    test: tests/linear_recurrence.rs
+types: [i128]

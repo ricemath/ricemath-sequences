@@ -1,40 +1,37 @@
 # ricemath-sequences
 
-Exact integer sequences, primes, sequence transforms, and Berlekamp-Massey linear recurrence analysis for engineers and scientists using Rust.
-Results are dimensionless integers with checked overflow. The crate has no dependencies and allocates no memory.
-Methods include counting recurrences, Miller-Rabin primality testing, and Fiduccia's method for modular recurrence terms.
+This crate calculates exact integer sequences, primes, sequence transforms and linear recurrences.
+It is for engineers and scientists who use Rust.
+It uses counting recurrences, Miller-Rabin primality tests, Berlekamp-Massey analysis and Fiduccia's method.
 
-A pure Go port of every function is in `go/` (package `sequences`, standard library only); see [docs/go.md](docs/go.md).
-
-## What you can compute
-
-Each task has a guide page. See the [guide index](docs/guide/index.md) for a "Which function do I need?" map.
-
-- [Compute Fibonacci and Lucas numbers, prefixes, and membership](docs/guide/fibonacci-and-lucas-numbers.md).
-- [Count combinations, Catalan objects, set partitions, and permutations with Stirling numbers](docs/guide/binomial-catalan-bell-and-stirling-numbers.md).
-- [Compute factorials, derangements, polygonal and pyramidal numbers](docs/guide/factorials-and-figurate-numbers.md).
-- [Count integer partitions and partitions into distinct parts](docs/guide/integer-partition-numbers.md).
-- [Test primality and find the next, previous, or nth prime](docs/guide/test-primality-and-find-primes.md).
-- [Compute Euler's totient, Moebius (Möbius) function, divisors, and prime-factor counts](docs/guide/totient-mobius-and-divisor-functions.md).
-- [Apply and invert binomial, Moebius, and Euler sequence transforms](docs/guide/binomial-mobius-and-euler-transforms.md).
-- [Find linear recurrences with Berlekamp-Massey and compute recurrence terms](docs/guide/find-and-evaluate-linear-recurrences.md).
-
-## Status: release 0.1 ready for the owner
-
-All 38 functions of release 0.1 are written. Nothing is on crates.io yet; the crate has
-`publish = false` until the owner publishes (`docs/release-checklist-0.1.md`).
+- Every successful result is exact, and overflow is checked.
+- All inputs and outputs are dimensionless integers. There is no `f32` or `f64` API.
+- The crate supports `no_std`.
+- It does not allocate memory.
+- It has no unsafe code.
+- It has no dependencies.
 
 ## Install
 
-The package is not published. For a local checkout, add this dependency to your application's `Cargo.toml`:
+Run this command in your project:
+
+```sh
+cargo add ricemath-sequences
+```
+
+As an alternative, add this line to `Cargo.toml`:
 
 ```toml
 [dependencies]
-ricemath-sequences = { path = "../ricemath-sequences" }
+ricemath-sequences = "0.1"
 ```
 
-Adjust the path to your checkout. Import the crate as `ricemath_sequences`.
-Compute a Fibonacci prefix and check each term through the public API:
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
+This example calculates a Fibonacci prefix and checks each term.
+Import the crate as `ricemath_sequences`.
 
 ```rust
 use ricemath_sequences::{Error, fibonacci, fibonacci_into};
@@ -49,13 +46,29 @@ assert!(fibonacci::<u128>(94).is_ok());
 Ok::<(), Error>(())
 ```
 
-The block is the body of a function returning `Result<(), Error>`.
-Its executable copy is in [tests/doc_examples.rs](tests/doc_examples.rs).
+The block is the body of a function that returns `Result<(), Error>`.
+[tests/doc_examples.rs](tests/doc_examples.rs) contains a copy that runs as a test.
+
+## What you can calculate
+
+Each task has a guide page.
+The [guide index](docs/guide/index.md) shows which function you need.
+
+- [Fibonacci and Lucas numbers, prefixes and membership](docs/guide/fibonacci-and-lucas-numbers.md)
+- [Combinations, Catalan objects, set partitions and Stirling numbers](docs/guide/binomial-catalan-bell-and-stirling-numbers.md)
+- [Factorials, derangements, polygonal and pyramidal numbers](docs/guide/factorials-and-figurate-numbers.md)
+- [Integer partitions and partitions into distinct parts](docs/guide/integer-partition-numbers.md)
+- [Primality tests and the next, previous or nth prime](docs/guide/test-primality-and-find-primes.md)
+- [Euler's totient, Moebius (Möbius) function, divisors and prime-factor counts](docs/guide/totient-mobius-and-divisor-functions.md)
+- [Binomial, Moebius and Euler transforms and their inverses](docs/guide/binomial-mobius-and-euler-transforms.md)
+- [Linear recurrences with Berlekamp-Massey, and recurrence terms](docs/guide/find-and-evaluate-linear-recurrences.md)
 
 ## Function coverage
 
-A `-` means that the module doc names no A-number. The A-numbers were not checked against the OEIS.
-The `divisor_sigma` A-number is for `k = 1`. Fixture rows are the counts of `docs/validation-report.json`.
+A `-` means that the module documentation names no A-number.
+The A-numbers were not checked against the OEIS.
+The `divisor_sigma` A-number is for `k = 1`.
+The fixture row counts come from `docs/validation-report.json`.
 
 | Function | What it gives | OEIS | Stated domain | Fixture rows |
 |---|---|---|---|---|
@@ -100,11 +113,13 @@ The `divisor_sigma` A-number is for `k = 1`. Fixture rows are the counts of `doc
 
 ## Function index
 
-Every free function exported by [src/lib.rs](src/lib.rs) appears below.
-All inputs and outputs are **dimensionless**: counts, indices, integer terms, coefficients, or modular residues; there are no physical units.
-`T` is `u64` or `u128`. Fallible scalar results are wrapped in `Result<_, Error>`.
-Buffer functions return `Result<(), Error>` and write into caller-owned slices.
-Function-specific rules and methods are in the linked module rustdoc and [specifications](spec/).
+This table contains every free function that [src/lib.rs](src/lib.rs) exports.
+All inputs and outputs are **dimensionless**. They have no physical units.
+They are counts, indices, integer terms, coefficients or modular residues.
+`T` is `u64` or `u128`.
+A scalar function that can fail returns `Result<_, Error>`.
+A buffer function returns `Result<(), Error>` and writes into slices of the caller.
+The module rustdoc and the [specifications](spec/) give the rules and methods of each function.
 
 | Function | Returns or writes (dimensionless) | Main inputs (dimensionless) | Note |
 |---|---|---|---|
@@ -149,41 +164,116 @@ Function-specific rules and methods are in the linked module rustdoc and [specif
 
 ## Errors and input rules
 
-[Error](src/error.rs) is a non-exhaustive enum implementing `Display` and `core::error::Error`.
-Match its variants with `..` and include a fallback arm when matching the enum.
+[Error](src/error.rs) is a non-exhaustive enum.
+It implements `Display` and `core::error::Error`.
+Use `..` when you match a variant.
+Include a fallback arm when you match the enum.
 
-- `InvalidInput { name, reason }`: an argument is outside its domain, or a buffer is too short. Input checks run first in the documented order.
-- `Overflow { reason }`: the exact result, or a documented intermediate product or partial sum, does not fit. Transforms and exact recurrences can fail even when the final mathematical result would fit.
-- `NoValue { reason }`: `prev_prime(n)` has no result for n <= 2. Membership functions instead return `None`; recurrence guessing returns `Ok(None)` when it finds no supported integer recurrence.
+- `InvalidInput { name, reason }`: an argument is outside its domain, or a buffer is too short. Input checks run first, in the documented order.
+- `Overflow { reason }`: the exact result does not fit. A documented intermediate product or partial sum can also cause it. Transforms and exact recurrences can fail when the final result would fit.
+- `NoValue { reason }`: `prev_prime(n)` has no result for n <= 2.
 
-Number-theory multiplicative functions require n > 0; polygonal functions require s >= 3.
-Stirling functions require n <= 65_535. Binomial transforms accept at most 128 terms.
-Transform output buffers must hold the input length. Their indexing is zero-based for binomial transforms and one-based for Moebius and Euler transforms.
-Euler transforms also need a work buffer at least as long as the input.
-Berlekamp-Massey requires prime p, input residues below p, output length at least N, and work length at least 2N + 2, where N is the input length.
-Recurrence guessing needs output length at least N and work length at least 5N + 2; it checks the proposed coefficients against the supplied terms, not unseen future terms.
-Exact recurrence evaluation needs nonempty coefficients, the same number of initial terms, and work length at least the recurrence order L.
-Modular evaluation permits composite p >= 2, requires coefficients and initial terms below p, and needs work length at least 4L.
-Prefix fills accept empty slices. Buffer contents after overflow are unspecified.
+Membership functions return `None` for a nonmember.
+Recurrence guessing returns `Ok(None)` when it finds no supported integer recurrence.
 
-There is no `f32` or `f64` API and no rounding tolerance.
+Input rules:
+
+- Multiplicative number-theory functions require n > 0.
+- Polygonal functions require s >= 3.
+- Stirling functions require n <= 65_535.
+- Binomial transforms accept at most 128 terms.
+- A transform output buffer must hold the input length.
+- Binomial transforms use zero-based indexes. Moebius and Euler transforms use one-based indexes.
+- Euler transforms also need a work buffer at least as long as the input.
+- Berlekamp-Massey requires a prime p and input residues below p. For N input terms, supply output length >= N and work length >= 2N + 2.
+- Recurrence guessing needs output length >= N and work length >= 5N + 2. It checks only the terms that you supply, not future terms.
+- Exact recurrence evaluation needs nonempty coefficients and the same number of initial terms. Its work length must be at least the order L.
+- Modular evaluation permits a composite p >= 2. Coefficients and initial terms must be below p. The work length must be at least 4L.
+- Prefix fills accept empty slices.
+- Buffer contents after an overflow are unspecified.
+
+### Number types
+
+The crate has no `f32` or `f64` API and no rounding tolerance.
 Generic unsigned functions accept only the sealed `Uint` types `u64` and `u128`.
-Signed transforms and exact recurrences use `i128`; modular functions use `u64` residues.
-Disable default features with `default-features = false` in the dependency declaration to use `no_std`.
-All sequence storage and scratch space come from the caller.
+Signed transforms and exact recurrences use `i128`.
+Modular functions use `u64` residues.
+You supply all sequence storage and work space.
 
 ## Accuracy and validation
 
-Every successful result is exact; the checks use integer equality, not an error tolerance.
-[The validation report](docs/validation-report.json) records 54 function/type entries across 38 functions: 4260 fixture replays, including 520 explicit error rows and 386 additional u64 type-overflow rows.
-Route O uses exact Python definitions; route S checks those values independently by a second method during fixture generation.
-Route X supplies 2596 successful sympy comparisons; repeated checks across u64 and u128 are counted separately.
-Route P checks identities, inverse transforms, membership, and type agreement in Rust tests; the report does not count these checks or route S separately.
-These counts describe fixture coverage, not a speed benchmark or a proof for all inputs; see [PLAN.md](PLAN.md) for routes and limits.
+Every successful result is exact.
+The checks use integer equality, not an error tolerance.
+[The validation report](docs/validation-report.json) records 54 function and type entries across 38 functions.
+It has 4260 fixture replays.
+These include 520 explicit error rows and 386 additional u64 type-overflow rows.
 
-## Citations
+- Route O uses exact Python definitions.
+- Route S checks those values by a second, independent method when the fixtures are made.
+- Route X supplies 2596 successful sympy comparisons. Checks for `u64` and `u128` count separately.
+- Route P checks identities, inverse transforms, membership and type agreement in Rust tests.
 
-[The specifications](spec/) record these citations with `read: none`; no source text was read and no page or equation locator is claimed:
+The report does not count route P or route S separately.
+These counts describe fixture coverage.
+They are not a speed benchmark or a proof for all inputs.
+[PLAN.md](PLAN.md) gives the routes and limits.
+
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (`pyrmathsequences`).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding over the C library for C (C99, 38 functions and 3 error or version helpers).
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`@ricemath/sequences`).
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `sequences`, standard library only).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a complete port for Perl (`Math::RiceMath::Sequences`, core runtime only).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in).
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+- [Excel add-in](docs/excel.md)
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
+
+## Citations and licence
+
+[The specifications](spec/) record these citations with `read: none`.
+No source text was read, and no page or equation locator is claimed.
 
 - Definitions and recurrences for Fibonacci, Lucas, combinatorial, factorial, figurate, multiplicative, binomial-transform and Moebius-transform functions; locator: `missing`.
 - Partition generating functions and Euler's pentagonal number theorem; Euler transform definition and recurrence; locator: `missing`.
@@ -193,5 +283,8 @@ These counts describe fixture coverage, not a speed benchmark or a proof for all
 - The On-Line Encyclopedia of Integer Sequences (OEIS), CC BY-SA 4.0: A-numbers are references named from memory, unverified; locator: `missing`. No sequence data, formulas, programs, or text were read or copied.
 - sympy 1.14.0, BSD-3-Clause: validation values only; recorded locator: `route X values only`. Its source was not read.
 
-[PROVENANCE.md](PROVENANCE.md) records permitted sources and their use. No upstream code is ported.
-Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for provenance notices.
+[PROVENANCE.md](PROVENANCE.md) records the permitted sources and their use.
+No upstream code is ported.
+
+The licence is **MIT OR Apache-2.0**, as [Cargo.toml](Cargo.toml) declares.
+See [NOTICE](NOTICE) for the provenance notices.

@@ -1,5 +1,7 @@
 //! Binomial coefficients, Catalan numbers, Bell numbers and the Stirling numbers of both kinds.
 //!
+//! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
+//!
 //! Status: implemented. Row `COMBINATORIAL-NUMBERS` writes this module and its test file `tests/combinatorial.rs`,
 //! and sets `status: implemented` in the spec file named below.
 //!

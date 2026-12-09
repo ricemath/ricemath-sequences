@@ -1,0 +1,29 @@
+# Draft only; not an active spec or an implemented API.
+name: motzkin_into
+module: motzkin
+status: proposed
+row: EXPANSION-S1
+functions: [motzkin_into]
+signatures: |
+  pub fn motzkin_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+summary: "Motzkin path counts by length, including the empty path."
+fixture: values.tsv
+oeis: []
+formula: "M(0)=1; M(n)=M(n-1)+sum over i=0..n-2 of M(i)*M(n-2-i) for n>=1, with an empty sum at n=1. Use earlier output terms, checked u128 products and sums, and convert each term to T. O(length squared) time, constant extra space."
+range_note: "No invalid input. Empty out succeeds. Overflow iff a requested term exceeds T; all nonnegative products and partial sums are at most that term. No unused successor is computed; contents unspecified on Overflow."
+x_note: "No X route claimed: sympy 1.14.0 public names and conventions were not inspected; independent O and S must precede implementation."
+citations:
+  - source: "The first-step decomposition of nonnegative paths with steps up, level and down; PLAN.md cut 7 names this family; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given small lengths, when independently enumerating nonnegative paths ending at height zero, then generated fixture counts equal every requested term. Larger boundaries use exact height-state dynamic programming, not the crate recurrence."
+    test: tests/motzkin.rs
+  - route: S
+    what: "Given larger n and type boundaries, when using exact sum over k of binomial(n,2k)*Catalan(k) in an independent generator, then route O agrees; integration requires a separate oracle/fixture row."
+    test: tests/motzkin.rs
+  - route: P
+    what: "Given fitting prefixes, when checked with the binomial/Catalan identity in Rust, then terms agree for both types. Given empty, singleton and boundary lengths, when called, then empty succeeds, types agree where fitting, and first overflowing prefixes fail without computing an unused successor."
+    test: tests/motzkin.rs
+types: [u64, u128]

@@ -4,11 +4,19 @@ version = 4
 
 [[package]]
 name = "ricemath-sequences"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "ricemath-sequences-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-sequences",
+]
+
+[[package]]
+name = "ricemath-sequences-wasm"
+version = "0.1.1"
+dependencies = [
+ "ricemath-sequences",
+ "ricemath-sequences-capi",
 ]

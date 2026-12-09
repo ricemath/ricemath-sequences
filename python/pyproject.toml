@@ -1,0 +1,43 @@
+[build-system]
+# maturin builds the pyo3 module of python/pyo3 and packs it with the Python files of
+# pyrmathsequences/ (the ctypes layer) into one abi3 wheel.
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmathsequences"
+version = "0.1.1"
+description = "Exact integer sequences, primes, sequence transforms and linear recurrences for Python."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-sequences"
+Documentation = "https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-sequences"
+Issues = "https://github.com/ricemath/ricemath-sequences/issues"
+Install = "https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathsequences._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+# abi3-py311 and extension-module are set on pyo3 in pyo3/Cargo.toml.
