@@ -1369,3 +1369,22 @@ perl/t/17-partitions.t syntax OK
 perl/t/20-docs.t syntax OK
 perl/t/21-dist.t syntax OK
 perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Sequences/Arithmetic.pm source OK
+perl/lib/Math/RiceMath/Sequences/BerlekampMassey.pm source OK
+perl/lib/Math/RiceMath/Sequences/Combinatorial.pm source OK
+perl/lib/Math/RiceMath/Sequences/Elementary.pm source OK
+perl/lib/Math/RiceMath/Sequences/Error.pm source OK
+perl/lib/Math/RiceMath/Sequences/EulerTransform.pm source OK
+perl/lib/Math/RiceMath/Sequences/Fibonacci.pm source OK
+perl/lib/Math/RiceMath/Sequences/Guess.pm source OK
+perl/lib/Math/RiceMath/Sequences/LinearRecurrence.pm source OK
+perl/lib/Math/RiceMath/Sequences/Partitions.pm source OK
+perl/lib/Math/RiceMath/Sequences.pm source OK
+perl/lib/Math/RiceMath/Sequences/Primes.pm source OK
+perl/lib/Math/RiceMath/Sequences/Transform.pm source OK
+perl/lib/Math/RiceMath/Sequences/Uint.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
