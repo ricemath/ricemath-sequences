@@ -1435,3 +1435,32 @@ All checks passed!
 22 files already formatted
 
 == Python: pyo3 module pyrmathsequences._native_pyo3 (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathsequences-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.45s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117230-fe76265e6ae34a15868ab06dc0c06301/demand-ccc3a13019fe4f01b43404cc6a89cea8-20261208-220019/work)
