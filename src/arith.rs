@@ -489,6 +489,10 @@ mod mutant_tests {
         assert_eq!(fac(991 * 997), [(991, 1), (997, 1)]);
         assert_eq!(fac(1009 * 1009), [(1009, 2)]);
         assert_eq!(fac(1009 * 1013), [(1009, 1), (1013, 1)]);
+    }
+
+    #[test]
+    fn factor_values_large() {
         assert_eq!(fac(1009 * 1009 * 1013), [(1009, 2), (1013, 1)]);
         assert_eq!(fac(1009 * 1013 * 1019), [(1009, 1), (1013, 1), (1019, 1)]);
         assert_eq!(
