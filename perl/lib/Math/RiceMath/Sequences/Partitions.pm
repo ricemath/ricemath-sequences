@@ -5,7 +5,7 @@ use warnings;
 use integer;
 use Exporter 'import';
 use Math::RiceMath::Sequences::Error ();
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(partitions_into distinct_partitions_into);
 
 sub _prefix {

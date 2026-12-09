@@ -21,7 +21,7 @@ sub _arg {
     ) if !defined $n;
     return $n;
 }
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(fibonacci lucas fibonacci_into fibonacci_index);
 
 sub _term {

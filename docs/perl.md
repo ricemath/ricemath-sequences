@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` provides `Math::RiceMath::Sequences` version 0.1.0. It is not on CPAN.
+`perl/` provides `Math::RiceMath::Sequences` version 0.1.1. It is not on CPAN.
 The distribution is licensed MIT OR Apache-2.0. Nothing is uploaded by the gate.
 
 ## Why this route

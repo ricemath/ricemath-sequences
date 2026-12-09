@@ -65,7 +65,7 @@ await test("Given a manifest, when checked, then invalid XML, namespace, version
   for (const broken of [
     original.replace("SEQUENCES", "WRONG"),
     original.replace("functions.html", "missing.html"),
-    original.replace("0.1.0.0", "9.0.0.0"),
+    original.replace("0.1.1.0", "9.0.0.0"),
     original.replace("</OfficeApp>", "</Broken>"),
   ]) {
     writeFileSync(manifest, broken);

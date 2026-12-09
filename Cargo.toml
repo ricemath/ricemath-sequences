@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-sequences"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Exact integer sequences, Fibonacci, combinatorics, primes, binomial and Moebius transforms, Berlekamp-Massey and linear recurrences; checked overflow, no_std, no allocation."

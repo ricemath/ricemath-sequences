@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
 
-our $VERSION   = '0.1.0';
+our $VERSION   = '0.1.1';
 our @EXPORT_OK = qw(berlekamp_massey);
 
 sub _invalid {

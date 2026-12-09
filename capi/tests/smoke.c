@@ -354,7 +354,7 @@ static void metadata(void)
         CHECK(rm_sequences_error_kind(512 + kind) == kind);
         CHECK(strcmp(rm_sequences_error_kind_name(512 + kind), names[kind]) == 0);
     }
-    CHECK(strcmp(rm_sequences_version(), "0.1.0") == 0);
+    CHECK(strcmp(rm_sequences_version(), "0.1.1") == 0);
 }
 
 int main(void)
