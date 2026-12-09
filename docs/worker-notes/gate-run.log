@@ -1430,4 +1430,41 @@ All checks passed!
 == Python: pytest of python/tests over the C library and the pyo3 module
 ........................................................................ [ 44%]
 ......................................................ss................ [ 88%]
-.................
+..................                                                       [100%]
+============================== slowest durations ===============================
+6.31s call     test_threads.py::test_threads_equal_serial_bits_and_errors
+0.95s call     test_replay.py::test_fixture_rows_replay
+0.93s call     test_replay.py::test_replay_pyo3_equal_bits
+0.90s call     test_sverif_fresh.py::test_fresh_rows_replay_through_python
+0.68s call     test_part2.py::test_function_returns_the_core_value[nth_prime\t100000\t-\t1299709\t-]
+0.34s call     test_part1.py::test_missing_library_fails_the_import
+0.13s call     test_example.py::test_example_matches_python_and_c_documentation
+0.07s call     test_replay.py::test_every_function_covered
+0.07s call     test_replay.py::test_comparison_detects_changed_bits_status_and_field
+0.03s call     test_part1.py::test_every_function_has_cases
+0.03s call     test_part1.py::test_stub_matches_the_package
+0.03s call     test_pyo3_parity.py::test_buffer_inputs_equal_bits
+0.02s call     test_part2.py::test_every_function_has_cases
+0.02s call     test_pyo3_parity.py::test_public_names_and_signatures_match
+0.02s call     test_sverif_fresh.py::test_fresh_replay_detects_a_changed_value_and_kind
+0.01s call     test_pyo3_parity.py::test_error_classes_match_per_function
+0.01s call     test_pyo3_parity.py::test_buffer_edge_cases
+0.01s call     test_pyo3_import_switch.py::test_import_prefers_pyo3_else_ctypes
+0.01s call     test_pypi_docs.py::test_python_blocks_run[python-notes.md]
+
+(467 durations < 0.005s hidden.  Use -vv to show these durations.)
+160 passed, 2 skipped in 14.57s
+
+== Python: pytest of python/pyo3/tests
+..................................                                       [100%]
+============================== slowest durations ===============================
+0.20s call     test_pyo3_package.py::test_root_workspace_excludes_pyo3
+
+(101 durations < 0.005s hidden.  Use -vv to show these durations.)
+34 passed in 4.17s
+
+== Python: maturin wheel build, install, pyrmathsequences._native_pyo3 import and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
