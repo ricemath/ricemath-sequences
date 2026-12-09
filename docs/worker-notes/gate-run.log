@@ -1526,3 +1526,20 @@ All checks passed!
    Compiling ricemath-sequences-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/wasm)
     Finished `release` profile [optimized] target(s) in 5.37s
 types check: 3 value exports, 39 Functions members
+wasm replay: 2698 fixture rows with equal bits
+wasm fresh replay: 272 fresh rows, 38 names, 8 statuses, 10 u64 limits, arguments above 2^53: {"U":50,"H":4,"I":0} fresh and 8 computed
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4456 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.05s
