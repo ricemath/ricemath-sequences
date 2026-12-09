@@ -5,3 +5,4 @@
 - Finding new-root-file: moved the stray octave-workspace file out of the root into target/ (gitignored).
 - Next: run node --test wasm/tests/package.mjs, then tools/gate.sh (last line GATE GREEN).
 - 2026-12-09T04:21:42Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ccc3a13019fe4f01b43404cc6a89cea8.md, wasm/js/package.json, wasm/tests/package.mjs.
+- 2026-12-09T04:22:42Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-ccc3a13019fe4f01b43404cc6a89cea8.md, wasm/js/package.json, wasm/tests/package.mjs.
