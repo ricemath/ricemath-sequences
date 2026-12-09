@@ -1390,3 +1390,4 @@ perl/t/lib/Fixture.pm source OK
 perl/t/00-dist.t .............. ok
 perl/t/12-uint.t .............. ok
 perl/t/13-arithmetic.t ........ ok
+perl/t/14-berlekamp_massey.t .. ok
