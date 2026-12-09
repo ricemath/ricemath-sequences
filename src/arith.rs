@@ -419,6 +419,25 @@ mod mutant_tests {
     }
 
     #[test]
+    fn rho_divisor_pinned_outputs() {
+        // Outputs of the real code (the first divisor found); a changed step order changes them.
+        let cases: [(u64, u64); 9] = [
+            (1_022_117, 1013),
+            (10_099_081, 1009),
+            (1_000_036_000_099, 1_000_033),
+            (4_294_980_175_901_873, 1_000_003),
+            (18_446_743_979_220_271_189, 4_294_967_291),
+            (1_002_101_470_343, 10007),
+            (281_487_861_809_153, 4_295_098_369),
+            (1_027_243_729, 1009),
+            (10_137_091, 1013),
+        ];
+        for (n, g) in cases {
+            assert_eq!(rho_divisor(n), g, "n={n}");
+        }
+    }
+
+    #[test]
     fn push_orders_and_merges() {
         let mut out: Factors = [(0, 0); MAX_FACTORS];
         let mut len = 0;
