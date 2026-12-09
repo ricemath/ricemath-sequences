@@ -1,0 +1,21 @@
+--- src/arith.rs
++++ replace < with > in is_prime
+@@ -89,17 +89,17 @@
+             return true;
+         }
+     }
+     false
+ }
+ 
+ /// `true` when `n` is a prime number (deterministic for every `u64`).
+ pub(crate) fn is_prime(n: u64) -> bool {
+-    if n < 2 {
++    if n > /* ~ changed by cargo-mutants ~ */ 2 {
+         return false;
+     }
+     for p in SMALL_PRIMES {
+         if n == p {
+             return true;
+         }
+         if n % p == 0 {
+             return false;

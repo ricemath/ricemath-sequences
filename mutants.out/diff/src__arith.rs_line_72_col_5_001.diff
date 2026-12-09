@@ -1,0 +1,23 @@
+--- src/arith.rs
++++ replace checked_mul_div -> Option<u128> with Some(0)
+@@ -64,19 +64,17 @@
+         e >>= 1;
+     }
+     r
+ }
+ 
+ /// `a b / c` when `c` divides `a b` exactly, or `None` when the result does not fit `u128`.
+ /// The gcd reduction makes the product overflow only when the result overflows.
+ pub(crate) fn checked_mul_div(a: u128, b: u128, c: u128) -> Option<u128> {
+-    let g = gcd(a, c);
+-    let (a1, c1) = (a.checked_div(g)?, c.checked_div(g)?);
+-    a1.checked_mul(b.checked_div(c1)?)
++    Some(0) /* ~ changed by cargo-mutants ~ */
+ }
+ 
+ /// The strong probable-prime test of the odd `n > 2` to the base `a`.
+ fn strong_probable_prime(n: u64, a: u64) -> bool {
+     let d0 = n - 1;
+     let s = d0.trailing_zeros();
+     let d = d0 >> s;
+     let mut x = pow_mod(a, d, n);

@@ -102,3 +102,5 @@ running 6 tests
 test arith::tests::factorization_of_a_primorial_has_fifteen_primes ... ok
 test arith::tests::mul_div_is_exact_without_a_spurious_overflow ... ok
 test arith::tests::gcd_and_isqrt ... ok
+
+*** result: Timeout
