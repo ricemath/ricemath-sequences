@@ -1,2 +1,0 @@
-src/arith.rs:35:14: replace > with >= in gcd
-src/arith.rs:108:10: replace < with == in is_prime
