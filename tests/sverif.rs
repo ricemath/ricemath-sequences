@@ -1777,7 +1777,7 @@ fn rust_params(name: &str) -> Vec<String> {
                 _ => {}
             }
             if c == ',' && depth == 0 {
-                out.push(std::mem::take(&mut cur));
+                out.push(core::mem::take(&mut cur));
             } else {
                 cur.push(c);
             }
