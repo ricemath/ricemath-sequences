@@ -1,4 +1,6 @@
-"""Gate check of GitHub workflow action pins (standard library only): python3 -I tools/check_action_pins.py.
+"""Gate check of GitHub workflow action pins (standard library only).
+
+Run as: python3 -I tools/check_action_pins.py.
 
 A1 no workflow file under .github/workflows pins pypa/gh-action-pypi-publish at the commit
    aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b, which does not exist in that repository.
