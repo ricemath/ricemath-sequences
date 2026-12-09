@@ -1381,3 +1381,21 @@ perl/lib/Math/RiceMath/Sequences/EulerTransform.pm source OK
 perl/lib/Math/RiceMath/Sequences/Fibonacci.pm source OK
 perl/lib/Math/RiceMath/Sequences/Guess.pm source OK
 perl/lib/Math/RiceMath/Sequences/LinearRecurrence.pm source OK
+perl/lib/Math/RiceMath/Sequences/Partitions.pm source OK
+perl/lib/Math/RiceMath/Sequences.pm source OK
+perl/lib/Math/RiceMath/Sequences/Primes.pm source OK
+perl/lib/Math/RiceMath/Sequences/Transform.pm source OK
+perl/lib/Math/RiceMath/Sequences/Uint.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/12-uint.t source OK
+perl/t/13-arithmetic.t source OK
+perl/t/14-berlekamp_massey.t source OK
+perl/t/15-elementary.t source OK
+perl/t/16-guess.t source OK
+perl/t/17-partitions.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
