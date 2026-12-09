@@ -1407,3 +1407,52 @@ perl/t/13-arithmetic.t ........ ok
 perl/t/14-berlekamp_massey.t .. ok
 perl/t/15-elementary.t ........ ok
 perl/t/16-guess.t ............. ok
+perl/t/17-partitions.t ........ ok
+perl/t/20-docs.t .............. ok
+perl/t/21-dist.t .............. ok
+All tests successful.
+Files=9, Tests=6667, 80 wallclock secs ( 1.09 usr  0.09 sys + 76.89 cusr  0.67 csys = 78.74 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+766 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Python: ruff check and format of python/ (ruff.toml, all rules)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+22 files already formatted
+
+== Python: pyo3 module pyrmathsequences._native_pyo3 (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-sequences v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathsequences-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116728-b830e2647d2648af800b8a4b30c8aacd/demand-f00cc761a80b4ad4abc4db19a598b32f-20261208-201706/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.56s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
