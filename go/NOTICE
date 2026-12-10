@@ -1,0 +1,21 @@
+ricemath-sequences
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code or data is in
+this repository: the Rust code is written new from the mathematical definitions.
+
+1. The algorithms are the definitions, recurrences and generating functions of the sequences,
+   Massey's algorithm (1969), Fiduccia's method for linear recurrences (1985), the strong
+   probable-prime test and Pollard's rho method, as the textbooks give them. No text source
+   was read for the seed.
+
+2. The On-Line Encyclopedia of Integer Sequences (OEIS), CC BY-SA 4.0. Its A-numbers are named
+   in the documentation as references only. No OEIS data, b-file, text, formula or program is
+   in this repository or was used to make the test values.
+
+3. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only by the fixture generator, to compute the reference values of route X and, for
+   some functions, route S. No code of it is in this repository; its source was not read.
+
+4. The Python standard library (math, fractions) computes routes O and S of the fixtures.
