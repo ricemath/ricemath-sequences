@@ -185,8 +185,10 @@ func docsFence(t *testing.T, text, tag string) string {
 func TestDocsReadmeSections(t *testing.T) {
 	// Given go/README.md, its headings must be the required ones, in order.
 	readme := docsRead(t, "README.md")
-	want := []string{"# sequences", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence"}
+	want := []string{
+		"# sequences", "## Install", "## Example", "## Functions", "## Errors",
+		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	}
 	var got []string
 	inFence := false
 	for _, line := range strings.Split(readme, "\n") {
