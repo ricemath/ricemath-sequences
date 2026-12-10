@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"math/big"
 
-	sequences "github.com/ricemath/ricemath-sequences-rust/go"
+	sequences "ricemath.com/sequences"
 )
 
 func ExampleTotient() {

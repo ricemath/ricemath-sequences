@@ -45,7 +45,7 @@ func docsCompareOutput(want, got string) error {
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	// Given marked executable examples, their code and output must match the guide.
-	guide := docsRead(t, "../docs/go.md")
+	guide := docsRead(t, repoPath(t, "docs/go.md"))
 	source := docsRead(t, "example_test.go")
 	parts := strings.Split(source, "\t// docs:start\n")
 	if len(parts) != 3 {
@@ -83,7 +83,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	// Given the existing port coverage map, every mapped Go name must be documented.
-	guide := docsRead(t, "../docs/go.md")
+	guide := docsRead(t, repoPath(t, "docs/go.md"))
 	file, err := parser.ParseFile(token.NewFileSet(), "transform_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -129,7 +129,7 @@ func TestDocsGoOutputMismatchNamesTheLine(t *testing.T) {
 }
 
 func TestDocsGoSections(t *testing.T) {
-	guide := docsRead(t, "../docs/go.md")
+	guide := docsRead(t, repoPath(t, "docs/go.md"))
 	for _, section := range []string{"Status", "Use", "API", "Errors", "Results", "Tests", "Example"} {
 		if !strings.Contains(guide, "\n## "+section+"\n") {
 			t.Errorf("missing section %s", section)
