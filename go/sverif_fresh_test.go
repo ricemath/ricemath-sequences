@@ -17,7 +17,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/ricemath/ricemath-sequences-rust/go/internal/fixture"
+	"ricemath.com/sequences/internal/fixture"
 )
 
 const freshPath = "../tests/sverif/generated/fresh_points.tsv"
@@ -301,7 +301,7 @@ func TestGoHasNoCgoAndNoDependency(t *testing.T) {
 			files++
 			for _, spec := range file.Imports {
 				path := strings.Trim(spec.Path.Value, `"`)
-				local := strings.HasPrefix(path, "github.com/ricemath/ricemath-sequences-rust/go")
+				local := strings.HasPrefix(path, "ricemath.com/sequences")
 				require(t, path != "C" && (local || !strings.Contains(strings.SplitN(path, "/", 2)[0], ".")), "%s imports %s", e.Name(), path)
 			}
 		}
