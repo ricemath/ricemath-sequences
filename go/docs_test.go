@@ -268,11 +268,12 @@ func TestDocsNoReplaceLine(t *testing.T) {
 	// Given the files of go/, none names a replace line or the old repository path.
 	replace := regexp.MustCompile(`replace\s+ricemath\.com/sequences`)
 	old := "github.com/ricemath/ricemath-sequences" + "-rust/go"
-	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+	root := os.DirFS(".")
+	err := fs.WalkDir(root, ".", func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || path == "docs_test.go" {
 			return err
 		}
-		data, err := os.ReadFile(filepath.Clean(path))
+		data, err := fs.ReadFile(root, path)
 		if err != nil {
 			return err
 		}
