@@ -9,6 +9,7 @@ import (
 	"go/parser"
 	"go/token"
 	"math/big"
+	"io/fs"
 	"os"
 	"reflect"
 	"regexp"
@@ -20,7 +21,7 @@ import (
 	"ricemath.com/sequences/internal/fixture"
 )
 
-const freshPath = "../tests/sverif/generated/fresh_points.tsv"
+const freshRel = "tests/sverif/generated/fresh_points.tsv"
 
 // freshReplays are the replay tests of every module; each one replays its functions from replayFixture.
 var freshReplays = []struct {
@@ -43,7 +44,7 @@ var freshReplays = []struct {
 // rustExports reads the public function names of the Rust crate from src/lib.rs.
 func rustExports(t *testing.T) []string {
 	t.Helper()
-	source, err := os.ReadFile("../src/lib.rs")
+	source, err := repoFile(t, "src/lib.rs"), error(nil)
 	require(t, err == nil, "read Rust exports: %v", err)
 	exports := make([]string, 0, 38)
 	for _, match := range regexp.MustCompile(`(?s)pub use [a-z_]+::(.*?);`).FindAllStringSubmatch(string(source), -1) {
@@ -60,13 +61,13 @@ func rustExports(t *testing.T) []string {
 // D5.15: Given the fresh TSV, when the Go replay runs, then each row equals the O column (and X
 // when given) or its error kind; an O above the Go output type is Overflow.
 func TestFreshPointsReplayEqualsOracle(t *testing.T) {
-	table, err := fixture.Read(freshPath)
+	table, err := fixture.Read(repoPath(t, freshRel))
 	require(t, err == nil, "fresh_points.tsv: %v", err)
 	rows := map[string]int{}
 	for _, c := range table.Rows {
 		rows[c[0]]++
 	}
-	replayFixture, replayCounts, replayedRows = freshPath, false, map[string]int{}
+	replayFixture, replayCounts, replayedRows = repoPath(t, freshRel), false, map[string]int{}
 	defer func() { replayFixture, replayCounts, replayedRows = valuesPath, true, map[string]int{} }()
 	for _, r := range freshReplays {
 		t.Run(r.name, r.run)
@@ -162,7 +163,7 @@ func TestExportedFunctionsAreTheRustNames(t *testing.T) {
 func oracleRows(t *testing.T, name string) []replayCase {
 	t.Helper()
 	out := make([]replayCase, 0)
-	for _, path := range []string{valuesPath, freshPath} {
+	for _, path := range []string{valuesPath, repoPath(t, freshRel)} {
 		table, err := fixture.Read(path)
 		require(t, err == nil, "%s: %v", path, err)
 		for _, c := range table.Rows {
@@ -313,12 +314,12 @@ func TestGoHasNoCgoAndNoDependency(t *testing.T) {
 // rustParams maps each public Rust function to its argument names in order.
 func rustParams(t *testing.T) map[string][]string {
 	t.Helper()
-	entries, err := os.ReadDir("../src")
+	entries, err := fs.ReadDir(repoDir(t, "src"), ".")
 	require(t, err == nil, "read src: %v", err)
 	params := map[string][]string{}
 	signature := regexp.MustCompile(`(?s)\npub fn ([a-z0-9_]+)(?:<[^(]*>)?\((.*?)\)`)
 	for _, e := range entries {
-		source, err := os.ReadFile("../src/" + e.Name())
+		source, err := fs.ReadFile(repoDir(t, "src"), e.Name())
 		require(t, err == nil, "read %s: %v", e.Name(), err)
 		for _, m := range signature.FindAllStringSubmatch(string(source), -1) {
 			names := make([]string, 0)
