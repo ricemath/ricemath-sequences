@@ -236,6 +236,7 @@ See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`@ricemath/sequences`).
 Status: complete, not yet published.
+Install it with `npm install @ricemath/sequences`.
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go

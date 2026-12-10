@@ -192,7 +192,7 @@ func TestBinomialTransformTermMultipliesThenNegatesThenAdds(t *testing.T) {
 	_, err = transformAddTerm(big.NewInt(-1), new(big.Int).Lsh(big.NewInt(1), 127), new(big.Int), false)
 	require(t, errors.Is(err, ErrOverflow), "coefficient conversion precedes zero product")
 	_, err = transformAddTerm(big.NewInt(-1), big.NewInt(1), minimum, true)
-	require(t, errors.Is(err, ErrOverflow), "negation checked before cancelling sum")
+	require(t, errors.Is(err, ErrOverflow), "negation checked before canceling sum")
 }
 
 func TestMobiusTransformMuTermSkipsZeroAndNegatesMinusOne(t *testing.T) {

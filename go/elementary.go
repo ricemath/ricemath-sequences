@@ -53,8 +53,8 @@ func Polygonal[T Uint[T]](s uint32, n uint64) (T, error) { return elementaryFigu
 // ErrInvalidInput named s for s < 3 precedes ErrOverflow when the result exceeds T.
 func Pyramidal[T Uint[T]](s uint32, n uint64) (T, error) { return elementaryFigurate[T](s, n, true) }
 
-func elementaryFigurate[T Uint[T]](s uint32, n uint64, pyramid bool) (zero T, err error) {
-	if err = checkSides(s); err != nil {
+func elementaryFigurate[T Uint[T]](s uint32, n uint64, pyramid bool) (zero T, _ error) {
+	if err := checkSides(s); err != nil {
 		return zero, err
 	}
 	a := new(big.Int).SetUint64(n)

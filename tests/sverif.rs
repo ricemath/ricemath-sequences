@@ -1726,3 +1726,98 @@ fn berlekamp_massey_at_small_and_largest_prime() {
         assert_eq!(out[..2], c, "p {p}");
     }
 }
+
+/// Given docs/sverif/report.md, when D7.9 and D7.11 are read, then each row is yes and names
+/// its test or command.
+#[test]
+fn arith_probe_rows_are_yes() {
+    let report = include_str!("../docs/sverif/report.md");
+    for id in ["D7.9", "D7.11"] {
+        let head = "| ".to_string() + id + " | yes |";
+        assert!(report.lines().any(|l| l.starts_with(&head)), "{id}");
+    }
+    let d79 = report
+        .lines()
+        .find(|l| l.starts_with("| D7.9 |"))
+        .unwrap_or("");
+    assert!(d79.contains("cargo mutants") && d79.contains("53 mutants"));
+}
+
+/// Names of the parameters of `pub fn <name>` in the Rust sources, in order.
+fn rust_params(name: &str) -> Vec<String> {
+    let key = format!("pub fn {name}");
+    for file in fs::read_dir("src").unwrap() {
+        let text = fs::read_to_string(file.unwrap().path()).unwrap();
+        let Some(at) = text.find(&key) else { continue };
+        let rest = &text[at + key.len()..];
+        if !(rest.starts_with('(') || rest.starts_with('<')) {
+            continue;
+        }
+        let open = rest.find('(').unwrap();
+        let mut depth = 0i32;
+        let mut end = open;
+        for (i, c) in rest[open..].char_indices() {
+            match c {
+                '(' | '<' | '[' => depth += 1,
+                ')' | '>' | ']' => depth -= 1,
+                _ => {}
+            }
+            if depth == 0 && c == ')' {
+                end = open + i;
+                break;
+            }
+        }
+        let mut out = Vec::new();
+        let mut depth = 0i32;
+        let mut cur = String::new();
+        for c in rest[open + 1..end].chars() {
+            match c {
+                '(' | '<' | '[' => depth += 1,
+                ')' | '>' | ']' => depth -= 1,
+                _ => {}
+            }
+            if c == ',' && depth == 0 {
+                out.push(core::mem::take(&mut cur));
+            } else {
+                cur.push(c);
+            }
+        }
+        out.push(cur);
+        return out
+            .iter()
+            .filter_map(|p| p.split(':').next())
+            .map(|p| p.trim().trim_start_matches("mut ").to_string())
+            .filter(|p| !p.is_empty())
+            .collect();
+    }
+    panic!("no pub fn {name}");
+}
+
+#[test]
+fn python_stub_parameters_follow_rust_order() {
+    let stub = include_str!("../python/pyrmathsequences/__init__.pyi");
+    let mut checked = 0;
+    for line in stub.lines() {
+        let Some(rest) = line.strip_prefix("def ") else {
+            continue;
+        };
+        let (name, tail) = rest.split_once('(').unwrap();
+        let args = tail.split(')').next().unwrap();
+        let py: Vec<&str> = args
+            .split(',')
+            .filter_map(|a| a.split(':').next())
+            .map(str::trim)
+            .filter(|a| !a.is_empty())
+            .collect();
+        let rs = rust_params(name);
+        let mut it = rs.iter();
+        for p in &py {
+            assert!(
+                it.any(|r| r == p),
+                "{name}: python `{p}` not in Rust order {rs:?}"
+            );
+        }
+        checked += 1;
+    }
+    assert_eq!(checked, 38);
+}
