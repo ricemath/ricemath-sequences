@@ -12,3 +12,4 @@
 - subtest 6 already passes (ok 6) with env block; subtests 4 and 7 fail; gate run >500s, rerunning in background
 - 2026-12-10T13:42:36Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-6b183fc51f6742dab0bdb88970c5ae2f.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/sequences.go.
 - 2026-12-10T13:43:37Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-6b183fc51f6742dab0bdb88970c5ae2f.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/sequences.go.
+- 2026-12-10T13:44:37Z launcher: no commit for 60 s; 723 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-6b183fc51f6742dab0bdb88970c5ae2f.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/sequences.go.
