@@ -2,8 +2,7 @@
 
 ## Status
 
-The pure Go port covers all 38 public Rust functions. Nothing is published.
-
+The pure Go port covers all 38 public Rust functions.
 | Go part | Status |
 |---|---|
 | 1 | done |
@@ -21,14 +20,13 @@ The module path is `ricemath.com/sequences`, and the
 package name is `sequences`. Use Go 1.24 or newer. The package uses only the
 standard library and has no third-party module dependencies.
 
-Use it from a clone while it is unpublished. Add these lines to your application's
-`go.mod`, replacing the local path with the path to your clone's `go/` directory:
+Install it from the module proxy:
 
-```gomod
-require ricemath.com/sequences v0.0.0
-
-replace ricemath.com/sequences => ../ricemath-sequences-rust/go
+```sh
+go get ricemath.com/sequences@latest
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 Import it as:
 

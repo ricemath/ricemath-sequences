@@ -243,6 +243,8 @@ See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go (package `sequences`, standard library only).
 Status: complete, not yet published.
+Install it with `go get ricemath.com/sequences@latest`.
+Documentation: https://pkg.go.dev/ricemath.com/sequences
 See [docs/go.md](docs/go.md).
 
 ### Perl
