@@ -4,7 +4,6 @@ package sequences
 import (
 	"errors"
 	"math/big"
-	"os"
 	"reflect"
 	"regexp"
 	"slices"
@@ -222,7 +221,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"is_prime": IsPrime, "next_prime": NextPrime, "prev_prime": PrevPrime, "primes_into": PrimesInto, "nth_prime": NthPrime,
 		"binomial_transform": BinomialTransform, "inverse_binomial_transform": InverseBinomialTransform, "mobius_transform": MobiusTransform, "inverse_mobius_transform": InverseMobiusTransform,
 	}
-	source, err := os.ReadFile("../src/lib.rs")
+	source, err := repoFile(t, "src/lib.rs"), error(nil)
 	require(t, err == nil, "read Rust exports: %v", err)
 	exports := make([]string, 0, len(ports))
 	for _, match := range regexp.MustCompile(`(?s)pub use [a-z_]+::(.*?);`).FindAllStringSubmatch(string(source), -1) {

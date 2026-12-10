@@ -17,7 +17,7 @@ The pure Go port covers all 38 public Rust functions. Nothing is published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-sequences-rust/go`, and the
+The module path is `ricemath.com/sequences`, and the
 package name is `sequences`. Use Go 1.24 or newer. The package uses only the
 standard library and has no third-party module dependencies.
 
@@ -25,15 +25,15 @@ Use it from a clone while it is unpublished. Add these lines to your application
 `go.mod`, replacing the local path with the path to your clone's `go/` directory:
 
 ```gomod
-require github.com/ricemath/ricemath-sequences-rust/go v0.0.0
+require ricemath.com/sequences v0.0.0
 
-replace github.com/ricemath/ricemath-sequences-rust/go => ../ricemath-sequences-rust/go
+replace ricemath.com/sequences => ../ricemath-sequences-rust/go
 ```
 
 Import it as:
 
 ```go
-import "github.com/ricemath/ricemath-sequences-rust/go"
+import "ricemath.com/sequences"
 ```
 
 ## API
@@ -191,7 +191,7 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 
 The snippets below are the bodies of `ExampleTotient` and `Example_errors` in
 [go/example_test.go](../go/example_test.go). Put each body in a function and import
-`fmt`, `errors`, and `github.com/ricemath/ricemath-sequences-rust/go` as needed.
+`fmt`, `errors`, and `ricemath.com/sequences` as needed.
 The tests check each code block and the combined output below against that file.
 The other executable examples show factorials, Berlekamp–Massey, and recurrence guessing.
 Integers print in exact decimal form; no floating-point rounding is involved.

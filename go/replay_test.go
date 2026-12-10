@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sequences-rust/go/internal/fixture"
+	"ricemath.com/sequences/internal/fixture"
 )
 
 type (
@@ -29,7 +29,7 @@ type (
 
 // valuesPath is the default replay table; replayFixture is switched to the fresh SVERIF table by
 // TestFreshPointsReplayEqualsOracle, which also turns off the values.tsv row counts.
-const valuesPath = "../tests/fixtures/values.tsv"
+const valuesPath = "testdata/fixtures/values.tsv"
 
 var (
 	replayFixture = valuesPath
