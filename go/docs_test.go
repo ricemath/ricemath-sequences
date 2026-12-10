@@ -216,7 +216,7 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		if line == "package main" || line == "func main() {" {
 			continue
 		}
-		body = append(body, line)
+		body = append(body, strings.TrimPrefix(line, "\t"))
 	}
 	if !strings.Contains(strings.Join(body, "\n"), code) {
 		t.Error("README go block does not hold the first marked example")
