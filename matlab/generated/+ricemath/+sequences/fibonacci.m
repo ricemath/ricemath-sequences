@@ -10,5 +10,3 @@ function [result, err] = fibonacci(varargin)
     % Copyright (c) 2026 Kevin J. Rice
     [result, err] = ricemath_sequences_call(nargout, 'fibonacci', varargin{:});
 end
-
-% deliberate drift
