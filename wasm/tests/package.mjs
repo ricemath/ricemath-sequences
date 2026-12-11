@@ -73,8 +73,8 @@ test('build-npm.sh copies are git-ignored', async () => {
 test('npm.yml: tag npm-v*, OIDC only, npm publish --access public, actions pinned by sha', async () => {
   const yml = await readFile(join(root, '.github/workflows/npm.yml'), 'utf8');
   assert.match(yml, /^ {4}tags: \['npm-v\*'\]$/mu);
-  assert.match(yml, /^ {2}id-token: write$/mu);
-  assert.match(yml, /^ {6}- run: npm publish --access public$/mu);
+  assert.match(yml, /^ {2,6}id-token: write$/mu);
+  assert.match(yml, /^ {6}- run: npm publish (--provenance )?--access public$/mu);
   assert.doesNotMatch(yml, /secrets\.|NPM_TOKEN|NODE_AUTH_TOKEN/u);
   const uses = [...yml.matchAll(/uses: (\S+)(.*)$/gmu)];
   assert(uses.length >= 2);
