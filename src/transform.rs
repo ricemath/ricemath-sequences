@@ -342,6 +342,15 @@ pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Erro
 mod tests {
     use super::{add_mu_term, checked_add_term, mu, next_binomial};
 
+    /// The square-root bound of the trial division must stop the loop for a large prime
+    /// (about 31 600 steps, not about 10^9).
+    #[test]
+    fn mu_stops_at_the_square_root() {
+        assert_eq!(mu(1_000_000_007), -1);
+        assert_eq!(mu(1_000_000_007 * 2), 1);
+        assert_eq!(mu(1_000_003 * 1_000_003), 0);
+    }
+
     #[test]
     fn mu_inverts_the_constant_one() {
         assert_eq!(mu(1), 1);
