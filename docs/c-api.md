@@ -968,7 +968,7 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Kind | Cause | What to correct |
 |---|---|---|
-| `RM_SEQUENCES_OVERFLOW` | No larger prime fits `u64`. The largest `u64` prime is 18446744073709551557 | Use a smaller input. |
+| `RM_SEQUENCES_OVERFLOW` | No larger prime fits a 64-bit unsigned number. The largest a 64-bit unsigned number prime is 18446744073709551557. | Use a smaller input. |
 | `RM_SEQUENCES_NULL_POINTER` | A required pointer is `NULL`. | Pass a valid pointer. Only `detail` may be `NULL`. |
 
 **Example:**

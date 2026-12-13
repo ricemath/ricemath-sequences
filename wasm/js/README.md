@@ -732,7 +732,7 @@ true
 
 | Code | Cause | What to correct |
 |---|---|---|
-| `overflow` | No larger prime fits `u64`. The largest `u64` prime is 18446744073709551557 | Use a smaller input. |
+| `overflow` | No larger prime fits a 64-bit unsigned number. The largest a 64-bit unsigned number prime is 18446744073709551557. | Use a smaller input. |
 | `bad_call` | An argument has the wrong type or is out of range for its type. | Pass a `bigint` or a `number` as the Inputs table shows. |
 
 **Example:**
