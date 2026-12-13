@@ -41,7 +41,6 @@ PAGES = re.split(
     r"\s",
     "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md",
 )
-)
 
 
 def key(text: str) -> str:
