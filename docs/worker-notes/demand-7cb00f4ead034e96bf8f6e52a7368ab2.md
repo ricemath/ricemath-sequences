@@ -20,3 +20,5 @@ Confirmed the MATLAB replay suite passes both tests, including all 41 outputs an
 The complete change is written and focused checks are green. Waiting for the final gate; no binding or core source code was changed.
 The writable-cache gate passed Go lint with zero issues and continues through the remaining language bindings. Focused documentation checks remain green.
 Still waiting for the existing Go race-test step of the full gate; no additional changes are needed from the focused documentation checks.
+The full gate passed the Go race tests and moved to cross-platform builds and the remaining bindings. All requested page content and example checks are complete.
+The gate reached the isolated Go module check, then failed because git archive did not produce a tar archive. Investigating this environment failure without changing the gate or Go code.
