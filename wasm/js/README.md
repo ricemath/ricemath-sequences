@@ -1280,7 +1280,7 @@ console.log(m.f64.inverseEulerTransform([1n, 2n, 3n, 4n, 5n, 6n], 6, 6).join(' '
 
 | Code | Cause | What to correct |
 |---|---|---|
-| `invalid_input` | `p` is not prime, a term is `p` or more. A buffer is too short. | Give a value inside the limits of the Inputs table. |
+| `invalid_input` | `p` is not prime, a term is `p` or more. A length is too short. | Give a value inside the limits of the Inputs table. |
 | `bad_call` | An argument has the wrong type or is out of range for its type. | Pass a `bigint` or a `number` as the Inputs table shows. |
 
 **Example:**
