@@ -3,3 +3,4 @@ I will preserve useful content and fix missing user facts within the permitted d
 I will run focused checks and tools/gate.sh, and record the results here.
 The merged pages cover all functions, but error kinds, result descriptions and example coverage need correction; added regression checks first.
 Corrected function error kinds, removed Rust-only result fields, documented MATLAB single conversion, and preserved the original install and technical text. The new contract test fails before these fixes.
+Focused checks exposed stale section expectations and missing built bindings; updated the document checks and started the full gate to build those bindings.

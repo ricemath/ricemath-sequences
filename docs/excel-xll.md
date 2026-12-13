@@ -11,7 +11,7 @@ The page with every function, with plain words and an example for each, is [the 
 ## Which route
 
 - The [Office.js add-in](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) works where Office.js exists: Excel on the web, on Mac and on Windows.
-- The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
+- The XLL works in Windows desktop Excel only. It needs no web server and runs the functions through the native C library.
 
 Both routes use the same names `SEQUENCES.<ID>`. Load only one of them in a workbook.
 

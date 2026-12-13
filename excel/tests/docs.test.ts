@@ -83,15 +83,20 @@ await test("Given metadata, when the guide is read, then every id and required s
     assert.ok(document.includes(`| \`SEQUENCES.${id}\` |`), `missing function table row: ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
     "Build and sideload",
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(document.includes(`## ${section}\n`), `missing section: ${section}`);
+    assert.ok(document.includes(` ${section}\n`), `missing section: ${section}`);
   }
   assert.match(document, /owner steps/i);
   assert.match(document, /not run by the gate/i);
@@ -116,10 +121,20 @@ await test("Given numeric and text cells, when displayed, then precision and exa
 
 await test("Given the user page, when read, then each function has a complete user contract", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
-  const sections = [...document.matchAll(/^### `([a-z_0-9]+)`\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gmu)];
+  const sections = [
+    ...document.matchAll(/^### `([a-z_0-9]+)`\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gmu),
+  ];
   assert.equal(sections.length, 38);
   for (const section of sections) {
-    for (const field of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section[2]?.includes(`**${field}:**`), `${section[1]}: ${field}`);
     }
   }

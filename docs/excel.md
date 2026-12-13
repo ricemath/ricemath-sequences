@@ -19,7 +19,7 @@ Excel gets 38 functions in the `SEQUENCES` namespace. You type them in a cell as
 No Office store or registry holds this add-in yet. Build it from a checkout of the repository. There are two add-ins. Choose one, and load only one in a workbook:
 
 - **Office add-in** (Office.js): works in Excel on the web, on Mac and on Windows. It is the main page with every function, and it is this page.
-- **XLL add-in**: a native add-in for 64-bit Excel for Windows only. It needs no web server and is faster on large sheets. Its install steps are in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
+- **XLL add-in**: a native add-in for 64-bit Excel for Windows only. It needs no web server and runs the functions through the native C library. Its install steps are in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
 
 Supported: Excel with Office.js (web, Mac, Windows) for the Office add-in, and 64-bit desktop Excel for Windows for the XLL.
 
@@ -1363,7 +1363,7 @@ one-based terms, while binomial transforms use zero-based terms.
 
 ## Accuracy
 
-The library computes exact whole numbers or reports an overflow. The tests compare each result with an exact reference value and allow no tolerance. The largest error is 0 for results up to 2^53. Excel shows a number as a double, so it rounds above 2^53. For a larger result the add-in gives exact digit text.
+The core results are exact whole numbers. Tests compare them with independent exact reference values. They allow no tolerance. The Office add-in returns exact digit text when the magnitude exceeds 2^53. Its largest result error is 0. Input rounding can change the problem before the call. The XLL converts results to double, so a large result can round.
 
 ## Release notes
 
@@ -1376,6 +1376,11 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sequence
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues). The XLL install and technical text is in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
+
 
 ## Technical notes
 
@@ -1564,10 +1569,6 @@ async function main(): Promise<void> {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
 ```
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues). The XLL install and technical text is in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
