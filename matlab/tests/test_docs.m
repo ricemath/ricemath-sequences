@@ -30,12 +30,12 @@ function test_docs(document)
     positions = zeros(size(headings));
     for index = 1:numel(headings)
         position = strfind(document, [sprintf('\n## ') headings{index} sprintf('\n')]);
-        assert(numel(position), 1, 'Missing or repeated section %s', headings{index});
+        assert(numel(position) == 1, 'Missing or repeated section %s', headings{index});
         positions(index) = position;
     end
     assert(all(diff(positions) > 0), 'User sections are out of order');
     sections = regexp(document, '\n### `([a-z_0-9]+)`\n([\s\S]*?)(?=\n### |\n## )', 'tokens');
-    assert(numel(sections), 39, 'Expected all functions and version helper');
+    assert(numel(sections) == 39, 'Expected all functions and version helper');
     fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
     for index = 1:numel(sections)
         for field = 1:numel(fields)

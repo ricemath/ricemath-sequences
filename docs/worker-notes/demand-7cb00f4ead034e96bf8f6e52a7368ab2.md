@@ -11,3 +11,4 @@ Corrected an inherited MATLAB length claim: the ordinary gateway uses host size 
 Added a MATLAB version-helper section with generated version output, complete-section checks, and a changed-output regression. Public function sections retain the shared plain words exactly.
 Moved MATLAB packaging and gate details into Technical notes, added short definitions of terms, and clarified exact integer checks versus double conversion. The full gate has passed Rust and reached Go checks.
 The first gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with caches in /tmp; meanwhile I am building the bindings for focused example checks.
+All nine focused Excel documentation tests pass, including all 40 formula outputs. Fixed the new MATLAB assertion argument form exposed by Octave; rerunning its example checks now.
