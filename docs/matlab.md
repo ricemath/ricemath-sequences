@@ -188,12 +188,12 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 
 **In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
 
-- **Call:** `ricemath.sequences.bell(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.bell(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Bell number B(n). The unit is none (dimensionless).
 - **Errors:**
@@ -219,13 +219,13 @@ Printed result:
 
 **In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
 
-- **Call:** `ricemath.sequences.berlekamp_massey(seq, p)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.berlekamp_massey(seq, p)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer residue range, each value from 0 through p - 1. |
-| `p` | double scalar | none (dimensionless) | the modulus | Integer prime, 2 through 2^64 - 2048. |
+| `seq` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the list | Integer residue range, each value from 0 through p - 1. |
+| `p` | real numeric or logical scalar | none (dimensionless) | the modulus | Integer prime, 2 through 2^64 - 2048. |
 
 - **Result:** A double column vector. The coefficients of the shortest recurrence, in order. The number of coefficients is its order L. The unit is none (dimensionless).
 - **Errors:**
@@ -250,12 +250,12 @@ Printed result:
 
 **In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
 
-- **Call:** `ricemath.sequences.big_omega(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.big_omega(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of prime factors with repeats. The unit is none (dimensionless).
 - **Errors:**
@@ -280,13 +280,13 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
 
-- **Call:** `ricemath.sequences.binomial(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.binomial(n, k)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
-| `k` | double scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The binomial coefficient C(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -312,12 +312,12 @@ Printed result:
 
 **In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
 
-- **Call:** `ricemath.sequences.binomial_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.binomial_transform(a)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
@@ -343,12 +343,12 @@ Printed result:
 
 **In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
 
-- **Call:** `ricemath.sequences.catalan(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.catalan(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Catalan number C(n). The unit is none (dimensionless).
 - **Errors:**
@@ -374,12 +374,12 @@ Printed result:
 
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
 
-- **Call:** `ricemath.sequences.distinct_partitions_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.distinct_partitions_into(out_len)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
 
 - **Result:** A double column vector. The counts q(0), q(1), and so on. Each count uses distinct positive parts. The unit is none (dimensionless).
 - **Errors:**
@@ -405,12 +405,12 @@ Printed result:
 
 **In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
 
-- **Call:** `ricemath.sequences.divisor_count(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.divisor_count(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of divisors of n. The unit is none (dimensionless).
 - **Errors:**
@@ -435,13 +435,13 @@ Printed result:
 
 **In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
 
-- **Call:** `ricemath.sequences.divisor_sigma(k, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.divisor_sigma(k, n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | double scalar or array | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The sum of d to the power k, over all divisors d of n. The unit is none (dimensionless).
 - **Errors:**
@@ -467,12 +467,12 @@ Printed result:
 
 **In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
 
-- **Call:** `ricemath.sequences.double_factorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.double_factorial(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. n!! The unit is none (dimensionless).
 - **Errors:**
@@ -498,12 +498,12 @@ Printed result:
 
 **In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
 
-- **Call:** `ricemath.sequences.euler_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.euler_transform(a)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -529,12 +529,12 @@ Printed result:
 
 **In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
 
-- **Call:** `ricemath.sequences.factorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.factorial(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. n! The unit is none (dimensionless).
 - **Errors:**
@@ -560,12 +560,12 @@ Printed result:
 
 **In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
 
-- **Call:** `ricemath.sequences.fibonacci(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.fibonacci(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Fibonacci number F(n). The unit is none (dimensionless).
 - **Errors:**
@@ -591,12 +591,12 @@ Printed result:
 
 **In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
 
-- **Call:** `ricemath.sequences.fibonacci_index(x)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.fibonacci_index(x)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^128 - 2^75. |
+| `x` | real numeric or logical scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^128 - 2^75. |
 
 - **Result:** A struct. `out` is a double index n when x is a Fibonacci number. `found` is a double flag: 1 when the index exists, or 0 otherwise. When `found` is 0, `out` is 0. The unit is none (dimensionless).
 - **Errors:**
@@ -621,12 +621,12 @@ Printed result:
 
 **In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
 
-- **Call:** `ricemath.sequences.fibonacci_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.fibonacci_into(out_len)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
 
 - **Result:** A double column vector. The terms F(0), F(1), and so on. The unit is none (dimensionless).
 - **Errors:**
@@ -652,12 +652,12 @@ Printed result:
 
 **In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
 
-- **Call:** `ricemath.sequences.guess_linear_recurrence(seq)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.guess_linear_recurrence(seq)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer range in i128, in vector order. |
+| `seq` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the list | Integer range in i128, in vector order. |
 
 - **Result:** A struct. `out` is a double column of recurrence coefficients. `found` is a double flag: 1 when a rule was found, or 0 otherwise. When `found` is 0, `out` is an empty column. A found rule of order L uses at least 2 L input terms. The unit is none (dimensionless).
 - **Errors:**
@@ -685,12 +685,12 @@ Printed result:
 
 **In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
 
-- **Call:** `ricemath.sequences.inverse_binomial_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.inverse_binomial_transform(a)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
 
 - **Result:** A double column vector. The recovered terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
@@ -716,12 +716,12 @@ Printed result:
 
 **In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
 
-- **Call:** `ricemath.sequences.inverse_euler_transform(b)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.inverse_euler_transform(b)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `b` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `b` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The recovered terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -747,12 +747,12 @@ Printed result:
 
 **In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
 
-- **Call:** `ricemath.sequences.inverse_mobius_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.inverse_mobius_transform(a)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The divisor sums, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -778,12 +778,12 @@ Printed result:
 
 **In plain words:** Tells you if a number is prime. Use it to test one number quickly.
 
-- **Call:** `ricemath.sequences.is_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.is_prime(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. 1 for a prime number, or 0 otherwise. The unit is none (dimensionless).
 - **Errors:**
@@ -808,14 +808,14 @@ Printed result:
 
 **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
 
-- **Call:** `ricemath.sequences.linear_recurrence_nth(coeffs, init, n)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.linear_recurrence_nth(coeffs, init, n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, in vector order, length L. |
-| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer initial term range in i128, in vector order, exactly L terms. |
-| `n` | double scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
+| `coeffs` | real numeric or logical vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, in vector order, length L. |
+| `init` | real numeric or logical vector (row or column) | none (dimensionless) | the first terms | Integer initial term range in i128, in vector order, exactly L terms. |
+| `n` | real numeric or logical scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar. The term at index n of the recurrence. The unit is none (dimensionless).
 - **Errors:**
@@ -841,15 +841,15 @@ Printed result:
 
 **In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
 
-- **Call:** `ricemath.sequences.linear_recurrence_nth_mod(coeffs, init, n, p)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.linear_recurrence_nth_mod(coeffs, init, n, p)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer residue range, in vector order, 0 through p - 1, length L. |
-| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer residue range, in vector order, 0 through p - 1, exactly L terms. |
-| `n` | double scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
-| `p` | double scalar | none (dimensionless) | the modulus | Integer modulus, 2 through 2^64 - 2048. |
+| `coeffs` | real numeric or logical vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer residue range, in vector order, 0 through p - 1, length L. |
+| `init` | real numeric or logical vector (row or column) | none (dimensionless) | the first terms | Integer residue range, in vector order, 0 through p - 1, exactly L terms. |
+| `n` | real numeric or logical scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
+| `p` | real numeric or logical scalar | none (dimensionless) | the modulus | Integer modulus, 2 through 2^64 - 2048. |
 
 - **Result:** A double scalar. The remainder of the term at index n after division by p. The unit is none (dimensionless).
 - **Errors:**
@@ -874,12 +874,12 @@ Printed result:
 
 **In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
 
-- **Call:** `ricemath.sequences.lucas(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.lucas(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Lucas number L(n). The unit is none (dimensionless).
 - **Errors:**
@@ -905,12 +905,12 @@ Printed result:
 
 **In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
 
-- **Call:** `ricemath.sequences.mobius(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.mobius(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The Moebius value: -1, 0 or 1. The unit is none (dimensionless).
 - **Errors:**
@@ -935,12 +935,12 @@ Printed result:
 
 **In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
 
-- **Call:** `ricemath.sequences.mobius_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.mobius_transform(a)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -966,12 +966,12 @@ Printed result:
 
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
 
-- **Call:** `ricemath.sequences.next_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.next_prime(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The smallest prime above n. The unit is none (dimensionless).
 - **Errors:**
@@ -997,12 +997,12 @@ Printed result:
 
 **In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
 
-- **Call:** `ricemath.sequences.nth_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.nth_prime(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index, 1 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index, 1 through 4294967295. |
 
 - **Result:** A double scalar or array. The n-th prime. The unit is none (dimensionless).
 - **Errors:**
@@ -1028,12 +1028,12 @@ Printed result:
 
 **In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
 
-- **Call:** `ricemath.sequences.omega(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.omega(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of different prime factors. The unit is none (dimensionless).
 - **Errors:**
@@ -1058,12 +1058,12 @@ Printed result:
 
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
 
-- **Call:** `ricemath.sequences.partitions_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.partitions_into(out_len)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
 
 - **Result:** A double column vector. The counts p(0), p(1), and so on. Each count uses positive parts, with repeats allowed. The unit is none (dimensionless).
 - **Errors:**
@@ -1089,13 +1089,13 @@ Printed result:
 
 **In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
 
-- **Call:** `ricemath.sequences.polygonal(s, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.polygonal(s, n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `s` | real numeric or logical scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The n-th s-gonal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1121,13 +1121,13 @@ Printed result:
 
 **In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
 
-- **Call:** `ricemath.sequences.polygonal_index(s, x)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.polygonal_index(s, x)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^64 - 2048. |
+| `s` | real numeric or logical scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `x` | real numeric or logical scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A struct. `out` is a double index n when x is a s-gonal number. `found` is a double flag: 1 when the index exists, or 0 otherwise. When `found` is 0, `out` is 0. The unit is none (dimensionless).
 - **Errors:**
@@ -1152,12 +1152,12 @@ Printed result:
 
 **In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
 
-- **Call:** `ricemath.sequences.prev_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.prev_prime(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The largest prime below n. The unit is none (dimensionless).
 - **Errors:**
@@ -1183,12 +1183,12 @@ Printed result:
 
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
 
-- **Call:** `ricemath.sequences.primes_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
+- **Call:** `ricemath.sequences.primes_into(out_len)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 16777216. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 16777216. |
 
 - **Result:** A double column vector. The first out_len primes, starting at 2. The unit is none (dimensionless).
 - **Errors:**
@@ -1213,13 +1213,13 @@ Printed result:
 
 **In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
 
-- **Call:** `ricemath.sequences.pyramidal(s, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.pyramidal(s, n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `s` | real numeric or logical scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The s-gonal pyramidal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1245,13 +1245,13 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
 
-- **Call:** `ricemath.sequences.stirling1(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.stirling1(n, k)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | double scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The unsigned Stirling number of the first kind c(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1277,13 +1277,13 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
 
-- **Call:** `ricemath.sequences.stirling2(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.stirling2(n, k)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | double scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Stirling number of the second kind S(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1309,12 +1309,12 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
 
-- **Call:** `ricemath.sequences.subfactorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.subfactorial(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The subfactorial !n. The unit is none (dimensionless).
 - **Errors:**
@@ -1340,12 +1340,12 @@ Printed result:
 
 **In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
 
-- **Call:** `ricemath.sequences.totient(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
+- **Call:** `ricemath.sequences.totient(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. Euler's totient of n. The unit is none (dimensionless).
 - **Errors:**

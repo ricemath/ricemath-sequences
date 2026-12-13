@@ -5,3 +5,4 @@ The merged pages cover all functions, but error kinds, result descriptions and e
 Corrected function error kinds, removed Rust-only result fields, documented MATLAB single conversion, and preserved the original install and technical text. The new contract test fails before these fixes.
 Focused checks exposed stale section expectations and missing built bindings; updated the document checks and started the full gate to build those bindings.
 Added extraction and binding replay for all 40 MATLAB and all 40 Excel printed examples, plus a changed-output rejection check. Checking lint and the initial full gate now.
+Verified the XLL source: its rows, 128-cell storage cap, signed-input bounds and numeric Boolean results differ from Office.js. Documented those differences on both Excel pages and added a complete XLL build command.

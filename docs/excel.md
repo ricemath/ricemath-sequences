@@ -92,6 +92,26 @@ Printed result (the cell shows the error and its hover message):
 
 ## Functions
 
+The function sections below describe the Office add-in. The XLL uses the same
+formula names and argument order. These XLL differences apply to the listed functions:
+
+| Functions | XLL difference |
+|---|---|
+| All functions | Inputs and results are doubles. Large results can round. The XLL does not return exact digit text. |
+| All array functions | Results fill a row. A zero-length row gives `#NUM!`. |
+| All functions with `out` or `work` | Each length is at most 128. Keep the minimum lengths in each function section. |
+| All functions with range inputs | Each range has 1 through 128 numeric cells. Invalid range contents give `#VALUE!`. |
+| Transforms, `GUESS_LINEAR_RECURRENCE`, `LINEAR_RECURRENCE_NTH` | Each signed input term must be an integer strictly between -9e18 and 9e18. |
+| `FIBONACCI_INDEX` | The largest input is 2^64 - 2048. |
+| `IS_PRIME` | The result is numeric 1 or 0. |
+
+For the Office add-in, a range can be a reference such as `A1:A6`, or an array
+constant such as `{0;1;1;2;3;5}`. For example, replace the `seq` constant in a
+recurrence example with `A1:A6` after entering those terms in the cells.
+The `out` and `work` arguments are counts of storage places. They are numbers,
+not output cell references. A result array fills nearby empty cells; Excel calls
+this a spill. Clear those cells if Excel reports `#SPILL!`.
+
 Click a name to read its section.
 
 | Formula | Rust function |
@@ -144,7 +164,7 @@ Click a name to read its section.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Bell number B(n). The unit is none (dimensionless).
 - **Errors:**
@@ -174,7 +194,7 @@ Printed result (one line for each cell, top to bottom):
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `seq` | range of cells | none (dimensionless) | the terms of the list | Integer residue range, row by row; each value from 0 through p - 1. |
-| `p` | cell or number | none (dimensionless) | the modulus | Integer prime, 2 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `p` | cell or number | none (dimensionless) | the modulus | Integer prime, 2 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer buffer length, at least the number N of residues, at most 16777216. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least 2 N + 2, at most 16777216. |
 
@@ -205,7 +225,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The number of prime factors with repeats. The unit is none (dimensionless).
 - **Errors:**
@@ -233,8 +253,8 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
-| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
+| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The binomial coefficient C(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -297,7 +317,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Catalan number C(n). The unit is none (dimensionless).
 - **Errors:**
@@ -362,7 +382,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1 (largest Excel input 2^64 - 2048). |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The number of divisors of n. The unit is none (dimensionless).
 - **Errors:**
@@ -390,8 +410,8 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | cell or number | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through u32::MAX (4294967295). |
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
+| `k` | cell or number | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through 4294967295. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1 (largest Excel input 2^64 - 2048). |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The sum of d to the power k, over all divisors d of n. The unit is none (dimensionless).
 - **Errors:**
@@ -420,7 +440,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. n!! The unit is none (dimensionless).
 - **Errors:**
@@ -484,7 +504,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. n! The unit is none (dimensionless).
 - **Errors:**
@@ -513,7 +533,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Fibonacci number F(n). The unit is none (dimensionless).
 - **Errors:**
@@ -542,7 +562,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through u128::MAX; largest Excel input 2^128 - 2^75. |
+| `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through 2^128 - 1; largest Excel input 2^128 - 2^75. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The index n of x. A missing index gives #NUM!. The unit is none (dimensionless).
 - **Errors:**
@@ -744,7 +764,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** TRUE for a prime number, or FALSE otherwise. The unit is none (dimensionless).
 - **Errors:**
@@ -774,7 +794,7 @@ TRUE
 |---|---|---|---|---|
 | `coeffs` | range of cells | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, row by row, length L. |
 | `init` | range of cells | none (dimensionless) | the first terms | Integer initial term range in i128, row by row, exactly L terms. |
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least L, at most 16777216. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The term at index n of the recurrence. The unit is none (dimensionless).
@@ -806,8 +826,8 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `coeffs` | range of cells | none (dimensionless) | the coefficients of the rule | Nonempty integer residue range, row by row, 0 through p - 1, length L. |
 | `init` | range of cells | none (dimensionless) | the first terms | Integer residue range, row by row, 0 through p - 1, exactly L terms. |
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
-| `p` | cell or number | none (dimensionless) | the modulus | Integer modulus, 2 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
+| `p` | cell or number | none (dimensionless) | the modulus | Integer modulus, 2 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least 4 L, at most 16777216. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The remainder of the term at index n after division by p. The unit is none (dimensionless).
@@ -836,7 +856,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Lucas number L(n). The unit is none (dimensionless).
 - **Errors:**
@@ -865,7 +885,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1 (largest Excel input 2^64 - 2048). |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Moebius value: -1, 0 or 1. The unit is none (dimensionless).
 - **Errors:**
@@ -928,7 +948,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The smallest prime above n. The unit is none (dimensionless).
 - **Errors:**
@@ -957,7 +977,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 1 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 1 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The n-th prime. The unit is none (dimensionless).
 - **Errors:**
@@ -986,7 +1006,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The number of different prime factors. The unit is none (dimensionless).
 - **Errors:**
@@ -1050,8 +1070,8 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The n-th s-gonal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1080,8 +1100,8 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The index n of x. A missing index gives #NUM!. The unit is none (dimensionless).
 - **Errors:**
@@ -1110,7 +1130,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The largest prime below n. The unit is none (dimensionless).
 - **Errors:**
@@ -1174,8 +1194,8 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
+| `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 1; largest Excel input 2^64 - 2048. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The s-gonal pyramidal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1205,7 +1225,7 @@ Printed result (one line for each cell, top to bottom):
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
+| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The unsigned Stirling number of the first kind c(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1235,7 +1255,7 @@ Printed result (one line for each cell, top to bottom):
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
+| `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The Stirling number of the second kind S(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1264,7 +1284,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. The subfactorial !n. The unit is none (dimensionless).
 - **Errors:**
@@ -1293,7 +1313,7 @@ Printed result (one line for each cell, top to bottom):
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
+| `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 1 (largest Excel input 2^64 - 2048). |
 
 - **Result:** One number, or exact digit text for a magnitude above 2^53. Euler's totient of n. The unit is none (dimensionless).
 - **Errors:**
