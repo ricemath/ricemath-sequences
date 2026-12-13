@@ -2,6 +2,7 @@
 
 Run `python3 -I tools/check_pages.py` for the check and `--self-test` to test the checker.
 """
+
 from __future__ import annotations
 
 import pathlib
@@ -10,18 +11,17 @@ import sys
 
 BASE = "https://github.com/ricemath/ricemath-sequences/blob/main/"
 UC = "docs/pages/under-construction.md#"
-LINKS = [
-    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
-    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
-    ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"), ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"), ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
-]
-LANGUAGES = "**Languages:** " + " | ".join(f"[{label}]({BASE}{path})" for label, path in LINKS)
+LINK_TEXT = """Rust=README.md|Go=go/README.md|Python=python/README.md
+JavaScript and TypeScript=wasm/js/README.md|C=docs/c-api.md|R (under construction)=#r
+Perl=docs/perl.md|Java (under construction)=#java|Ada (under construction)=#ada
+Kotlin (under construction)=#kotlin|Fortran (under construction)=#fortran
+MATLAB and Octave=docs/matlab.md|C# and .NET (under construction)=#csharp|Excel=docs/excel.md
+PHP (under construction)=#php|Swift (under construction)=#swift
+Visual Basic (under construction)=#vb"""
+LINKS = [e.split("=") for e in LINK_TEXT.replace("\n", "|").split("|")]
+LANGUAGES = "**Languages:** " + " | ".join(
+    f"[{label}]({BASE}{UC + path[1:] if path[0] == '#' else path})" for label, path in LINKS
+)
 MARK = "<!-- user-page -->"
 FOOTER = (
     "---\n"
@@ -31,15 +31,15 @@ FOOTER = (
     f"[MIT licence]({BASE}LICENSE-MIT) or the "
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n" + MARK
 )
-BANNED = [
-    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
-    "route X", "not yet published", "names no overlap",
-]
+BANNED_TEXT = (
+    "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
+    "|not yet published|names no overlap"
+)
+BANNED = BANNED_TEXT.split("|")
 REFERENCE = ("functions.md", "under-construction.md")
-PAGES = [
-    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
-    "docs/pages/*.md",
-]
+PAGES = (
+    "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md".split()
+)
 
 
 def key(text: str) -> str:
