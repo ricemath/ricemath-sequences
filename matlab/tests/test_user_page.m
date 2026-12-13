@@ -8,7 +8,7 @@ function test_user_page(document)
     pattern = ['```matlab\n([\s\S]*?)\n```\n\n' ...
                '(?:<!--[^\n]*-->\n|Printed result:\n\n)```text\n([\s\S]*?)\n```'];
     examples = regexp(document, pattern, 'tokens');
-    assert(numel(examples), 40, 'Expected all function and quick start examples');
+    assert(numel(examples), 41, 'Expected all function and quick start examples');
     for index = 1:numel(examples)
         actual = evalc(examples{index}{1});
         expected = [examples{index}{2} sprintf('\n')];

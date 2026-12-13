@@ -145,6 +145,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 
 | Function | What it gives |
 |---|---|
+| [`ricemath.sequences.version`](#version) | Version character row |
 | [`ricemath.sequences.bell`](#bell) | Double array |
 | [`ricemath.sequences.berlekamp_massey`](#berlekamp_massey) | Double column |
 | [`ricemath.sequences.big_omega`](#big_omega) | Double array |
@@ -1365,6 +1366,28 @@ Printed result:
 ```
 
 - **Method:** It splits n into prime factors and applies the product formula.
+
+### `version`
+
+**In plain words:** Tells you the version of the loaded library.
+
+- **Call:** `ricemath.sequences.version()`.
+- **Inputs:** None. Do not supply arguments.
+- **Result:** A character row with the version text. It has no unit.
+- **Errors:** The gateway must be on the path. If MATLAB cannot find it, repeat the Install steps.
+- **Example:**
+
+```matlab
+disp(ricemath.sequences.version());
+```
+
+Printed result:
+
+```text
+0.1.1
+```
+
+- **Method:** It reads the version text from the loaded C library.
 
 ## Errors
 

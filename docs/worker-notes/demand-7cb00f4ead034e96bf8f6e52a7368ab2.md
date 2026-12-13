@@ -7,3 +7,4 @@ Focused checks exposed stale section expectations and missing built bindings; up
 Added extraction and binding replay for all 40 MATLAB and all 40 Excel printed examples, plus a changed-output rejection check. Checking lint and the initial full gate now.
 Verified the XLL source: its rows, 128-cell storage cap, signed-input bounds and numeric Boolean results differ from Office.js. Documented those differences on both Excel pages and added a complete XLL build command.
 The new MATLAB test passes style, lint and metric checks. The full gate is still running its existing Rust checks; next I will run the example replays after it builds the bindings.
+Corrected an inherited MATLAB length claim: the ordinary gateway uses host size and available memory; only exact replay has the 16777216 cap. Strict TypeScript checking and page checking are next.
