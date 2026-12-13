@@ -23,3 +23,4 @@ Still waiting for the existing Go race-test step of the full gate; no additional
 The full gate passed the Go race tests and moved to cross-platform builds and the remaining bindings. All requested page content and example checks are complete.
 The gate reached the isolated Go module check, then failed because git archive did not produce a tar archive. Investigating this environment failure without changing the gate or Go code.
 Traced the bad archive to the launcher Git shim: it returns a bad tar checksum. The system Git produces a valid archive. Rerunning the unchanged gate with a shell function that uses system Git for this read-only archive command.
+The third full gate uses the valid system Git archive and writable caches. Added the final Excel install clarification: no import statement is needed after loading an add-in.

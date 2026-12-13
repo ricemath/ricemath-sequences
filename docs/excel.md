@@ -22,6 +22,7 @@ No Office store or registry holds this add-in yet. Build it from a checkout of t
 - **XLL add-in**: a native add-in for 64-bit Excel for Windows only. It needs no web server and runs the functions through the native C library. Its install steps are in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
 
 Supported: Excel with Office.js (web, Mac, Windows) for the Office add-in, and 64-bit desktop Excel for Windows for the XLL.
+There is no import line. Load one add-in, then type formulas in cells.
 
 ### Build and sideload
 
