@@ -1,0 +1,3 @@
+- Plan: write tools/check_pages.py (constants LANG and FOOTER), then docs/pages/functions.md and under-construction.md, then CHANGELOG.md, then gate step.
+- Limits are taken from the doc comments and input checks in src/.
+- Commit after each file.
