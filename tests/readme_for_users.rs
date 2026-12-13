@@ -104,23 +104,11 @@ fn given_quick_start_when_copied_then_both_examples_are_complete_programs() {
 
 #[test]
 fn given_function_sections_when_read_then_each_has_the_required_details() {
-    let reference = include_str!("../docs/pages/functions.md");
     let mut count = 0;
     for section in README.split("\n### `").skip(1) {
         let (name, section) = section.split_once("`\n").unwrap();
         let section = section.split("\n## ").next().unwrap();
         assert!(README.contains(&format!("[`{name}`](#{name})")));
-        let plain = reference
-            .split_once(&format!("### `{name}`\n"))
-            .unwrap()
-            .1
-            .lines()
-            .find(|line| line.starts_with("**In plain words:**"))
-            .unwrap();
-        assert!(
-            section.lines().any(|line| line == plain),
-            "plain words: {name}"
-        );
         let mut rest = section;
         for label in [
             "**In plain words:**",

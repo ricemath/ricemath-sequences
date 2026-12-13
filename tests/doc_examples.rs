@@ -20,6 +20,7 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
         remaining = rest;
     }
     let root = include_str!("../src/lib.rs");
+    let reference = include_str!("../docs/pages/functions.md");
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
         if declaration.starts_with("error::") || declaration.starts_with("uint::") {
@@ -33,6 +34,25 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
             assert!(
                 readme.contains(&format!("\n### `{name}`\n")),
                 "missing {name}"
+            );
+            let heading = format!("### `{name}`\n");
+            let section = readme
+                .split_once(&heading)
+                .unwrap()
+                .1
+                .split("\n### ")
+                .next()
+                .unwrap();
+            let plain = reference
+                .split_once(&heading)
+                .unwrap()
+                .1
+                .lines()
+                .find(|line| line.starts_with("**In plain words:**"))
+                .unwrap();
+            assert!(
+                section.lines().any(|line| line == plain),
+                "plain words: {name}"
             );
         }
     }
