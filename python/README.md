@@ -33,7 +33,7 @@ A wheel has no runtime dependency. Add this line to your program:
 import pyrmathsequences as rs
 ```
 
-The [Python guide](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md) has the build from source and the technical details.
+Read the [install guide](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python-notes.md). The [Python guide](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md) has the build from source and the technical details.
 
 ## Quick start
 
