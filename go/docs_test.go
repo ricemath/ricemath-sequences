@@ -186,8 +186,8 @@ func TestDocsReadmeSections(t *testing.T) {
 	// Given go/README.md, its headings must be the required ones, in order.
 	readme := docsRead(t, "README.md")
 	want := []string{
-		"# sequences", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence",
+		"# sequences, for Go", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	var got []string
 	inFence := false
@@ -195,7 +195,7 @@ func TestDocsReadmeSections(t *testing.T) {
 		if strings.HasPrefix(line, "```") {
 			inFence = !inFence
 		}
-		if !inFence && strings.HasPrefix(line, "#") {
+		if !inFence && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ")) {
 			got = append(got, line)
 		}
 	}

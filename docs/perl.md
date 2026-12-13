@@ -196,7 +196,7 @@ Each section below shows the Perl call, the inputs, the result, the errors, an e
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$n` | `u32` | none (index) | Index of the term. F(0) is 0 and F(1) is 1. | 0 up. Fits `U64` up to 93 and `U128` up to 186. |
+| `$n` | `u32` | none (index) | Index of the term. F(0) is 0 and F(1) is 1. | 0 up to 186. |
 
 **Result:** A decimal string. Unit: none. F(n).
 
@@ -264,7 +264,7 @@ print lucas(10), "\n";
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 94 terms for `U64`, 187 for `U128`. May be empty. |
+| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 187 terms. May be empty. |
 
 **Result:** No value. On success `@out` holds F(i) as decimal strings.
 
@@ -406,7 +406,7 @@ print catalan(10), "\n";
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$n` | `u32` | none (count) | Size or index. | 0 up. From 64 up it always overflows `U64`. |
+| `$n` | `u32` | none (count) | Size or index. | 0 up. A large n overflows. |
 
 **Result:** A decimal string. Unit: none. Bell number B(n).
 
@@ -514,7 +514,7 @@ print stirling1(5, 2), "\n";
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `$n` | `u32` | none (count) | The number. | 0 up. 20! is the last that fits `U64`. 34! is the last that fits `U128`. |
+| `$n` | `u32` | none (count) | The number. | 0 up to 34. 34! is the last that fits. |
 
 **Result:** A decimal string. Unit: none. n!.
 
@@ -726,7 +726,7 @@ index: 5
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 417 terms for `U64`, 1459 for `U128`. May be empty. |
+| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 1459 terms. May be empty. |
 
 **Result:** No value. On success `@out` holds, at place n, p(n), the number of partitions of n. The Perl limit is 1459 terms.
 
@@ -762,7 +762,7 @@ print "@out\n";
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 792 terms for `U64`, 2822 for `U128`. May be empty. |
+| `@out` | `array reference` | none (count) | Buffer that you give. Its length is the number of terms. | At most 2822 terms. May be empty. |
 
 **Result:** No value. On success `@out` holds, at place n, q(n), the number of partitions of n into different parts. The Perl limit is 2822 terms.
 
@@ -1182,14 +1182,14 @@ print divisor_sigma(1, 12), "\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@a` | `array reference` | none (value) | The input terms, counted from index 0. | At most 128 terms. Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `a`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@a`. |
 
 **Result:** No value. On success `@out` holds the binomial transform of a.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `a` has more than 128 terms, or `out` is shorter than `a`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@a` has more than 128 terms, or `@out` is shorter than `@a`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1220,14 +1220,14 @@ print "@out\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@a` | `array reference` | none (value) | The input terms, counted from index 0. | At most 128 terms. Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `a`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@a`. |
 
 **Result:** No value. On success `@out` holds the input terms of a binomial transform, back again.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `a` has more than 128 terms, or `out` is shorter than `a`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@a` has more than 128 terms, or `@out` is shorter than `@a`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1258,14 +1258,14 @@ print "@out\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@a` | `array reference` | none (value) | The input terms, counted from index 1. | Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `a`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@a`. |
 
 **Result:** No value. On success `@out` holds the Moebius transform of a. Index 1 is `a[0]`.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `out` is shorter than `a`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@out` is shorter than `@a`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1296,14 +1296,14 @@ print "@out\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@a` | `array reference` | none (value) | The input terms, counted from index 1. | Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `a`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@a`. |
 
 **Result:** No value. On success `@out` holds the sums of a over the divisors. Index 1 is `a[0]`.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `out` is shorter than `a`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@out` is shorter than `@a`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1334,15 +1334,15 @@ print "@out\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@a` | `array reference` | none (value) | The input terms, counted from index 1. | Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `a`. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `a`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@a`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `@a`. |
 
 **Result:** No value. On success `@out` holds the Euler transform of a, from index 1.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `out` or `work` is shorter than `a`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@out` or `@work` is shorter than `@a`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1374,15 +1374,15 @@ print "@out\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@b` | `array reference` | none (value) | The input terms, counted from index 1. | Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `b`. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `b`. |
+| `@out` | `array reference` | none (value) | Buffer that you give. | At least as long as `@b`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `@b`. |
 
 **Result:** No value. On success `@out` holds the terms that an Euler transform turned into b, from index 1.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `out` or `work` is shorter than `b`. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@out` or `@work` is shorter than `@b`. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1417,8 +1417,8 @@ print "@out\n";
 |---|---|---|---|---|
 | `@seq` | `array reference` | none (value) | The terms. | Each below `p`. |
 | `$p` | `u64` | none (count) | The prime modulus. | A prime, 2 up to 2^64 - 1. |
-| `@out` | `array reference` | none (value) | Buffer for the coefficients. | At least as long as `seq`. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least 2 times the length of `seq`, plus 2. |
+| `@out` | `array reference` | none (value) | Buffer for the coefficients. | At least as long as `@seq`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least 2 times the length of `@seq`, plus 2. |
 
 **Result:** The length L of the shortest rule. The first L places of `@out` hold its coefficients as decimal strings.
 
@@ -1457,15 +1457,15 @@ print "$order: @out[0 .. $order - 1]\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@seq` | `array reference` | none (value) | The terms. | Each term in -2^127 to 2^127 - 1. |
-| `@out` | `array reference` | none (value) | Buffer for the coefficients. | At least as long as `seq`. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least 5 times the length of `seq`, plus 2. |
+| `@out` | `array reference` | none (value) | Buffer for the coefficients. | At least as long as `@seq`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least 5 times the length of `@seq`, plus 2. |
 
 **Result:** The length L, or `undef` when no such rule exists. The first L places of `@out` hold the coefficients as decimal strings.
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `out` or `work` is too short. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@out` or `@work` is too short. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1498,16 +1498,16 @@ print "$order: @out[0 .. $order - 1]\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@coeffs` | `array reference` | none (value) | The coefficients, the one for the previous term first. | At least 1. Each in -2^127 to 2^127 - 1. |
-| `@init` | `array reference` | none (value) | The first terms. | As many as `coeffs`. |
+| `@init` | `array reference` | none (value) | The first terms. | As many as `@coeffs`. |
 | `$n` | `u64` | none (index) | The index of the term, from 0. | 0 up to 2^64 - 1. It takes n steps, so a very large n is slow. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `coeffs`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least as long as `@coeffs`. |
 
 **Result:** A decimal string. Unit: none. The exact term a(n).
 
 **Errors:**
 
 - `Math::RiceMath::Sequences::Error::Overflow` (field `reason`): A value, or a checked step, does not fit `i128` (-2^127 to 2^127 - 1).
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `coeffs` is empty, `init` has another length, or `work` is too short. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `@coeffs` is empty, `@init` has another length, or `@work` is too short. Correct the argument that `name` gives.
 
 **Example:**
 
@@ -1537,16 +1537,16 @@ print linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 10, \@work ), "\n";
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `@coeffs` | `array reference` | none (value) | The coefficients. | At least 1. Each below `p`. |
-| `@init` | `array reference` | none (value) | The first terms. | As many as `coeffs`. Each below `p`. |
+| `@init` | `array reference` | none (value) | The first terms. | As many as `@coeffs`. Each below `p`. |
 | `$n` | `u64` | none (index) | The index of the term, from 0. | 0 up to 2^64 - 1. |
 | `$p` | `u64` | none (count) | The modulus. | 2 up to 2^64 - 1. |
-| `@work` | `array reference` | none (value) | Scratch buffer. | At least 4 times the length of `coeffs`. |
+| `@work` | `array reference` | none (value) | Scratch buffer. | At least 4 times the length of `@coeffs`. |
 
 **Result:** A decimal string. Unit: none. The term a(n) modulo p.
 
 **Errors:**
 
-- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `p` is less than 2, `coeffs` is empty, a value is `p` or more, `init` has another length, or `work` is too short. Correct the argument that `name` gives.
+- `Math::RiceMath::Sequences::Error::InvalidInput` (fields `name` and `reason`): `p` is less than 2, `@coeffs` is empty, a value is `p` or more, `@init` has another length, or `@work` is too short. Correct the argument that `name` gives.
 
 **Example:**
 
