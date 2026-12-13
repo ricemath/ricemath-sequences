@@ -1,6 +1,6 @@
 //! Tests that kill mutants of the Berlekamp-Massey work-buffer size check.
 
-use ricemath_sequences::{berlekamp_massey, Error};
+use ricemath_sequences::{Error, berlekamp_massey};
 
 /// The work buffer needs exactly `2 (len + 1)` words: one word less is an error.
 #[test]
