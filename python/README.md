@@ -105,9 +105,10 @@ There are 38 functions. Click a name to go to its section:
 
 ### `fibonacci`
 
-- **In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
+**In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
+
 - **Call:** `fibonacci(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -135,9 +136,10 @@ The example prints this output:
 
 ### `lucas`
 
-- **In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
+**In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
+
 - **Call:** `lucas(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -165,9 +167,10 @@ The example prints this output:
 
 ### `fibonacci_into`
 
-- **In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
+**In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
+
 - **Call:** `fibonacci_into(out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -195,9 +198,10 @@ The example prints this output:
 
 ### `fibonacci_index`
 
-- **In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
+**In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
+
 - **Call:** `fibonacci_index(x: int) -> int | None`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -224,9 +228,10 @@ The example prints this output:
 
 ### `binomial`
 
-- **In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
+**In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
+
 - **Call:** `binomial(n: int, k: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -255,9 +260,10 @@ The example prints this output:
 
 ### `catalan`
 
-- **In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
+**In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
+
 - **Call:** `catalan(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -285,9 +291,10 @@ The example prints this output:
 
 ### `bell`
 
-- **In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
+**In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
+
 - **Call:** `bell(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -315,9 +322,10 @@ The example prints this output:
 
 ### `stirling2`
 
-- **In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
+**In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
+
 - **Call:** `stirling2(n: int, k: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -347,9 +355,10 @@ The example prints this output:
 
 ### `stirling1`
 
-- **In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
+**In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
+
 - **Call:** `stirling1(n: int, k: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -379,9 +388,10 @@ The example prints this output:
 
 ### `factorial`
 
-- **In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
+**In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
+
 - **Call:** `factorial(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -409,9 +419,10 @@ The example prints this output:
 
 ### `double_factorial`
 
-- **In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
+**In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
+
 - **Call:** `double_factorial(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -439,9 +450,10 @@ The example prints this output:
 
 ### `subfactorial`
 
-- **In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
+**In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
+
 - **Call:** `subfactorial(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -469,9 +481,10 @@ The example prints this output:
 
 ### `polygonal`
 
-- **In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
+**In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
+
 - **Call:** `polygonal(s: int, n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -501,9 +514,10 @@ The example prints this output:
 
 ### `pyramidal`
 
-- **In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
+**In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
+
 - **Call:** `pyramidal(s: int, n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -533,9 +547,10 @@ The example prints this output:
 
 ### `polygonal_index`
 
-- **In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
+**In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
+
 - **Call:** `polygonal_index(s: int, x: int) -> int | None`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -564,9 +579,10 @@ The example prints this output:
 
 ### `partitions_into`
 
-- **In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
+**In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
+
 - **Call:** `partitions_into(out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -594,9 +610,10 @@ The example prints this output:
 
 ### `distinct_partitions_into`
 
-- **In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
+**In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
+
 - **Call:** `distinct_partitions_into(out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -624,9 +641,10 @@ The example prints this output:
 
 ### `is_prime`
 
-- **In plain words:** Tells you if a number is prime. Use it to test one number quickly.
+**In plain words:** Tells you if a number is prime. Use it to test one number quickly.
+
 - **Call:** `is_prime(n: int) -> bool`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -653,9 +671,10 @@ True
 
 ### `next_prime`
 
-- **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
+**In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
+
 - **Call:** `next_prime(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -683,9 +702,10 @@ The example prints this output:
 
 ### `prev_prime`
 
-- **In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
+**In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
+
 - **Call:** `prev_prime(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -713,9 +733,10 @@ The example prints this output:
 
 ### `primes_into`
 
-- **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
+**In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
+
 - **Call:** `primes_into(out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -742,9 +763,10 @@ The example prints this output:
 
 ### `nth_prime`
 
-- **In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
+**In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
+
 - **Call:** `nth_prime(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -773,9 +795,10 @@ The example prints this output:
 
 ### `totient`
 
-- **In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
+**In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
+
 - **Call:** `totient(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -803,9 +826,10 @@ The example prints this output:
 
 ### `mobius`
 
-- **In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
+**In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
+
 - **Call:** `mobius(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -833,9 +857,10 @@ The example prints this output:
 
 ### `divisor_count`
 
-- **In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
+**In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
+
 - **Call:** `divisor_count(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -863,9 +888,10 @@ The example prints this output:
 
 ### `divisor_sigma`
 
-- **In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
+**In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
+
 - **Call:** `divisor_sigma(k: int, n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -895,9 +921,10 @@ The example prints this output:
 
 ### `omega`
 
-- **In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
+**In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
+
 - **Call:** `omega(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -925,9 +952,10 @@ The example prints this output:
 
 ### `big_omega`
 
-- **In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
+**In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
+
 - **Call:** `big_omega(n: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -955,9 +983,10 @@ The example prints this output:
 
 ### `binomial_transform`
 
-- **In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
+**In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
+
 - **Call:** `binomial_transform(a: Sequence[int], out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -987,9 +1016,10 @@ The example prints this output:
 
 ### `inverse_binomial_transform`
 
-- **In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
+**In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
+
 - **Call:** `inverse_binomial_transform(a: Sequence[int], out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1019,9 +1049,10 @@ The example prints this output:
 
 ### `mobius_transform`
 
-- **In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
+**In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
+
 - **Call:** `mobius_transform(a: Sequence[int], out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1051,9 +1082,10 @@ The example prints this output:
 
 ### `inverse_mobius_transform`
 
-- **In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
+**In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
+
 - **Call:** `inverse_mobius_transform(a: Sequence[int], out: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1083,9 +1115,10 @@ The example prints this output:
 
 ### `euler_transform`
 
-- **In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
+**In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
+
 - **Call:** `euler_transform(a: Sequence[int], out: int, work: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1116,9 +1149,10 @@ The example prints this output:
 
 ### `inverse_euler_transform`
 
-- **In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
+**In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
+
 - **Call:** `inverse_euler_transform(b: Sequence[int], out: int, work: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1149,9 +1183,10 @@ The example prints this output:
 
 ### `berlekamp_massey`
 
-- **In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
+**In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
+
 - **Call:** `berlekamp_massey(seq: Sequence[int], p: int, out: int, work: int) -> list[int]`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1182,9 +1217,10 @@ The example prints this output:
 
 ### `guess_linear_recurrence`
 
-- **In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
+**In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
+
 - **Call:** `guess_linear_recurrence(seq: Sequence[int], out: int, work: int) -> list[int] | None`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1215,9 +1251,10 @@ The example prints this output:
 
 ### `linear_recurrence_nth`
 
-- **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
+**In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
+
 - **Call:** `linear_recurrence_nth(coeffs: Sequence[int], init: Sequence[int], n: int, work: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
@@ -1249,9 +1286,10 @@ The example prints this output:
 
 ### `linear_recurrence_nth_mod`
 
-- **In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
+**In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
+
 - **Call:** `linear_recurrence_nth_mod(coeffs: Sequence[int], init: Sequence[int], n: int, p: int, work: int) -> int`
-- **Inputs:** see the table.
+- **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
