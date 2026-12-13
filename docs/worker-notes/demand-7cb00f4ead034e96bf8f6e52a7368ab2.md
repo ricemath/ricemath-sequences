@@ -17,3 +17,4 @@ Correction: the first MATLAB extraction run found a parser bug, not a successful
 After the extraction fix, checking both documentation suites again while the gate progresses. Every Excel formula output matches its binding replay, and both user pages remain enabled in check_pages.py.
 Confirmed the MATLAB replay suite passes both tests, including all 41 outputs and changed-output rejection. Moved the remaining internal C-helper description to Technical notes and clarified host array-size errors.
 - 2026-12-13T23:50:05Z launcher: no commit for 60 s; 593 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/matlab.md, docs/worker-notes/demand-7cb00f4ead034e96bf8f6e52a7368ab2.md, excel/tests/docs.test.ts, excel/tests/user-page.test.ts, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
+The complete change is written and focused checks are green. Waiting for the final gate; no binding or core source code was changed.
