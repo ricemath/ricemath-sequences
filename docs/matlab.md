@@ -188,7 +188,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 
 **In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
 
-- **Call:** `ricemath.sequences.bell(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.bell(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -197,9 +197,9 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 
 - **Result:** A double scalar or array. The Bell number B(n). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -213,25 +213,24 @@ Printed result:
 203
 ```
 
-- **Method:** It builds a triangle of sums, row by row, and reads the last entry.
+- **Method:** It builds a triangle of sums, in vector order, and reads the last entry.
 
 ### `berlekamp_massey`
 
 **In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
 
-- **Call:** `ricemath.sequences.berlekamp_massey(seq, p)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.berlekamp_massey(seq, p)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer residue range, row by row; each value from 0 through p - 1. |
-| `p` | double scalar or array | none (dimensionless) | the modulus | Integer prime, 2 through u64::MAX. |
+| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer residue range, each value from 0 through p - 1. |
+| `p` | double scalar | none (dimensionless) | the modulus | Integer prime, 2 through 2^64 - 2048. |
 
-- **Result:** A double column vector. The length L of the rule. The first L places of `out` hold its coefficients. The unit is none (dimensionless).
+- **Result:** A double column vector. The coefficients of the shortest recurrence, in order. The number of coefficients is its order L. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use a prime p. Each residue must be less than p.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -251,18 +250,17 @@ Printed result:
 
 **In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
 
-- **Call:** `ricemath.sequences.big_omega(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.big_omega(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of prime factors with repeats. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -282,19 +280,19 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
 
-- **Call:** `ricemath.sequences.binomial(n, k)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.binomial(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX. |
-| `k` | double scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `k` | double scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The binomial coefficient C(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -314,18 +312,18 @@ Printed result:
 
 **In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
 
-- **Call:** `ricemath.sequences.binomial_transform(a)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.binomial_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, at most 128 terms. |
+| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
 
-- **Result:** A double column vector. `out` holds the transformed terms. The unit is none (dimensionless).
+- **Result:** A double column vector. The transformed terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use at most 128 terms.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -345,7 +343,7 @@ Printed result:
 
 **In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
 
-- **Call:** `ricemath.sequences.catalan(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.catalan(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -354,9 +352,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The Catalan number C(n). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -376,18 +374,18 @@ Printed result:
 
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
 
-- **Call:** `ricemath.sequences.distinct_partitions_into(out_len)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.distinct_partitions_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar or array | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
+| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
 
-- **Result:** A double column vector. `out[n]` holds q(n), the number of partitions of n into different parts. The unit is none (dimensionless).
+- **Result:** A double column vector. The counts q(0), q(1), and so on. Each count uses distinct positive parts. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: A term does not fit the output type. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -407,18 +405,17 @@ Printed result:
 
 **In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
 
-- **Call:** `ricemath.sequences.divisor_count(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.divisor_count(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of divisors of n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -438,19 +435,19 @@ Printed result:
 
 **In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
 
-- **Call:** `ricemath.sequences.divisor_sigma(k, n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.divisor_sigma(k, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `k` | double scalar or array | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The sum of d to the power k, over all divisors d of n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -470,7 +467,7 @@ Printed result:
 
 **In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
 
-- **Call:** `ricemath.sequences.double_factorial(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.double_factorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -479,9 +476,9 @@ Printed result:
 
 - **Result:** A double scalar or array. n!! The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -501,18 +498,18 @@ Printed result:
 
 **In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
 
-- **Call:** `ricemath.sequences.euler_transform(a)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.euler_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
+| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
-- **Result:** A double column vector. `out[0]` holds the first output term (index 1). The unit is none (dimensionless).
+- **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -532,7 +529,7 @@ Printed result:
 
 **In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
 
-- **Call:** `ricemath.sequences.factorial(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.factorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -541,9 +538,9 @@ Printed result:
 
 - **Result:** A double scalar or array. n! The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -563,7 +560,7 @@ Printed result:
 
 **In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
 
-- **Call:** `ricemath.sequences.fibonacci(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.fibonacci(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -572,9 +569,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The Fibonacci number F(n). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -594,17 +591,17 @@ Printed result:
 
 **In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
 
-- **Call:** `ricemath.sequences.fibonacci_index(x)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.fibonacci_index(x)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through u128::MAX. |
+| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^128 - 2^75. |
 
-- **Result:** A struct with the fields `out` (the answer) and `found` (1 when a value exists, 0 when not). `Some(n)` when x is the Fibonacci number F(n), and `None` otherwise. The unit is none (dimensionless).
+- **Result:** A struct. `out` is a double index n when x is a Fibonacci number. `found` is a double flag: 1 when the index exists, or 0 otherwise. When `found` is 0, `out` is 0. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -624,18 +621,18 @@ Printed result:
 
 **In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
 
-- **Call:** `ricemath.sequences.fibonacci_into(out_len)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.fibonacci_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar or array | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
+| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
 
-- **Result:** A double column vector. `out[i]` holds F(i) for each place i. The unit is none (dimensionless).
+- **Result:** A double column vector. The terms F(0), F(1), and so on. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: A term does not fit the output type. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -655,18 +652,18 @@ Printed result:
 
 **In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
 
-- **Call:** `ricemath.sequences.guess_linear_recurrence(seq)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.guess_linear_recurrence(seq)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer range in i128, row by row. |
+| `seq` | double vector (row or column) | none (dimensionless) | the terms of the list | Integer range in i128, in vector order. |
 
-- **Result:** A struct with the fields `out` (the answer) and `found` (1 when a value exists, 0 when not). `Some(L)` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `None` when no such rule exists. The unit is none (dimensionless).
+- **Result:** A struct. `out` is a double column of recurrence coefficients. `found` is a double flag: 1 when a rule was found, or 0 otherwise. When `found` is 0, `out` is an empty column. A found rule of order L uses at least 2 L input terms. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `out` or `work` is too short (invalid input), or a step of the check does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -688,18 +685,18 @@ Printed result:
 
 **In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
 
-- **Call:** `ricemath.sequences.inverse_binomial_transform(a)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.inverse_binomial_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, at most 128 terms. |
+| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
 
-- **Result:** A double column vector. `out` holds the original terms. The unit is none (dimensionless).
+- **Result:** A double column vector. The recovered terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use at most 128 terms.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -719,18 +716,18 @@ Printed result:
 
 **In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
 
-- **Call:** `ricemath.sequences.inverse_euler_transform(b)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.inverse_euler_transform(b)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `b` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
+| `b` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
-- **Result:** A double column vector. `out[0]` holds the first recovered term (index 1). The unit is none (dimensionless).
+- **Result:** A double column vector. The recovered terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -750,18 +747,18 @@ Printed result:
 
 **In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
 
-- **Call:** `ricemath.sequences.inverse_mobius_transform(a)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.inverse_mobius_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
+| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
-- **Result:** A double column vector. `out` holds the summed terms. The unit is none (dimensionless).
+- **Result:** A double column vector. The divisor sums, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `out` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -781,17 +778,17 @@ Printed result:
 
 **In plain words:** Tells you if a number is prime. Use it to test one number quickly.
 
-- **Call:** `ricemath.sequences.is_prime(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.is_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
-- **Result:** A double scalar or array. `true` or `false`. The answer is exact for every `u64`. The unit is none (dimensionless).
+- **Result:** A double scalar or array. 1 for a prime number, or 0 otherwise. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -811,20 +808,20 @@ Printed result:
 
 **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
 
-- **Call:** `ricemath.sequences.linear_recurrence_nth(coeffs, init, n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.linear_recurrence_nth(coeffs, init, n)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, row by row, length L. |
-| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer initial term range in i128, row by row, exactly L terms. |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index, 0 through u64::MAX. |
+| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, in vector order, length L. |
+| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer initial term range in i128, in vector order, exactly L terms. |
+| `n` | double scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
 
-- **Result:** A double scalar or array. The exact term a(n) as an `i128`. The unit is none (dimensionless).
+- **Result:** A double scalar. The term at index n of the recurrence. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use nonempty coefficients and the same number of initial terms.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -844,21 +841,20 @@ Printed result:
 
 **In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
 
-- **Call:** `ricemath.sequences.linear_recurrence_nth_mod(coeffs, init, n, p)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.linear_recurrence_nth_mod(coeffs, init, n, p)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer residue range, row by row, 0 through p - 1, length L. |
-| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer residue range, row by row, 0 through p - 1, exactly L terms. |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index, 0 through u64::MAX. |
-| `p` | double scalar or array | none (dimensionless) | the modulus | Integer modulus, 2 through u64::MAX. |
+| `coeffs` | double vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer residue range, in vector order, 0 through p - 1, length L. |
+| `init` | double vector (row or column) | none (dimensionless) | the first terms | Integer residue range, in vector order, 0 through p - 1, exactly L terms. |
+| `n` | double scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
+| `p` | double scalar | none (dimensionless) | the modulus | Integer modulus, 2 through 2^64 - 2048. |
 
-- **Result:** A double scalar or array. The term a(n) modulo `p`. The unit is none (dimensionless).
+- **Result:** A double scalar. The remainder of the term at index n after division by p. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use p at least 2, nonempty coefficients, and equally many initial terms. Each residue must be less than p.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -878,7 +874,7 @@ Printed result:
 
 **In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
 
-- **Call:** `ricemath.sequences.lucas(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.lucas(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -887,9 +883,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The Lucas number L(n). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -909,18 +905,17 @@ Printed result:
 
 **In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
 
-- **Call:** `ricemath.sequences.mobius(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.mobius(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The Moebius value: -1, 0 or 1. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -940,18 +935,18 @@ Printed result:
 
 **In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
 
-- **Call:** `ricemath.sequences.mobius_transform(a)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.mobius_transform(a)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
+| `a` | double vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
 
-- **Result:** A double column vector. `out` holds the transformed terms. The unit is none (dimensionless).
+- **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `out` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -971,18 +966,18 @@ Printed result:
 
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
 
-- **Call:** `ricemath.sequences.next_prime(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.next_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The smallest prime above n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: No larger prime fits `u64`. The largest `u64` prime is 18446744073709551557. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1002,7 +997,7 @@ Printed result:
 
 **In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
 
-- **Call:** `ricemath.sequences.nth_prime(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.nth_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1011,9 +1006,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The n-th prime. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input), or the prime does not fit `u64`. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at least 1.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1033,18 +1028,17 @@ Printed result:
 
 **In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
 
-- **Call:** `ricemath.sequences.omega(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.omega(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The number of different prime factors. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1064,18 +1058,18 @@ Printed result:
 
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
 
-- **Call:** `ricemath.sequences.partitions_into(out_len)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.partitions_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar or array | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
+| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
 
-- **Result:** A double column vector. `out[n]` holds p(n), the number of partitions of n. The unit is none (dimensionless).
+- **Result:** A double column vector. The counts p(0), p(1), and so on. Each count uses positive parts, with repeats allowed. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: A term does not fit the output type. Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1095,19 +1089,19 @@ Printed result:
 
 **In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
 
-- **Call:** `ricemath.sequences.polygonal(s, n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.polygonal(s, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The n-th s-gonal number. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1127,19 +1121,18 @@ Printed result:
 
 **In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
 
-- **Call:** `ricemath.sequences.polygonal_index(s, x)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.polygonal_index(s, x)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through u64::MAX. |
+| `x` | double scalar or array | none (dimensionless) | the value to look up | Integer value, 0 through 2^64 - 2048. |
 
-- **Result:** A struct with the fields `out` (the answer) and `found` (1 when a value exists, 0 when not). `Some(n)` when x is the n-th s-gonal number, and `None` otherwise. The unit is none (dimensionless).
+- **Result:** A struct. `out` is a double index n when x is a s-gonal number. `found` is a double flag: 1 when the index exists, or 0 otherwise. When `found` is 0, `out` is 0. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `s` is less than 3 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1159,19 +1152,18 @@ Printed result:
 
 **In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
 
-- **Call:** `ricemath.sequences.prev_prime(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.prev_prime(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The largest prime below n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 2 or less, because no prime exists below 2 (no value). Use a smaller input.
-  - `ricemath:sequences:no_value`: no prime exists below n. Use n above 2.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:no_value`: no prime exists below n. Use n greater than 2.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1191,17 +1183,17 @@ Printed result:
 
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
 
-- **Call:** `ricemath.sequences.primes_into(out_len)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.primes_into(out_len)` in MATLAB and Octave. Inputs are vectors or scalars as listed below.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | double scalar or array | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 16777216. |
+| `out_len` | double scalar | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 16777216. |
 
-- **Result:** A double column vector. `out[i]` holds the (i+1)-th prime, so `out[0]` is 2. The unit is none (dimensionless).
+- **Result:** A double column vector. The first out_len primes, starting at 2. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1221,19 +1213,19 @@ Printed result:
 
 **In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
 
-- **Call:** `ricemath.sequences.pyramidal(s, n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.pyramidal(s, n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | double scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The s-gonal pyramidal number. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1253,7 +1245,7 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
 
-- **Call:** `ricemath.sequences.stirling1(n, k)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.stirling1(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1263,9 +1255,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The unsigned Stirling number of the first kind c(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at most 65535.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1285,7 +1277,7 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
 
-- **Call:** `ricemath.sequences.stirling2(n, k)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.stirling2(n, k)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1295,9 +1287,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The Stirling number of the second kind S(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at most 65535.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1317,7 +1309,7 @@ Printed result:
 
 **In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
 
-- **Call:** `ricemath.sequences.subfactorial(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.subfactorial(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1326,9 +1318,9 @@ Printed result:
 
 - **Result:** A double scalar or array. The subfactorial !n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1348,18 +1340,17 @@ Printed result:
 
 **In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
 
-- **Call:** `ricemath.sequences.totient(n)` in MATLAB and Octave. Scalar inputs broadcast over arrays.
+- **Call:** `ricemath.sequences.totient(n)` in MATLAB and Octave. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX. |
+| `n` | double scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. Euler's totient of n. The unit is none (dimensionless).
 - **Errors:**
-  - `ricemath:sequences:invalid_input`: an input is outside its limits. Correct the input to fit the Inputs table.
-  - `ricemath:sequences:overflow`: `n` is 0 (invalid input). Use a smaller input.
-  - Catch it with `try ... catch err`, and read `err.identifier`. Or ask for two outputs: `[result, err] = ...`.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
 - **Example:**
 
 ```matlab
@@ -1409,13 +1400,19 @@ state persists between calls.
 
 ## Number types
 
-## API
-
 The core computes exact integers or reports checked overflow. The ordinary
 MATLAB API converts them to double, so integers above `flintmax` (2^53) can
 round. Passing uint64 through the ordinary form also converts it to double;
 retain exact integer words when bit preservation matters. The example uses
-`%.12g` for small values only.
+`%.12g` for small values only. Full real numeric arrays and logical arrays are
+accepted. A `single` input is converted to double. The result is double.
+For example, `single(16777217)` already lost a digit before the call.
+Scalar functions expand scalar inputs to compatible array sizes.
+Vector functions accept a row or column and return a column.
+Prefix lengths and recurrence indices must be scalars.
+Lengths are limited to 16777216. Signed integer inputs range from
+-2^127 through 2^127 - 2^74; these endpoints can be represented as doubles.
+Use `flintmax` as the limit when each input integer must remain distinct.
 
 ## Accuracy
 
@@ -1427,9 +1424,13 @@ The largest error is 0 for results up to 2^53. MATLAB shows a result as a double
 Newest first. This language has no registry release yet.
 
 - **Unreleased:** the 38 sequence functions and the `version` helper in `ricemath.sequences`, over the C library. Build them from a checkout.
-- Rust 0.1.1 (2026-12-08), JavaScript 0.1.1 (2026-12-12) and Python 0.1.1 (2026-12-11) are on their own registries. They do not change this page.
+- **Unreleased:** plain-language function sections and checked examples.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
 
 ## Technical notes
 
@@ -1527,10 +1528,6 @@ removed. Its cleanup removes temporary folders even on failure. Tests run in
 under one minute. Allowed lint exception syntax is
 `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
 `% mh:ignore_style -- <reason>`; exceptions require a specific reason.
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

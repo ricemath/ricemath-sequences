@@ -146,10 +146,10 @@ Click a name to read its section.
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Bell number B(n). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -178,10 +178,9 @@ Printed result (one line for each cell, top to bottom):
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer buffer length, at least the number N of residues, at most 16777216. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least 2 N + 2, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The coefficients of the shortest recurrence, in order. The number of coefficients is its order L. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use a prime p. Each residue must be less than p. Supply the output and scratch lengths shown in the table.
 - **Example:**
 
 ```text
@@ -208,10 +207,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The number of prime factors with repeats. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
 - **Example:**
 
 ```text
@@ -238,10 +236,10 @@ Printed result (one line for each cell, top to bottom):
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 | `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The binomial coefficient C(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -268,10 +266,10 @@ Printed result (one line for each cell, top to bottom):
 | `a` | range of cells | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, at most 128 terms. |
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The transformed terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use at most 128 terms. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -301,10 +299,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Catalan number C(n). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -330,10 +328,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The counts q(0), q(1), and so on. Each count uses distinct positive parts. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: A term does not fit the output type. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -366,10 +364,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The number of divisors of n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
 - **Example:**
 
 ```text
@@ -396,10 +393,10 @@ Printed result (one line for each cell, top to bottom):
 | `k` | cell or number | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through u32::MAX (4294967295). |
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The sum of d to the power k, over all divisors d of n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -425,10 +422,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. n!! The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -456,10 +453,10 @@ Printed result (one line for each cell, top to bottom):
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -489,10 +486,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. n! The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -518,10 +515,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Fibonacci number F(n). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -547,10 +544,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through u128::MAX; largest Excel input 2^128 - 2^75. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The index n of x. A missing index gives #NUM!. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#NUM!` also means that no value exists. The input is not in the sequence, or no rule fits.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#NUM!`: no index or recurrence exists for these inputs. Check the value or supply more terms.
 - **Example:**
 
 ```text
@@ -576,10 +573,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The terms F(0), F(1), and so on. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: A term does not fit the output type. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -614,11 +611,11 @@ Printed result (one line for each cell, top to bottom):
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer coefficient buffer length, at least N terms, at most 16777216. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least 5 N + 2, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The recurrence coefficients, in order. No rule gives #NUM!. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `out` or `work` is too short (invalid input), or a step of the check does not fit `i128`. Use a smaller input.
-  - `#NUM!` also means that no value exists. The input is not in the sequence, or no rule fits.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
+  - `#NUM!`: no index or recurrence exists for these inputs. Check the value or supply more terms.
 - **Example:**
 
 ```text
@@ -646,10 +643,10 @@ Printed result (one line for each cell, top to bottom):
 | `a` | range of cells | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, at most 128 terms. |
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The recovered terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use at most 128 terms. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -681,10 +678,10 @@ Printed result (one line for each cell, top to bottom):
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The recovered terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -715,10 +712,10 @@ Printed result (one line for each cell, top to bottom):
 | `a` | range of cells | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The divisor sums, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `out` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -749,9 +746,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** `TRUE` or `FALSE`. The unit is none (dimensionless).
+- **Result:** TRUE for a prime number, or FALSE otherwise. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
 - **Example:**
 
 ```text
@@ -780,10 +777,10 @@ TRUE
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least L, at most 16777216. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The term at index n of the recurrence. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use nonempty coefficients and the same number of initial terms. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -813,10 +810,9 @@ Printed result (one line for each cell, top to bottom):
 | `p` | cell or number | none (dimensionless) | the modulus | Integer modulus, 2 through u64::MAX; largest Excel input 2^64 - 2048. |
 | `work` | cell or number | none (dimensionless) | the scratch length | Integer scratch length, at least 4 L, at most 16777216. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The remainder of the term at index n after division by p. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use p at least 2, nonempty coefficients, and equally many initial terms. Each residue must be less than p. Supply the output and scratch lengths shown in the table.
 - **Example:**
 
 ```text
@@ -842,10 +838,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Lucas number L(n). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -871,10 +867,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Moebius value: -1, 0 or 1. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
 - **Example:**
 
 ```text
@@ -901,10 +896,10 @@ Printed result (one line for each cell, top to bottom):
 | `a` | range of cells | none (dimensionless) | the terms of the input list | Integer range in i128, row by row, indexed from one. |
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer output length, at least the input length, at most 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `out` is shorter than `a` (invalid input), or a value does not fit `i128`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Supply the output and scratch lengths shown in the table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the signed 128-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -935,10 +930,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The smallest prime above n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: No larger prime fits `u64`. The largest `u64` prime is 18446744073709551557. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -964,10 +959,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index, 1 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The n-th prime. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input), or the prime does not fit `u64`. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at least 1.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -993,10 +988,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The number of different prime factors. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
 - **Example:**
 
 ```text
@@ -1022,10 +1016,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The counts p(0), p(1), and so on. Each count uses positive parts, with repeats allowed. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: A term does not fit the output type. Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1059,10 +1053,10 @@ Printed result (one line for each cell, top to bottom):
 | `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The n-th s-gonal number. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1089,11 +1083,10 @@ Printed result (one line for each cell, top to bottom):
 | `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
 | `x` | cell or number | none (dimensionless) | the value to look up | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The index n of x. A missing index gives #NUM!. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `s` is less than 3 (invalid input). Use a smaller input.
-  - `#NUM!` also means that no value exists. The input is not in the sequence, or no rule fits.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - `#NUM!`: no index or recurrence exists for these inputs. Check the value or supply more terms.
 - **Example:**
 
 ```text
@@ -1119,11 +1112,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The largest prime below n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 2 or less, because no prime exists below 2 (no value). Use a smaller input.
-  - `#NUM!` also means that no value exists. The input is not in the sequence, or no rule fits.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#NUM!`: no prime exists below n. Use n greater than 2.
 - **Example:**
 
 ```text
@@ -1149,9 +1141,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `out` | cell or number | none (dimensionless) | the buffer length | Integer prime count, 0 through 16777216. |
 
-- **Result:** A column of numbers that spills into the cells below. The unit is none (dimensionless).
+- **Result:** A column of numbers or exact digit text. The first out primes, starting at 2. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
 - **Example:**
 
 ```text
@@ -1185,10 +1177,10 @@ Printed result (one line for each cell, top to bottom):
 | `s` | cell or number | none (dimensionless) | the number of sides | Integer side count, 3 through u32::MAX (4294967295). |
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u64::MAX; largest Excel input 2^64 - 2048. |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The s-gonal pyramidal number. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use s at least 3.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1215,10 +1207,10 @@ Printed result (one line for each cell, top to bottom):
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
 | `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unsigned Stirling number of the first kind c(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at most 65535.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1245,10 +1237,10 @@ Printed result (one line for each cell, top to bottom):
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
 | `k` | cell or number | none (dimensionless) | the second whole number | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The Stirling number of the second kind S(n, k). The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n at most 65535.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1274,10 +1266,10 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer index or count, 0 through u32::MAX (4294967295). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The subfactorial !n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: The exact answer does not fit the output type (`u64` or `u128`). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the unsigned 64-bit type. Use fewer terms or smaller values.
 - **Example:**
 
 ```text
@@ -1303,10 +1295,9 @@ Printed result (one line for each cell, top to bottom):
 |---|---|---|---|---|
 | `n` | cell or number | none (dimensionless) | the index or the number to test | Integer count, 1 through u64::MAX (largest Excel input 2^64 - 2048). |
 
-- **Result:** One number. A result above 2^53 is exact digit text. The unit is none (dimensionless).
+- **Result:** One number, or exact digit text for a magnitude above 2^53. Euler's totient of n. The unit is none (dimensionless).
 - **Errors:**
-  - `#NUM!`: an input is outside its limits (see Inputs). Correct the input to fit the table.
-  - `#VALUE!`: `n` is 0 (invalid input). Use a smaller input.
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table. Use n greater than zero.
 - **Example:**
 
 ```text
@@ -1340,7 +1331,7 @@ they are not converted into sequence errors.
 
 ## Number types
 
-Enter formulas as `=SEQUENCES.FIBONACCI(10)`. All arguments and results are
+Excel uses double precision numbers. Enter formulas as `=SEQUENCES.FIBONACCI(10)`. All arguments and results are
 **dimensionless**: indices, counts, terms, coefficients, residues, or buffer lengths.
 The table lists arguments in formula order and the Rust function behind each Excel id.
 
@@ -1381,6 +1372,10 @@ Newest first. The add-ins have no registry release yet.
 - **Unreleased:** the 38 sequence functions in the `SEQUENCES` namespace, as an Office add-in and as an XLL. Build them from a checkout.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
 
 ## Technical notes
 
