@@ -1,45 +1,76 @@
-#!/usr/bin/env python3
-"""Check the user pages of the repository. Standard library only. Use --self-test to test the checker."""
+"""Check the user pages of the repository (standard library only).
+
+Run `python3 -I tools/check_pages.py` for the check and `--self-test` to test the checker.
+"""
+from __future__ import annotations
+
+import pathlib
 import re
 import sys
-from pathlib import Path
 
-LANGUAGES = '**Languages:** [Rust](https://github.com/ricemath/ricemath-sequences/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sequences/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sequences/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sequences/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sequences/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sequences/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#vb)'
-FOOTER = '---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.\n\n<!-- user-page -->'
+BASE = "https://github.com/ricemath/ricemath-sequences/blob/main/"
+UC = "docs/pages/under-construction.md#"
+LINKS = [
+    ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+    ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+    ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
+    ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
+    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Fortran (under construction)", UC + "fortran"), ("MATLAB and Octave", "docs/matlab.md"),
+    ("C# and .NET (under construction)", UC + "csharp"), ("Excel", "docs/excel.md"),
+    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
+    ("Visual Basic (under construction)", UC + "vb"),
+]
+LANGUAGES = "**Languages:** " + " | ".join(f"[{label}]({BASE}{path})" for label, path in LINKS)
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
-          "route X", "not yet published", "names no overlap"]
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n" + MARK
+)
+BANNED = [
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
+    "route X", "not yet published", "names no overlap",
+]
 REFERENCE = ("functions.md", "under-construction.md")
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+PAGES = [
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md",
+    "docs/pages/*.md",
+]
 
 
-def key(text):
+def key(text: str) -> str:
+    """Compare names without case and without punctuation."""
     return re.sub(r"[^a-z0-9]", "", text.lower())
 
 
-def crate_functions(lib_text):
-    """The public function names re-exported at the crate root."""
-    names = set()
+def crate_functions(lib_text: str) -> list[str]:
+    """Return the public function names re-exported at the crate root."""
+    names: set[str] = set()
     for body in re.findall(r"pub use \w+::(\{[^}]*\}|\w+);", lib_text):
         names.update(n for n in re.findall(r"\w+", body) if n[0].islower())
     return sorted(names)
 
 
-def match(heading, funcs):
-    """The function that a header names, or None. Go may add a New prefix."""
+def match(heading: str, funcs: list[str]) -> str | None:
+    """Return the function that a header names; Go may add a New prefix."""
     found = re.search(r"[A-Za-z_][A-Za-z0-9_]*", heading.replace("`", ""))
     if not found:
         return None
-    k = key(found.group(0))
+    name = key(found.group(0))
     table = {key(f): f for f in funcs}
-    if k in table:
-        return table[k]
-    return table.get(k[3:]) if k.startswith("new") else None
+    if name in table:
+        return table[name]
+    return table.get(name[3:]) if name.startswith("new") else None
 
 
-def plain_words(text, funcs):
-    """Map each documented function to its In plain words paragraph ("" when missing)."""
-    found, current = {}, None
+def plain_words(text: str, funcs: list[str]) -> dict[str, str]:
+    """Map each documented function to its In plain words line ("" when missing)."""
+    found: dict[str, str] = {}
+    current = None
     for line in text.splitlines():
         if line.startswith("#"):
             current = match(line.lstrip("#").strip(), funcs)
@@ -50,92 +81,112 @@ def plain_words(text, funcs):
     return found
 
 
-def check_page(name, text, funcs, plain):
-    """Return the list of faults of one page; empty when the page is good."""
-    if MARK not in text:
-        return []
-    faults = []
-    base = name.rsplit("/", 1)[-1]
-    if base == "functions.md":
-        got = plain_words(text, funcs)
-        for f in funcs:
-            if f not in got:
-                faults.append("%s: no ### header for %s" % (name, f))
-            elif not got[f]:
-                faults.append("%s: no In plain words paragraph for %s" % (name, f))
-        plain.update(got)
-    if LANGUAGES not in text:
-        faults.append("%s: the Languages line is missing or changed" % name)
-    if FOOTER not in text:
-        faults.append("%s: the footer is missing or changed" % name)
-    if base not in REFERENCE and "## Release notes" not in text:
-        faults.append("%s: the ## Release notes section is missing" % name)
-    body = text.split("\n## Technical notes", 1)[0]
-    faults += ["%s: banned text %r" % (name, b) for b in BANNED if b in body]
-    if base not in REFERENCE:
-        got = plain_words(text, funcs)
-        skipped = {key(n) for m in re.findall(r"^Not in this language:(.*)$", text, re.M)
-                   for n in re.findall(r"[A-Za-z0-9_]+", m)}
-        for f in funcs:
-            if f in got and plain.get(f) != got[f]:
-                faults.append("%s: the In plain words paragraph of %s differs from functions.md" % (name, f))
-            elif f not in got and key(f) not in skipped and not ({"new" + key(f)} & skipped):
-                faults.append("%s: function %s is neither documented nor listed in Not in this language" % (name, f))
+def check_reference(name: str, text: str, funcs: list[str]) -> list[str]:
+    """Check that functions.md has a header and plain words for each function."""
+    got = plain_words(text, funcs)
+    faults = [f"{name}: no ### header for {f}" for f in funcs if f not in got]
+    faults += [
+        f"{name}: no In plain words paragraph for {f}" for f in funcs if f in got and not got[f]
+    ]
     return faults
 
 
-def run(root):
-    funcs = crate_functions((root / "src/lib.rs").read_text())
+def check_functions(name: str, text: str, funcs: list[str], plain: dict[str, str]) -> list[str]:
+    """Check the functions that a language page documents against functions.md."""
+    got = plain_words(text, funcs)
+    lines = re.findall(r"^Not in this language:(.*)$", text, re.MULTILINE)
+    skipped = {key(n) for line in lines for n in re.findall(r"[A-Za-z0-9_]+", line)}
+    faults = []
+    for f in funcs:
+        if f in got and plain.get(f) != got[f]:
+            faults.append(f"{name}: the plain words of {f} differ from functions.md")
+        elif f not in got and not {key(f), "new" + key(f)} & skipped:
+            faults.append(f"{name}: {f} is not documented and not in Not in this language")
+    return faults
+
+
+def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str]) -> list[str]:
+    """Return the faults of one page; empty when the page is good or has no user-page line."""
+    if MARK not in text:
+        return []
+    base = name.rsplit("/", 1)[-1]
+    faults = []
+    if base == "functions.md":
+        faults += check_reference(name, text, funcs)
+        plain.update(plain_words(text, funcs))
+    for ok, what in ((LANGUAGES in text, "the Languages line"), (FOOTER in text, "the footer")):
+        if not ok:
+            faults.append(f"{name}: {what} is missing or changed")
+    if base not in REFERENCE:
+        if "## Release notes" not in text:
+            faults.append(f"{name}: the ## Release notes section is missing")
+        faults += check_functions(name, text, funcs, plain)
+    body = text.split("\n## Technical notes", 1)[0]
+    return faults + [f"{name}: banned text {b!r}" for b in BANNED if b in body]
+
+
+def run(root: pathlib.Path) -> list[str]:
+    """Check functions.md and every page that has the user-page line."""
+    funcs = crate_functions((root / "src/lib.rs").read_text(encoding="utf-8"))
     ref = root / "docs/pages/functions.md"
     if not ref.is_file():
         return ["docs/pages/functions.md is missing"]
-    plain = {}
-    faults = check_page("docs/pages/functions.md", ref.read_text(), funcs, plain)
-    if MARK not in ref.read_text():
+    plain: dict[str, str] = {}
+    text = ref.read_text(encoding="utf-8")
+    faults = check_page("docs/pages/functions.md", text, funcs, plain)
+    if MARK not in text:
         faults.append("docs/pages/functions.md: the user-page line is missing")
-    seen = {ref}
     for pattern in PAGES:
         for path in sorted(root.glob(pattern)):
-            if path not in seen and path.is_file():
-                seen.add(path)
-                faults += check_page(str(path.relative_to(root)), path.read_text(), funcs, plain)
+            if path != ref and path.is_file():
+                page = path.read_text(encoding="utf-8")
+                faults += check_page(str(path.relative_to(root)), page, funcs, plain)
     return faults
 
 
-def self_test():
+def self_test() -> bool:
+    """Run each fault case; return True when every case gives the expected answer."""
     funcs = ["rafter_length", "next_prime"]
-    ref = "# x\n%s\n## G\n### `rafter_length`\n**In plain words:** Tells a length.\n### `next_prime`\n**In plain words:** Finds a prime.\n%s\n" % (LANGUAGES, FOOTER)
-    page = "# p\n%s\n### RafterLength\n**In plain words:** Tells a length.\nNot in this language: nextPrime\n## Release notes\n%s\n" % (LANGUAGES, FOOTER)
+    ref = (
+        f"# x\n{LANGUAGES}\n## G\n### `rafter_length`\n**In plain words:** Tells a length.\n"
+        f"### `next_prime`\n**In plain words:** Finds a prime.\n{FOOTER}\n"
+    )
+    page = (
+        f"# p\n{LANGUAGES}\n### RafterLength\n**In plain words:** Tells a length.\n"
+        f"Not in this language: nextPrime\n## Release notes\n{FOOTER}\n"
+    )
+    finds = "**In plain words:** Finds a prime.\n"
     cases = [
         ("good reference", "functions.md", ref, 0),
         ("missing function section", "functions.md", ref.replace("### `next_prime`\n", ""), 1),
-        ("missing plain words", "functions.md", ref.replace("**In plain words:** Finds a prime.\n", ""), 1),
-        ("good page, Go prefix, skip line", "go/README.md", page.replace("RafterLength", "NewRafterLength"), 0),
+        ("missing plain words", "functions.md", ref.replace(finds, ""), 1),
+        ("Go prefix", "go/README.md", page.replace("RafterLength", "NewRafterLength"), 0),
         ("changed plain words", "p.md", page.replace("a length", "a size"), 1),
         ("missing footer", "p.md", page.replace(FOOTER, MARK), 1),
         ("missing languages line", "p.md", page.replace(LANGUAGES, ""), 1),
         ("missing release notes", "p.md", page.replace("## Release notes", "## Other"), 1),
         ("banned text", "p.md", page + "\nSee PLAN.md\n", 1),
-        ("banned text in technical notes", "p.md", page + "\n## Technical notes\nSee PLAN.md\n", 0),
-        ("function left out without a line", "p.md", page.replace("Not in this language: nextPrime\n", ""), 1),
+        ("banned text in technical notes", "p.md", page + "\n## Technical notes\nPLAN.md\n", 0),
+        ("function left out", "p.md", page.replace("Not in this language: nextPrime\n", ""), 1),
         ("page without the mark", "p.md", "PLAN.md\n", 0),
     ]
     bad = 0
     for label, name, text, want in cases:
-        plain = {}
+        plain: dict[str, str] = {}
         check_page("functions.md", ref, funcs, plain)
         got = check_page(name, text, funcs, plain)
         if bool(got) != bool(want):
             bad += 1
             print("self-test FAILED:", label, got)
-    print("self-test: %d cases, %d failed" % (len(cases), bad))
+    print(f"self-test: {len(cases)} cases, {bad} failed")
     return bad == 0
 
 
-def main():
+def main() -> int:
+    """Run the self-test or the check; return the exit code."""
     if "--self-test" in sys.argv:
         return 0 if self_test() else 1
-    faults = run(Path(__file__).resolve().parent.parent)
+    faults = run(pathlib.Path(__file__).resolve().parent.parent)
     for fault in faults:
         print("check_pages:", fault)
     if not faults:
