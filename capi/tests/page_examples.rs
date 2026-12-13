@@ -49,7 +49,13 @@ fn library() -> Result<PathBuf, String> {
     let lib = root().join("target/release/libricemath_sequences_capi.a");
     if !lib.is_file() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--release", "-p", "ricemath-sequences-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-sequences-capi",
+            ])
             .current_dir(root())
             .status()
             .map_err(|e| e.to_string())?;
@@ -74,7 +80,10 @@ fn run_c(source: &str, dir: &Path, lib: &Path) -> Result<String, String> {
         .output()
         .map_err(|e| e.to_string())?;
     if !built.status.success() {
-        return Err(format!("compile failed: {}\n{source}", String::from_utf8_lossy(&built.stderr)));
+        return Err(format!(
+            "compile failed: {}\n{source}",
+            String::from_utf8_lossy(&built.stderr)
+        ));
     }
     let ran = Command::new(&exe).output().map_err(|e| e.to_string())?;
     if !ran.status.success() {
@@ -100,7 +109,12 @@ fn page_examples_print_the_text_block_after_them() -> Result<(), String> {
             code.body.clone()
         } else {
             functions += 1;
-            let indented: String = code.body.lines().map(|l| format!("  {l}\n")).collect();
+            let mut indented = String::new();
+            for line in code.body.lines() {
+                indented.push_str("  ");
+                indented.push_str(line);
+                indented.push('\n');
+            }
             format!("{PRELUDE}{indented}\n  return 0;\n}}\n")
         };
         let got = run_c(&source, &target.join(index.to_string()), &lib)?;
@@ -114,7 +128,11 @@ fn page_examples_print_the_text_block_after_them() -> Result<(), String> {
 #[test]
 fn each_function_section_has_the_parts_of_the_row() -> Result<(), String> {
     let page = fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
-    let body = page.split("\n## Functions").nth(1).and_then(|s| s.split("\n## Errors").next()).ok_or("no Functions section")?;
+    let body = page
+        .split("\n## Functions")
+        .nth(1)
+        .and_then(|s| s.split("\n## Errors").next())
+        .ok_or("no Functions section")?;
     let sections: Vec<&str> = body.split("\n### ").skip(1).collect();
     assert_eq!(sections.len(), 38);
     for section in sections {
@@ -128,7 +146,11 @@ fn each_function_section_has_the_parts_of_the_row() -> Result<(), String> {
             "**Example:**",
             "**Method:**",
         ] {
-            assert!(section.contains(part), "{}: no {part}", section.lines().next().unwrap_or_default());
+            assert!(
+                section.contains(part),
+                "{}: no {part}",
+                section.lines().next().unwrap_or_default()
+            );
         }
     }
     Ok(())
