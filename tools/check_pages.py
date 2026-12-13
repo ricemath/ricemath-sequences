@@ -35,7 +35,7 @@ BANNED_TEXT = (
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X"
     "|not yet published|names no overlap"
 )
-BANNED = BANNED_TEXT.split("|")
+BANNED = re.split(r"[|]", BANNED_TEXT)
 REFERENCE = ("functions.md", "under-construction.md")
 PAGES = (
     "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md".split()
