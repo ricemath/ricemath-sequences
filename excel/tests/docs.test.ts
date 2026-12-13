@@ -135,7 +135,7 @@ await test("Given the user page, when read, then each function has a complete us
       "Example",
       "Method",
     ]) {
-      assert.ok(section[2]?.includes(`**${field}:**`), `${section[1]}: ${field}`);
+      assert.ok(section[2]?.includes(`**${field}:**`), `${section[1] ?? "unknown"}: ${field}`);
     }
   }
   assert.ok(document.includes("## Number types\n\nExcel"));

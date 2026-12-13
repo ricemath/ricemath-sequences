@@ -34,5 +34,7 @@ await test("Given every cell example, when replayed through the binding, then al
 await test("Given a changed cell output, when replayed, then the page check rejects it", (): void => {
   const changed = document.replace(/(Printed result[^\n]*:\n\n```text\n)[^\n]+/u, "$1changed");
   assert.notEqual(changed, document);
-  assert.throws((): void => checkExamples(changed), /SEQUENCES/u);
+  assert.throws((): void => {
+    checkExamples(changed);
+  }, /SEQUENCES/u);
 });
