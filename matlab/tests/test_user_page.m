@@ -20,3 +20,10 @@ end
 %!test
 %! % Given all printed examples, when run, then every shown output agrees.
 %! test_user_page();
+
+%!test
+%! % Given a changed output, when checked, then the extracted example fails.
+%! document = fileread('docs/matlab.md');
+%! changed = strrep(document, sprintf('```text\n203\n```'), sprintf('```text\nchanged\n```'));
+%! assert(~strcmp(changed, document));
+%! fail('test_user_page(changed)', 'User example');

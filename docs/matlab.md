@@ -193,7 +193,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of items to group | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Bell number B(n). The unit is none (dimensionless).
 - **Errors:**
@@ -285,8 +285,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
-| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the size of the set | Integer index or count, 0 through 2^64 - 2048. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the number to choose | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The binomial coefficient C(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -317,7 +317,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, at most 128 terms. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
@@ -348,7 +348,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based Catalan index | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Catalan number C(n). The unit is none (dimensionless).
 - **Errors:**
@@ -379,7 +379,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 792 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 2^64 - 2048, subject to available array memory; the unsigned 64-bit result holds at most 792 terms. |
 
 - **Result:** A double column vector. The counts q(0), q(1), and so on. Each count uses distinct positive parts. The unit is none (dimensionless).
 - **Errors:**
@@ -440,8 +440,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Dimensionless integer exponent, 0 through 4294967295. |
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer count, 1 through 2^64 - 2048. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the exponent of each divisor | Dimensionless integer exponent, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the positive number whose divisors to sum | Integer count, 1 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The sum of d to the power k, over all divisors d of n. The unit is none (dimensionless).
 - **Errors:**
@@ -472,7 +472,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the first factor, followed by n - 2, n - 4, and so on | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. n!! The unit is none (dimensionless).
 - **Errors:**
@@ -503,7 +503,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -534,7 +534,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of items to arrange | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. n! The unit is none (dimensionless).
 - **Errors:**
@@ -565,7 +565,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based Fibonacci index | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Fibonacci number F(n). The unit is none (dimensionless).
 - **Errors:**
@@ -626,7 +626,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 94 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 2^64 - 2048, subject to available array memory; the unsigned 64-bit result holds at most 94 terms. |
 
 - **Result:** A double column vector. The terms F(0), F(1), and so on. The unit is none (dimensionless).
 - **Errors:**
@@ -657,7 +657,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the list | Integer range in i128, in vector order. |
+| `seq` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the list | Integer terms from -2^127 through 2^127 - 2^74, in vector order. |
 
 - **Result:** A struct. `out` is a double column of recurrence coefficients. `found` is a double flag: 1 when a rule was found, or 0 otherwise. When `found` is 0, `out` is an empty column. A found rule of order L uses at least 2 L input terms. The unit is none (dimensionless).
 - **Errors:**
@@ -690,7 +690,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, at most 128 terms. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, at most 128 terms. |
 
 - **Result:** A double column vector. The recovered terms, starting at index 0. The unit is none (dimensionless).
 - **Errors:**
@@ -721,7 +721,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `b` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `b` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The recovered terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -752,7 +752,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The divisor sums, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -783,7 +783,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number to test | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. 1 for a prime number, or 0 otherwise. The unit is none (dimensionless).
 - **Errors:**
@@ -813,7 +813,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | real numeric or logical vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficient range in i128, in vector order, length L. |
+| `coeffs` | real numeric or logical vector (row or column) | none (dimensionless) | the coefficients of the rule | Nonempty integer coefficients from -2^127 through 2^127 - 2^74, in vector order, length L. |
 | `init` | real numeric or logical vector (row or column) | none (dimensionless) | the first terms | Integer initial term range in i128, in vector order, exactly L terms. |
 | `n` | real numeric or logical scalar | none (dimensionless) | the index or the number to test | Integer index, 0 through 2^64 - 2048. |
 
@@ -879,7 +879,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based Lucas index | Integer index, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Lucas number L(n). The unit is none (dimensionless).
 - **Errors:**
@@ -940,7 +940,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer range in i128, in vector order, indexed from one. |
+| `a` | real numeric or logical vector (row or column) | none (dimensionless) | the terms of the input list | Integer terms from -2^127 through 2^127 - 2^74, in vector order, indexed from one. |
 
 - **Result:** A double column vector. The transformed terms, starting at index 1. The unit is none (dimensionless).
 - **Errors:**
@@ -971,7 +971,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the value below the required prime | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The smallest prime above n. The unit is none (dimensionless).
 - **Errors:**
@@ -1002,7 +1002,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index, 1 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the prime index, starting at 1 | Integer index, 1 through 4294967295. |
 
 - **Result:** A double scalar or array. The n-th prime. The unit is none (dimensionless).
 - **Errors:**
@@ -1063,7 +1063,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 16777216; u64 holds at most 417 terms. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer term count, 0 through 2^64 - 2048, subject to available array memory; the unsigned 64-bit result holds at most 417 terms. |
 
 - **Result:** A double column vector. The counts p(0), p(1), and so on. Each count uses positive parts, with repeats allowed. The unit is none (dimensionless).
 - **Errors:**
@@ -1095,7 +1095,7 @@ Printed result:
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | real numeric or logical scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based polygonal index | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The n-th s-gonal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1157,7 +1157,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer value, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the value above the required prime | Integer value, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The largest prime below n. The unit is none (dimensionless).
 - **Errors:**
@@ -1188,7 +1188,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 16777216. |
+| `out_len` | real numeric or logical scalar | none (dimensionless) | the number of terms to give | Integer prime count, 0 through 2^64 - 2048, subject to available array memory. |
 
 - **Result:** A double column vector. The first out_len primes, starting at 2. The unit is none (dimensionless).
 - **Errors:**
@@ -1219,7 +1219,7 @@ Printed result:
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `s` | real numeric or logical scalar or array | none (dimensionless) | the number of sides | Integer side count, 3 through 4294967295. |
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 2^64 - 2048. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of polygonal layers | Integer index or count, 0 through 2^64 - 2048. |
 
 - **Result:** A double scalar or array. The s-gonal pyramidal number. The unit is none (dimensionless).
 - **Errors:**
@@ -1250,8 +1250,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of items | Integer element count, 0 through 65535. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the number of cycles | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The unsigned Stirling number of the first kind c(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1282,8 +1282,8 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer element count, 0 through 65535. |
-| `k` | real numeric or logical scalar or array | none (dimensionless) | the second whole number | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of items | Integer element count, 0 through 65535. |
+| `k` | real numeric or logical scalar or array | none (dimensionless) | the number of nonempty groups | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The Stirling number of the second kind S(n, k). The unit is none (dimensionless).
 - **Errors:**
@@ -1314,7 +1314,7 @@ Printed result:
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | real numeric or logical scalar or array | none (dimensionless) | the index or the number to test | Integer index or count, 0 through 4294967295. |
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number of items to arrange with none in its starting place | Integer index or count, 0 through 4294967295. |
 
 - **Result:** A double scalar or array. The subfactorial !n. The unit is none (dimensionless).
 - **Errors:**
@@ -1410,7 +1410,8 @@ For example, `single(16777217)` already lost a digit before the call.
 Scalar functions expand scalar inputs to compatible array sizes.
 Vector functions accept a row or column and return a column.
 Prefix lengths and recurrence indices must be scalars.
-Lengths are limited to 16777216. Signed integer inputs range from
+Ordinary prefix lengths must fit the host size type and available array memory.
+The exact replay interface limits each length to 16777216. Signed integer inputs range from
 -2^127 through 2^127 - 2^74; these endpoints can be represented as doubles.
 Use `flintmax` as the limit when each input integer must remain distinct.
 
