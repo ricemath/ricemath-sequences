@@ -7,11 +7,14 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, rest) = remaining.split_once(heading).unwrap();
         remaining = rest;
@@ -27,11 +30,12 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
             |(_, names)| names.trim_end_matches('}'),
         );
         for name in names.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+            assert!(readme.contains(&format!("\n### `{name}`\n")), "missing {name}");
         }
     }
     assert!(readme.contains("dimensionless"));
-    assert!(readme.contains("read: none"));
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(provenance.contains("| Source | Locator | Read |"));
 }
 
 #[test]
@@ -55,13 +59,277 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_sequences::Error> {
     Ok::<(), Error>(())
 }
 
+fn readme_example_quick_start_result() -> impl core::fmt::Debug {
+    use ricemath_sequences::binomial;
+    binomial::<u64>(12, 5)
+}
+
+fn readme_example_quick_start_error() -> impl core::fmt::Debug {
+    use ricemath_sequences::fibonacci;
+    fibonacci::<u64>(94)
+}
+
+fn readme_example_fibonacci() -> impl core::fmt::Debug {
+    use ricemath_sequences::fibonacci;
+    fibonacci::<u64>(10)
+}
+
+fn readme_example_lucas() -> impl core::fmt::Debug {
+    use ricemath_sequences::lucas;
+    lucas::<u64>(10)
+}
+
+fn readme_example_fibonacci_into() -> impl core::fmt::Debug {
+    use ricemath_sequences::fibonacci_into;
+    let mut out = [0_u64; 10];
+    fibonacci_into(&mut out).map(|()| out)
+}
+
+fn readme_example_fibonacci_index() -> impl core::fmt::Debug {
+    use ricemath_sequences::fibonacci_index;
+    fibonacci_index(55)
+}
+
+fn readme_example_binomial() -> impl core::fmt::Debug {
+    use ricemath_sequences::binomial;
+    binomial::<u64>(12, 5)
+}
+
+fn readme_example_catalan() -> impl core::fmt::Debug {
+    use ricemath_sequences::catalan;
+    catalan::<u64>(10)
+}
+
+fn readme_example_bell() -> impl core::fmt::Debug {
+    use ricemath_sequences::bell;
+    bell::<u64>(5)
+}
+
+fn readme_example_stirling2() -> impl core::fmt::Debug {
+    use ricemath_sequences::stirling2;
+    stirling2::<u64>(5, 2)
+}
+
+fn readme_example_stirling1() -> impl core::fmt::Debug {
+    use ricemath_sequences::stirling1;
+    stirling1::<u64>(5, 2)
+}
+
+fn readme_example_factorial() -> impl core::fmt::Debug {
+    use ricemath_sequences::factorial;
+    factorial::<u64>(10)
+}
+
+fn readme_example_double_factorial() -> impl core::fmt::Debug {
+    use ricemath_sequences::double_factorial;
+    double_factorial::<u64>(9)
+}
+
+fn readme_example_subfactorial() -> impl core::fmt::Debug {
+    use ricemath_sequences::subfactorial;
+    subfactorial::<u64>(5)
+}
+
+fn readme_example_polygonal() -> impl core::fmt::Debug {
+    use ricemath_sequences::polygonal;
+    polygonal::<u64>(5, 4)
+}
+
+fn readme_example_pyramidal() -> impl core::fmt::Debug {
+    use ricemath_sequences::pyramidal;
+    pyramidal::<u64>(3, 4)
+}
+
+fn readme_example_polygonal_index() -> impl core::fmt::Debug {
+    use ricemath_sequences::polygonal_index;
+    polygonal_index(3, 21)
+}
+
+fn readme_example_partitions_into() -> impl core::fmt::Debug {
+    use ricemath_sequences::partitions_into;
+    let mut out = [0_u64; 10];
+    partitions_into(&mut out).map(|()| out)
+}
+
+fn readme_example_distinct_partitions_into() -> impl core::fmt::Debug {
+    use ricemath_sequences::distinct_partitions_into;
+    let mut out = [0_u64; 10];
+    distinct_partitions_into(&mut out).map(|()| out)
+}
+
+fn readme_example_is_prime() -> impl core::fmt::Debug {
+    use ricemath_sequences::is_prime;
+    is_prime(97)
+}
+
+fn readme_example_next_prime() -> impl core::fmt::Debug {
+    use ricemath_sequences::next_prime;
+    next_prime(100)
+}
+
+fn readme_example_prev_prime() -> impl core::fmt::Debug {
+    use ricemath_sequences::prev_prime;
+    prev_prime(100)
+}
+
+fn readme_example_primes_into() -> impl core::fmt::Debug {
+    use ricemath_sequences::primes_into;
+    let mut out = [0_u64; 8];
+    primes_into(&mut out);
+    out
+}
+
+fn readme_example_nth_prime() -> impl core::fmt::Debug {
+    use ricemath_sequences::nth_prime;
+    nth_prime(10)
+}
+
+fn readme_example_totient() -> impl core::fmt::Debug {
+    use ricemath_sequences::totient;
+    totient(36)
+}
+
+fn readme_example_mobius() -> impl core::fmt::Debug {
+    use ricemath_sequences::mobius;
+    mobius(30)
+}
+
+fn readme_example_divisor_count() -> impl core::fmt::Debug {
+    use ricemath_sequences::divisor_count;
+    divisor_count(36)
+}
+
+fn readme_example_divisor_sigma() -> impl core::fmt::Debug {
+    use ricemath_sequences::divisor_sigma;
+    divisor_sigma::<u64>(1, 12)
+}
+
+fn readme_example_omega() -> impl core::fmt::Debug {
+    use ricemath_sequences::omega;
+    omega(60)
+}
+
+fn readme_example_big_omega() -> impl core::fmt::Debug {
+    use ricemath_sequences::big_omega;
+    big_omega(60)
+}
+
+fn readme_example_binomial_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::binomial_transform;
+    let mut out = [0_i128; 4];
+    binomial_transform(&[1, 2, 3, 4], &mut out).map(|()| out)
+}
+
+fn readme_example_inverse_binomial_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::inverse_binomial_transform;
+    let mut out = [0_i128; 4];
+    inverse_binomial_transform(&[1, 3, 7, 15], &mut out).map(|()| out)
+}
+
+fn readme_example_mobius_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::mobius_transform;
+    let mut out = [0_i128; 6];
+    mobius_transform(&[1, 2, 3, 4, 5, 6], &mut out).map(|()| out)
+}
+
+fn readme_example_inverse_mobius_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::inverse_mobius_transform;
+    let mut out = [0_i128; 6];
+    inverse_mobius_transform(&[1, 1, 2, 2, 4, 2], &mut out).map(|()| out)
+}
+
+fn readme_example_euler_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::euler_transform;
+    let mut out = [0_i128; 6];
+    let mut work = [0_i128; 6];
+    euler_transform(&[1; 6], &mut out, &mut work).map(|()| out)
+}
+
+fn readme_example_inverse_euler_transform() -> impl core::fmt::Debug {
+    use ricemath_sequences::inverse_euler_transform;
+    let mut out = [0_i128; 6];
+    let mut work = [0_i128; 6];
+    inverse_euler_transform(&[1, 3, 6, 13, 24, 48], &mut out, &mut work).map(|()| out)
+}
+
+fn readme_example_berlekamp_massey() -> impl core::fmt::Debug {
+    use ricemath_sequences::berlekamp_massey;
+    let seq = [1, 1, 2, 3, 5, 8, 13, 21];
+    let mut out = [0_u64; 8];
+    let mut work = [0_u64; 18];
+    berlekamp_massey(&seq, 101, &mut out, &mut work).map(|order| (order, out))
+}
+
+fn readme_example_linear_recurrence_nth() -> impl core::fmt::Debug {
+    use ricemath_sequences::linear_recurrence_nth;
+    let mut work = [0_i128; 2];
+    linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work)
+}
+
+fn readme_example_linear_recurrence_nth_mod() -> impl core::fmt::Debug {
+    use ricemath_sequences::linear_recurrence_nth_mod;
+    let mut work = [0_u64; 8];
+    linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000, 1_000_000_007, &mut work)
+}
+
+fn readme_example_guess_linear_recurrence() -> impl core::fmt::Debug {
+    use ricemath_sequences::guess_linear_recurrence;
+    let seq = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+    let mut out = [0_i128; 10];
+    let mut work = [0_u64; 52];
+    guess_linear_recurrence(&seq, &mut out, &mut work).map(|order| (order, out))
+}
+
 #[test]
-fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
-    let tests = include_str!("doc_examples.rs");
+fn given_readme_examples_when_run_then_each_prints_its_result() {
     let readme = include_str!("../README.md");
+    let tests = include_str!("doc_examples.rs");
+    let runs = vec![
+        format!("{:?}", readme_example_quick_start_result()),
+        format!("{:?}", readme_example_quick_start_error()),
+        format!("{:?}", readme_quick_start_block_1()),
+        format!("{:?}", readme_example_fibonacci()),
+        format!("{:?}", readme_example_lucas()),
+        format!("{:?}", readme_example_fibonacci_into()),
+        format!("{:?}", readme_example_fibonacci_index()),
+        format!("{:?}", readme_example_binomial()),
+        format!("{:?}", readme_example_catalan()),
+        format!("{:?}", readme_example_bell()),
+        format!("{:?}", readme_example_stirling2()),
+        format!("{:?}", readme_example_stirling1()),
+        format!("{:?}", readme_example_factorial()),
+        format!("{:?}", readme_example_double_factorial()),
+        format!("{:?}", readme_example_subfactorial()),
+        format!("{:?}", readme_example_polygonal()),
+        format!("{:?}", readme_example_pyramidal()),
+        format!("{:?}", readme_example_polygonal_index()),
+        format!("{:?}", readme_example_partitions_into()),
+        format!("{:?}", readme_example_distinct_partitions_into()),
+        format!("{:?}", readme_example_is_prime()),
+        format!("{:?}", readme_example_next_prime()),
+        format!("{:?}", readme_example_prev_prime()),
+        format!("{:?}", readme_example_primes_into()),
+        format!("{:?}", readme_example_nth_prime()),
+        format!("{:?}", readme_example_totient()),
+        format!("{:?}", readme_example_mobius()),
+        format!("{:?}", readme_example_divisor_count()),
+        format!("{:?}", readme_example_divisor_sigma()),
+        format!("{:?}", readme_example_omega()),
+        format!("{:?}", readme_example_big_omega()),
+        format!("{:?}", readme_example_binomial_transform()),
+        format!("{:?}", readme_example_inverse_binomial_transform()),
+        format!("{:?}", readme_example_mobius_transform()),
+        format!("{:?}", readme_example_inverse_mobius_transform()),
+        format!("{:?}", readme_example_euler_transform()),
+        format!("{:?}", readme_example_inverse_euler_transform()),
+        format!("{:?}", readme_example_berlekamp_massey()),
+        format!("{:?}", readme_example_linear_recurrence_nth()),
+        format!("{:?}", readme_example_linear_recurrence_nth_mod()),
+        format!("{:?}", readme_example_guess_linear_recurrence()),
+    ];
     let mut count = 0;
-    for block in readme.split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap();
+    for (block, run) in readme.split("```rust\n").skip(1).zip(&runs) {
+        let (body, rest) = block.split_once("```").unwrap();
         let indented = body
             .lines()
             .map(|line| {
@@ -73,10 +341,16 @@ fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
             })
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(tests.contains(&indented));
+        assert!(tests.contains(&indented), "no tested copy of {body}");
+        let printed = rest
+            .split_once("```text\n")
+            .and_then(|(_, text)| text.split("\n```").next())
+            .unwrap();
+        assert_eq!(printed, run, "printed result of {body}");
         count += 1;
     }
-    assert_eq!(count, 1);
+    assert_eq!(count, runs.len());
+    assert_eq!(readme.matches("```rust\n").count(), runs.len());
 }
 
 fn quoted_field<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
@@ -124,7 +398,7 @@ fn given_validation_report_when_summed_then_readme_counts_match() {
     let report = include_str!("../docs/validation-report.json");
     let readme = include_str!("../README.md");
     for (field, label) in [
-        ("rows", "fixture replays"),
+        ("rows", "replays"),
         ("error_rows", "explicit error rows"),
         ("type_overflow_rows", "additional u64 type-overflow rows"),
         ("x_rows", "successful sympy comparisons"),

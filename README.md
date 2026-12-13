@@ -173,7 +173,7 @@ A `-` in the OEIS column means that the module documentation names no A-number. 
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -221,7 +221,7 @@ Ok(55)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn lucas<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -260,7 +260,7 @@ Ok(123)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -300,7 +300,7 @@ Ok([0, 1, 1, 2, 3, 5, 8, 13, 21, 34])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn fibonacci_index(x: u128) -> Option<u32>
 ```
 
@@ -337,7 +337,7 @@ Some(10)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error>
 ```
 
@@ -377,7 +377,7 @@ Ok(792)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn catalan<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -416,7 +416,7 @@ Ok(16796)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn bell<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -455,7 +455,7 @@ Ok(52)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 ```
 
@@ -496,7 +496,7 @@ Ok(15)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 ```
 
@@ -537,7 +537,7 @@ Ok(50)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn factorial<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -576,7 +576,7 @@ Ok(3628800)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -615,7 +615,7 @@ Ok(945)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error>
 ```
 
@@ -654,7 +654,7 @@ Ok(44)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 ```
 
@@ -695,7 +695,7 @@ Ok(22)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 ```
 
@@ -736,7 +736,7 @@ Ok(20)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error>
 ```
 
@@ -774,7 +774,7 @@ Ok(Some(6))
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -814,7 +814,7 @@ Ok([1, 1, 2, 3, 5, 7, 11, 15, 22, 30])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 ```
 
@@ -854,7 +854,7 @@ Ok([1, 1, 1, 2, 2, 3, 4, 5, 6, 8])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn is_prime(n: u64) -> bool
 ```
 
@@ -891,7 +891,7 @@ true
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn next_prime(mut n: u64) -> Result<u64, Error>
 ```
 
@@ -928,7 +928,7 @@ Ok(101)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn prev_prime(mut n: u64) -> Result<u64, Error>
 ```
 
@@ -965,7 +965,7 @@ Ok(97)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn primes_into(out: &mut [u64])
 ```
 
@@ -1004,7 +1004,7 @@ Printed result (the `Debug` form of the value):
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn nth_prime(n: u32) -> Result<u64, Error>
 ```
 
@@ -1042,7 +1042,7 @@ Ok(29)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn totient(n: u64) -> Result<u64, Error>
 ```
 
@@ -1079,7 +1079,7 @@ Ok(12)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn mobius(n: u64) -> Result<i8, Error>
 ```
 
@@ -1116,7 +1116,7 @@ Ok(-1)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn divisor_count(n: u64) -> Result<u64, Error>
 ```
 
@@ -1153,7 +1153,7 @@ Ok(9)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error>
 ```
 
@@ -1194,7 +1194,7 @@ Ok(28)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn omega(n: u64) -> Result<u32, Error>
 ```
 
@@ -1231,7 +1231,7 @@ Ok(3)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn big_omega(n: u64) -> Result<u32, Error>
 ```
 
@@ -1268,7 +1268,7 @@ Ok(4)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1309,7 +1309,7 @@ Ok([1, 3, 8, 20])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1350,7 +1350,7 @@ Ok([1, 2, 2, 2])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1390,7 +1390,7 @@ Ok([1, 1, 2, 2, 4, 2])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1430,7 +1430,7 @@ Ok([1, 2, 3, 4, 5, 6])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1472,7 +1472,7 @@ Ok([1, 2, 3, 5, 7, 11])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
 ```
 
@@ -1514,7 +1514,7 @@ Ok([1, 2, 3, 4, 5, 6])
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn berlekamp_massey(seq: &[u64], p: u64, out: &mut [u64], work: &mut [u64]) -> Result<usize, Error>
 ```
 
@@ -1558,7 +1558,7 @@ Ok((2, [1, 1, 0, 0, 0, 0, 0, 0]))
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn linear_recurrence_nth(coeffs: &[i128], init: &[i128], n: u64, work: &mut [i128]) -> Result<i128, Error>
 ```
 
@@ -1600,7 +1600,7 @@ Ok(55)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn linear_recurrence_nth_mod(coeffs: &[u64], init: &[u64], n: u64, p: u64, work: &mut [u64]) -> Result<u64, Error>
 ```
 
@@ -1642,7 +1642,7 @@ Ok(918091266)
 
 **Call:**
 
-```rust
+```rust,ignore
 pub fn guess_linear_recurrence(seq: &[i128], out: &mut [i128], work: &mut [u64]) -> Result<Option<usize>, Error>
 ```
 
