@@ -30,7 +30,7 @@ Both commands use a C99 compiler with native `__int128` support
 `rm_sequences_u128` and `rm_sequences_i128`; a compiler without it cannot use
 this ABI. Libraries and the application must target the same architecture.
 
-Static linking (the Rust archive still needs the system libraries shown):
+Static linking (the library archive still needs the system libraries shown):
 
 ```sh
 mkdir -p target/capi
@@ -184,7 +184,7 @@ int32_t rm_sequences_fibonacci(uint32_t n, uint64_t * out, RmSequencesErrorDetai
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The index | a whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result must fit 64 bits (up to n = 93). |
+| `n` | `uint32_t` | none | The index. | A whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result must fit 64 bits (up to n = 93). |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -226,7 +226,7 @@ int32_t rm_sequences_lucas(uint32_t n, uint64_t * out, RmSequencesErrorDetail * 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The index | a whole number from 0 up. L(0) is 2 and L(1) is 1. The result must fit 64 bits. |
+| `n` | `uint32_t` | none | The index. | A whole number from 0 up. L(0) is 2 and L(1) is 1. The result must fit 64 bits. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -311,7 +311,7 @@ int32_t rm_sequences_fibonacci_index(rm_sequences_u128 x, uint32_t * out, int32_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `rm_sequences_u128` | none | Any 128-bit unsigned number value | 0 or more. |
+| `x` | `rm_sequences_u128` | none | Any 128-bit unsigned number value. | 0 or more. |
 | `out` | `uint32_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `found` | `int32_t *` | none | The function writes 1 when the answer exists and 0 when it does not. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -356,8 +356,8 @@ int32_t rm_sequences_binomial(uint64_t n, uint64_t k, uint64_t * out, RmSequence
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | The number of things | 0 to 18446744073709551615. |
-| `k` | `uint64_t` | none | The number to pick | 0 to 18446744073709551615. When k is more than n, the answer is 0. |
+| `n` | `uint64_t` | none | The number of things. | 0 to 18446744073709551615. |
+| `k` | `uint64_t` | none | The number to pick. | 0 to 18446744073709551615. When k is more than n, the answer is 0. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -399,7 +399,7 @@ int32_t rm_sequences_catalan(uint32_t n, uint64_t * out, RmSequencesErrorDetail 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | A whole number | from 0 up. Values above 1000 always overflow. |
+| `n` | `uint32_t` | none | A whole number. | From 0 up. Values above 1000 always overflow. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -441,7 +441,7 @@ int32_t rm_sequences_bell(uint32_t n, uint64_t * out, RmSequencesErrorDetail * d
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The size of the set | a whole number. Values of 64 or more always overflow. |
+| `n` | `uint32_t` | none | The size of the set. | A whole number. Values of 64 or more always overflow. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -483,8 +483,8 @@ int32_t rm_sequences_stirling2(uint32_t n, uint32_t k, uint64_t * out, RmSequenc
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The number of things | 0 to 65535. |
-| `k` | `uint32_t` | none | The number of groups | a whole number. When k is more than n, the answer is 0. |
+| `n` | `uint32_t` | none | The number of things. | 0 to 65535. |
+| `k` | `uint32_t` | none | The number of groups. | A whole number. When k is more than n, the answer is 0. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -527,8 +527,8 @@ int32_t rm_sequences_stirling1(uint32_t n, uint32_t k, uint64_t * out, RmSequenc
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The number of things | 0 to 65535. |
-| `k` | `uint32_t` | none | The number of cycles | a whole number. When k is more than n, the answer is 0. |
+| `n` | `uint32_t` | none | The number of things. | 0 to 65535. |
+| `k` | `uint32_t` | none | The number of cycles. | A whole number. When k is more than n, the answer is 0. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -571,7 +571,7 @@ int32_t rm_sequences_factorial(uint32_t n, uint64_t * out, RmSequencesErrorDetai
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | A whole number | from 0 up. 0! is 1. The last fit is 20!. |
+| `n` | `uint32_t` | none | A whole number. | From 0 up. 0! is 1. The last fit is 20!. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -613,7 +613,7 @@ int32_t rm_sequences_double_factorial(uint32_t n, uint64_t * out, RmSequencesErr
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | A whole number | from 0 up. 0!! is 1. |
+| `n` | `uint32_t` | none | A whole number. | From 0 up. 0!! is 1. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -655,7 +655,7 @@ int32_t rm_sequences_subfactorial(uint32_t n, uint64_t * out, RmSequencesErrorDe
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | A whole number | from 0 to 4294967295. |
+| `n` | `uint32_t` | none | A whole number. | From 0 to 4294967295. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -697,8 +697,8 @@ int32_t rm_sequences_polygonal(uint32_t s, uint64_t n, uint64_t * out, RmSequenc
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | none | The number of sides | 3 to 4294967295. |
-| `n` | `uint64_t` | none | The index | 0 to 18446744073709551615. |
+| `s` | `uint32_t` | none | The number of sides. | 3 to 4294967295. |
+| `n` | `uint64_t` | none | The index. | 0 to 18446744073709551615. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -741,8 +741,8 @@ int32_t rm_sequences_pyramidal(uint32_t s, uint64_t n, uint64_t * out, RmSequenc
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | none | The number of sides | 3 to 4294967295. |
-| `n` | `uint64_t` | none | The number of layers | 0 to 18446744073709551615. Zero layers give 0. |
+| `s` | `uint32_t` | none | The number of sides. | 3 to 4294967295. |
+| `n` | `uint64_t` | none | The number of layers. | 0 to 18446744073709551615. Zero layers give 0. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -785,8 +785,8 @@ int32_t rm_sequences_polygonal_index(uint32_t s, uint64_t x, uint64_t * out, int
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | none | The number of sides | 3 to 4294967295. |
-| `x` | `uint64_t` | none | The number to test | 0 to 18446744073709551615. |
+| `s` | `uint32_t` | none | The number of sides. | 3 to 4294967295. |
+| `x` | `uint64_t` | none | The number to test. | 0 to 18446744073709551615. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `found` | `int32_t *` | none | The function writes 1 when the answer exists and 0 when it does not. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -916,7 +916,7 @@ int32_t rm_sequences_is_prime(uint64_t n, int32_t * out, RmSequencesErrorDetail 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | Any 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
+| `n` | `uint64_t` | none | Any 64-bit unsigned number value. | Numbers below 2 are not prime. |
 | `out` | `int32_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -958,7 +958,7 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | Any 64-bit unsigned number value. the answer is above n | also when n is prime. |
+| `n` | `uint64_t` | none | Any 64-bit unsigned number value. | The answer is above n, also when n is prime. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1000,7 +1000,7 @@ int32_t rm_sequences_prev_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | A 64-bit unsigned number value | of at least 3. |
+| `n` | `uint64_t` | none | A 64-bit unsigned number value. | Of at least 3. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1085,7 +1085,7 @@ int32_t rm_sequences_nth_prime(uint32_t n, uint64_t * out, RmSequencesErrorDetai
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | none | The place | 1 to 4294967295. |
+| `n` | `uint32_t` | none | The place. | 1 to 4294967295. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1254,7 +1254,7 @@ int32_t rm_sequences_divisor_sigma(uint32_t k, uint64_t n, uint64_t * out, RmSeq
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `uint32_t` | none | The power | 0 to 4294967295. |
+| `k` | `uint32_t` | none | The power. | 0 to 4294967295. |
 | `n` | `uint64_t` | none | The input number. | 1 to 18446744073709551615. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -1382,9 +1382,9 @@ int32_t rm_sequences_binomial_transform(const rm_sequences_i128 * a, size_t a_le
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (128-bit signed number). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | At most 128 whole numbers (128-bit signed number). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | That is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1429,9 +1429,9 @@ int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, siz
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (128-bit signed number). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | At most 128 whole numbers (128-bit signed number). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | That is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1476,9 +1476,9 @@ int32_t rm_sequences_mobius_transform(const rm_sequences_i128 * a, size_t a_len,
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | indexed from 1 (`a[0]` is the first term). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | Indexed from 1 (`a[0]` is the first term). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | That is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1523,9 +1523,9 @@ int32_t rm_sequences_inverse_mobius_transform(const rm_sequences_i128 * a, size_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | indexed from 1. Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | Indexed from 1. Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | That is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1570,11 +1570,11 @@ int32_t rm_sequences_euler_transform(const rm_sequences_i128 * a, size_t a_len, 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | indexed from 1 (`a[0]` is the first term). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | Indexed from 1 (`a[0]` is the first term). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | at least as long as `a`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | At least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
-| `work` | `rm_sequences_i128 *` | elements | An array The caller owns it. | at least as long as `a`. Not `NULL`. |
+| `work` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | At least as long as `a`. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1620,11 +1620,11 @@ int32_t rm_sequences_inverse_euler_transform(const rm_sequences_i128 * b, size_t
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `b` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | indexed from 1. Not `NULL`. |
+| `b` | `const rm_sequences_i128 *` | elements | The input terms. The caller owns it. | Indexed from 1. Not `NULL`. |
 | `b_len` | `size_t` | elements | Number of elements of `b`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | at least as long as `b`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | At least as long as `b`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
-| `work` | `rm_sequences_i128 *` | elements | An array The caller owns it. | at least as long as `b`. Not `NULL`. |
+| `work` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | At least as long as `b`. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1670,12 +1670,12 @@ int32_t rm_sequences_berlekamp_massey(const uint64_t * seq, size_t seq_len, uint
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | `const uint64_t *` | elements | The terms The caller owns it. | each from 0 up to below `p`. Not `NULL`. |
+| `seq` | `const uint64_t *` | elements | The terms. The caller owns it. | Each from 0 up to below `p`. Not `NULL`. |
 | `seq_len` | `size_t` | elements | Number of elements of `seq`. | Must match the real length of the array. |
-| `p` | `uint64_t` | none | A prime | from 2 to 18446744073709551615. |
-| `out` | `uint64_t *` | elements | An array The caller owns it. | with at least as many places as `seq`. Not `NULL`. |
+| `p` | `uint64_t` | none | A prime. | From 2 to 18446744073709551615. |
+| `out` | `uint64_t *` | elements | An array. The caller owns it. | With at least as many places as `seq`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
-| `work` | `uint64_t *` | elements | An array The caller owns it. | of at least 2 times the length of `seq`, plus 2. Not `NULL`. |
+| `work` | `uint64_t *` | elements | An array. The caller owns it. | Of at least 2 times the length of `seq`, plus 2. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `written` | `size_t *` | elements | The function writes the count of valid output elements here. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -1724,9 +1724,9 @@ int32_t rm_sequences_guess_linear_recurrence(const rm_sequences_i128 * seq, size
 |---|---|---|---|---|
 | `seq` | `const rm_sequences_i128 *` | elements | The terms (128-bit signed number). The caller owns it. | none beyond the type. Not `NULL`. |
 | `seq_len` | `size_t` | elements | Number of elements of `seq`. | Must match the real length of the array. |
-| `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | with at least as many places as `seq`. Not `NULL`. |
+| `out` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | With at least as many places as `seq`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
-| `work` | `uint64_t *` | elements | An array The caller owns it. | of at least 5 times the length of `seq`, plus 2. Not `NULL`. |
+| `work` | `uint64_t *` | elements | An array. The caller owns it. | Of at least 5 times the length of `seq`, plus 2. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `written` | `size_t *` | elements | The function writes the count of valid output elements here. | Not `NULL`. |
 | `found` | `int32_t *` | none | The function writes 1 when the answer exists and 0 when it does not. | Not `NULL`. |
@@ -1777,12 +1777,12 @@ int32_t rm_sequences_linear_recurrence_nth(const rm_sequences_i128 * coeffs, siz
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | `const rm_sequences_i128 *` | elements | The coefficients The caller owns it. | at least 1, with the one for the previous term first. Not `NULL`. |
+| `coeffs` | `const rm_sequences_i128 *` | elements | The coefficients. The caller owns it. | At least 1, with the one for the previous term first. Not `NULL`. |
 | `coeffs_len` | `size_t` | elements | Number of elements of `coeffs`. | Must match the real length of the array. |
-| `init` | `const rm_sequences_i128 *` | elements | The first terms The caller owns it. | as many as `coeffs`. Not `NULL`. |
+| `init` | `const rm_sequences_i128 *` | elements | The first terms. The caller owns it. | As many as `coeffs`. Not `NULL`. |
 | `init_len` | `size_t` | elements | Number of elements of `init`. | Must match the real length of the array. |
-| `n` | `uint64_t` | none | The index | from 0. |
-| `work` | `rm_sequences_i128 *` | elements | An array The caller owns it. | at least as long as `coeffs`. It takes n steps, so a very large n is slow. Not `NULL`. |
+| `n` | `uint64_t` | none | The index. | From 0. |
+| `work` | `rm_sequences_i128 *` | elements | An array. The caller owns it. | At least as long as `coeffs`. It takes n steps, so a very large n is slow. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `out` | `rm_sequences_i128 *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -1829,13 +1829,13 @@ int32_t rm_sequences_linear_recurrence_nth_mod(const uint64_t * coeffs, size_t c
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | `const uint64_t *` | elements | The coefficients The caller owns it. | each below `p`. Not `NULL`. |
+| `coeffs` | `const uint64_t *` | elements | The coefficients. The caller owns it. | Each below `p`. Not `NULL`. |
 | `coeffs_len` | `size_t` | elements | Number of elements of `coeffs`. | Must match the real length of the array. |
-| `init` | `const uint64_t *` | elements | The first terms The caller owns it. | each below `p`, as many as `coeffs`. Not `NULL`. |
+| `init` | `const uint64_t *` | elements | The first terms. The caller owns it. | Each below `p`, as many as `coeffs`. Not `NULL`. |
 | `init_len` | `size_t` | elements | Number of elements of `init`. | Must match the real length of the array. |
-| `n` | `uint64_t` | none | The index | from 0. |
-| `p` | `uint64_t` | none | The modulus | 2 or more. |
-| `work` | `uint64_t *` | elements | An array The caller owns it. | of at least 4 times the length of `coeffs`. Not `NULL`. |
+| `n` | `uint64_t` | none | The index. | From 0. |
+| `p` | `uint64_t` | none | The modulus. | 2 or more. |
+| `work` | `uint64_t *` | elements | An array. The caller owns it. | Of at least 4 times the length of `coeffs`. Not `NULL`. |
 | `work_len` | `size_t` | elements | Number of elements of `work`. | Must match the real length of the array. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -1927,7 +1927,7 @@ The helper functions:
 
 ## Number types
 
-A Rust function `name` becomes `rm_sequences_name`. The C ABI uses fixed-width
+A function `name` of this library becomes `rm_sequences_name` in C. The C ABI uses fixed-width
 integers: `u64` is `uint64_t`, `u32` is `uint32_t`, `i8` is `int8_t`, `usize` is
 `size_t`, and `i128`/`u128` use the native types above. Booleans are `int32_t`
 zero or one. There is no floating-point sequence API; the example converts small
@@ -1949,9 +1949,7 @@ slices. Null checks cannot detect dangling pointers or incorrect lengths.
 
 Scalar outputs and option flags are written only on success. Slice operations
 may modify buffers before an error; after an error, do not use their contents as
-results. Scratch storage is temporary. Input rules and checked-overflow rules
-are those of the corresponding Rust function in [the function index](../README.md#function-index)
-and its module documentation/specification. An integer that does not fit the
+results. Scratch storage is temporary. Each function section above gives its input rules and its overflow rule. An integer that does not fit the
 selected output type, or a checked intermediate required by the method, yields
 `OVERFLOW`; it is never wrapped or saturated.
 

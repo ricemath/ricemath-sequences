@@ -120,7 +120,7 @@ Each example below uses `m` from `await load()`. The text block after each examp
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The index | a whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result must fit 64 bits (up to n = 93). |
+| `n` | `number` | none | The index. | A whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result must fit 64 bits (up to n = 93). |
 
 **Result:** The Fibonacci number F(n). Type: `bigint`. Unit: none.
 
@@ -153,7 +153,7 @@ console.log(m.f64.fibonacci(90));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The index | a whole number from 0 up. L(0) is 2 and L(1) is 1. The result must fit 64 bits. |
+| `n` | `number` | none | The index. | A whole number from 0 up. L(0) is 2 and L(1) is 1. The result must fit 64 bits. |
 
 **Result:** The Lucas number L(n). Type: `bigint`. Unit: none.
 
@@ -219,7 +219,7 @@ console.log(m.f64.fibonacciInto(10).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `bigint` | none | Any 128-bit unsigned number value | 0 or more. |
+| `x` | `bigint` | none | Any 128-bit unsigned number value. | 0 or more. |
 
 **Result:** The index n as a `number` when x is the Fibonacci number F(n), and `null` otherwise. Type: `number | null`. Unit: none.
 
@@ -252,8 +252,8 @@ console.log(m.f64.fibonacciIndex(144n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | The number of things | 0 to 18446744073709551615. |
-| `k` | `bigint` | none | The number to pick | 0 to 18446744073709551615. When k is more than n, the answer is 0. |
+| `n` | `bigint` | none | The number of things. | 0 to 18446744073709551615. |
+| `k` | `bigint` | none | The number to pick. | 0 to 18446744073709551615. When k is more than n, the answer is 0. |
 
 **Result:** The binomial coefficient C(n, k). Type: `bigint`. Unit: none.
 
@@ -286,7 +286,7 @@ console.log(m.f64.binomial(52n, 5n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | A whole number | from 0 up. Values above 1000 always overflow. |
+| `n` | `number` | none | A whole number. | From 0 up. Values above 1000 always overflow. |
 
 **Result:** The Catalan number C(n). Type: `bigint`. Unit: none.
 
@@ -319,7 +319,7 @@ console.log(m.f64.catalan(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The size of the set | a whole number. Values of 64 or more always overflow. |
+| `n` | `number` | none | The size of the set. | A whole number. Values of 64 or more always overflow. |
 
 **Result:** The Bell number B(n). Type: `bigint`. Unit: none.
 
@@ -352,8 +352,8 @@ console.log(m.f64.bell(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The number of things | 0 to 65535. |
-| `k` | `number` | none | The number of groups | a whole number. When k is more than n, the answer is 0. |
+| `n` | `number` | none | The number of things. | 0 to 65535. |
+| `k` | `number` | none | The number of groups. | A whole number. When k is more than n, the answer is 0. |
 
 **Result:** The Stirling number of the second kind S(n, k). Type: `bigint`. Unit: none.
 
@@ -387,8 +387,8 @@ console.log(m.f64.stirling2(10, 3));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The number of things | 0 to 65535. |
-| `k` | `number` | none | The number of cycles | a whole number. When k is more than n, the answer is 0. |
+| `n` | `number` | none | The number of things. | 0 to 65535. |
+| `k` | `number` | none | The number of cycles. | A whole number. When k is more than n, the answer is 0. |
 
 **Result:** The unsigned Stirling number of the first kind c(n, k). Type: `bigint`. Unit: none.
 
@@ -422,7 +422,7 @@ console.log(m.f64.stirling1(10, 3));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | A whole number | from 0 up. 0! is 1. The last fit is 20!. |
+| `n` | `number` | none | A whole number. | From 0 up. 0! is 1. The last fit is 20!. |
 
 **Result:** n! Type: `bigint`. Unit: none.
 
@@ -455,7 +455,7 @@ console.log(m.f64.factorial(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | A whole number | from 0 up. 0!! is 1. |
+| `n` | `number` | none | A whole number. | From 0 up. 0!! is 1. |
 
 **Result:** n!! Type: `bigint`. Unit: none.
 
@@ -488,7 +488,7 @@ console.log(m.f64.doubleFactorial(9));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | A whole number | from 0 to 4294967295. |
+| `n` | `number` | none | A whole number. | From 0 to 4294967295. |
 
 **Result:** The subfactorial !n. Type: `bigint`. Unit: none.
 
@@ -521,8 +521,8 @@ console.log(m.f64.subfactorial(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | none | The number of sides | 3 to 4294967295. |
-| `n` | `bigint` | none | The index | 0 to 18446744073709551615. |
+| `s` | `number` | none | The number of sides. | 3 to 4294967295. |
+| `n` | `bigint` | none | The index. | 0 to 18446744073709551615. |
 
 **Result:** The n-th s-gonal number. Type: `bigint`. Unit: none.
 
@@ -556,8 +556,8 @@ console.log(m.f64.polygonal(5, 10n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | none | The number of sides | 3 to 4294967295. |
-| `n` | `bigint` | none | The number of layers | 0 to 18446744073709551615. Zero layers give 0. |
+| `s` | `number` | none | The number of sides. | 3 to 4294967295. |
+| `n` | `bigint` | none | The number of layers. | 0 to 18446744073709551615. Zero layers give 0. |
 
 **Result:** The s-gonal pyramidal number. Type: `bigint`. Unit: none.
 
@@ -591,8 +591,8 @@ console.log(m.f64.pyramidal(3, 10n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | none | The number of sides | 3 to 4294967295. |
-| `x` | `bigint` | none | The number to test | 0 to 18446744073709551615. |
+| `s` | `number` | none | The number of sides. | 3 to 4294967295. |
+| `x` | `bigint` | none | The number to test. | 0 to 18446744073709551615. |
 
 **Result:** The index n as a `bigint` when x is the n-th s-gonal number, and `null` otherwise. Type: `bigint | null`. Unit: none.
 
@@ -691,7 +691,7 @@ console.log(m.f64.distinctPartitionsInto(10).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | Any 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
+| `n` | `bigint` | none | Any 64-bit unsigned number value. | Numbers below 2 are not prime. |
 
 **Result:** `true` or `false`. The answer is exact for every 64-bit unsigned number. Type: `boolean`. Unit: none.
 
@@ -724,7 +724,7 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | Any 64-bit unsigned number value. the answer is above n | also when n is prime. |
+| `n` | `bigint` | none | Any 64-bit unsigned number value. | The answer is above n, also when n is prime. |
 
 **Result:** The smallest prime above n. Type: `bigint`. Unit: none.
 
@@ -757,7 +757,7 @@ console.log(m.f64.nextPrime(100n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | A 64-bit unsigned number value | of at least 3. |
+| `n` | `bigint` | none | A 64-bit unsigned number value. | Of at least 3. |
 
 **Result:** The largest prime below n. Type: `bigint`. Unit: none.
 
@@ -823,7 +823,7 @@ console.log(m.f64.primesInto(10).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | none | The place | 1 to 4294967295. |
+| `n` | `number` | none | The place. | 1 to 4294967295. |
 
 **Result:** The n-th prime. Type: `bigint`. Unit: none.
 
@@ -956,7 +956,7 @@ console.log(m.f64.divisorCount(36n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `number` | none | The power | 0 to 4294967295. |
+| `k` | `number` | none | The power. | 0 to 4294967295. |
 | `n` | `bigint` | none | The input number. | 1 to 18446744073709551615. |
 
 **Result:** The sum of d to the power k, over all divisors d of n. Type: `bigint`. Unit: none.
@@ -1057,8 +1057,8 @@ console.log(m.f64.bigOmega(360n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (128-bit signed number). |
-| `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
+| `a` | `readonly bigint[]` | elements | The input terms. | At most 128 whole numbers (128-bit signed number). |
+| `out` | `number` | elements (a length, not a buffer) | A length. | That is at least as long as `a`. |
 
 **Result:** The list holds the transformed terms. Type: `readonly bigint[]`. Unit: none.
 
@@ -1092,8 +1092,8 @@ console.log(m.f64.binomialTransform([1n, 2n, 3n, 4n, 5n, 6n], 6).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (128-bit signed number). |
-| `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
+| `a` | `readonly bigint[]` | elements | The input terms. | At most 128 whole numbers (128-bit signed number). |
+| `out` | `number` | elements (a length, not a buffer) | A length. | That is at least as long as `a`. |
 
 **Result:** The list holds the original terms. Type: `readonly bigint[]`. Unit: none.
 
@@ -1127,8 +1127,8 @@ console.log(m.f64.inverseBinomialTransform([1n, 2n, 3n, 4n, 5n, 6n], 6).join(' '
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | indexed from 1 (`a[0]` is the first term). |
-| `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
+| `a` | `readonly bigint[]` | elements | The input terms. | Indexed from 1 (`a[0]` is the first term). |
+| `out` | `number` | elements (a length, not a buffer) | A length. | That is at least as long as `a`. |
 
 **Result:** The list holds the transformed terms. Type: `readonly bigint[]`. Unit: none.
 
@@ -1162,8 +1162,8 @@ console.log(m.f64.mobiusTransform([1n, 2n, 3n, 4n, 5n, 6n], 6).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | indexed from 1. |
-| `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
+| `a` | `readonly bigint[]` | elements | The input terms. | Indexed from 1. |
+| `out` | `number` | elements (a length, not a buffer) | A length. | That is at least as long as `a`. |
 
 **Result:** The list holds the summed terms. Type: `readonly bigint[]`. Unit: none.
 
@@ -1197,9 +1197,9 @@ console.log(m.f64.inverseMobiusTransform([1n, 2n, 3n, 4n, 5n, 6n], 6).join(' '))
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | indexed from 1 (`a[0]` is the first term). |
-| `out` | `number` | elements (a length, not a buffer) | A length | at least as long as `a`. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | at least as long as `a`. |
+| `a` | `readonly bigint[]` | elements | The input terms. | Indexed from 1 (`a[0]` is the first term). |
+| `out` | `number` | elements (a length, not a buffer) | A length. | At least as long as `a`. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | At least as long as `a`. |
 
 **Result:** Element `[0]` of the list holds the first output term (index 1). Type: `readonly bigint[]`. Unit: none.
 
@@ -1233,9 +1233,9 @@ console.log(m.f64.eulerTransform([1n, 2n, 3n, 4n, 5n, 6n], 6, 6).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `b` | `readonly bigint[]` | elements | The input terms | indexed from 1. |
-| `out` | `number` | elements (a length, not a buffer) | A length | at least as long as `b`. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | at least as long as `b`. |
+| `b` | `readonly bigint[]` | elements | The input terms. | Indexed from 1. |
+| `out` | `number` | elements (a length, not a buffer) | A length. | At least as long as `b`. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | At least as long as `b`. |
 
 **Result:** Element `[0]` of the list holds the first recovered term (index 1). Type: `readonly bigint[]`. Unit: none.
 
@@ -1269,10 +1269,10 @@ console.log(m.f64.inverseEulerTransform([1n, 2n, 3n, 4n, 5n, 6n], 6, 6).join(' '
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | `readonly bigint[]` | elements | The terms | each from 0 up to below `p`. |
-| `p` | `bigint` | none | A prime | from 2 to 18446744073709551615. |
-| `out` | `number` | elements (a length, not a buffer) | A length | with at least as many places as `seq`. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | of at least 2 times the length of `seq`, plus 2. |
+| `seq` | `readonly bigint[]` | elements | The terms. | Each from 0 up to below `p`. |
+| `p` | `bigint` | none | A prime. | From 2 to 18446744073709551615. |
+| `out` | `number` | elements (a length, not a buffer) | A length. | With at least as many places as `seq`. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | Of at least 2 times the length of `seq`, plus 2. |
 
 **Result:** The coefficients of the shortest rule, as a list. The length of the list is the length L of the rule. Type: `readonly bigint[]`. Unit: none.
 
@@ -1306,8 +1306,8 @@ console.log(m.f64.berlekampMassey([1n, 1n, 2n, 3n, 5n, 8n, 13n, 21n], 101n, 8, 1
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `seq` | `readonly bigint[]` | elements | The terms (128-bit signed number). | none beyond the type. |
-| `out` | `number` | elements (a length, not a buffer) | A length | with at least as many places as `seq`. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | of at least 5 times the length of `seq`, plus 2. |
+| `out` | `number` | elements (a length, not a buffer) | A length. | With at least as many places as `seq`. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | Of at least 5 times the length of `seq`, plus 2. |
 
 **Result:** The coefficients of the rule, as a list of L elements, when it finds a rule of length L with 2 times L at most the length of `seq`. It gives `null` when no such rule exists. Type: `readonly bigint[] | null`. Unit: none.
 
@@ -1341,10 +1341,10 @@ console.log(m.f64.guessLinearRecurrence([0n, 1n, 1n, 2n, 3n, 5n, 8n, 13n, 21n, 3
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | `readonly bigint[]` | elements | The coefficients | at least 1, with the one for the previous term first. |
-| `init` | `readonly bigint[]` | elements | The first terms | as many as `coeffs`. |
-| `n` | `bigint` | none | The index | from 0. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | at least as long as `coeffs`. It takes n steps, so a very large n is slow. |
+| `coeffs` | `readonly bigint[]` | elements | The coefficients. | At least 1, with the one for the previous term first. |
+| `init` | `readonly bigint[]` | elements | The first terms. | As many as `coeffs`. |
+| `n` | `bigint` | none | The index. | From 0. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | At least as long as `coeffs`. It takes n steps, so a very large n is slow. |
 
 **Result:** The exact term a(n) as an 128-bit signed number. Type: `bigint`. Unit: none.
 
@@ -1378,11 +1378,11 @@ console.log(m.f64.linearRecurrenceNth([1n, 1n], [0n, 1n], 50n, 2));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `coeffs` | `readonly bigint[]` | elements | The coefficients | each below `p`. |
-| `init` | `readonly bigint[]` | elements | The first terms | each below `p`, as many as `coeffs`. |
-| `n` | `bigint` | none | The index | from 0. |
-| `p` | `bigint` | none | The modulus | 2 or more. |
-| `work` | `number` | elements (a length, not a buffer) | A scratch length | of at least 4 times the length of `coeffs`. |
+| `coeffs` | `readonly bigint[]` | elements | The coefficients. | Each below `p`. |
+| `init` | `readonly bigint[]` | elements | The first terms. | Each below `p`, as many as `coeffs`. |
+| `n` | `bigint` | none | The index. | From 0. |
+| `p` | `bigint` | none | The modulus. | 2 or more. |
+| `work` | `number` | elements (a length, not a buffer) | A scratch length. | Of at least 4 times the length of `coeffs`. |
 
 **Result:** The term a(n) modulo `p`. Type: `bigint`. Unit: none.
 
