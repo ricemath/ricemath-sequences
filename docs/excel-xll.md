@@ -6,6 +6,8 @@ The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed a
 published. It exposes all 38 sequence functions in the `SEQUENCES` namespace, over the
 C library in [c-api.md](c-api.md).
 
+The page with every function, with plain words and an example for each, is [the Excel page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
+
 ## Which route
 
 - The [Office.js add-in](excel.md) works where Office.js exists: Excel on the web, on Mac and on Windows.
