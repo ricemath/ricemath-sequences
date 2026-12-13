@@ -64,15 +64,6 @@ pkg('uninstall', '-local', 'ricemath-sequences');
 
 Use a fresh Octave session for the installed package if the checkout is already
 on the path. `build_pkg(out_dir, mex_file)` returns the absolute tarball path.
-The output directory's parent must exist, and its resolved path must be outside
-the checkout. All staging and archive writes stay under that output directory;
-staging is removed on return. The archive is
-`ricemath-sequences-<version>.tar.gz`, with the version checked against
-`Cargo.toml`. It includes `DESCRIPTION`, an `INDEX` generated from
-`python3 -I tools/matlab/gen_mex.py --list`, both license files and `COPYING`,
-the shared `.m` helper, generated package functions, and the supplied MEX file.
-The package test redirects both package lists and installation prefixes into a
-temporary directory in a separate Octave process and removes it on completion.
 
 ### Build with MATLAB
 
@@ -87,10 +78,6 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
 addpath('matlab/src', 'matlab/generated', 'target/matlab');
 ```
 
-MATLAB is not run by the gate because no MATLAB license is available there.
-Running MATLAB `checkcode` and validating this build are owner steps (D54).
-The Octave package builder uses Octave packaging utilities; MATLAB users use
-`addpath` with the built gateway and the two source directories.
 
 ## Quick start
 
@@ -140,6 +127,16 @@ ricemath:sequences:invalid_input
 ```
 
 ## Functions
+
+Words used below:
+
+- A **sequence** is a list of numbers in a fixed order. A **term** is one number in that list.
+- An **index** is the place of a term. It starts at 0 unless the function says otherwise.
+- A **recurrence** is a rule that gets a term from earlier terms. Its **coefficients** multiply those terms.
+- A **modulus** is the number used for division to get a remainder. A **residue** is that remainder.
+- A **transform** turns one sequence into another.
+- An **overflow** means that a result or a checked calculation is too large for the integer type.
+- **Dimensionless** means that the value has no physical unit, such as metres or seconds.
 
 Every function has the package name `ricemath.sequences`. Click a name to read its section.
 
@@ -1441,7 +1438,7 @@ Use `flintmax` as the limit when each input integer must remain distinct.
 ## Accuracy
 
 The library computes exact whole numbers or reports an overflow. The tests compare each result of every function with an exact reference value. They allow no tolerance.
-The largest error is 0 for results up to 2^53. MATLAB shows a result as a double, so a result above 2^53 can round in the last digit.
+The raw integer checks have largest error 0. The ordinary MATLAB and Octave calls convert results to double. Every integer through magnitude 2^53 survives this conversion exactly. Larger integers can round. The printed examples are also checked through these ordinary calls.
 
 ## Release notes
 
@@ -1457,6 +1454,18 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sequence
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
 
 ## Technical notes
+
+### Local package details
+
+The output directory's parent must exist, and its resolved path must be outside
+the checkout. All staging and archive writes stay under that output directory;
+staging is removed on return. The archive is
+`ricemath-sequences-<version>.tar.gz`, with the version checked against
+`Cargo.toml`. It includes `DESCRIPTION`, an `INDEX` generated from
+`python3 -I tools/matlab/gen_mex.py --list`, both license files and `COPYING`,
+the shared `.m` helper, generated package functions, and the supplied MEX file.
+The package test redirects both package lists and installation prefixes into a
+temporary directory in a separate Octave process and removes it on completion.
 
 ### Gateway and C exports
 
@@ -1525,6 +1534,12 @@ and argument detail, without numeric tolerance.
 
 ### Lint and tests
 
+MATLAB is not run by the gate because no MATLAB license is available there.
+Running MATLAB `checkcode` and validating this build are owner steps (D54).
+The Octave package builder uses Octave packaging utilities; MATLAB users use
+`addpath` with the built gateway and the two source directories.
+
+
 From the checkout root:
 
 ```sh
@@ -1545,6 +1560,7 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-sequences-wasm 
 RICEMATH_SEQUENCES_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 ```
 
+`test_user_page.m` extracts all 41 printed examples and compares their output through the binding.
 `test_docs.m` checks every function name, the script text, and each output line;
 a changed output line reports its line number. `test_pkg.m` builds, installs,
 loads, calls, and uninstalls the temporary package with checkout binding paths

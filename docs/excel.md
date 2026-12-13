@@ -92,6 +92,16 @@ Printed result (the cell shows the error and its hover message):
 
 ## Functions
 
+Words used below:
+
+- A **sequence** is a list of numbers in a fixed order. A **term** is one number in that list.
+- An **index** is the place of a term. It starts at 0 unless the function says otherwise.
+- A **recurrence** is a rule that gets a term from earlier terms. Its **coefficients** multiply those terms.
+- A **modulus** is the number used for division to get a remainder. A **residue** is that remainder.
+- A **transform** turns one sequence into another.
+- An **overflow** means that a result or a checked calculation is too large for the integer type.
+- **Dimensionless** means that the value has no physical unit, such as metres or seconds.
+
 The function sections below describe the Office add-in. The XLL uses the same
 formula names and argument order. These XLL differences apply to the listed functions:
 
@@ -1510,6 +1520,7 @@ Fixture replay compares all bound native rows by exact bits or mapped errors;
 inputs that Excel cannot express exactly are checked through an injected wrapper.
 The Rust tests separately validate the values against generated exact fixtures.
 
+`excel/tests/user-page.test.ts` extracts all 40 cell examples and replays them through the binding.
 `excel/tests/docs.test.ts` checks every function id, the required guide sections,
 the README link, the exact example source and every output line. A deliberate
 in-memory change to an output line must fail with a `docs/excel.md:<line>` diagnostic.
