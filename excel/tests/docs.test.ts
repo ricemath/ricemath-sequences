@@ -113,3 +113,16 @@ await test("Given numeric and text cells, when displayed, then precision and exa
   assert.equal(display(true), "TRUE");
   assert.equal(display(false), "FALSE");
 });
+
+await test("Given the user page, when read, then each function has a complete user contract", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const sections = [...document.matchAll(/^### `([a-z_0-9]+)`\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gmu)];
+  assert.equal(sections.length, 38);
+  for (const section of sections) {
+    for (const field of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+      assert.ok(section[2]?.includes(`**${field}:**`), `${section[1]}: ${field}`);
+    }
+  }
+  assert.ok(document.includes("## Number types\n\nExcel"));
+  assert.ok(document.trimEnd().endsWith("<!-- user-page -->"));
+});
