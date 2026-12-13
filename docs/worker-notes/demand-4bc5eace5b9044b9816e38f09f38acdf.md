@@ -1,0 +1,1 @@
+Plan: rewrite README.md with a generator in /tmp (plain words copied from docs/pages/functions.md), add example blocks with printed output blocks, update tests/readme_for_users.rs and tests/doc_examples.rs, move citation table to PROVENANCE.md.
