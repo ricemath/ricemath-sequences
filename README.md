@@ -53,7 +53,7 @@ Supported versions and platforms:
 
 Import the crate as `ricemath_sequences`:
 
-```rust
+```rust,ignore
 use ricemath_sequences::{Error, fibonacci};
 ```
 
@@ -1723,7 +1723,7 @@ What was compared:
 
 - Each result was compared with the exact definition, calculated in Python integers.
 - A second, independent exact method checked those values when they were made.
-- The sympy library gave 2596 successful comparisons. Checks for `u64` and `u128` count separately.
+- The tests hold 2596 successful sympy comparisons (sympy is a Python maths library). Checks for `u64` and `u128` count separately.
 - Rust tests check identities, inverse transforms, membership and type agreement.
 
 The report does not count the identity checks or the second method separately. These counts describe the coverage of the checks. They are not a speed benchmark or a proof for all inputs.
