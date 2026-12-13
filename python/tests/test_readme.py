@@ -26,7 +26,7 @@ def test_every_example_prints_the_block_after_it(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Given each Python block with a text block after it, when run, then it prints that text."""
-    pattern = r"```python\n(.*?)```\n\n[^\n]*\n\n```text\n(.*?)```"
+    pattern = r"```python\n((?:(?!```).)*)```\n\n[^\n]*\n\n```text\n(.*?)```"
     pairs = re.findall(pattern, README, re.DOTALL)
     _expect(len(pairs) >= PUBLIC_COUNT + 3, "too few examples")
     for number, (code, expected) in enumerate(pairs):
