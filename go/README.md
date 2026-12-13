@@ -147,7 +147,7 @@ Each name in the table links to its section.
 | [`LinearRecurrenceNth`](#linearrecurrencenth) | Tells you the n-th term of a sequence that follows a rule on its earlier terms. |
 | [`LinearRecurrenceNthMod`](#linearrecurrencenthmod) | Tells you the remainder of the n-th term of a sequence that follows a rule. |
 
-Each section below shows the Go call, the inputs, the result, the errors, an example and the method. A function with a type argument `T` needs `sequences.U64` or `sequences.U128`, for example `sequences.Factorial[sequences.U64](10)`.
+Each section below shows the Go call, the inputs, the result, the errors, an example and the method. A function with a type argument `T` needs `sequences.U64` or `sequences.U128`.
 
 **Fibonacci and Lucas numbers**
 
