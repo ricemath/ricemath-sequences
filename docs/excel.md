@@ -1405,10 +1405,6 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-sequence
 
 ## Help
 
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues).
-
-## Help
-
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-sequences/issues). The XLL install and technical text is in [the XLL page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
 
 

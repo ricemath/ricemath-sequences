@@ -4,7 +4,7 @@
 
 The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not
 published. It exposes all 38 sequence functions in the `SEQUENCES` namespace, over the
-C library in [c-api.md](c-api.md).
+C library in [c-api.md](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md).
 
 The page with every function, with plain words and an example for each, is [the Excel page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
 

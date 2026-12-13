@@ -5,7 +5,7 @@ function test_user_page(document)
     if nargin == 0
         document = fileread('docs/matlab.md');
     end
-    pattern = ['```matlab\n([\s\S]*?)\n```\n\n' ...
+    pattern = ['```matlab\n((?:(?!\n```)[\s\S])*?)\n```\n\n' ...
                '(?:<!--[^\n]*-->\n|Printed result:\n\n)```text\n([\s\S]*?)\n```'];
     examples = regexp(document, pattern, 'tokens');
     assert(numel(examples) == 41, 'Expected all function and quick start examples');

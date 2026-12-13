@@ -12,3 +12,6 @@ Added a MATLAB version-helper section with generated version output, complete-se
 Moved MATLAB packaging and gate details into Technical notes, added short definitions of terms, and clarified exact integer checks versus double conversion. The full gate has passed Rust and reached Go checks.
 The first gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with caches in /tmp; meanwhile I am building the bindings for focused example checks.
 All nine focused Excel documentation tests pass, including all 40 formula outputs. Fixed the new MATLAB assertion argument form exposed by Octave; rerunning its example checks now.
+All 41 MATLAB printed examples now pass through the built gateway. Both language pages pass the page checker, strict lint checks and absolute-link checks; the final gate is running with writable caches.
+Correction: the first MATLAB extraction run found a parser bug, not a successful replay. Restricted extraction to one fenced block, and removed a duplicate Help heading and the last relative XLL link.
+After the extraction fix, checking both documentation suites again while the gate progresses. Every Excel formula output matches its binding replay, and both user pages remain enabled in check_pages.py.
