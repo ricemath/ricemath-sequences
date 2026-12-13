@@ -7,11 +7,16 @@ fn line_number(heading: &str) -> Option<usize> {
 }
 
 #[test]
-fn given_readme_when_read_then_it_starts_with_the_crate_name_the_languages_line_and_a_description() {
+fn given_readme_when_read_then_it_starts_with_the_crate_name_the_languages_line_and_a_description()
+{
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-sequences"));
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().is_some_and(|l| l.starts_with("**Languages:**")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|l| l.starts_with("**Languages:**"))
+    );
     assert_eq!(lines.next(), Some(""));
     assert!(
         lines

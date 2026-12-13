@@ -30,7 +30,10 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
             |(_, names)| names.trim_end_matches('}'),
         );
         for name in names.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            assert!(readme.contains(&format!("\n### `{name}`\n")), "missing {name}");
+            assert!(
+                readme.contains(&format!("\n### `{name}`\n")),
+                "missing {name}"
+            );
         }
     }
     assert!(readme.contains("dimensionless"));
