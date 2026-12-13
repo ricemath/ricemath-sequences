@@ -54,20 +54,45 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
 
     let library = directory.join("libricemath_sequences.rlib");
     let output = Command::new("rustc")
-        .args(["--edition=2024", "--crate-name=ricemath_sequences", "--crate-type=rlib"])
+        .args([
+            "--edition=2024",
+            "--crate-name=ricemath_sequences",
+            "--crate-type=rlib",
+        ])
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
         .env("CARGO_PKG_VERSION", env!("CARGO_PKG_VERSION"))
-        .arg("-o").arg(&library).output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        .arg("-o")
+        .arg(&library)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let binary = directory.join(format!("readme_examples{}", std::env::consts::EXE_SUFFIX));
     let mut compiler = Command::new("rustc")
         .args(["--edition=2024", "--crate-name=readme_examples", "-"])
-        .arg("--extern").arg(format!("ricemath_sequences={}", library.display()))
-        .arg("-o").arg(&binary)
-        .stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    compiler.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+        .arg("--extern")
+        .arg(format!("ricemath_sequences={}", library.display()))
+        .arg("-o")
+        .arg(&binary)
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    compiler
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     let output = compiler.wait_with_output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     binary
 }
 
@@ -80,13 +105,22 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
     let mut count = 0;
     for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
         let (body, rest) = block.split_once("```").unwrap();
-        let printed = rest.strip_prefix("\n").unwrap()
-            .split_once("```text\n").unwrap().1.split_once("\n```").unwrap().0;
+        let printed = rest
+            .strip_prefix("\n")
+            .unwrap()
+            .split_once("```text\n")
+            .unwrap()
+            .1
+            .split_once("\n```")
+            .unwrap()
+            .0;
         if body.contains("fn main()") {
             source.push_str(&body.replacen("fn main()", &format!("fn example_{index}()"), 1));
             main.push_str(&format!("example_{index}();\n"));
         } else {
-            source.push_str(&format!("fn example_{index}() -> impl core::fmt::Debug {{\n{body}}}\n"));
+            source.push_str(&format!(
+                "fn example_{index}() -> impl core::fmt::Debug {{\n{body}}}\n"
+            ));
             main.push_str(&format!("println!(\"{{:?}}\", example_{index}());\n"));
         }
         expected.push_str(printed);
@@ -101,7 +135,11 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
     let binary = compile_readme(&source, &directory);
     let output = std::process::Command::new(binary).output().unwrap();
     std::fs::remove_dir_all(directory).unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
 }
 

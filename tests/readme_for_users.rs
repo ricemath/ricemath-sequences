@@ -88,8 +88,13 @@ fn given_other_languages_when_readme_read_then_each_release_fact_is_stated() {
 
 #[test]
 fn given_quick_start_when_copied_then_both_examples_are_complete_programs() {
-    let quick = README.split_once("## Quick start").unwrap().1
-        .split_once("## Functions").unwrap().0;
+    let quick = README
+        .split_once("## Quick start")
+        .unwrap()
+        .1
+        .split_once("## Functions")
+        .unwrap()
+        .0;
     for block in quick.split("```rust\n").skip(1).take(2) {
         let body = block.split_once("```").unwrap().0;
         assert!(body.contains("fn main()"), "not a complete program: {body}");
@@ -105,20 +110,46 @@ fn given_function_sections_when_read_then_each_has_the_required_details() {
         let (name, section) = section.split_once("`\n").unwrap();
         let section = section.split("\n## ").next().unwrap();
         assert!(README.contains(&format!("[`{name}`](#{name})")));
-        let plain = reference.split_once(&format!("### `{name}`\n")).unwrap().1
-            .lines().find(|line| line.starts_with("**In plain words:**")).unwrap();
-        assert!(section.lines().any(|line| line == plain), "plain words: {name}");
+        let plain = reference
+            .split_once(&format!("### `{name}`\n"))
+            .unwrap()
+            .1
+            .lines()
+            .find(|line| line.starts_with("**In plain words:**"))
+            .unwrap();
+        assert!(
+            section.lines().any(|line| line == plain),
+            "plain words: {name}"
+        );
         let mut rest = section;
-        for label in ["**In plain words:**", "**Call:**", "**Inputs:**",
-            "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
-            rest = rest.split_once(label).unwrap_or_else(|| panic!("{name}: {label}")).1;
+        for label in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            rest = rest
+                .split_once(label)
+                .unwrap_or_else(|| panic!("{name}: {label}"))
+                .1;
         }
-        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+        assert!(
+            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            "{name}"
+        );
         assert!(section.contains(&format!("pub fn {name}")), "{name}");
         assert!(!section.contains("| `?` |"), "missing input type: {name}");
-        assert!(section.contains("```text\n"), "missing printed result: {name}");
+        assert!(
+            section.contains("```text\n"),
+            "missing printed result: {name}"
+        );
         count += 1;
     }
     assert_eq!(count, 38);
-    common::replay("fibonacci", |case| ricemath_sequences::fibonacci::<u64>(case.arg(0)));
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u64>(case.arg(0))
+    });
 }

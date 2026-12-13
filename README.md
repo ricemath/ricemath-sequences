@@ -68,29 +68,35 @@ The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, bo
 
 ## Quick start
 
-This program gets a result. Each block is the body of a function that returns a value. The block after it shows the printed result.
+This complete program gets a result. The block after it shows the printed result.
 
 ```rust
 use ricemath_sequences::binomial;
-binomial::<u64>(12, 5)
+
+fn main() {
+    println!("{:?}", binomial::<u64>(12, 5));
+}
 ```
 
 ```text
 Ok(792)
 ```
 
-This program shows an error. The result 94 does not fit in `u64`.
+This complete program shows an error. The Fibonacci term at index 94 does not fit in `u64`.
 
 ```rust
 use ricemath_sequences::fibonacci;
-fibonacci::<u64>(94)
+
+fn main() {
+    println!("{:?}", fibonacci::<u64>(94));
+}
 ```
 
 ```text
 Err(Overflow { reason: "the term does not fit the output type" })
 ```
 
-This program fills a prefix and checks each term. Use `?` to pass an error up.
+This function body fills a prefix, which is the start of a sequence, and checks each term. Use `?` to pass an error to the caller. The function returns `Result<(), Error>`.
 
 ```rust
 use ricemath_sequences::{Error, fibonacci, fibonacci_into};
@@ -109,9 +115,11 @@ Ok::<(), Error>(())
 Ok(())
 ```
 
-The tests contain a copy of each example that runs. See [tests/doc_examples.rs](https://github.com/ricemath/ricemath-sequences/blob/main/tests/doc_examples.rs).
+The tests extract, compile and run each example. They compare its output with the printed result. See [tests/doc_examples.rs](https://github.com/ricemath/ricemath-sequences/blob/main/tests/doc_examples.rs).
 
 ## Functions
+
+The short examples below are function bodies. Each returns the displayed value. Use `println!("{:?}", value)` to print that value with Rust's `Debug` format. `Ok(value)` means success. `Err(error)` means failure. `Some(value)` means a value exists. `None` means no value exists.
 
 Each task has a guide page. The [guide index](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/index.md) shows which function you need.
 
@@ -126,46 +134,46 @@ Each task has a guide page. The [guide index](https://github.com/ricemath/ricema
 
 A `-` in the OEIS column means that the module documentation names no A-number. The A-numbers were not checked against the OEIS. The `divisor_sigma` A-number is for `k = 1`.
 
-| Function | What it gives | OEIS |
-|---|---|---|
-| [`fibonacci`](#fibonacci) | Fibonacci term F(n), `T` | Index n, `u32` |
-| [`lucas`](#lucas) | Lucas term L(n), `T` | Index n, `u32` |
-| [`fibonacci_into`](#fibonacci_into) | Fibonacci prefix in `out: &mut [T]` | Output length, a term count |
-| [`fibonacci_index`](#fibonacci_index) | Smallest matching index, `Option<u32>` | Candidate term x, `u128` |
-| [`binomial`](#binomial) | Binomial coefficient C(n,k), `T` | Counts n and k, `u64` |
-| [`catalan`](#catalan) | Catalan number C(n), `T` | Index n, `u32` |
-| [`bell`](#bell) | Number of set partitions, `T` | Set size n, `u32` |
-| [`stirling2`](#stirling2) | Partitions into k nonempty sets, `T` | Counts n and k, `u32` |
-| [`stirling1`](#stirling1) | Permutations with k cycles, `T` | Counts n and k, `u32` |
-| [`factorial`](#factorial) | Factorial n!, `T` | Count n, `u32` |
-| [`double_factorial`](#double_factorial) | Double factorial n!!, `T` | Count n, `u32` |
-| [`subfactorial`](#subfactorial) | Derangement count !n, `T` | Count n, `u32` |
-| [`polygonal`](#polygonal) | Polygonal term P(s,n), `T` | Sides s, `u32`; index n, `u64` |
-| [`pyramidal`](#pyramidal) | Sum of P(s,i) through n, `T` | Sides s, `u32`; index n, `u64` |
-| [`polygonal_index`](#polygonal_index) | Matching index, `Option<u64>` | Sides s, `u32`; candidate x, `u64` |
-| [`partitions_into`](#partitions_into) | Partition counts p(n) in `out: &mut [T]` | Output length, a term count |
-| [`distinct_partitions_into`](#distinct_partitions_into) | Distinct-part counts q(n) in `out: &mut [T]` | Output length, a term count |
-| [`is_prime`](#is_prime) | Primality, `bool` | Candidate n, `u64` |
-| [`next_prime`](#next_prime) | Smallest prime strictly above n, `u64` | Lower bound n, `u64` |
-| [`prev_prime`](#prev_prime) | Largest prime strictly below n, `u64` | Upper bound n, `u64` |
-| [`primes_into`](#primes_into) | First primes in `out: &mut [u64]` | Output length, a prime count |
-| [`nth_prime`](#nth_prime) | nth prime, `u64` | One-based index n, `u64` |
-| [`totient`](#totient) | Euler totient phi(n), `u64` | Positive integer n, `u64` |
-| [`mobius`](#mobius) | Moebius value mu(n), `i8` | Positive integer n, `u64` |
-| [`divisor_count`](#divisor_count) | Number of positive divisors, `u64` | Positive integer n, `u64` |
-| [`divisor_sigma`](#divisor_sigma) | Sum of kth powers of divisors, `T` | Exponent k, `u32`; positive n, `u64` |
-| [`omega`](#omega) | Distinct prime-factor count, `u32` | Positive integer n, `u64` |
-| [`big_omega`](#big_omega) | Prime-factor count with multiplicity, `u32` | Positive integer n, `u64` |
-| [`binomial_transform`](#binomial_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
-| [`inverse_binomial_transform`](#inverse_binomial_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
-| [`mobius_transform`](#mobius_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
-| [`inverse_mobius_transform`](#inverse_mobius_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
-| [`euler_transform`](#euler_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output and work buffers |
-| [`inverse_euler_transform`](#inverse_euler_transform) | Recovered terms in `out: &mut [i128]` | Terms b, `&[i128]`; output and work buffers |
-| [`berlekamp_massey`](#berlekamp_massey) | Recurrence order L, `usize`; coefficients in `out` | Residues seq, `&[u64]`; prime p, `u64`; buffers |
-| [`linear_recurrence_nth`](#linear_recurrence_nth) | Exact nth term, `i128` | Coefficients and initial terms, `&[i128]`; n, `u64`; work |
-| [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | nth term modulo p, `u64` | Coefficients and initial residues, `&[u64]`; n and p, `u64`; work |
-| [`guess_linear_recurrence`](#guess_linear_recurrence) | Optional order, `Option<usize>`; integer coefficients in `out` | Terms seq, `&[i128]`; output and work buffers |
+| Function | What it gives | Inputs | OEIS |
+|---|---|---|---|
+| [`fibonacci`](#fibonacci) | Fibonacci term F(n), `T` | Index n, `u32` | A000045 |
+| [`lucas`](#lucas) | Lucas term L(n), `T` | Index n, `u32` | A000032 |
+| [`fibonacci_into`](#fibonacci_into) | Fibonacci prefix in `out: &mut [T]` | Output length, a term count | A000045 |
+| [`fibonacci_index`](#fibonacci_index) | Smallest matching index, `Option<u32>` | Candidate term x, `u128` | A000045 |
+| [`binomial`](#binomial) | Binomial coefficient C(n,k), `T` | Counts n and k, `u64` | A007318 |
+| [`catalan`](#catalan) | Catalan number C(n), `T` | Index n, `u32` | A000108 |
+| [`bell`](#bell) | Number of set partitions, `T` | Set size n, `u32` | A000110 |
+| [`stirling2`](#stirling2) | Partitions into k nonempty sets, `T` | Counts n and k, `u32` | A008277 |
+| [`stirling1`](#stirling1) | Permutations with k cycles, `T` | Counts n and k, `u32` | A008275 (signed; this function gives absolute values) |
+| [`factorial`](#factorial) | Factorial n!, `T` | Count n, `u32` | A000142 |
+| [`double_factorial`](#double_factorial) | Double factorial n!!, `T` | Count n, `u32` | A006882 |
+| [`subfactorial`](#subfactorial) | Derangement count !n, `T` | Count n, `u32` | A000166 |
+| [`polygonal`](#polygonal) | Polygonal term P(s,n), `T` | Sides s, `u32`; index n, `u64` | - |
+| [`pyramidal`](#pyramidal) | Sum of P(s,i) through n, `T` | Sides s, `u32`; index n, `u64` | - |
+| [`polygonal_index`](#polygonal_index) | Matching index, `Option<u64>` | Sides s, `u32`; candidate x, `u64` | - |
+| [`partitions_into`](#partitions_into) | Partition counts p(n) in `out: &mut [T]` | Output length, a term count | A000041 |
+| [`distinct_partitions_into`](#distinct_partitions_into) | Distinct-part counts q(n) in `out: &mut [T]` | Output length, a term count | A000009 |
+| [`is_prime`](#is_prime) | Primality, `bool` | Candidate n, `u64` | A000040 |
+| [`next_prime`](#next_prime) | Smallest prime strictly above n, `u64` | Lower bound n, `u64` | A000040 |
+| [`prev_prime`](#prev_prime) | Largest prime strictly below n, `u64` | Upper bound n, `u64` | A000040 |
+| [`primes_into`](#primes_into) | First primes in `out: &mut [u64]` | Output length, a prime count | A000040 |
+| [`nth_prime`](#nth_prime) | nth prime, `u64` | One-based index n, `u32` | A000040 |
+| [`totient`](#totient) | Euler totient phi(n), `u64` | Positive integer n, `u64` | A000010 |
+| [`mobius`](#mobius) | Moebius value mu(n), `i8` | Positive integer n, `u64` | A008683 |
+| [`divisor_count`](#divisor_count) | Number of positive divisors, `u64` | Positive integer n, `u64` | A000005 |
+| [`divisor_sigma`](#divisor_sigma) | Sum of kth powers of divisors, `T` | Exponent k, `u32`; positive n, `u64` | A000203 |
+| [`omega`](#omega) | Distinct prime-factor count, `u32` | Positive integer n, `u64` | A001221 |
+| [`big_omega`](#big_omega) | Prime-factor count with multiplicity, `u32` | Positive integer n, `u64` | A001222 |
+| [`binomial_transform`](#binomial_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
+| [`inverse_binomial_transform`](#inverse_binomial_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
+| [`mobius_transform`](#mobius_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
+| [`inverse_mobius_transform`](#inverse_mobius_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
+| [`euler_transform`](#euler_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output and work buffers | - |
+| [`inverse_euler_transform`](#inverse_euler_transform) | Recovered terms in `out: &mut [i128]` | Terms b, `&[i128]`; output and work buffers | - |
+| [`berlekamp_massey`](#berlekamp_massey) | Recurrence order L, `usize`; coefficients in `out` | Residues seq, `&[u64]`; prime p, `u64`; buffers | - |
+| [`linear_recurrence_nth`](#linear_recurrence_nth) | Exact nth term, `i128` | Coefficients and initial terms, `&[i128]`; n, `u64`; work | - |
+| [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | nth term modulo p, `u64` | Coefficients and initial residues, `&[u64]`; n and p, `u64`; work | - |
+| [`guess_linear_recurrence`](#guess_linear_recurrence) | Optional order, `Option<usize>`; integer coefficients in `out` | Terms seq, `&[i128]`; output and work buffers | - |
 
 ### `fibonacci`
 
@@ -183,22 +191,22 @@ pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; result fits `u64` to n = 93, `u128` to n = 186 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The Fibonacci number F(n).
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
-`Error` is a non-exhaustive enum with three variants:
+`Error` is an enum: a type with named alternatives called variants. It is non-exhaustive, so later releases can add variants. It has three variants:
 
 - `InvalidInput { name, reason }`: `name` is the argument, a `&'static str`. `reason` is a `&'static str` that says what is wrong.
 - `Overflow { reason }`: `reason` is a `&'static str`.
 - `NoValue { reason }`: `reason` is a `&'static str`.
 
 Use `..` when you match a variant, and add a fallback arm. `Error` implements `Display` and `core::error::Error`.
-`Uint` is a sealed trait. Only `u64` and `u128` implement it.
+`Uint` is a trait: a set of operations for a type. It is sealed, so other crates cannot implement it. Only `u64` and `u128` implement it.
 
 **Example:**
 
@@ -231,13 +239,13 @@ pub fn lucas<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; L(0) = 2, L(1) = 1 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The Lucas number L(n).
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -270,13 +278,13 @@ pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 |---|---|---|---|---|
 | `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 94 terms for `u64`, 187 for `u128`; an empty buffer is allowed |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[i]` holds F(i) for each place i.
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -348,13 +356,13 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error>
 | `n` | `u64` | none (count) | Number of things. | 0 to `u64::MAX` |
 | `k` | `u64` | none (count) | Number to pick. | 0 to `u64::MAX`; k > n gives 0 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The binomial coefficient C(n, k).
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -387,13 +395,13 @@ pub fn catalan<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (index) | Place of the term. | 0 to `u32::MAX`; above 1000 always overflows |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The Catalan number C(n).
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -426,13 +434,13 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (count) | Size of the set. | 0 to `u32::MAX`; 64 or more always overflows |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The Bell number B(n).
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -466,14 +474,14 @@ pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 | `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
 | `k` | `u32` | none (count) | Number of groups. | 0 to `u32::MAX`; k > n gives 0 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The Stirling number of the second kind S(n, k).
 
 **Errors:**
 
 - `InvalidInput`: `n` is more than 65535. To fix it: Pass `n` of 65535 or less.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -507,14 +515,14 @@ pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 | `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
 | `k` | `u32` | none (count) | Number of cycles. | 0 to `u32::MAX`; k > n gives 0 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The unsigned Stirling number of the first kind c(n, k).
 
 **Errors:**
 
 - `InvalidInput`: `n` is more than 65535. To fix it: Pass `n` of 65535 or less.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -547,13 +555,13 @@ pub fn factorial<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0! = 1; result fits `u64` to 20!, `u128` to 34! |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). n!
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -586,13 +594,13 @@ pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0!! = 1 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). n!!
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -625,13 +633,13 @@ pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error>
 |---|---|---|---|---|
 | `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX` |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The subfactorial !n.
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -665,14 +673,14 @@ pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 | `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
 | `n` | `u64` | none (index) | Place of the term. | 0 to `u64::MAX` |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The n-th s-gonal number.
 
 **Errors:**
 
 - `InvalidInput`: `s` is less than 3. To fix it: Pass `s` of 3 or more.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -706,14 +714,14 @@ pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 | `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
 | `n` | `u64` | none (count) | Number of layers. | 0 to `u64::MAX`; 0 layers give 0 |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The s-gonal pyramidal number.
 
 **Errors:**
 
 - `InvalidInput`: `s` is less than 3. To fix it: Pass `s` of 3 or more.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -784,13 +792,13 @@ pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 |---|---|---|---|---|
 | `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms; the largest n is length - 1. | at most 417 terms for `u64`, 1459 for `u128`; an empty buffer is allowed |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[n]` holds p(n), the number of partitions of n.
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -824,13 +832,13 @@ pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 |---|---|---|---|---|
 | `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 792 terms for `u64`, 2822 for `u128`; an empty buffer is allowed |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[n]` holds q(n), the number of partitions of n into different parts.
 
 **Errors:**
 
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -899,7 +907,7 @@ pub fn next_prime(mut n: u64) -> Result<u64, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `?` | none (count) | Lower bound. The answer is above n, also when n is prime. | any `u64` |
+| `n` | `u64` | none (count) | Lower bound. The answer is above n, also when n is prime. | any `u64` |
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The smallest prime above n.
 
@@ -936,7 +944,7 @@ pub fn prev_prime(mut n: u64) -> Result<u64, Error>
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `?` | none (count) | Upper bound. The answer is below n. | 3 to `u64::MAX` |
+| `n` | `u64` | none (count) | Upper bound. The answer is below n. | 3 to `u64::MAX` |
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The largest prime below n.
 
@@ -1164,14 +1172,14 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error>
 | `k` | `u32` | none (power) | The power of each divisor. 0 gives the divisor count. | 0 to `u32::MAX` |
 | `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
 
-`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+`T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
 **Result:** `Result<T, Error>`. Unit: none (dimensionless). The sum of d to the power k, over all divisors d of n.
 
 **Errors:**
 
 - `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A result does not fit the output type. Choose `u128` for a larger range, or use smaller inputs.
 
 **Example:**
 
@@ -1284,8 +1292,8 @@ pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 **Errors:**
 
 - `InvalidInput`: `a` has more than 128 terms. To fix it: Pass at most 128 terms.
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `a`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1325,8 +1333,8 @@ pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Er
 **Errors:**
 
 - `InvalidInput`: `a` has more than 128 terms. To fix it: Pass at most 128 terms.
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `a`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1365,8 +1373,8 @@ pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
 
 **Errors:**
 
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `a`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1405,8 +1413,8 @@ pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Erro
 
 **Errors:**
 
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `a`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1446,8 +1454,8 @@ pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Resul
 
 **Errors:**
 
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `a`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1488,8 +1496,8 @@ pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) 
 
 **Errors:**
 
-- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `InvalidInput`: A buffer is shorter than `b`. To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1576,7 +1584,7 @@ pub fn linear_recurrence_nth(coeffs: &[i128], init: &[i128], n: u64, work: &mut 
 **Errors:**
 
 - `InvalidInput`: `coeffs` is empty, `init` has another length, or `work` is too short. To fix it: Pass at least 1 coefficient, as many initial terms, and a long enough `work`.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
@@ -1592,7 +1600,7 @@ Printed result (the `Debug` form of the value):
 Ok(55)
 ```
 
-**Method:** It runs the rule n times with checked arithmetic.
+**Method:** It starts from the initial terms and applies the recurrence with checked arithmetic until index n.
 
 ### `linear_recurrence_nth_mod`
 
@@ -1659,7 +1667,7 @@ pub fn guess_linear_recurrence(seq: &[i128], out: &mut [i128], work: &mut [u64])
 **Errors:**
 
 - `InvalidInput`: `out` or `work` is too short. To fix it: Use the buffer lengths in the table above.
-- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+- `Overflow`: A checked product or partial sum does not fit `i128`. A later cancellation can make the final result fit. Use smaller terms or coefficients to keep each step in range.
 
 **Example:**
 
