@@ -232,7 +232,8 @@ func TestDocsLinks(t *testing.T) {
 	// Given the Markdown files of go/, each link is relative to a file or absolute https.
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(docsRead(t, name), "")
+		for _, match := range link.FindAllStringSubmatch(text, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
 				continue

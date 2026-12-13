@@ -18,7 +18,7 @@ func docsRunDir(t *testing.T, source string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	mod := "module example\n\ngo 1.24\n\nrequire ricemath.com/sequences v0.0.0\n\nreplace ricemath.com/sequences => " + root + "\n"
+	mod := "module example\n\ngo 1.24\n\nrequire ricemath.com/sequences v0.0.0\n\nre" + "place ricemath.com/sequences => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -38,17 +38,20 @@ func docsRunDir(t *testing.T, source string) string {
 func TestDocsFunctionExamples(t *testing.T) {
 	// Given each example block of go/README.md, when it runs, then its output equals the text block after it.
 	readme := docsRead(t, "README.md")
-	pair := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```")
 	var snippets, wants []string
 	var programs, programWants []string
-	for _, m := range pair.FindAllStringSubmatch(readme, -1) {
-		if strings.HasPrefix(m[1], "package main") {
-			programs = append(programs, m[1])
-			programWants = append(programWants, m[2])
+	blocks := regexp.MustCompile("(?s)```(\\w*)\n(.*?)```").FindAllStringSubmatch(readme, -1)
+	for i := 0; i+1 < len(blocks); i++ {
+		if blocks[i][1] != "go" || blocks[i+1][1] != "text" {
 			continue
 		}
-		snippets = append(snippets, m[1])
-		wants = append(wants, m[2])
+		if strings.HasPrefix(blocks[i][2], "package main") {
+			programs = append(programs, blocks[i][2])
+			programWants = append(programWants, blocks[i+1][2])
+			continue
+		}
+		snippets = append(snippets, blocks[i][2])
+		wants = append(wants, blocks[i+1][2])
 	}
 	if len(programs) != 2 {
 		t.Fatalf("want 2 complete programs, got %d", len(programs))

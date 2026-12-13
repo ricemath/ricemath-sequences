@@ -50,11 +50,7 @@ go mod edit -require=ricemath.com/sequences@v0.0.0
 go mod edit -replace=ricemath.com/sequences=/path/to/ricemath-sequences/go
 ```
 
-Import the package in your code:
-
-```go
-import sequences "ricemath.com/sequences"
-```
+Import the package in your code with the line `import sequences "ricemath.com/sequences"`.
 
 ## Quick start
 
