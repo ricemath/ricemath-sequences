@@ -15,3 +15,4 @@ All nine focused Excel documentation tests pass, including all 40 formula output
 All 41 MATLAB printed examples now pass through the built gateway. Both language pages pass the page checker, strict lint checks and absolute-link checks; the final gate is running with writable caches.
 Correction: the first MATLAB extraction run found a parser bug, not a successful replay. Restricted extraction to one fenced block, and removed a duplicate Help heading and the last relative XLL link.
 After the extraction fix, checking both documentation suites again while the gate progresses. Every Excel formula output matches its binding replay, and both user pages remain enabled in check_pages.py.
+Confirmed the MATLAB replay suite passes both tests, including all 41 outputs and changed-output rejection. Moved the remaining internal C-helper description to Technical notes and clarified host array-size errors.

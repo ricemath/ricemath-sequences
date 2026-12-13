@@ -1388,10 +1388,8 @@ Printed result:
 
 ## Errors
 
-C error helpers `rm_sequences_error_kind` and `rm_sequences_error_kind_name`
-are used internally; they have no public MATLAB function. The version helper
-is listed above. Membership absence succeeds with `found = 0` and `out = 0`;
-guess absence succeeds with `found = 0` and an empty column in `out`.
+A membership test with no index returns `found = 0` and `out = 0`.
+A recurrence guess with no rule returns `found = 0` and an empty column in `out`.
 
 Two output forms are available for each function:
 
@@ -1405,8 +1403,9 @@ With one output (or none), a C error throws an exception. Its identifier is
 `null_pointer`, `panic`, or `unknown_error`; unrecognized kinds use `unknown`.
 With two outputs, a C failure returns `result = []` and a detail struct `err`;
 on success `err = []`. One failing element discards the whole broadcast result.
-Argument conversion/shape failures and gateway loading failures still throw,
-even with two outputs.
+Argument conversion, array size and gateway loading failures still throw,
+even with two outputs. An incompatible array size can give a MATLAB or Octave
+error identifier from the host, before the library is called.
 
 The error struct has `status` (full encoded C status), `code` (detail code),
 `kind_name`, `set` (numeric-field validity mask), `field` (argument name),
@@ -1468,6 +1467,10 @@ The package test redirects both package lists and installation prefixes into a
 temporary directory in a separate Octave process and removes it on completion.
 
 ### Gateway and C exports
+
+C error helpers `rm_sequences_error_kind` and `rm_sequences_error_kind_name`
+are used internally; they have no public MATLAB function. The version helper
+is listed above.
 
 All numeric inputs and ordinary outputs are `double`; full real numeric and
 logical inputs are converted to double before the call. Integers must be finite,
