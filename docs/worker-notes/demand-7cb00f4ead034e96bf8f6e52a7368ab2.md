@@ -10,3 +10,4 @@ The new MATLAB test passes style, lint and metric checks. The full gate is still
 Corrected an inherited MATLAB length claim: the ordinary gateway uses host size and available memory; only exact replay has the 16777216 cap. Strict TypeScript checking and page checking are next.
 Added a MATLAB version-helper section with generated version output, complete-section checks, and a changed-output regression. Public function sections retain the shared plain words exactly.
 Moved MATLAB packaging and gate details into Technical notes, added short definitions of terms, and clarified exact integer checks versus double conversion. The full gate has passed Rust and reached Go checks.
+The first gate stopped at staticcheck because its default cache is read-only in this sandbox. I will rerun with caches in /tmp; meanwhile I am building the bindings for focused example checks.
