@@ -28,3 +28,4 @@ The third full gate uses the valid system Git archive and writable caches. Added
 Waiting for the full gate rerun with the environment workarounds. The page checker still passes after the final install clarification; no core or binding implementation changed.
 The rerun continues through passing Rust tests. Waiting for the full required gate rather than handing in only the focused checks.
 Rust and Go lint are green again. The gate is running the Go race tests before the isolated-module archive step that now uses system Git.
+The system Git workaround passed the isolated Go module check. The gate is now checking the remaining language bindings; no product-code fix was needed for either environment issue.
