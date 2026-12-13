@@ -118,6 +118,7 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
 
 #[test]
 fn given_readme_examples_when_run_then_each_prints_its_result() {
+    use core::fmt::Write;
     let readme = include_str!("../README.md");
     let mut source = String::new();
     let mut main = String::from("fn main() {\n");
@@ -136,12 +137,14 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
             .0;
         if body.contains("fn main()") {
             source.push_str(&body.replacen("fn main()", &format!("fn example_{index}()"), 1));
-            main.push_str(&format!("example_{index}();\n"));
+            writeln!(main, "example_{index}();").unwrap();
         } else {
-            source.push_str(&format!(
-                "fn example_{index}() -> impl core::fmt::Debug {{\n{body}}}\n"
-            ));
-            main.push_str(&format!("println!(\"{{:?}}\", example_{index}());\n"));
+            writeln!(
+                source,
+                "fn example_{index}() -> impl core::fmt::Debug {{\n{body}}}"
+            )
+            .unwrap();
+            writeln!(main, "println!(\"{{:?}}\", example_{index}());").unwrap();
         }
         expected.push_str(printed);
         expected.push('\n');
