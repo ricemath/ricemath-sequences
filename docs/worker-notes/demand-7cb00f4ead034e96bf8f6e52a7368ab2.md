@@ -26,3 +26,4 @@ Traced the bad archive to the launcher Git shim: it returns a bad tar checksum. 
 The third full gate uses the valid system Git archive and writable caches. Added the final Excel install clarification: no import statement is needed after loading an add-in.
 - 2026-12-13T23:55:59Z launcher: no commit for 63 s; 947 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/matlab.md, docs/worker-notes/demand-7cb00f4ead034e96bf8f6e52a7368ab2.md, excel/tests/docs.test.ts, excel/tests/user-page.test.ts, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
 Waiting for the full gate rerun with the environment workarounds. The page checker still passes after the final install clarification; no core or binding implementation changed.
+The rerun continues through passing Rust tests. Waiting for the full required gate rather than handing in only the focused checks.
