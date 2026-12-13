@@ -19,3 +19,4 @@ Confirmed the MATLAB replay suite passes both tests, including all 41 outputs an
 - 2026-12-13T23:50:05Z launcher: no commit for 60 s; 593 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/matlab.md, docs/worker-notes/demand-7cb00f4ead034e96bf8f6e52a7368ab2.md, excel/tests/docs.test.ts, excel/tests/user-page.test.ts, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
 The complete change is written and focused checks are green. Waiting for the final gate; no binding or core source code was changed.
 The writable-cache gate passed Go lint with zero issues and continues through the remaining language bindings. Focused documentation checks remain green.
+Still waiting for the existing Go race-test step of the full gate; no additional changes are needed from the focused documentation checks.
