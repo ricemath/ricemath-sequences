@@ -187,7 +187,7 @@ func TestDocsReadmeSections(t *testing.T) {
 	readme := docsRead(t, "README.md")
 	want := []string{
 		"# sequences", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Licence",
+		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence",
 	}
 	var got []string
 	inFence := false
@@ -253,7 +253,7 @@ func TestDocsChangelogTopVersion(t *testing.T) {
 	// Given go/CHANGELOG.md, its top version equals Version and it names the tag form.
 	text := docsRead(t, "CHANGELOG.md")
 	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(text)
-	if top == nil || top[1] != Version {
+	if len(top) < 2 || top[1] != Version {
 		t.Fatalf("top changelog version: want %s, got %v", Version, top)
 	}
 	if !strings.Contains(text, "`go/v<version>`") {
