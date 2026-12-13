@@ -311,7 +311,7 @@ int32_t rm_sequences_fibonacci_index(rm_sequences_u128 x, uint32_t * out, int32_
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `rm_sequences_u128` | none | Any a 128-bit unsigned number value | 0 or more. |
+| `x` | `rm_sequences_u128` | none | Any 128-bit unsigned number value | 0 or more. |
 | `out` | `uint32_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `found` | `int32_t *` | none | The function writes 1 when the answer exists and 0 when it does not. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
@@ -916,7 +916,7 @@ int32_t rm_sequences_is_prime(uint64_t n, int32_t * out, RmSequencesErrorDetail 
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | Any a 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
+| `n` | `uint64_t` | none | Any 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
 | `out` | `int32_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -942,7 +942,7 @@ printf("%d" "\n", out);
 1
 ```
 
-**Method:** It uses a fixed test that is correct for every a 64-bit unsigned number.
+**Method:** It uses a fixed test that is correct for every 64-bit unsigned number.
 
 ### `next_prime` (`rm_sequences_next_prime`)
 
@@ -958,7 +958,7 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | Any a 64-bit unsigned number value. the answer is above n | also when n is prime. |
+| `n` | `uint64_t` | none | Any 64-bit unsigned number value. the answer is above n | also when n is prime. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -968,7 +968,7 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Kind | Cause | What to correct |
 |---|---|---|
-| `RM_SEQUENCES_OVERFLOW` | No larger prime fits a 64-bit unsigned number. The largest a 64-bit unsigned number prime is 18446744073709551557. | Use a smaller input. |
+| `RM_SEQUENCES_OVERFLOW` | No larger prime fits 64-bit unsigned number. The largest prime that fits 64 bits is 18446744073709551557. | Use a smaller input. |
 | `RM_SEQUENCES_NULL_POINTER` | A required pointer is `NULL`. | Pass a valid pointer. Only `detail` may be `NULL`. |
 
 **Example:**
@@ -1000,7 +1000,7 @@ int32_t rm_sequences_prev_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | none | A a 64-bit unsigned number value | of at least 3. |
+| `n` | `uint64_t` | none | A 64-bit unsigned number value | of at least 3. |
 | `out` | `uint64_t *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
@@ -1382,7 +1382,7 @@ int32_t rm_sequences_binomial_transform(const rm_sequences_i128 * a, size_t a_le
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (a 128-bit signed number). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (128-bit signed number). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
 | `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
@@ -1429,7 +1429,7 @@ int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, siz
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (a 128-bit signed number). Not `NULL`. |
+| `a` | `const rm_sequences_i128 *` | elements | The input terms The caller owns it. | at most 128 whole numbers (128-bit signed number). Not `NULL`. |
 | `a_len` | `size_t` | elements | Number of elements of `a`. | Must match the real length of the array. |
 | `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | that is at least as long as `a`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
@@ -1722,7 +1722,7 @@ int32_t rm_sequences_guess_linear_recurrence(const rm_sequences_i128 * seq, size
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | `const rm_sequences_i128 *` | elements | The terms (a 128-bit signed number). The caller owns it. | none beyond the type. Not `NULL`. |
+| `seq` | `const rm_sequences_i128 *` | elements | The terms (128-bit signed number). The caller owns it. | none beyond the type. Not `NULL`. |
 | `seq_len` | `size_t` | elements | Number of elements of `seq`. | Must match the real length of the array. |
 | `out` | `rm_sequences_i128 *` | elements | An array The caller owns it. | with at least as many places as `seq`. Not `NULL`. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. | Must match the real length of the array. |
@@ -1787,7 +1787,7 @@ int32_t rm_sequences_linear_recurrence_nth(const rm_sequences_i128 * coeffs, siz
 | `out` | `rm_sequences_i128 *` | none | The function writes the result here. The caller owns this memory. | Not `NULL`. |
 | `detail` | `RmSequencesErrorDetail *` | none | Optional place for the error detail. The caller owns it. | May be `NULL`. |
 
-**Result:** The call returns an `int32_t` status. The exact term a(n) as an a 128-bit signed number. The function writes it through: `out` (`rm_sequences_i128 *`). Unit: none.
+**Result:** The call returns an `int32_t` status. The exact term a(n) as an 128-bit signed number. The function writes it through: `out` (`rm_sequences_i128 *`). Unit: none.
 
 **Errors:**
 

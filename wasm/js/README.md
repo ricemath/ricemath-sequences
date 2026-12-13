@@ -219,7 +219,7 @@ console.log(m.f64.fibonacciInto(10).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `bigint` | none | Any a 128-bit unsigned number value | 0 or more. |
+| `x` | `bigint` | none | Any 128-bit unsigned number value | 0 or more. |
 
 **Result:** The index n as a `number` when x is the Fibonacci number F(n), and `null` otherwise. Type: `number | null`. Unit: none.
 
@@ -691,9 +691,9 @@ console.log(m.f64.distinctPartitionsInto(10).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | Any a 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
+| `n` | `bigint` | none | Any 64-bit unsigned number value. numbers below 2 are not prime. | none beyond the type. |
 
-**Result:** `true` or `false`. The answer is exact for every a 64-bit unsigned number. Type: `boolean`. Unit: none.
+**Result:** `true` or `false`. The answer is exact for every 64-bit unsigned number. Type: `boolean`. Unit: none.
 
 **Errors:**
 
@@ -712,7 +712,7 @@ console.log(m.f64.isPrime(1000000007n));
 true
 ```
 
-**Method:** It uses a fixed test that is correct for every a 64-bit unsigned number.
+**Method:** It uses a fixed test that is correct for every 64-bit unsigned number.
 
 ### `nextPrime`
 
@@ -724,7 +724,7 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | Any a 64-bit unsigned number value. the answer is above n | also when n is prime. |
+| `n` | `bigint` | none | Any 64-bit unsigned number value. the answer is above n | also when n is prime. |
 
 **Result:** The smallest prime above n. Type: `bigint`. Unit: none.
 
@@ -732,7 +732,7 @@ true
 
 | Code | Cause | What to correct |
 |---|---|---|
-| `overflow` | No larger prime fits a 64-bit unsigned number. The largest a 64-bit unsigned number prime is 18446744073709551557. | Use a smaller input. |
+| `overflow` | No larger prime fits 64-bit unsigned number. The largest prime that fits 64 bits is 18446744073709551557. | Use a smaller input. |
 | `bad_call` | An argument has the wrong type or is out of range for its type. | Pass a `bigint` or a `number` as the Inputs table shows. |
 
 **Example:**
@@ -757,7 +757,7 @@ console.log(m.f64.nextPrime(100n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | none | A a 64-bit unsigned number value | of at least 3. |
+| `n` | `bigint` | none | A 64-bit unsigned number value | of at least 3. |
 
 **Result:** The largest prime below n. Type: `bigint`. Unit: none.
 
@@ -1057,7 +1057,7 @@ console.log(m.f64.bigOmega(360n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (a 128-bit signed number). |
+| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (128-bit signed number). |
 | `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
 
 **Result:** The list holds the transformed terms. Type: `readonly bigint[]`. Unit: none.
@@ -1092,7 +1092,7 @@ console.log(m.f64.binomialTransform([1n, 2n, 3n, 4n, 5n, 6n], 6).join(' '));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (a 128-bit signed number). |
+| `a` | `readonly bigint[]` | elements | The input terms | at most 128 whole numbers (128-bit signed number). |
 | `out` | `number` | elements (a length, not a buffer) | A length | that is at least as long as `a`. |
 
 **Result:** The list holds the original terms. Type: `readonly bigint[]`. Unit: none.
@@ -1305,7 +1305,7 @@ console.log(m.f64.berlekampMassey([1n, 1n, 2n, 3n, 5n, 8n, 13n, 21n], 101n, 8, 1
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `seq` | `readonly bigint[]` | elements | The terms (a 128-bit signed number). | none beyond the type. |
+| `seq` | `readonly bigint[]` | elements | The terms (128-bit signed number). | none beyond the type. |
 | `out` | `number` | elements (a length, not a buffer) | A length | with at least as many places as `seq`. |
 | `work` | `number` | elements (a length, not a buffer) | A scratch length | of at least 5 times the length of `seq`, plus 2. |
 
@@ -1346,7 +1346,7 @@ console.log(m.f64.guessLinearRecurrence([0n, 1n, 1n, 2n, 3n, 5n, 8n, 13n, 21n, 3
 | `n` | `bigint` | none | The index | from 0. |
 | `work` | `number` | elements (a length, not a buffer) | A scratch length | at least as long as `coeffs`. It takes n steps, so a very large n is slow. |
 
-**Result:** The exact term a(n) as an a 128-bit signed number. Type: `bigint`. Unit: none.
+**Result:** The exact term a(n) as an 128-bit signed number. Type: `bigint`. Unit: none.
 
 **Errors:**
 
