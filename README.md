@@ -1,15 +1,34 @@
 # ricemath-sequences
 
-This crate calculates exact integer sequences, primes, sequence transforms and linear recurrences.
-It is for engineers and scientists who use Rust.
-It uses counting recurrences, Miller-Rabin primality tests, Berlekamp-Massey analysis and Fiduccia's method.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-sequences/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-sequences/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-sequences/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-sequences/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-sequences/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-sequences/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/pages/under-construction.md#vb)
 
-- Every successful result is exact, and overflow is checked.
-- All inputs and outputs are dimensionless integers. There is no `f32` or `f64` API.
-- The crate supports `no_std`.
-- It does not allocate memory.
-- It has no unsafe code.
-- It has no dependencies.
+This library works with whole numbers and with lists of whole numbers. It gives exact answers. It never rounds, and it never gives a wrong number by accident. If an answer is too big for the number type that you chose, the library tells you so.
+
+Say that you want to know how many ways exist to pick 5 players from a team of 12. Or you want to know if a large number is prime. Or you want the 50th number of a famous list. This library answers these questions, and many like them.
+
+Students, teachers, programmers and puzzle fans use it. Anyone who needs exact counting numbers can use it.
+
+Example: `binomial(12, 5)` gives 792. This is the number of ways to pick 5 players from 12.
+
+This crate is the Rust version of the library.
+It supports `no_std`, does not allocate memory, has no unsafe code and has no dependencies.
+All inputs and outputs are dimensionless integers. There is no `f32` or `f64` API.
+
+### Words to know
+
+- **Sequence:** a list of numbers in a fixed order, for example 1, 1, 2, 3, 5, 8.
+- **Term:** one number in a sequence. The first term has index 0, unless the text says "indexed from 1".
+- **Index:** the place of a term in the sequence.
+- **Prime number:** a whole number above 1 that only 1 and itself divide with no remainder.
+- **Divisor:** a number that divides another number with no remainder. The divisors of 6 are 1, 2, 3 and 6.
+- **Factorial:** the product of all whole numbers from 1 up to n. It is written n!.
+- **Binomial coefficient:** the number of ways to pick k things from n things when the order does not matter.
+- **Partition:** a way to write a number as a sum of smaller whole numbers. The order does not matter.
+- **Recurrence:** a rule that gives each term from the terms before it.
+- **Modulus:** the number that you divide by to get a remainder. "Modulo p" means "the remainder after division by p".
+- **Overflow:** the answer is too big for the number type. The library returns an error and not a wrong number.
+- **Transform:** a rule that turns one sequence into another sequence.
+- **Buffer:** a list that you give to the function. The function writes its answer into it.
 
 ## Install
 
@@ -26,12 +45,52 @@ As an alternative, add this line to `Cargo.toml`:
 ricemath-sequences = "0.1"
 ```
 
-For `no_std`, set `default-features = false` on the dependency.
+Supported versions and platforms:
 
-## Example
+- Rust 1.85 or newer, edition 2024.
+- Any platform that Rust supports. The crate has no platform code and no dependency.
+- For `no_std`, set `default-features = false` on the dependency.
 
-This example calculates a Fibonacci prefix and checks each term.
-Import the crate as `ricemath_sequences`.
+Import the crate as `ricemath_sequences`:
+
+```rust
+use ricemath_sequences::{Error, fibonacci};
+```
+
+The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, both on 2026-12-08.
+
+### Use another language
+
+- Python: PyPI `pyrmathsequences`, release 0.1.1 (2026-12-11). See [the Python page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md).
+- JavaScript and TypeScript: npm `@ricemath/sequences`, release 0.1.1 (2026-12-12). See [the JavaScript page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/wasm.md).
+- Go: not released yet, so `go get` does not work yet. Build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/go.md) shows.
+- C, Perl, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md), [Perl](https://github.com/ricemath/ricemath-sequences/blob/main/docs/perl.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sequences/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) and [Excel (XLL)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
+
+## Quick start
+
+This program gets a result. Each block is the body of a function that returns a value. The block after it shows the printed result.
+
+```rust
+use ricemath_sequences::binomial;
+binomial::<u64>(12, 5)
+```
+
+```text
+Ok(792)
+```
+
+This program shows an error. The result 94 does not fit in `u64`.
+
+```rust
+use ricemath_sequences::fibonacci;
+fibonacci::<u64>(94)
+```
+
+```text
+Err(Overflow { reason: "the term does not fit the output type" })
+```
+
+This program fills a prefix and checks each term. Use `?` to pass an error up.
 
 ```rust
 use ricemath_sequences::{Error, fibonacci, fibonacci_into};
@@ -46,135 +105,1589 @@ assert!(fibonacci::<u128>(94).is_ok());
 Ok::<(), Error>(())
 ```
 
-The block is the body of a function that returns `Result<(), Error>`.
-[tests/doc_examples.rs](tests/doc_examples.rs) contains a copy that runs as a test.
+```text
+Ok(())
+```
 
-## What you can calculate
+The tests contain a copy of each example that runs. See [tests/doc_examples.rs](https://github.com/ricemath/ricemath-sequences/blob/main/tests/doc_examples.rs).
 
-Each task has a guide page.
-The [guide index](docs/guide/index.md) shows which function you need.
+## Functions
 
-- [Fibonacci and Lucas numbers, prefixes and membership](docs/guide/fibonacci-and-lucas-numbers.md)
-- [Combinations, Catalan objects, set partitions and Stirling numbers](docs/guide/binomial-catalan-bell-and-stirling-numbers.md)
-- [Factorials, derangements, polygonal and pyramidal numbers](docs/guide/factorials-and-figurate-numbers.md)
-- [Integer partitions and partitions into distinct parts](docs/guide/integer-partition-numbers.md)
-- [Primality tests and the next, previous or nth prime](docs/guide/test-primality-and-find-primes.md)
-- [Euler's totient, Moebius (Möbius) function, divisors and prime-factor counts](docs/guide/totient-mobius-and-divisor-functions.md)
-- [Binomial, Moebius and Euler transforms and their inverses](docs/guide/binomial-mobius-and-euler-transforms.md)
-- [Linear recurrences with Berlekamp-Massey, and recurrence terms](docs/guide/find-and-evaluate-linear-recurrences.md)
+Each task has a guide page. The [guide index](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/index.md) shows which function you need.
 
-## Function coverage
+- [Fibonacci and Lucas numbers, prefixes and membership](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/fibonacci-and-lucas-numbers.md)
+- [Combinations, Catalan objects, set partitions and Stirling numbers](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/binomial-catalan-bell-and-stirling-numbers.md)
+- [Factorials, derangements, polygonal and pyramidal numbers](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/factorials-and-figurate-numbers.md)
+- [Integer partitions and partitions into distinct parts](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/integer-partition-numbers.md)
+- [Primality tests and the next, previous or nth prime](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/test-primality-and-find-primes.md)
+- [Euler's totient, Moebius (Möbius) function, divisors and prime-factor counts](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/totient-mobius-and-divisor-functions.md)
+- [Binomial, Moebius and Euler transforms and their inverses](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/binomial-mobius-and-euler-transforms.md)
+- [Linear recurrences with Berlekamp-Massey, and recurrence terms](https://github.com/ricemath/ricemath-sequences/blob/main/docs/guide/find-and-evaluate-linear-recurrences.md)
 
-A `-` means that the module documentation names no A-number.
-The A-numbers were not checked against the OEIS.
-The `divisor_sigma` A-number is for `k = 1`.
-The fixture row counts come from `docs/validation-report.json`.
+A `-` in the OEIS column means that the module documentation names no A-number. The A-numbers were not checked against the OEIS. The `divisor_sigma` A-number is for `k = 1`.
 
-| Function | What it gives | OEIS | Stated domain | Fixture rows |
+| Function | What it gives | OEIS |
+|---|---|---|
+| [`fibonacci`](#fibonacci) | Fibonacci term F(n), `T` | Index n, `u32` |
+| [`lucas`](#lucas) | Lucas term L(n), `T` | Index n, `u32` |
+| [`fibonacci_into`](#fibonacci_into) | Fibonacci prefix in `out: &mut [T]` | Output length, a term count |
+| [`fibonacci_index`](#fibonacci_index) | Smallest matching index, `Option<u32>` | Candidate term x, `u128` |
+| [`binomial`](#binomial) | Binomial coefficient C(n,k), `T` | Counts n and k, `u64` |
+| [`catalan`](#catalan) | Catalan number C(n), `T` | Index n, `u32` |
+| [`bell`](#bell) | Number of set partitions, `T` | Set size n, `u32` |
+| [`stirling2`](#stirling2) | Partitions into k nonempty sets, `T` | Counts n and k, `u32` |
+| [`stirling1`](#stirling1) | Permutations with k cycles, `T` | Counts n and k, `u32` |
+| [`factorial`](#factorial) | Factorial n!, `T` | Count n, `u32` |
+| [`double_factorial`](#double_factorial) | Double factorial n!!, `T` | Count n, `u32` |
+| [`subfactorial`](#subfactorial) | Derangement count !n, `T` | Count n, `u32` |
+| [`polygonal`](#polygonal) | Polygonal term P(s,n), `T` | Sides s, `u32`; index n, `u64` |
+| [`pyramidal`](#pyramidal) | Sum of P(s,i) through n, `T` | Sides s, `u32`; index n, `u64` |
+| [`polygonal_index`](#polygonal_index) | Matching index, `Option<u64>` | Sides s, `u32`; candidate x, `u64` |
+| [`partitions_into`](#partitions_into) | Partition counts p(n) in `out: &mut [T]` | Output length, a term count |
+| [`distinct_partitions_into`](#distinct_partitions_into) | Distinct-part counts q(n) in `out: &mut [T]` | Output length, a term count |
+| [`is_prime`](#is_prime) | Primality, `bool` | Candidate n, `u64` |
+| [`next_prime`](#next_prime) | Smallest prime strictly above n, `u64` | Lower bound n, `u64` |
+| [`prev_prime`](#prev_prime) | Largest prime strictly below n, `u64` | Upper bound n, `u64` |
+| [`primes_into`](#primes_into) | First primes in `out: &mut [u64]` | Output length, a prime count |
+| [`nth_prime`](#nth_prime) | nth prime, `u64` | One-based index n, `u64` |
+| [`totient`](#totient) | Euler totient phi(n), `u64` | Positive integer n, `u64` |
+| [`mobius`](#mobius) | Moebius value mu(n), `i8` | Positive integer n, `u64` |
+| [`divisor_count`](#divisor_count) | Number of positive divisors, `u64` | Positive integer n, `u64` |
+| [`divisor_sigma`](#divisor_sigma) | Sum of kth powers of divisors, `T` | Exponent k, `u32`; positive n, `u64` |
+| [`omega`](#omega) | Distinct prime-factor count, `u32` | Positive integer n, `u64` |
+| [`big_omega`](#big_omega) | Prime-factor count with multiplicity, `u32` | Positive integer n, `u64` |
+| [`binomial_transform`](#binomial_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
+| [`inverse_binomial_transform`](#inverse_binomial_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
+| [`mobius_transform`](#mobius_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
+| [`inverse_mobius_transform`](#inverse_mobius_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer |
+| [`euler_transform`](#euler_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output and work buffers |
+| [`inverse_euler_transform`](#inverse_euler_transform) | Recovered terms in `out: &mut [i128]` | Terms b, `&[i128]`; output and work buffers |
+| [`berlekamp_massey`](#berlekamp_massey) | Recurrence order L, `usize`; coefficients in `out` | Residues seq, `&[u64]`; prime p, `u64`; buffers |
+| [`linear_recurrence_nth`](#linear_recurrence_nth) | Exact nth term, `i128` | Coefficients and initial terms, `&[i128]`; n, `u64`; work |
+| [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | nth term modulo p, `u64` | Coefficients and initial residues, `&[u64]`; n and p, `u64`; work |
+| [`guess_linear_recurrence`](#guess_linear_recurrence) | Optional order, `Option<usize>`; integer coefficients in `out` | Terms seq, `&[i128]`; output and work buffers |
+
+### `fibonacci`
+
+**In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
+
+**Call:**
+
+```rust
+pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fibonacci` | Fibonacci number F(n) | A000045 | n: u32; fits u64 to n = 93, u128 to 186 | 203 |
-| `lucas` | Lucas number L(n) | A000032 | n: u32; result above the type: Overflow | 203 |
-| `fibonacci_into` | prefix fill of F | A000045 | `out.len()` terms; result above the type: Overflow | 10 |
-| `fibonacci_index` | membership of F | A000045 | every u128 | 43 |
-| `binomial` | binomial coefficient C(n, k) | A007318 | n, k: u64; result above the type: Overflow | 127 |
-| `catalan` | Catalan number | A000108 | n: u32; result above the type: Overflow | 83 |
-| `bell` | Bell number | A000110 | n: u32; result above the type: Overflow | 63 |
-| `stirling2` | Stirling number of the second kind | A008277 | n <= 65535; result above the type: Overflow | 128 |
-| `stirling1` | unsigned Stirling number of the first kind | A008275 | n <= 65535; result above the type: Overflow | 128 |
-| `factorial` | factorial n! | A000142 | n: u32; result above the type: Overflow | 43 |
-| `double_factorial` | double factorial n!! | A006882 | n: u32; result above the type: Overflow | 73 |
-| `subfactorial` | derangements (subfactorial) !n | A000166 | n: u32; result above the type: Overflow | 43 |
-| `polygonal` | polygonal number | - | s >= 3, n: u64; result above the type: Overflow | 110 |
-| `pyramidal` | pyramidal number | - | s >= 3, n: u64; result above the type: Overflow | 110 |
-| `polygonal_index` | membership of the polygonal numbers | - | s >= 3, x: u64 | 141 |
-| `partitions_into` | prefix of the partition numbers p(n) | A000041 | fits u64 to n = 416, u128 to 1458; else Overflow | 9 |
-| `distinct_partitions_into` | prefix of q(n), partitions into distinct parts | A000009 | fits u64 to n = 791, u128 to 2821; else Overflow | 9 |
-| `is_prime` | primality of a u64 | A000040 | n: u64 | 215 |
-| `next_prime` | next prime | A000040 | n: u64; Overflow above the largest u64 prime | 11 |
-| `prev_prime` | previous prime | A000040 | n: u64; NoValue for n <= 2 | 9 |
-| `primes_into` | first primes | A000040 | `out.len()` primes | 4 |
-| `nth_prime` | n-th prime | A000040 | n >= 1 | 8 |
-| `totient` | Euler's totient | A000010 | n >= 1 | 114 |
-| `mobius` | Moebius function | A008683 | n >= 1 | 114 |
-| `divisor_count` | number of divisors | A000005 | n >= 1 | 114 |
-| `divisor_sigma` | divisor sum sigma_k | A000203 | n >= 1, k: u32; result above the type: Overflow | 220 |
-| `omega` | number of distinct prime factors | A001221 | n >= 1 | 114 |
-| `big_omega` | number of prime factors with multiplicity | A001222 | n >= 1 | 114 |
-| `binomial_transform` | binomial transform | - | at most 128 terms, `out` at least as long; Overflow by the stated rule | 13 |
-| `inverse_binomial_transform` | inverse binomial transform | - | at most 128 terms, `out` at least as long; Overflow by the stated rule | 13 |
-| `mobius_transform` | Moebius transform | - | `out` at least as long; Overflow by the stated rule | 13 |
-| `inverse_mobius_transform` | inverse Moebius transform | - | `out` at least as long; Overflow by the stated rule | 13 |
-| `euler_transform` | Euler transform | - | indexes from 1; `out`, `work` at least as long; Overflow by the stated rule | 11 |
-| `inverse_euler_transform` | inverse Euler transform | - | indexes from 1; `out`, `work` at least as long; Overflow by the stated rule | 10 |
-| `berlekamp_massey` | shortest linear recurrence over GF(p) | - | p prime, elements < p; `out` >= len, `work` >= 2 len + 2 | 13 |
-| `linear_recurrence_nth` | n-th term of a linear recurrence, exact i128 | - | `coeffs` non-empty, `init` same length L, `work` L; Overflow by the stated rule | 19 |
-| `linear_recurrence_nth_mod` | n-th term of a linear recurrence mod p | - | p >= 2, `init` same length L, `work` 4 L | 13 |
-| `guess_linear_recurrence` | guess of an integer linear recurrence | - | `out` >= len, `work` >= 5 len + 2; None if none found; Overflow by the stated rule | 17 |
+| `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; result fits `u64` to n = 93, `u128` to n = 186 |
 
-## Function index
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
 
-This table contains every free function that [src/lib.rs](src/lib.rs) exports.
-All inputs and outputs are **dimensionless**. They have no physical units.
-They are counts, indices, integer terms, coefficients or modular residues.
-`T` is `u64` or `u128`.
-A scalar function that can fail returns `Result<_, Error>`.
-A buffer function returns `Result<(), Error>` and writes into slices of the caller.
-The module rustdoc and the [specifications](spec/) give the rules and methods of each function.
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The Fibonacci number F(n).
 
-| Function | Returns or writes (dimensionless) | Main inputs (dimensionless) | Note |
-|---|---|---|---|
-| `fibonacci` | Fibonacci term F(n), `T` | Index n, `u32` | Checked addition recurrence; F(0) = 0. |
-| `lucas` | Lucas term L(n), `T` | Index n, `u32` | Same recurrence; L(0) = 2, L(1) = 1. |
-| `fibonacci_into` | Fibonacci prefix in `out: &mut [T]` | Output length, a term count | Starts at index 0. |
-| `fibonacci_index` | Smallest matching index, `Option<u32>` | Candidate term x, `u128` | `None` for nonmembers; duplicate 1 maps to index 1. |
-| `binomial` | Binomial coefficient C(n,k), `T` | Counts n and k, `u64` | Returns 0 for k > n. |
-| `catalan` | Catalan number C(n), `T` | Index n, `u32` | Multiplicative Catalan recurrence. |
-| `bell` | Number of set partitions, `T` | Set size n, `u32` | Bell triangle. |
-| `stirling2` | Partitions into k nonempty sets, `T` | Counts n and k, `u32` | Second kind; n <= 65_535. |
-| `stirling1` | Permutations with k cycles, `T` | Counts n and k, `u32` | Unsigned first kind; n <= 65_535. |
-| `factorial` | Factorial n!, `T` | Count n, `u32` | Empty product gives 0! = 1. |
-| `double_factorial` | Double factorial n!!, `T` | Count n, `u32` | Multiplies every other integer; 0!! = 1. |
-| `subfactorial` | Derangement count !n, `T` | Count n, `u32` | Permutations with no fixed points. |
-| `polygonal` | Polygonal term P(s,n), `T` | Sides s, `u32`; index n, `u64` | s >= 3; triangular numbers for s = 3. |
-| `pyramidal` | Sum of P(s,i) through n, `T` | Sides s, `u32`; index n, `u64` | s >= 3. |
-| `polygonal_index` | Matching index, `Option<u64>` | Sides s, `u32`; candidate x, `u64` | s >= 3; `None` for nonmembers. |
-| `partitions_into` | Partition counts p(n) in `out: &mut [T]` | Output length, a term count | Starts with p(0); coin-change product. |
-| `distinct_partitions_into` | Distinct-part counts q(n) in `out: &mut [T]` | Output length, a term count | Each part occurs at most once. |
-| `is_prime` | Primality, `bool` | Candidate n, `u64` | Deterministic Miller-Rabin test for u64. |
-| `next_prime` | Smallest prime strictly above n, `u64` | Lower bound n, `u64` | `Overflow` if no larger prime fits. |
-| `prev_prime` | Largest prime strictly below n, `u64` | Upper bound n, `u64` | `NoValue` for n <= 2. |
-| `primes_into` | First primes in `out: &mut [u64]` | Output length, a prime count | Starts with 2. |
-| `nth_prime` | nth prime, `u64` | One-based index n, `u64` | n >= 1; walks candidate integers. |
-| `totient` | Euler totient phi(n), `u64` | Positive integer n, `u64` | Counts integers coprime to n. |
-| `mobius` | Moebius value mu(n), `i8` | Positive integer n, `u64` | Zero for a repeated prime factor. |
-| `divisor_count` | Number of positive divisors, `u64` | Positive integer n, `u64` | Product of prime exponents plus one. |
-| `divisor_sigma` | Sum of kth powers of divisors, `T` | Exponent k, `u32`; positive n, `u64` | k = 0 gives the divisor count. |
-| `omega` | Distinct prime-factor count, `u32` | Positive integer n, `u64` | Counts each prime once. |
-| `big_omega` | Prime-factor count with multiplicity, `u32` | Positive integer n, `u64` | Sums prime exponents. |
-| `binomial_transform` | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | Zero-based; at most 128 terms. |
-| `inverse_binomial_transform` | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | Alternating signs; at most 128 terms. |
-| `mobius_transform` | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | One-based divisor sum weighted by mu(n/d). |
-| `inverse_mobius_transform` | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | One-based unweighted divisor sum. |
-| `euler_transform` | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output and work buffers | One-based; work has at least a.len() entries. |
-| `inverse_euler_transform` | Recovered terms in `out: &mut [i128]` | Terms b, `&[i128]`; output and work buffers | One-based; work has at least b.len() entries. |
-| `berlekamp_massey` | Recurrence order L, `usize`; coefficients in `out` | Residues seq, `&[u64]`; prime p, `u64`; buffers | Massey's shortest recurrence over GF(p). |
-| `linear_recurrence_nth` | Exact nth term, `i128` | Coefficients and initial terms, `&[i128]`; n, `u64`; work | Steps through terms; work length at least order L. |
-| `linear_recurrence_nth_mod` | nth term modulo p, `u64` | Coefficients and initial residues, `&[u64]`; n and p, `u64`; work | Fiduccia's method; work length at least 4L. |
-| `guess_linear_recurrence` | Optional order, `Option<usize>`; integer coefficients in `out` | Terms seq, `&[i128]`; output and work buffers | Modular Berlekamp-Massey, Chinese remainder lift, exact check. |
+**Errors:**
 
-## Errors and input rules
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
 
-[Error](src/error.rs) is a non-exhaustive enum.
-It implements `Display` and `core::error::Error`.
-Use `..` when you match a variant.
-Include a fallback arm when you match the enum.
+`Error` is a non-exhaustive enum with three variants:
+
+- `InvalidInput { name, reason }`: `name` is the argument, a `&'static str`. `reason` is a `&'static str` that says what is wrong.
+- `Overflow { reason }`: `reason` is a `&'static str`.
+- `NoValue { reason }`: `reason` is a `&'static str`.
+
+Use `..` when you match a variant, and add a fallback arm. `Error` implements `Display` and `core::error::Error`.
+`Uint` is a sealed trait. Only `u64` and `u128` implement it.
+
+**Example:**
+
+```rust
+use ricemath_sequences::fibonacci;
+fibonacci::<u64>(10)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(55)
+```
+
+**Method:** It adds the two previous terms, step by step, with checked arithmetic.
+
+### `lucas`
+
+**In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
+
+**Call:**
+
+```rust
+pub fn lucas<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; L(0) = 2, L(1) = 1 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The Lucas number L(n).
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::lucas;
+lucas::<u64>(10)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(123)
+```
+
+**Method:** It adds the two previous terms, step by step, with checked arithmetic.
+
+### `fibonacci_into`
+
+**In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
+
+**Call:**
+
+```rust
+pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 94 terms for `u64`, 187 for `u128`; an empty buffer is allowed |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[i]` holds F(i) for each place i.
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::fibonacci_into;
+let mut out = [0_u64; 10];
+fibonacci_into(&mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([0, 1, 1, 2, 3, 5, 8, 13, 21, 34])
+```
+
+**Method:** It adds the two previous terms along the buffer.
+
+### `fibonacci_index`
+
+**In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
+
+**Call:**
+
+```rust
+pub fn fibonacci_index(x: u128) -> Option<u32>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `u128` | none (term) | Number to test. | any `u128`; 1 gives index 1 |
+
+**Result:** `Option<u32>`. Unit: none (dimensionless). `Some(n)` when x is the Fibonacci number F(n), and `None` otherwise.
+
+**Errors:**
+
+- None. This function never fails.
+
+**Example:**
+
+```rust
+use ricemath_sequences::fibonacci_index;
+fibonacci_index(55)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Some(10)
+```
+
+**Method:** It walks up the Fibonacci numbers until it reaches or passes x.
+
+### `binomial`
+
+**In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
+
+**Call:**
+
+```rust
+pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | Number of things. | 0 to `u64::MAX` |
+| `k` | `u64` | none (count) | Number to pick. | 0 to `u64::MAX`; k > n gives 0 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The binomial coefficient C(n, k).
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::binomial;
+binomial::<u64>(12, 5)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(792)
+```
+
+**Method:** It multiplies and divides in exact steps. Each step stays at or below the result.
+
+### `catalan`
+
+**In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
+
+**Call:**
+
+```rust
+pub fn catalan<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (index) | Place of the term. | 0 to `u32::MAX`; above 1000 always overflows |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The Catalan number C(n).
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::catalan;
+catalan::<u64>(10)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(16796)
+```
+
+**Method:** It builds each term from the term before it with an exact division.
+
+### `bell`
+
+**In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
+
+**Call:**
+
+```rust
+pub fn bell<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | Size of the set. | 0 to `u32::MAX`; 64 or more always overflows |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The Bell number B(n).
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::bell;
+bell::<u64>(5)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(52)
+```
+
+**Method:** It builds a triangle of sums, row by row, and reads the last entry.
+
+### `stirling2`
+
+**In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
+
+**Call:**
+
+```rust
+pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
+| `k` | `u32` | none (count) | Number of groups. | 0 to `u32::MAX`; k > n gives 0 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The Stirling number of the second kind S(n, k).
+
+**Errors:**
+
+- `InvalidInput`: `n` is more than 65535. To fix it: Pass `n` of 65535 or less.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::stirling2;
+stirling2::<u64>(5, 2)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(15)
+```
+
+**Method:** It updates a narrow band of values with an exact sum for each group.
+
+### `stirling1`
+
+**In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
+
+**Call:**
+
+```rust
+pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
+| `k` | `u32` | none (count) | Number of cycles. | 0 to `u32::MAX`; k > n gives 0 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The unsigned Stirling number of the first kind c(n, k).
+
+**Errors:**
+
+- `InvalidInput`: `n` is more than 65535. To fix it: Pass `n` of 65535 or less.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::stirling1;
+stirling1::<u64>(5, 2)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(50)
+```
+
+**Method:** It updates a narrow band of values with an exact sum for each cycle.
+
+### `factorial`
+
+**In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
+
+**Call:**
+
+```rust
+pub fn factorial<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0! = 1; result fits `u64` to 20!, `u128` to 34! |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). n!
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::factorial;
+factorial::<u64>(10)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(3628800)
+```
+
+**Method:** It multiplies the numbers from 2 up to n with checked arithmetic.
+
+### `double_factorial`
+
+**In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
+
+**Call:**
+
+```rust
+pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0!! = 1 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). n!!
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::double_factorial;
+double_factorial::<u64>(9)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(945)
+```
+
+**Method:** It multiplies every second number with checked arithmetic.
+
+### `subfactorial`
+
+**In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
+
+**Call:**
+
+```rust
+pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX` |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The subfactorial !n.
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::subfactorial;
+subfactorial::<u64>(5)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(44)
+```
+
+**Method:** It uses the rule that !n is n times !(n-1), plus or minus 1.
+
+### `polygonal`
+
+**In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
+
+**Call:**
+
+```rust
+pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
+| `n` | `u64` | none (index) | Place of the term. | 0 to `u64::MAX` |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The n-th s-gonal number.
+
+**Errors:**
+
+- `InvalidInput`: `s` is less than 3. To fix it: Pass `s` of 3 or more.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::polygonal;
+polygonal::<u64>(5, 4)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(22)
+```
+
+**Method:** It uses the closed formula for the sum of an arithmetic series.
+
+### `pyramidal`
+
+**In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
+
+**Call:**
+
+```rust
+pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
+| `n` | `u64` | none (count) | Number of layers. | 0 to `u64::MAX`; 0 layers give 0 |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The s-gonal pyramidal number.
+
+**Errors:**
+
+- `InvalidInput`: `s` is less than 3. To fix it: Pass `s` of 3 or more.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::pyramidal;
+pyramidal::<u64>(3, 4)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(20)
+```
+
+**Method:** It sums the polygon layers with an exact formula.
+
+### `polygonal_index`
+
+**In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
+
+**Call:**
+
+```rust
+pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
+| `x` | `u64` | none (term) | Number to test. | 0 to `u64::MAX` |
+
+**Result:** `Result<Option<u64>, Error>`. Unit: none (dimensionless). `Some(n)` when x is the n-th s-gonal number, and `None` otherwise.
+
+**Errors:**
+
+- `InvalidInput`: `s` is less than 3. To fix it: Pass `s` of 3 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::polygonal_index;
+polygonal_index(3, 21)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(Some(6))
+```
+
+**Method:** It solves the polygon formula for n and checks the answer.
+
+### `partitions_into`
+
+**In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
+
+**Call:**
+
+```rust
+pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms; the largest n is length - 1. | at most 417 terms for `u64`, 1459 for `u128`; an empty buffer is allowed |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[n]` holds p(n), the number of partitions of n.
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::partitions_into;
+let mut out = [0_u64; 10];
+partitions_into(&mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 1, 2, 3, 5, 7, 11, 15, 22, 30])
+```
+
+**Method:** It adds each part size in turn, with exact sums.
+
+### `distinct_partitions_into`
+
+**In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
+
+**Call:**
+
+```rust
+pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 792 terms for `u64`, 2822 for `u128`; an empty buffer is allowed |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[n]` holds q(n), the number of partitions of n into different parts.
+
+**Errors:**
+
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::distinct_partitions_into;
+let mut out = [0_u64; 10];
+distinct_partitions_into(&mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 1, 1, 2, 2, 3, 4, 5, 6, 8])
+```
+
+**Method:** It adds each part size in turn, in reverse order, with exact sums.
+
+### `is_prime`
+
+**In plain words:** Tells you if a number is prime. Use it to test one number quickly.
+
+**Call:**
+
+```rust
+pub fn is_prime(n: u64) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | Number to test. | any `u64`; below 2 is not prime |
+
+**Result:** `bool`. Unit: none (dimensionless). `true` or `false`. The answer is exact for every `u64`.
+
+**Errors:**
+
+- None. This function never fails.
+
+**Example:**
+
+```rust
+use ricemath_sequences::is_prime;
+is_prime(97)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+true
+```
+
+**Method:** It uses a fixed test that is correct for every `u64`.
+
+### `next_prime`
+
+**In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
+
+**Call:**
+
+```rust
+pub fn next_prime(mut n: u64) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `?` | none (count) | Lower bound. The answer is above n, also when n is prime. | any `u64` |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The smallest prime above n.
+
+**Errors:**
+
+- `Overflow`: No larger prime fits in `u64`. The largest `u64` prime is 18446744073709551557. To fix it: Pass a smaller `n`.
+
+**Example:**
+
+```rust
+use ricemath_sequences::next_prime;
+next_prime(100)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(101)
+```
+
+**Method:** It tests n+1, n+2 and so on until it finds a prime.
+
+### `prev_prime`
+
+**In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
+
+**Call:**
+
+```rust
+pub fn prev_prime(mut n: u64) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `?` | none (count) | Upper bound. The answer is below n. | 3 to `u64::MAX` |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The largest prime below n.
+
+**Errors:**
+
+- `NoValue`: `n` is 2 or less, so no prime exists below it. To fix it: Pass `n` of 3 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::prev_prime;
+prev_prime(100)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(97)
+```
+
+**Method:** It tests n-1, n-2 and so on down until it finds a prime.
+
+### `primes_into`
+
+**In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
+
+**Call:**
+
+```rust
+pub fn primes_into(out: &mut [u64])
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `out` | `&mut [u64]` | none (primes) | Buffer that you give. Its length is the number of primes. | any length, also empty |
+
+**Result:** `()`. Unit: none (dimensionless). `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
+
+**Errors:**
+
+- None. This function never fails.
+
+**Example:**
+
+```rust
+use ricemath_sequences::primes_into;
+let mut out = [0_u64; 8];
+primes_into(&mut out);
+out
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+[2, 3, 5, 7, 11, 13, 17, 19]
+```
+
+**Method:** It walks the primes in order with a prime test.
+
+### `nth_prime`
+
+**In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
+
+**Call:**
+
+```rust
+pub fn nth_prime(n: u32) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none (index) | Place of the prime, counted from 1. | 1 to `u32::MAX` |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The n-th prime.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+- `Overflow`: The n-th prime does not fit in `u64`. To fix it: Pass a smaller `n`.
+
+**Example:**
+
+```rust
+use ricemath_sequences::nth_prime;
+nth_prime(10)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(29)
+```
+
+**Method:** It walks the primes in order and counts them.
+
+### `totient`
+
+**In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
+
+**Call:**
+
+```rust
+pub fn totient(n: u64) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). Euler's totient of n.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::totient;
+totient(36)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(12)
+```
+
+**Method:** It splits n into prime factors and applies the product formula.
+
+### `mobius`
+
+**In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
+
+**Call:**
+
+```rust
+pub fn mobius(n: u64) -> Result<i8, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+**Result:** `Result<i8, Error>`. Unit: none (dimensionless). The Moebius value: -1, 0 or 1.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::mobius;
+mobius(30)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(-1)
+```
+
+**Method:** It splits n into prime factors and looks at their powers.
+
+### `divisor_count`
+
+**In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
+
+**Call:**
+
+```rust
+pub fn divisor_count(n: u64) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The number of divisors of n.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::divisor_count;
+divisor_count(36)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(9)
+```
+
+**Method:** It splits n into prime factors and multiplies the powers plus 1.
+
+### `divisor_sigma`
+
+**In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
+
+**Call:**
+
+```rust
+pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `k` | `u32` | none (power) | The power of each divisor. 0 gives the divisor count. | 0 to `u32::MAX` |
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+`T` is `u64` or `u128`. You choose it with a turbofish, for example `::<u64>`.
+
+**Result:** `Result<T, Error>`. Unit: none (dimensionless). The sum of d to the power k, over all divisors d of n.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::divisor_sigma;
+divisor_sigma::<u64>(1, 12)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(28)
+```
+
+**Method:** It splits n into prime factors and multiplies the sum for each prime.
+
+### `omega`
+
+**In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
+
+**Call:**
+
+```rust
+pub fn omega(n: u64) -> Result<u32, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+**Result:** `Result<u32, Error>`. Unit: none (dimensionless). The number of different prime factors.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::omega;
+omega(60)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(3)
+```
+
+**Method:** It splits n into prime factors and counts them once each.
+
+### `big_omega`
+
+**In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
+
+**Call:**
+
+```rust
+pub fn big_omega(n: u64) -> Result<u32, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+
+**Result:** `Result<u32, Error>`. Unit: none (dimensionless). The number of prime factors with repeats.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::big_omega;
+big_omega(60)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(4)
+```
+
+**Method:** It splits n into prime factors and adds the powers.
+
+### `binomial_transform`
+
+**In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
+
+**Call:**
+
+```rust
+pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[i128]` | none (terms) | Input terms, counted from index 0. | at most 128 terms |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the transformed terms.
+
+**Errors:**
+
+- `InvalidInput`: `a` has more than 128 terms. To fix it: Pass at most 128 terms.
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::binomial_transform;
+let mut out = [0_i128; 4];
+binomial_transform(&[1, 2, 3, 4], &mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 3, 8, 20])
+```
+
+**Method:** It sums each term with its binomial weight, with checked arithmetic.
+
+### `inverse_binomial_transform`
+
+**In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
+
+**Call:**
+
+```rust
+pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[i128]` | none (terms) | Input terms, counted from index 0. | at most 128 terms |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the original terms.
+
+**Errors:**
+
+- `InvalidInput`: `a` has more than 128 terms. To fix it: Pass at most 128 terms.
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::inverse_binomial_transform;
+let mut out = [0_i128; 4];
+inverse_binomial_transform(&[1, 3, 7, 15], &mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 2, 2, 2])
+```
+
+**Method:** It sums each term with its binomial weight and an alternating sign.
+
+### `mobius_transform`
+
+**In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
+
+**Call:**
+
+```rust
+pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the transformed terms.
+
+**Errors:**
+
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::mobius_transform;
+let mut out = [0_i128; 6];
+mobius_transform(&[1, 2, 3, 4, 5, 6], &mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 1, 2, 2, 4, 2])
+```
+
+**Method:** It sums each term with the Moebius value of the quotient.
+
+### `inverse_mobius_transform`
+
+**In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
+
+**Call:**
+
+```rust
+pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the summed terms.
+
+**Errors:**
+
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::inverse_mobius_transform;
+let mut out = [0_i128; 6];
+inverse_mobius_transform(&[1, 1, 2, 2, 4, 2], &mut out).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 2, 3, 4, 5, 6])
+```
+
+**Method:** It adds the terms at every divisor of each place.
+
+### `euler_transform`
+
+**In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
+
+**Call:**
+
+```rust
+pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least as long as `a` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[0]` holds the first output term (index 1).
+
+**Errors:**
+
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::euler_transform;
+let mut out = [0_i128; 6];
+let mut work = [0_i128; 6];
+euler_transform(&[1; 6], &mut out, &mut work).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 2, 3, 5, 7, 11])
+```
+
+**Method:** It builds the output with a sum over divisors and an exact division.
+
+### `inverse_euler_transform`
+
+**In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
+
+**Call:**
+
+```rust
+pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | `&[i128]` | none (terms) | Input terms. `b[0]` is the term with index 1. | any length |
+| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `b` |
+| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least as long as `b` |
+
+**Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[0]` holds the first recovered term (index 1).
+
+**Errors:**
+
+- `InvalidInput`: A buffer is shorter than `a` (or `b`). To fix it: Give each buffer at least as many places as the input.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::inverse_euler_transform;
+let mut out = [0_i128; 6];
+let mut work = [0_i128; 6];
+inverse_euler_transform(&[1, 3, 6, 13, 24, 48], &mut out, &mut work).map(|()| out)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok([1, 2, 3, 4, 5, 6])
+```
+
+**Method:** It solves for each term in turn with exact arithmetic.
+
+### `berlekamp_massey`
+
+**In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
+
+**Call:**
+
+```rust
+pub fn berlekamp_massey(seq: &[u64], p: u64, out: &mut [u64], work: &mut [u64]) -> Result<usize, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `seq` | `&[u64]` | none (residues) | The terms of the sequence. | each below `p` |
+| `p` | `u64` | none (modulus) | The prime modulus. | a prime, 2 to `u64::MAX` |
+| `out` | `&mut [u64]` | none (coefficients) | Buffer for the coefficients. | at least `seq.len()` places |
+| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `2 * seq.len() + 2` places |
+
+**Result:** `Result<usize, Error>`. Unit: none (dimensionless). The length L of the rule. The first L places of `out` hold its coefficients.
+
+**Errors:**
+
+- `InvalidInput`: `p` is not prime, or a term of `seq` is `p` or more. To fix it: Pass a prime `p` and terms below `p`.
+- `InvalidInput`: `out` or `work` is too short. To fix it: Use the buffer lengths in the table above.
+
+**Example:**
+
+```rust
+use ricemath_sequences::berlekamp_massey;
+let seq = [1, 1, 2, 3, 5, 8, 13, 21];
+let mut out = [0_u64; 8];
+let mut work = [0_u64; 18];
+berlekamp_massey(&seq, 101, &mut out, &mut work).map(|order| (order, out))
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok((2, [1, 1, 0, 0, 0, 0, 0, 0]))
+```
+
+**Method:** It uses the Berlekamp-Massey method over the field of remainders modulo `p`.
+
+### `linear_recurrence_nth`
+
+**In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
+
+**Call:**
+
+```rust
+pub fn linear_recurrence_nth(coeffs: &[i128], init: &[i128], n: u64, work: &mut [i128]) -> Result<i128, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `&[i128]` | none (coefficients) | Coefficients. The one for the previous term comes first. | not empty |
+| `init` | `&[i128]` | none (terms) | The first terms. | same length as `coeffs` |
+| `n` | `u64` | none (index) | Place of the term, counted from 0. | 0 to `u64::MAX`; the work grows with n |
+| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least `coeffs.len()` places |
+
+**Result:** `Result<i128, Error>`. Unit: none (dimensionless). The exact term a(n) as an `i128`.
+
+**Errors:**
+
+- `InvalidInput`: `coeffs` is empty, `init` has another length, or `work` is too short. To fix it: Pass at least 1 coefficient, as many initial terms, and a long enough `work`.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::linear_recurrence_nth;
+let mut work = [0_i128; 2];
+linear_recurrence_nth(&[1, 1], &[0, 1], 10, &mut work)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(55)
+```
+
+**Method:** It runs the rule n times with checked arithmetic.
+
+### `linear_recurrence_nth_mod`
+
+**In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
+
+**Call:**
+
+```rust
+pub fn linear_recurrence_nth_mod(coeffs: &[u64], init: &[u64], n: u64, p: u64, work: &mut [u64]) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `coeffs` | `&[u64]` | none (residues) | Coefficients. The one for the previous term comes first. | not empty; each below `p` |
+| `init` | `&[u64]` | none (residues) | The first terms. | same length as `coeffs`; each below `p` |
+| `n` | `u64` | none (index) | Place of the term, counted from 0. | 0 to `u64::MAX` |
+| `p` | `u64` | none (modulus) | The modulus. | 2 to `u64::MAX`; need not be prime |
+| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `4 * coeffs.len()` places |
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The term a(n) modulo `p`.
+
+**Errors:**
+
+- `InvalidInput`: `p` is less than 2, `coeffs` is empty, a coefficient or initial term is `p` or more, `init` has another length, or `work` is too short. To fix it: Fix the argument that the cause names.
+
+**Example:**
+
+```rust
+use ricemath_sequences::linear_recurrence_nth_mod;
+let mut work = [0_u64; 8];
+linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000, 1_000_000_007, &mut work)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(918091266)
+```
+
+**Method:** It uses Fiduccia's method: it raises x to the power n in modular polynomial arithmetic.
+
+### `guess_linear_recurrence`
+
+**In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
+
+**Call:**
+
+```rust
+pub fn guess_linear_recurrence(seq: &[i128], out: &mut [i128], work: &mut [u64]) -> Result<Option<usize>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `seq` | `&[i128]` | none (terms) | The terms of the sequence. | any length |
+| `out` | `&mut [i128]` | none (coefficients) | Buffer for the coefficients. | at least `seq.len()` places |
+| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `5 * seq.len() + 2` places |
+
+**Result:** `Result<Option<usize>, Error>`. Unit: none (dimensionless). `Some(L)` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `None` when no such rule exists.
+
+**Errors:**
+
+- `InvalidInput`: `out` or `work` is too short. To fix it: Use the buffer lengths in the table above.
+- `Overflow`: The exact result does not fit the output type, or a step on the way does not fit. To fix it: Use `u128` as the output type where the function is generic, or use smaller inputs.
+
+**Example:**
+
+```rust
+use ricemath_sequences::guess_linear_recurrence;
+let seq = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+let mut out = [0_i128; 10];
+let mut work = [0_u64; 52];
+guess_linear_recurrence(&seq, &mut out, &mut work).map(|order| (order, out))
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok((Some(2), [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]))
+```
+
+**Method:** It runs Berlekamp-Massey for two primes, lifts the result, and checks it exactly.
+
+## Errors
+
+`Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`. Use `..` when you match a variant. Include a fallback arm when you match the enum.
 
 - `InvalidInput { name, reason }`: an argument is outside its domain, or a buffer is too short. Input checks run first, in the documented order.
 - `Overflow { reason }`: the exact result does not fit. A documented intermediate product or partial sum can also cause it. Transforms and exact recurrences can fail when the final result would fit.
 - `NoValue { reason }`: `prev_prime(n)` has no result for n <= 2.
 
-Membership functions return `None` for a nonmember.
-Recurrence guessing returns `Ok(None)` when it finds no supported integer recurrence.
+Membership functions return `None` for a nonmember. Recurrence guessing returns `Ok(None)` when it finds no supported integer recurrence.
 
 Input rules:
 
@@ -192,7 +1705,7 @@ Input rules:
 - Prefix fills accept empty slices.
 - Buffer contents after an overflow are unspecified.
 
-### Number types
+## Number types
 
 The crate has no `f32` or `f64` API and no rounding tolerance.
 Generic unsigned functions accept only the sealed `Uint` types `u64` and `u128`.
@@ -200,94 +1713,59 @@ Signed transforms and exact recurrences use `i128`.
 Modular functions use `u64` residues.
 You supply all sequence storage and work space.
 
-## Accuracy and validation
+## Accuracy
 
-Every successful result is exact.
-The checks use integer equality, not an error tolerance.
-[The validation report](docs/validation-report.json) records 54 function and type entries across 38 functions.
-It has 4260 fixture replays.
-These include 520 explicit error rows and 386 additional u64 type-overflow rows.
+Every successful result is exact. The checks use integer equality, not an error tolerance. The largest error is 0.
 
-- Route O uses exact Python definitions.
-- Route S checks those values by a second, independent method when the fixtures are made.
-- Route X supplies 2596 successful sympy comparisons. Checks for `u64` and `u128` count separately.
-- Route P checks identities, inverse transforms, membership and type agreement in Rust tests.
+[The validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json) records 54 function and type entries across 38 functions. It has 4260 replays of stored results. These include 520 explicit error rows and 386 additional u64 type-overflow rows.
 
-The report does not count route P or route S separately.
-These counts describe fixture coverage.
-They are not a speed benchmark or a proof for all inputs.
-[PLAN.md](PLAN.md) gives the routes and limits.
+What was compared:
 
-## Other languages
+- Each result was compared with the exact definition, calculated in Python integers.
+- A second, independent exact method checked those values when they were made.
+- The sympy library gave 2596 successful comparisons. Checks for `u64` and `u128` count separately.
+- Rust tests check identities, inverse transforms, membership and type agreement.
 
-### Python
+The report does not count the identity checks or the second method separately. These counts describe the coverage of the checks. They are not a speed benchmark or a proof for all inputs.
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmathsequences`).
-Status: complete, not yet published.
-See [docs/python.md](docs/python.md).
+## Sources
 
-### C
+The code is new. It follows the mathematical definitions. It uses these methods: checked addition and multiplication recurrences, coin-change products for partitions, the strong probable-prime (Miller-Rabin) test, Pollard's rho method for factors, Massey's shift-register algorithm, Fiduccia's method and the Chinese remainder lift. No upstream code is ported.
 
-The repository of this crate also contains a binding over the C library for C (C99, 38 functions and 3 error or version helpers).
-Status: complete, not yet published.
-See [docs/c-api.md](docs/c-api.md).
+The sources are named in plain words: J. L. Massey (1969), C. M. Fiduccia (1985), the Miller-Rabin test, Euler's pentagonal number theorem, the OEIS (for A-numbers only, with no data copied) and sympy 1.14.0 (to make check values only). For the text of each source, no page number is claimed.
 
-### WebAssembly and JavaScript
+[PROVENANCE.md](https://github.com/ricemath/ricemath-sequences/blob/main/PROVENANCE.md) has the details, with a table that shows what was read.
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`@ricemath/sequences`).
-Status: complete, not yet published.
-Install it with `npm install @ricemath/sequences`.
-See [docs/wasm.md](docs/wasm.md).
+## Release notes
 
-### Go
+The newest release is first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md) has every entry.
 
-The repository of this crate also contains a complete port for Go (package `sequences`, standard library only).
-Status: complete, not yet published.
-Install it with `go get ricemath.com/sequences@latest`.
-Documentation: https://pkg.go.dev/ricemath.com/sequences
-See [docs/go.md](docs/go.md).
+### 0.1.1 (2026-12-08)
 
-### Perl
+- A new release of the `ricemath-sequences` crate on crates.io. It keeps the 38 functions of 0.1.0.
 
-The repository of this crate also contains a complete port for Perl (`Math::RiceMath::Sequences`, core runtime only).
-Status: complete, not yet published.
-See [docs/perl.md](docs/perl.md).
+### 0.1.0 (2026-12-08)
 
-### Excel (Office add-in)
+- First release on crates.io as `ricemath-sequences`. The crate has no dependency.
+- 38 functions for exact sequence values. Each function is available at the crate root:
+  - Fibonacci: `fibonacci`, `lucas`, `fibonacci_into`, `fibonacci_index`.
+  - Counting: `binomial`, `catalan`, `bell`, `stirling2`, `stirling1`.
+  - Factorials and figurate numbers: `factorial`, `double_factorial`, `subfactorial`, `polygonal`, `pyramidal`, `polygonal_index`.
+  - Partitions: `partitions_into`, `distinct_partitions_into`.
+  - Primes: `is_prime`, `next_prime`, `prev_prime`, `primes_into`, `nth_prime`.
+  - Divisors: `totient`, `mobius`, `divisor_count`, `divisor_sigma`, `omega`, `big_omega`.
+  - Transforms: `binomial_transform`, `inverse_binomial_transform`, `mobius_transform`, `inverse_mobius_transform`, `euler_transform`, `inverse_euler_transform`.
+  - Recurrences: `berlekamp_massey`, `linear_recurrence_nth`, `linear_recurrence_nth_mod`, `guess_linear_recurrence`.
+- Every result is exact. A result that does not fit the output type gives an `Overflow` error and never a wrong value.
+- The output types are `u64` and `u128` where a function is generic.
 
-The repository of this crate also contains a binding over the C library for Excel (Office add-in).
-Status: complete, not yet published.
-See [docs/excel.md](docs/excel.md).
+## Help
 
-- [Excel add-in](docs/excel.md)
+Report a problem or ask a question on [the issues page](https://github.com/ricemath/ricemath-sequences/issues).
 
-### Excel (XLL add-in)
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in).
-Status: complete, not yet published.
-See [docs/excel-xll.md](docs/excel-xll.md).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
 
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave.
-Status: complete, not yet published.
-See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-[The specifications](spec/) record these citations with `read: none`.
-No source text was read, and no page or equation locator is claimed.
-
-- Definitions and recurrences for Fibonacci, Lucas, combinatorial, factorial, figurate, multiplicative, binomial-transform and Moebius-transform functions; locator: `missing`.
-- Partition generating functions and Euler's pentagonal number theorem; Euler transform definition and recurrence; locator: `missing`.
-- J. L. Massey (1969), *Shift-register synthesis and BCH decoding*, IEEE Transactions on Information Theory; locator: `missing`.
-- C. M. Fiduccia (1985), *An efficient formula for linear recurrences*, SIAM Journal on Computing; locator: `missing`.
-- Miller-Rabin strong probable-prime testing and the deterministic base set for 64-bit integers; locator: `missing`.
-- The On-Line Encyclopedia of Integer Sequences (OEIS), CC BY-SA 4.0: A-numbers are references named from memory, unverified; locator: `missing`. No sequence data, formulas, programs, or text were read or copied.
-- sympy 1.14.0, BSD-3-Clause: validation values only; recorded locator: `route X values only`. Its source was not read.
-
-[PROVENANCE.md](PROVENANCE.md) records the permitted sources and their use.
-No upstream code is ported.
-
-The licence is **MIT OR Apache-2.0**, as [Cargo.toml](Cargo.toml) declares.
-See [NOTICE](NOTICE) for the provenance notices.
+<!-- user-page -->
