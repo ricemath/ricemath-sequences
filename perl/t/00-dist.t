@@ -7,6 +7,7 @@ use Carp       qw(croak);
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
+use version    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -46,6 +47,8 @@ while ( my $line = <$ch> ) {
 close $ch or croak "close: $!";
 
 require Math::RiceMath::Sequences;
+ok( version::is_strict($Math::RiceMath::Sequences::VERSION), 'VERSION is strict CPAN syntax' );
+is( $Math::RiceMath::Sequences::VERSION, 'v0.1.1', 'VERSION is v0.1.1' );
 is( $Math::RiceMath::Sequences::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 ok( Math::RiceMath::Sequences->can('VERSION'), 'the module loads' );
 
