@@ -39,7 +39,7 @@ for my $name (@transform) {
         return '[' . join( ',', @out[ 0 .. $#a ] ) . ']';
     };
 }
-my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
+my $path     = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 my $replayed = 0;
 
 # Given generated rows, when the ports run, then exact values and error classes match Rust.
