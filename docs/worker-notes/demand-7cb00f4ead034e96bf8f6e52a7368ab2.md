@@ -36,3 +36,4 @@ Perl passed; the gate is building and testing the existing Python extension befo
 Python test suites passed. Waiting for wheel validation and the final MATLAB, Excel and XLL gate sections; no further task changes are pending.
 The full gate reached MATLAB package and documentation tests after passing wheel validation. Waiting for Excel and XLL before the final hand-in.
 MATLAB and Excel passed in the full gate, including the new example checks. The final XLL build, static analysis and harness checks are running.
+The XLL build and static checks passed, but Wine cannot create its server directory in read-only /run/user/1000. XDG_RUNTIME_DIR alone did not redirect it. Investigating the Wine launcher environment without changing repository code.
