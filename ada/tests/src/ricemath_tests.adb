@@ -2,8 +2,6 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with Ricemath_Sequences;
-with Ricemath_Sequences.Float_Results;
-with Ricemath_Sequences.Long_Float_Results;
 
 package body Ricemath_Tests is
 
@@ -92,9 +90,10 @@ package body Ricemath_Tests is
    end Register_Tests;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      Test   : constant AUnit.Test_Cases.Test_Case_Access := new Case_Type;
       Result : constant AUnit.Test_Suites.Access_Test_Suite := new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Case_Type);
+      Result.Add_Test (Test);
       return Result;
    end Suite;
 

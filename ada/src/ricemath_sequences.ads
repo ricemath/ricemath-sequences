@@ -60,9 +60,9 @@ is
          end case;
       end record;
 
-      function Success (Value : Real) return Result;
+      function Success (Value : Real) return Result is (Ok => True, Value => Value);
 
-      function Failed (Failure : Error) return Result;
+      function Failed (Failure : Error) return Result is (Ok => False, Failure => Failure);
    end Results;
 
    package Float_Results is new Results (Real => Float);
