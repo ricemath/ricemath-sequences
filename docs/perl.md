@@ -99,6 +99,9 @@ NoValue: no prime below n
 
 ## Functions
 
+Each short example uses `use Math::RiceMath::Sequences ();`.
+Run it with the checkout library path shown in the quick start.
+
 All inputs and outputs have no physical unit. Counts, indices, terms and remainders are dimensionless.
 
 - **Sequence:** a list of numbers in a fixed order, for example 1, 1, 2, 3, 5, 8.
@@ -637,7 +640,7 @@ print Math::RiceMath::Sequences::pyramidal(4, 5), "\n";
 **Result:** decimal index string or undef: the matching index, or undef; zero maps to zero. Unit: none.
 a matching index when x is the n-th s-gonal number, and no match otherwise.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `s` is less than 3 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `s` is less than 3 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -798,7 +801,7 @@ print Math::RiceMath::Sequences::next_prime(100), "\n";
 **Result:** decimal string (u64): the strict neighboring prime. Unit: none.
 This is the largest prime below n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::NoValue`: `n` is 2 or less, because no prime exists below 2 (no value). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs. Use n >= 3.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::NoValue`: `n` is 2 or less, because no prime exists below 2 (no value). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. Use n >= 3.
 
 **Example:**
 
@@ -893,7 +896,7 @@ print Math::RiceMath::Sequences::nth_prime(10), "\n";
 **Result:** decimal string (u64): the count. Unit: none.
 Euler's totient of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -924,7 +927,7 @@ print Math::RiceMath::Sequences::totient(12), "\n";
 **Result:** integer: the Moebius value, -1, 0, or 1. Unit: none.
 This is the Moebius value: -1, 0 or 1.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -955,7 +958,7 @@ print Math::RiceMath::Sequences::mobius(12), "\n";
 **Result:** decimal string (u64): the count. Unit: none.
 This is the number of divisors of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -1019,7 +1022,7 @@ print Math::RiceMath::Sequences::divisor_sigma(1, 12), "\n";
 **Result:** integer: the prime-factor count. Unit: none.
 This is the number of different prime factors.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -1050,7 +1053,7 @@ print Math::RiceMath::Sequences::omega(12), "\n";
 **Result:** integer: the prime-factor count. Unit: none.
 This is the number of prime factors with repeats.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -1292,7 +1295,7 @@ print join( q{ }, @out ), "\n";
 **Result:** integer: order L; out holds L coefficients, each below p. Unit: none.
 This is the length L of the rule. The first L places of `out` hold its coefficients.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 
@@ -1403,7 +1406,7 @@ print Math::RiceMath::Sequences::linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 20, 
 **Result:** decimal string (u64): the term modulo p, from zero to p-1. Unit: none.
 This is the term a(n) modulo `p`.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
 
 **Example:**
 

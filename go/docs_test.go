@@ -333,7 +333,8 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	command := exec.CommandContext(ctx, "go", "run", source)
+	command := exec.CommandContext(ctx, "go", "run")
+	command.Args = append(command.Args, source)
 	command.Env = append(os.Environ(), "GOPROXY=off", "GOMAXPROCS=2", "GOFLAGS=-p=2")
 	output, err := command.CombinedOutput()
 	if err != nil {

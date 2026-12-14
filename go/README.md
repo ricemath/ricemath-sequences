@@ -80,6 +80,9 @@ reason: the term does not fit the output type
 
 ## Functions
 
+Each short example is a function body. Use it inside `func main()` in the quick-start program.
+Import `fmt` and `ricemath.com/sequences`. For signed examples, also import `math/big`.
+
 All inputs and outputs have no physical unit. Counts, indices, terms and remainders are dimensionless.
 
 - **Sequence:** a list of numbers in a fixed order, for example 1, 1, 2, 3, 5, 8.
@@ -631,7 +634,7 @@ fmt.Println(value, err)
 **Result:** *uint64: the matching index, or nil; zero maps to zero. Unit: none.
 a matching index when x is the n-th s-gonal number, and no match otherwise.
 
-**Errors:** `ErrInvalidInput`: `s` is less than 3 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `s` is less than 3 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -794,7 +797,7 @@ fmt.Println(value, err)
 **Result:** uint64: the strict neighboring prime. Unit: none.
 This is the largest prime below n.
 
-**Errors:** `ErrNoValue`: `n` is 2 or less, because no prime exists below 2 (no value). Correct the named argument or buffer. For overflow, use smaller inputs. Use n >= 3.
+**Errors:** `ErrNoValue`: `n` is 2 or less, because no prime exists below 2 (no value). Correct the named argument or buffer. Use n >= 3.
 
 **Example:**
 
@@ -891,7 +894,7 @@ fmt.Println(value, err)
 **Result:** uint64: the count. Unit: none.
 Euler's totient of n.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -923,7 +926,7 @@ fmt.Println(value, err)
 **Result:** int8: the Moebius value, -1, 0, or 1. Unit: none.
 This is the Moebius value: -1, 0 or 1.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -955,7 +958,7 @@ fmt.Println(value, err)
 **Result:** uint64: the count. Unit: none.
 This is the number of divisors of n.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -1021,7 +1024,7 @@ fmt.Println(value, err)
 **Result:** uint32: the prime-factor count. Unit: none.
 This is the number of different prime factors.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -1053,7 +1056,7 @@ fmt.Println(value, err)
 **Result:** uint32: the prime-factor count. Unit: none.
 This is the number of prime factors with repeats.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -1314,7 +1317,7 @@ fmt.Println(err)
 **Result:** int: order L; out holds L coefficients, each below p. Unit: none.
 This is the length L of the rule. The first L places of `out` hold its coefficients.
 
-**Errors:** `ErrInvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Correct the named argument or buffer.
 
 **Example:**
 
@@ -1432,7 +1435,7 @@ fmt.Println(value, err)
 **Result:** uint64: the term modulo p, from zero to p-1. Unit: none.
 This is the term a(n) modulo `p`.
 
-**Errors:** `ErrInvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:** `ErrInvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Correct the named argument or buffer.
 
 **Example:**
 
