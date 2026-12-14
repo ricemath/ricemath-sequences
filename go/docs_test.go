@@ -311,7 +311,7 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 	// Given page examples, when compiled together, then every displayed output agrees.
 	page := docsRead(t, "README.md")
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(page, -1)
-	if len(blocks) != 40 {
+	if len(blocks) != 40 || strings.Count(page, "```go\n") != len(blocks) {
 		t.Fatalf("want 40 checked examples, got %d", len(blocks))
 	}
 	var program strings.Builder

@@ -186,7 +186,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 This is the Fibonacci number F(n).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -218,7 +221,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 This is the Lucas number L(n).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -250,7 +256,9 @@ The unsigned result uses the u128 range.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[i]` holds F(i) for each place i.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -283,7 +291,9 @@ print join( q{ }, @out ), "\n";
 **Result:** integer or undef: the first matching index, or undef; one maps to index one. Unit: none.
 a matching index when x is the Fibonacci number F(n), and no match otherwise.
 
-**Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
 
 **Example:**
 
@@ -316,7 +326,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the number of choices. Unit: none.
 This is the binomial coefficient C(n, k).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -348,7 +361,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 This is the Catalan number C(n).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -380,7 +396,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 This is the Bell number B(n).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -413,7 +432,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact count. Unit: none.
 This is the Stirling number of the second kind S(n, k).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is above 65535. Use n <= 65535. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -446,7 +468,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact count. Unit: none.
 This is the unsigned Stirling number of the first kind c(n, k).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is above 65535. Use n <= 65535. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -478,7 +503,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 n!
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -510,7 +538,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 n!!
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -542,7 +573,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
 This is the subfactorial !n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -575,7 +609,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact dot count. Unit: none.
 This is the n-th s-gonal number.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: s is below 3. Use at least three sides. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -608,7 +645,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the exact dot count. Unit: none.
 This is the s-gonal pyramidal number.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: s is below 3. Use at least three sides. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -640,7 +680,9 @@ print Math::RiceMath::Sequences::pyramidal(4, 5), "\n";
 **Result:** decimal index string or undef: the matching index, or undef; zero maps to zero. Unit: none.
 a matching index when x is the n-th s-gonal number, and no match otherwise.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `s` is less than 3 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: s is below 3. Use at least three sides. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -672,7 +714,9 @@ The unsigned result uses the u128 range.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[n]` holds p(n), the number of partitions of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -706,7 +750,9 @@ The unsigned result uses the u128 range.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[n]` holds q(n), the number of partitions of n into different parts.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -739,7 +785,9 @@ print join( q{ }, @out ), "\n";
 **Result:** boolean scalar: true for a prime, false otherwise. Unit: none.
 A true or false scalar. The answer is exact for every u64.
 
-**Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
 
 **Example:**
 
@@ -770,7 +818,10 @@ print Math::RiceMath::Sequences::is_prime(97), "\n";
 **Result:** decimal string (u64): the strict neighboring prime. Unit: none.
 This is the smallest prime above n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: No larger prime fits u64. The largest u64 prime is 18446744073709551557. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: No larger prime fits u64. Use n below 18446744073709551557.
 
 **Example:**
 
@@ -801,7 +852,10 @@ print Math::RiceMath::Sequences::next_prime(100), "\n";
 **Result:** decimal string (u64): the strict neighboring prime. Unit: none.
 This is the largest prime below n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::NoValue`: `n` is 2 or less, because no prime exists below 2 (no value). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. Use n >= 3.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: A scalar argument is not an integer in its stated range. Supply an exact integer in range.
+- `Math::RiceMath::Sequences::Error::NoValue`: n is 2 or less. Use n >= 3 to get a prime below n.
 
 **Example:**
 
@@ -832,7 +886,7 @@ print Math::RiceMath::Sequences::prev_prime(100), "\n";
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
 
-**Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
+**Errors:** No errors for inputs of the stated types.
 
 **Example:**
 
@@ -865,7 +919,10 @@ print join( q{ }, @out ), "\n";
 **Result:** decimal string (u64): the prime at index n. Unit: none.
 This is the n-th prime.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is 0 (invalid input), or the prime does not fit u64. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a one-based index of at least 1. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -896,7 +953,9 @@ print Math::RiceMath::Sequences::nth_prime(10), "\n";
 **Result:** decimal string (u64): the count. Unit: none.
 Euler's totient of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -927,7 +986,9 @@ print Math::RiceMath::Sequences::totient(12), "\n";
 **Result:** integer: the Moebius value, -1, 0, or 1. Unit: none.
 This is the Moebius value: -1, 0 or 1.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -958,7 +1019,9 @@ print Math::RiceMath::Sequences::mobius(12), "\n";
 **Result:** decimal string (u64): the count. Unit: none.
 This is the number of divisors of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -991,7 +1054,10 @@ The unsigned result uses the u128 range.
 **Result:** decimal string (u128): the sum of divisor powers. Unit: none.
 This is the sum of d to the power k, over all divisors d of n.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is 0 (invalid input). Or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1022,7 +1088,9 @@ print Math::RiceMath::Sequences::divisor_sigma(1, 12), "\n";
 **Result:** integer: the prime-factor count. Unit: none.
 This is the number of different prime factors.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -1053,7 +1121,9 @@ print Math::RiceMath::Sequences::omega(12), "\n";
 **Result:** integer: the prime-factor count. Unit: none.
 This is the number of prime factors with repeats.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: n is zero. Use a positive integer n. A scalar outside its stated integer range also gives this error. Use an exact integer in range.
 
 **Example:**
 
@@ -1085,7 +1155,10 @@ print Math::RiceMath::Sequences::big_omega(12), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the transformed terms.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: a has more than 128 terms, or out is too short. Use at most 128 terms and an output buffer of length N.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1119,7 +1192,10 @@ print join( q{ }, @out ), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the original terms.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: a has more than 128 terms, or out is too short. Use at most 128 terms and an output buffer of length N.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1153,7 +1229,10 @@ print join( q{ }, @out ), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the transformed terms.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: out is too short. Give it at least N entries.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1187,7 +1266,10 @@ print join( q{ }, @out ), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the summed terms.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: out is too short. Give it at least N entries.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1222,7 +1304,10 @@ print join( q{ }, @out ), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out[0]` holds the first output term (index 1).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: out or work is too short. Give each at least N entries.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1258,7 +1343,10 @@ print join( q{ }, @out ), "\n";
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out[0]` holds the first recovered term (index 1).
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: out or work is too short. Give each at least N entries.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1295,7 +1383,9 @@ print join( q{ }, @out ), "\n";
 **Result:** integer: order L; out holds L coefficients, each below p. Unit: none.
 This is the length L of the rule. The first L places of `out` hold its coefficients.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: p is not prime, a term is outside 0 through p-1, or a buffer is too short. Use a prime p, terms below p, out length >= N, and work length >= 2*N+2.
 
 **Example:**
 
@@ -1332,7 +1422,10 @@ print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
 **Result:** integer or undef: order L, or undef when no rule passes the check; out holds L signed i128 coefficients. Unit: none.
 a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is too short (invalid input), or a step of the check does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: out or work is too short. Use out length >= N and work length >= 5*N+2. Keep every input term in the i128 range.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1370,7 +1463,10 @@ print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
 **Result:** signed decimal string (i128): the signed i128 term at index n. Unit: none.
 This is the exact term a(n) as an i128.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: coeffs is empty, init has a different length, or work is too short. Use L >= 1, init length L, and work length >= L.
+- `Math::RiceMath::Sequences::Error::Overflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1406,7 +1502,9 @@ print Math::RiceMath::Sequences::linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 20, 
 **Result:** decimal string (u64): the term modulo p, from zero to p-1. Unit: none.
 This is the term a(n) modulo `p`.
 
-**Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer.
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: p is below 2, coeffs is empty, a coefficient or initial value is outside 0 through p-1, init has a different length, or work is too short. Use p >= 2, L >= 1, residues below p, init length L, and work length >= 4*L.
 
 **Example:**
 

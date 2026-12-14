@@ -167,7 +167,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 This is the Fibonacci number F(n).
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -200,7 +202,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 This is the Lucas number L(n).
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -233,7 +237,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[i]` holds F(i) for each place i.
 
-**Errors:** `ErrOverflow`: A term does not fit the output type. Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -300,7 +306,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the number of choices. Unit: none.
 This is the binomial coefficient C(n, k).
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -333,7 +341,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 This is the Catalan number C(n).
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -366,7 +376,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 This is the Bell number B(n).
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -400,7 +412,10 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact count. Unit: none.
 This is the Stirling number of the second kind S(n, k).
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrInvalidInput`: n is above 65535. Use n <= 65535.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -434,7 +449,10 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact count. Unit: none.
 This is the unsigned Stirling number of the first kind c(n, k).
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrInvalidInput`: n is above 65535. Use n <= 65535.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -467,7 +485,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 n!
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -500,7 +520,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 n!!
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -533,7 +555,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** `T`: the exact unsigned term. Unit: none.
 This is the subfactorial !n.
 
-**Errors:** `ErrOverflow`: The exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -567,7 +591,10 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** T: the exact dot count. Unit: none.
 This is the n-th s-gonal number.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrInvalidInput`: s is below 3. Use at least three sides.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -601,7 +628,10 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** T: the exact dot count. Unit: none.
 This is the s-gonal pyramidal number.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrInvalidInput`: s is below 3. Use at least three sides.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -634,7 +664,9 @@ fmt.Println(value, err)
 **Result:** *uint64: the matching index, or nil; zero maps to zero. Unit: none.
 a matching index when x is the n-th s-gonal number, and no match otherwise.
 
-**Errors:** `ErrInvalidInput`: `s` is less than 3 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: s is below 3. Use at least three sides.
 
 **Example:**
 
@@ -667,7 +699,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[n]` holds p(n), the number of partitions of n.
 
-**Errors:** `ErrOverflow`: A term does not fit the output type. Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -701,7 +735,9 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** No scalar result. out holds the terms in order. Unit: none.
 `out[n]` holds q(n), the number of partitions of n into different parts.
 
-**Errors:** `ErrOverflow`: A term does not fit the output type. Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -765,7 +801,9 @@ true
 **Result:** uint64: the strict neighboring prime. Unit: none.
 This is the smallest prime above n.
 
-**Errors:** `ErrOverflow`: No larger prime fits uint64. The largest uint64 prime is 18446744073709551557. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrOverflow`: No larger prime fits uint64. Use n below 18446744073709551557.
 
 **Example:**
 
@@ -797,7 +835,9 @@ fmt.Println(value, err)
 **Result:** uint64: the strict neighboring prime. Unit: none.
 This is the largest prime below n.
 
-**Errors:** `ErrNoValue`: `n` is 2 or less, because no prime exists below 2 (no value). Correct the named argument or buffer. Use n >= 3.
+**Errors:**
+
+- `ErrNoValue`: n is 2 or less. Use n >= 3 to get a prime below n.
 
 **Example:**
 
@@ -862,7 +902,10 @@ fmt.Println(out)
 **Result:** uint64: the prime at index n. Unit: none.
 This is the n-th prime.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `n` is 0 (invalid input), or the prime does not fit uint64. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a one-based index of at least 1.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -894,7 +937,9 @@ fmt.Println(value, err)
 **Result:** uint64: the count. Unit: none.
 Euler's totient of n.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
 
 **Example:**
 
@@ -926,7 +971,9 @@ fmt.Println(value, err)
 **Result:** int8: the Moebius value, -1, 0, or 1. Unit: none.
 This is the Moebius value: -1, 0 or 1.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
 
 **Example:**
 
@@ -958,7 +1005,9 @@ fmt.Println(value, err)
 **Result:** uint64: the count. Unit: none.
 This is the number of divisors of n.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
 
 **Example:**
 
@@ -992,7 +1041,10 @@ Choose `T` as `sequences.U64` or `sequences.U128`.
 **Result:** T: the sum of divisor powers. Unit: none.
 This is the sum of d to the power k, over all divisors d of n.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `n` is 0 (invalid input). Or the exact answer does not fit the output type (`U64` or `U128`). Correct the named argument or buffer. For overflow, use smaller inputs or choose `U128` for a `U64` result.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values. For a U64 result, you can also choose U128.
 
 **Example:**
 
@@ -1024,7 +1076,9 @@ fmt.Println(value, err)
 **Result:** uint32: the prime-factor count. Unit: none.
 This is the number of different prime factors.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
 
 **Example:**
 
@@ -1056,7 +1110,9 @@ fmt.Println(value, err)
 **Result:** uint32: the prime-factor count. Unit: none.
 This is the number of prime factors with repeats.
 
-**Errors:** `ErrInvalidInput`: `n` is 0 (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: n is zero. Use a positive integer n.
 
 **Example:**
 
@@ -1089,7 +1145,10 @@ fmt.Println(value, err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the transformed terms.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: a has more than 128 terms, or out is too short. Use at most 128 terms and an output buffer of length N.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1126,7 +1185,10 @@ fmt.Println(err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the original terms.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: a has more than 128 terms, or out is too short. Use at most 128 terms and an output buffer of length N.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1163,7 +1225,10 @@ fmt.Println(err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the transformed terms.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: out is too short. Give it at least N entries.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1200,7 +1265,10 @@ fmt.Println(err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out` holds the summed terms.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: out is too short. Give it at least N entries.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1238,7 +1306,10 @@ fmt.Println(err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out[0]` holds the first output term (index 1).
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: out or work is too short. Give each at least N entries.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1277,7 +1348,10 @@ fmt.Println(err)
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
 `out[0]` holds the first recovered term (index 1).
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: out or work is too short. Give each at least N entries.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1317,7 +1391,9 @@ fmt.Println(err)
 **Result:** int: order L; out holds L coefficients, each below p. Unit: none.
 This is the length L of the rule. The first L places of `out` hold its coefficients.
 
-**Errors:** `ErrInvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: p is not prime, a term is outside 0 through p-1, or a buffer is too short. Use a prime p, terms below p, out length >= N, and work length >= 2*N+2.
 
 **Example:**
 
@@ -1354,7 +1430,10 @@ fmt.Println(order, out[:order], err)
 **Result:** *int: order L, or nil when no rule passes the check; out holds L signed i128 coefficients. Unit: none.
 a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `out` or `work` is too short (invalid input), or a step of the check does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: out or work is too short. Use out length >= N and work length >= 5*N+2.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1393,7 +1472,10 @@ fmt.Println(*order, out[0].String(), out[1].String(), err)
 **Result:** *big.Int: the signed i128 term at index n. Unit: none.
 This is the exact term a(n) as an i128.
 
-**Errors:** `ErrInvalidInput`; `ErrOverflow`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit i128. Correct the named argument or buffer. For overflow, use smaller inputs.
+**Errors:**
+
+- `ErrInvalidInput`: coeffs is empty, init has a different length, or work is too short. Use L >= 1, init length L, and work length >= L.
+- `ErrOverflow`: The result or a checked product or partial sum is outside its integer range. Use smaller input values.
 
 **Example:**
 
@@ -1435,7 +1517,9 @@ fmt.Println(value, err)
 **Result:** uint64: the term modulo p, from zero to p-1. Unit: none.
 This is the term a(n) modulo `p`.
 
-**Errors:** `ErrInvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Correct the named argument or buffer.
+**Errors:**
+
+- `ErrInvalidInput`: p is below 2, coeffs is empty, a coefficient or initial value is outside 0 through p-1, init has a different length, or work is too short. Use p >= 2, L >= 1, residues below p, init length L, and work length >= 4*L.
 
 **Example:**
 

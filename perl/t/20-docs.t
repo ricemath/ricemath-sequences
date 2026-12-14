@@ -44,6 +44,8 @@ is( \@headings,
 # Given all page examples, when Perl executes them, then each shown output agrees.
 my @blocks = $doc =~ /^```perl\n(.*?)^```\n\n```text\n(.*?)^```/gxms;
 is( scalar @blocks, 80, '40 executable examples with output' );
+my @code_blocks = $doc =~ /^```perl$/gxms;
+is( scalar @code_blocks, scalar @blocks / 2, 'every code block has checked output' );
 is( $blocks[0],
     _read( File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' ) ),
     'quick start keeps the complete example script'
@@ -60,9 +62,11 @@ while (@blocks) {
     $index++;
 }
 close $fh or croak "close: $!";
+alarm 45;
 open my $pipe, '-|', $^X, "-I$root/perl/lib", $path or croak "example: $!";
 my $actual = do { local $/ = undef; <$pipe> };
 ok( close($pipe), 'examples exit successfully' );
+alarm 0;
 my @expected = split /\n/xms, $expected, -1;
 my @actual   = split /\n/xms, $actual // q{}, -1;
 is( scalar @actual, scalar @expected, 'output line count including final newline' );
