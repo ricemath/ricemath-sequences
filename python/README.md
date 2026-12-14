@@ -104,9 +104,7 @@ There are 38 functions. Click a name to go to its section:
 | Recurrences | [`berlekamp_massey`](#berlekamp_massey), [`guess_linear_recurrence`](#guess_linear_recurrence), [`linear_recurrence_nth`](#linear_recurrence_nth), [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) |
 
 ### `fibonacci`
-
 **In plain words:** Tells you the n-th Fibonacci number. Each of these numbers is the sum of the two before it. Use it for growth patterns such as rabbit counts or spirals.
-
 - **Call:** `fibonacci(n: int) -> int`
 - **Inputs:**
 
@@ -117,9 +115,7 @@ There are 38 functions. Click a name to go to its section:
 - **Result:** `int`, unit: none. The Fibonacci number F(n).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The result is above 2**64 - 1 (n above 93). Correct it: Use n of 93 or less.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -133,11 +129,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds the two previous terms, step by step, with checked arithmetic.
-
 ### `lucas`
-
 **In plain words:** Tells you the n-th Lucas number. These numbers follow the same adding rule as the Fibonacci numbers, but they start with 2 and 1. Use it when a problem names the Lucas numbers.
-
 - **Call:** `lucas(n: int) -> int`
 - **Inputs:**
 
@@ -148,9 +141,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The Lucas number L(n).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -164,11 +155,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds the two previous terms, step by step, with checked arithmetic.
-
 ### `fibonacci_into`
-
 **In plain words:** Fills a list with the first Fibonacci numbers. Use it when you need many of them at once.
-
 - **Call:** `fibonacci_into(out: int) -> list[int]`
 - **Inputs:**
 
@@ -179,9 +167,7 @@ The example prints this output:
 - **Result:** `list[int]`, unit: none. A new list of `out` terms. Item i is F(i).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A term does not fit in 64 bits (`out` above 94). Correct it: Use `out` of 94 or less.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -195,11 +181,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds the two previous terms along the buffer.
-
 ### `fibonacci_index`
-
 **In plain words:** Tells you if a number is a Fibonacci number, and which one. Use it to test a number from a list.
-
 - **Call:** `fibonacci_index(x: int) -> int | None`
 - **Inputs:**
 
@@ -209,9 +192,7 @@ The example prints this output:
 
 - **Result:** `int or None`, unit: none. The index n when x is F(n). `None` when x is not a Fibonacci number. `None` is not an error.
 - **Errors:** This function gives no library error.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -225,11 +206,8 @@ The example prints this output:
 ```
 
 - **Method:** It walks up the Fibonacci numbers until it reaches or passes x.
-
 ### `binomial`
-
 **In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
-
 - **Call:** `binomial(n: int, k: int) -> int`
 - **Inputs:**
 
@@ -241,9 +219,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The binomial coefficient C(n, k).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -257,11 +233,8 @@ The example prints this output:
 ```
 
 - **Method:** It multiplies and divides in exact steps. Each step stays at or below the result.
-
 ### `catalan`
-
 **In plain words:** Tells you the n-th Catalan number. It counts, for example, the ways to place n pairs of brackets correctly. Use it for such nesting problems.
-
 - **Call:** `catalan(n: int) -> int`
 - **Inputs:**
 
@@ -272,9 +245,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The Catalan number C(n).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -288,11 +259,8 @@ The example prints this output:
 ```
 
 - **Method:** It builds each term from the term before it with an exact division.
-
 ### `bell`
-
 **In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.
-
 - **Call:** `bell(n: int) -> int`
 - **Inputs:**
 
@@ -303,9 +271,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The Bell number B(n).
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -319,11 +285,8 @@ The example prints this output:
 ```
 
 - **Method:** It builds a triangle of sums, row by row, and reads the last entry.
-
 ### `stirling2`
-
 **In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
-
 - **Call:** `stirling2(n: int, k: int) -> int`
 - **Inputs:**
 
@@ -336,9 +299,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is more than 65535. Correct it: Use `n` of 65535 or less.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -352,11 +313,8 @@ The example prints this output:
 ```
 
 - **Method:** It updates a narrow band of values with an exact sum for each group.
-
 ### `stirling1`
-
 **In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
-
 - **Call:** `stirling1(n: int, k: int) -> int`
 - **Inputs:**
 
@@ -369,9 +327,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is more than 65535. Correct it: Use `n` of 65535 or less.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -385,11 +341,8 @@ The example prints this output:
 ```
 
 - **Method:** It updates a narrow band of values with an exact sum for each cycle.
-
 ### `factorial`
-
 **In plain words:** Tells you the product of all whole numbers from 1 up to n. Use it to count the orders in which n different things can stand in a row.
-
 - **Call:** `factorial(n: int) -> int`
 - **Inputs:**
 
@@ -400,9 +353,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. n!
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The result is above 2**64 - 1 (n above 20). Correct it: Use n of 20 or less.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -416,11 +367,8 @@ The example prints this output:
 ```
 
 - **Method:** It multiplies the numbers from 2 up to n with checked arithmetic.
-
 ### `double_factorial`
-
 **In plain words:** Tells you the product of n, n-2, n-4 and so on, down to 1 or 2. Use it when a formula asks for n!!.
-
 - **Call:** `double_factorial(n: int) -> int`
 - **Inputs:**
 
@@ -431,9 +379,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. n!!
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -447,11 +393,8 @@ The example prints this output:
 ```
 
 - **Method:** It multiplies every second number with checked arithmetic.
-
 ### `subfactorial`
-
 **In plain words:** Tells you how many ways exist to put n things in a new order so that none stays in its old place. Use it for gift-swap puzzles.
-
 - **Call:** `subfactorial(n: int) -> int`
 - **Inputs:**
 
@@ -462,9 +405,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The subfactorial !n: the number of ways to order n things so that none stays in its place.
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -478,11 +419,8 @@ The example prints this output:
 ```
 
 - **Method:** It uses the rule that !n is n times !(n-1), plus or minus 1.
-
 ### `polygonal`
-
 **In plain words:** Tells you the n-th number of a polygon family. A square family gives 1, 4, 9, 16. Use it to count dots in a polygon pattern.
-
 - **Call:** `polygonal(s: int, n: int) -> int`
 - **Inputs:**
 
@@ -495,9 +433,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `s` is less than 3. Correct it: Use `s` of 3 or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -511,11 +447,8 @@ The example prints this output:
 ```
 
 - **Method:** It uses the closed formula for the sum of an arithmetic series.
-
 ### `pyramidal`
-
 **In plain words:** Tells you how many dots stand in a pyramid with n layers when each layer is a polygon. Use it to count stacked balls.
-
 - **Call:** `pyramidal(s: int, n: int) -> int`
 - **Inputs:**
 
@@ -528,9 +461,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `s` is less than 3. Correct it: Use `s` of 3 or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -544,11 +475,8 @@ The example prints this output:
 ```
 
 - **Method:** It sums the polygon layers with an exact formula.
-
 ### `polygonal_index`
-
 **In plain words:** Tells you if a number is a polygon number for a given number of sides, and which one. Use it to test if a dot pattern can form a polygon.
-
 - **Call:** `polygonal_index(s: int, x: int) -> int | None`
 - **Inputs:**
 
@@ -560,9 +488,7 @@ The example prints this output:
 - **Result:** `int or None`, unit: none. The index n when x is the n-th s-gonal number. `None` when it is not. `None` is not an error.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `s` is less than 3. Correct it: Use `s` of 3 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -576,11 +502,8 @@ The example prints this output:
 ```
 
 - **Method:** It solves the polygon formula for n and checks the answer.
-
 ### `partitions_into`
-
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
-
 - **Call:** `partitions_into(out: int) -> list[int]`
 - **Inputs:**
 
@@ -591,9 +514,7 @@ The example prints this output:
 - **Result:** `list[int]`, unit: none. A new list of `out` terms. Item n is p(n), the number of partitions of n.
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A term does not fit in 64 bits (`out` above 417). Correct it: Use `out` of 417 or less.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -607,11 +528,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds each part size in turn, with exact sums.
-
 ### `distinct_partitions_into`
-
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of different whole numbers. Each part may appear only once. Use it to count such sums.
-
 - **Call:** `distinct_partitions_into(out: int) -> list[int]`
 - **Inputs:**
 
@@ -622,9 +540,7 @@ The example prints this output:
 - **Result:** `list[int]`, unit: none. A new list of `out` terms. Item n is q(n), the number of partitions of n into different parts.
 - **Errors:**
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A term does not fit in 64 bits (`out` above 792). Correct it: Use `out` of 792 or less.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -638,11 +554,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds each part size in turn, in reverse order, with exact sums.
-
 ### `is_prime`
-
 **In plain words:** Tells you if a number is prime. Use it to test one number quickly.
-
 - **Call:** `is_prime(n: int) -> bool`
 - **Inputs:**
 
@@ -652,9 +565,7 @@ The example prints this output:
 
 - **Result:** `bool`, unit: none. `True` when n is prime, `False` when not. The answer is exact for every input.
 - **Errors:** This function gives no library error.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -668,11 +579,8 @@ True
 ```
 
 - **Method:** It uses a fixed test that is correct for every `u64`.
-
 ### `next_prime`
-
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
-
 - **Call:** `next_prime(n: int) -> int`
 - **Inputs:**
 
@@ -683,9 +591,7 @@ True
 - **Result:** `int`, unit: none. The smallest prime above n.
 - **Errors:**
   - `NoValueError` (also a `ArithmeticError`). Cause: No larger prime fits in 64 bits. The largest such prime is 18446744073709551557. Correct it: Use a smaller `n`.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -699,11 +605,8 @@ The example prints this output:
 ```
 
 - **Method:** It tests n+1, n+2 and so on until it finds a prime.
-
 ### `prev_prime`
-
 **In plain words:** Tells you the last prime below a number. Use it to find a prime just under a limit.
-
 - **Call:** `prev_prime(n: int) -> int`
 - **Inputs:**
 
@@ -714,9 +617,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The largest prime below n.
 - **Errors:**
   - `NoValueError` (also a `ArithmeticError`). Cause: `n` is 2 or less, and no prime exists below 2. Correct it: Use `n` of 3 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -730,11 +631,8 @@ The example prints this output:
 ```
 
 - **Method:** It tests n-1, n-2 and so on down until it finds a prime.
-
 ### `primes_into`
-
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
-
 - **Call:** `primes_into(out: int) -> list[int]`
 - **Inputs:**
 
@@ -744,9 +642,7 @@ The example prints this output:
 
 - **Result:** `list[int]`, unit: none. A new list of `out` primes. Item 0 is 2.
 - **Errors:** This function gives no library error.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -760,11 +656,8 @@ The example prints this output:
 ```
 
 - **Method:** It walks the primes in order with a prime test.
-
 ### `nth_prime`
-
 **In plain words:** Tells you the n-th prime. The 1st prime is 2. Use it when you know the place and want the prime.
-
 - **Call:** `nth_prime(n: int) -> int`
 - **Inputs:**
 
@@ -776,9 +669,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The prime does not fit in 64 bits. Correct it: Use a smaller `n`.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -792,11 +683,8 @@ The example prints this output:
 ```
 
 - **Method:** It walks the primes in order and counts them.
-
 ### `totient`
-
 **In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
-
 - **Call:** `totient(n: int) -> int`
 - **Inputs:**
 
@@ -807,9 +695,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. Euler's totient of n.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -823,11 +709,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and applies the product formula.
-
 ### `mobius`
-
 **In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
-
 - **Call:** `mobius(n: int) -> int`
 - **Inputs:**
 
@@ -838,9 +721,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The Moebius value: -1, 0 or 1.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -854,11 +735,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and looks at their powers.
-
 ### `divisor_count`
-
 **In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
-
 - **Call:** `divisor_count(n: int) -> int`
 - **Inputs:**
 
@@ -869,9 +747,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The number of divisors of n.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -885,11 +761,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and multiplies the powers plus 1.
-
 ### `divisor_sigma`
-
 **In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
-
 - **Call:** `divisor_sigma(k: int, n: int) -> int`
 - **Inputs:**
 
@@ -902,9 +775,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: The exact answer does not fit in 64 bits. Correct it: Use a smaller input.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -918,11 +789,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and multiplies the sum for each prime.
-
 ### `omega`
-
 **In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
-
 - **Call:** `omega(n: int) -> int`
 - **Inputs:**
 
@@ -933,9 +801,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The number of different prime factors of n.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -949,11 +815,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and counts them once each.
-
 ### `big_omega`
-
 **In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
-
 - **Call:** `big_omega(n: int) -> int`
 - **Inputs:**
 
@@ -964,9 +827,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The number of prime factors of n, with repeats.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -980,11 +841,8 @@ The example prints this output:
 ```
 
 - **Method:** It splits n into prime factors and adds the powers.
-
 ### `binomial_transform`
-
 **In plain words:** Turns one list of numbers into another with binomial weights. Use it to move between two common ways to describe a sequence.
-
 - **Call:** `binomial_transform(a: Sequence[int], out: int) -> list[int]`
 - **Inputs:**
 
@@ -997,9 +855,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` is less than `len(a)`, or the input has too many terms. Correct it: Check the lengths.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1013,11 +869,8 @@ The example prints this output:
 ```
 
 - **Method:** It sums each term with its binomial weight, with checked arithmetic.
-
 ### `inverse_binomial_transform`
-
 **In plain words:** Undoes the binomial transform. It turns the transformed list back into the first list.
-
 - **Call:** `inverse_binomial_transform(a: Sequence[int], out: int) -> list[int]`
 - **Inputs:**
 
@@ -1030,9 +883,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` is less than `len(a)`, or the input has too many terms. Correct it: Check the lengths.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1046,11 +897,8 @@ The example prints this output:
 ```
 
 - **Method:** It sums each term with its binomial weight and an alternating sign.
-
 ### `mobius_transform`
-
 **In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
-
 - **Call:** `mobius_transform(a: Sequence[int], out: int) -> list[int]`
 - **Inputs:**
 
@@ -1063,9 +911,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` is less than `len(a)`. Correct it: Use `out` of `len(a)` or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1079,11 +925,8 @@ The example prints this output:
 ```
 
 - **Method:** It sums each term with the Moebius value of the quotient.
-
 ### `inverse_mobius_transform`
-
 **In plain words:** Turns a list into a new list by adding the terms at the divisors of each place. It undoes the Moebius transform.
-
 - **Call:** `inverse_mobius_transform(a: Sequence[int], out: int) -> list[int]`
 - **Inputs:**
 
@@ -1096,9 +939,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` is less than `len(a)`. Correct it: Use `out` of `len(a)` or more.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1112,11 +953,8 @@ The example prints this output:
 ```
 
 - **Method:** It adds the terms at every divisor of each place.
-
 ### `euler_transform`
-
 **In plain words:** Turns a list of counts into the list of counts of the whole. Say a[k] kinds of parts of size k exist. The result tells you how many ways exist to build each total.
-
 - **Call:** `euler_transform(a: Sequence[int], out: int, work: int) -> list[int]`
 - **Inputs:**
 
@@ -1130,9 +968,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` or `work` is less than `len(a)`. Correct it: Make both at least `len(a)`.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1146,11 +982,8 @@ The example prints this output:
 ```
 
 - **Method:** It builds the output with a sum over divisors and an exact division.
-
 ### `inverse_euler_transform`
-
 **In plain words:** Undoes the Euler transform. It turns the counts of the whole back into the counts of each part size.
-
 - **Call:** `inverse_euler_transform(b: Sequence[int], out: int, work: int) -> list[int]`
 - **Inputs:**
 
@@ -1164,9 +997,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` or `work` is less than `len(b)`. Correct it: Make both at least `len(b)`.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1180,11 +1011,8 @@ The example prints this output:
 ```
 
 - **Method:** It solves for each term in turn with exact arithmetic.
-
 ### `berlekamp_massey`
-
 **In plain words:** Finds the shortest rule that makes a list of remainders. Use it when you see a list and want the rule behind it.
-
 - **Call:** `berlekamp_massey(seq: Sequence[int], p: int, out: int, work: int) -> list[int]`
 - **Inputs:**
 
@@ -1198,9 +1026,7 @@ The example prints this output:
 - **Result:** `list[int]`, unit: none. The coefficients of the shortest recurrence rule that makes `seq`, modulo `p`.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `p` is not prime, a term is `p` or more, or a length is too small. Correct it: Check `p`, the terms and the lengths.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1214,11 +1040,8 @@ The example prints this output:
 ```
 
 - **Method:** It uses the Berlekamp-Massey method over the field of remainders modulo `p`.
-
 ### `guess_linear_recurrence`
-
 **In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
-
 - **Call:** `guess_linear_recurrence(seq: Sequence[int], out: int, work: int) -> list[int] | None`
 - **Inputs:**
 
@@ -1232,9 +1055,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `out` or `work` is too small. Correct it: Check the lengths.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1248,11 +1069,8 @@ The example prints this output:
 ```
 
 - **Method:** It runs Berlekamp-Massey for two primes, lifts the result, and checks it exactly.
-
 ### `linear_recurrence_nth`
-
 **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
-
 - **Call:** `linear_recurrence_nth(coeffs: Sequence[int], init: Sequence[int], n: int, work: int) -> int`
 - **Inputs:**
 
@@ -1267,9 +1085,7 @@ The example prints this output:
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `coeffs` is empty, `init` has another length, or `work` is too short. Correct it: Check the lengths.
   - `SequencesOverflowError` (also a `ArithmeticError`). Cause: A value or a step of the work does not fit in 128 bits. Correct it: Use smaller input values.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
@@ -1283,11 +1099,8 @@ The example prints this output:
 ```
 
 - **Method:** It runs the rule n times with checked arithmetic.
-
 ### `linear_recurrence_nth_mod`
-
 **In plain words:** Tells you the remainder of the n-th term of a sequence that follows a rule. It is fast also for a very large n.
-
 - **Call:** `linear_recurrence_nth_mod(coeffs: Sequence[int], init: Sequence[int], n: int, p: int, work: int) -> int`
 - **Inputs:**
 
@@ -1302,9 +1115,7 @@ The example prints this output:
 - **Result:** `int`, unit: none. The term a(n) modulo `p`.
 - **Errors:**
   - `InvalidInputError` (also a `ValueError`). Cause: `p` is less than 2, `coeffs` is empty, a value is `p` or more, `init` has another length, or `work` is too short. Correct it: Check `p`, the values and the lengths.
-  - An argument that is not an `int` raises `TypeError`. An `int` outside the limits of its type raises `OverflowError`.
 - **Example:**
-
 ```python
 import pyrmathsequences as rs
 
