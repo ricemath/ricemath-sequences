@@ -1497,8 +1497,8 @@ Test2::V0 is required to execute the Perl tests rather than skip them.
 A lint exception must use `## no critic (Policy::Name) -- reason` with a specific
 policy and a reason; unrestricted suppression is forbidden.
 
-`perl/t/20-docs.t` compares the full script and output below and checks every
-exported function has an API row. Output mismatches name the document line.
+`perl/t/20-docs.t` extracts all 40 examples and compares their actual output with the page.
+It also checks every exported function has a complete section. Output mismatches name the combined output line.
 `perl/t/21-dist.t` copies distribution files to a temporary directory outside
 the checkout, runs `perl Makefile.PL`, `make distcheck`, and `make dist`, and
 checks the resulting tarball contents. It skips with a reason if make is absent.

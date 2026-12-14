@@ -235,7 +235,8 @@ func TestDocsLinks(t *testing.T) {
 	// Given the Markdown files of go/, each link is relative to a file or absolute https.
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```|`[^`]*`").ReplaceAllString(docsRead(t, name), "")
+		for _, match := range link.FindAllStringSubmatch(text, -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
@@ -340,5 +341,29 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 	}
 	if err := docsCompareOutput(expected.String(), string(output)); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestDocsReadmeFunctionSections(t *testing.T) {
+	// Given the public port map, when the page is read, then every section has all fields.
+	guide := docsRead(t, "README.md")
+	sections := strings.Split(guide, "\n### `")
+	count := 0
+	for _, section := range sections[1:] {
+		if !strings.Contains(section, "**Call:**") {
+			continue
+		}
+		count++
+		for _, label := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
+			if !strings.Contains(section, "**"+label+":**") {
+				t.Errorf("function %d lacks %s", count, label)
+			}
+		}
+		if !strings.Contains(section, "| Name | Type | Unit | Meaning | Limits |") {
+			t.Errorf("function %d lacks input table", count)
+		}
+	}
+	if count != 38 {
+		t.Fatalf("want 38 function sections, got %d", count)
 	}
 }
