@@ -101,10 +101,15 @@ await test("Given metadata, when the guide is read, then every id and required s
 await test("Given the README, when Languages is read, then it links to the Excel guide once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal(
-    readme.split("\n").filter((line: string): boolean =>
-      line.startsWith("**Languages:** ") &&
-      line.includes("[Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md)"),
-    ).length,
+    readme
+      .split("\n")
+      .filter(
+        (line: string): boolean =>
+          line.startsWith("**Languages:** ") &&
+          line.includes(
+            "[Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md)",
+          ),
+      ).length,
     1,
   );
 });
