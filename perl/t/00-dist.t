@@ -86,7 +86,8 @@ if ( -f $workflow ) {
     like( $text, qr/^\s{4}environment:\s*cpan\s*$/xms, 'publish uses the cpan environment' );
     like(
         $text,
-        qr/github[.]event_name\s*==\s*'push'.*refs\/tags\/v.*refs\/tags\/perl-v/xms,
+        qr/github[.]event_name\s*==\s*'push'/xms
+            . qr/.*refs\/tags\/v.*refs\/tags\/perl-v/xms,
         'publish is gated on tag pushes'
     );
     like( $text, qr/fastapi[.]metacpan[.]org\/v1\/release/xms, 'workflow checks MetaCPAN for an existing release' );
