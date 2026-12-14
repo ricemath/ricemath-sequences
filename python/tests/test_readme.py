@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
+MIN_KEYWORDS = 3
 PUBLIC_COUNT = 38
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
@@ -83,7 +84,7 @@ def test_pyproject_readme_and_urls() -> None:
     _expect('\nreadme = "README.md"\n' in text, "wrong readme setting")
     project = tomllib.loads(text)["project"]
     _expect(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
-    _expect(len(project["keywords"]) >= 3, "too few keywords")
+    _expect(len(project["keywords"]) >= MIN_KEYWORDS, "too few keywords")
     base = "https://github.com/ricemath/ricemath-sequences"
     urls = {
         "Homepage": base,
