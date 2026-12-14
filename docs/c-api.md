@@ -2217,6 +2217,32 @@ The reference integers come from the definitions and a second exact method.
 Where available, the checks also compare values from SymPy.
 There is no error tolerance. These checks are not a proof for all inputs.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-sequences/releases).
+A `v*` or `c-v*` tag starts the build.
+
+Each archive is named `ricemath-sequences-capi-<version>-<target>.tar.gz`.
+On Windows, the archive is `ricemath-sequences-capi-<version>-<target>.zip`.
+
+The supported targets are:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_sequences.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release has a `SHA256SUMS.txt` file.
+Download it with the archives.
+Then run this command in the same folder:
+
+```
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 - **Unreleased C library:** All 38 sequence functions and 3 error/version helpers.
