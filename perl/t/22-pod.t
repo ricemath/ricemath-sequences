@@ -63,11 +63,21 @@ is( \@headings,
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page' );
 
 # Given every export, when its POD is read, then its own heading has useful documentation.
+my @examples;
+my $example_output = q{};
 for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
     my ($section) = $pod =~ /^=head2[ ]\Q$name\E(?:\([^\n]*\))?\n(.*?)(?=^=head[12]|\z)/xms;
     like( $section // q{}, qr/\S/xms, "$name: nonempty function documentation" );
     for my $field (qw(Call Inputs Result Errors Example)) {
-        like( $section // q{}, qr/^B<\Q$field\E:>\s*\S/xms, "$name: $field" );
+        my ($content) = ( $section // q{} ) =~ /^B<\Q$field\E:>[^\S\n]*(.*?)\n\n/xms;
+        like( $content // q{}, qr/\S/xms, "$name: $field has its own paragraph" );
+    }
+    my ( $example, $expected ) = ( $section // q{} )
+        =~ /^B<Example:>\n\n((?:[ ]{4}[^\n]*\n)+)\nOutput:[ ]C<<[ ](.*?)[ ]>>[.]/xms;
+    ok( defined $example && defined $expected, "$name: copyable example with output" );
+    if ( defined $example && defined $expected ) {
+        push @examples, "{\n$example}\n";
+        $example_output .= "$expected\n";
     }
 }
 
@@ -93,6 +103,19 @@ ok( close($pipe), 'synopsis exits zero' );
 alarm 0;
 like( $output // q{}, qr/\S/xms, 'synopsis prints results' );
 is( $output, "6765\n792\n4\n", 'synopsis prints the documented results' );
+
+# Given function examples, when run together, then each prints its documented result.
+my ( $examples_fh, $examples_path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+print {$examples_fh} "use strict;\nuse warnings;\nuse Math::RiceMath::Sequences ();\n",
+    @examples or croak "write function examples: $!";
+close $examples_fh or croak "close function examples: $!";
+alarm 45;
+open my $examples_pipe, '-|', $^X, "-I$lib", $examples_path
+    or croak "run function examples: $!";
+my $actual = do { local $/ = undef; <$examples_pipe> };
+ok( close($examples_pipe), 'function examples exit zero' );
+alarm 0;
+is( $actual, $example_output, 'function examples print the documented results' );
 
 # Given Changes, when read in either distribution layout, then it names the current version.
 my $changes_path = File::Spec->catfile( $root, 'Changes' );
