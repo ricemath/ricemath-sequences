@@ -55,10 +55,7 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-This library calculates integer sequences, counting functions and prime numbers.
-It also transforms sequences and finds or evaluates linear recurrences.
-Every successful result is exact. Results have fixed integer ranges.
-The library is pure Perl. It has no runtime dependency outside the Perl core.
+This library calculates integer sequences, counting functions and prime numbers. It also transforms sequences and finds or evaluates linear recurrences. Every successful result is exact. Results have fixed integer ranges. The library is pure Perl. It has no runtime dependency outside the Perl core.
 
 =head1 INSTALLATION
 
@@ -479,26 +476,19 @@ Calls throw objects derived from L<Math::RiceMath::Sequences::Error>.
 
 =item L<Math::RiceMath::Sequences::Error::InvalidInput>
 
-An argument is outside its domain, or a buffer is too short.
-Fields C<name> and C<reason> identify the argument and the cause.
+An argument is outside its domain, or a buffer is too short. Fields C<name> and C<reason> identify the argument and the cause.
 
 =item L<Math::RiceMath::Sequences::Error::Overflow>
 
-A result or a required intermediate value is outside its checked range.
-The C<reason> field describes the cause.
+A result or a required intermediate value is outside its checked range. The C<reason> field describes the cause.
 
 =item L<Math::RiceMath::Sequences::Error::NoValue>
 
-C<prev_prime> has no prime to return when C<n E<lt>= 2>.
-The C<reason> field describes the cause.
+C<prev_prime> has no prime to return when C<n E<lt>= 2>. The C<reason> field describes the cause.
 
 =back
 
-The inherited methods C<kind>, C<name>, C<reason> and C<message> expose details.
-C<name> is undefined when the error has no argument name.
-Stringification gives a readable message. C<new> constructs an error object.
-C<throw> constructs and throws one. There is no global error state.
-Catch an error with C<eval>. Save C<$@> immediately. Check its class with C<isa>.
+The inherited methods C<kind>, C<name>, C<reason> and C<message> expose details. C<name> is undefined when the error has no argument name. Stringification gives a readable message. C<new> constructs an error object. C<throw> constructs and throws one. There is no global error state. Catch an error with C<eval>. Save C<$@> immediately. Check its class with C<isa>.
 
     eval { Math::RiceMath::Sequences::prev_prime(2) };
     my $error = $@;
@@ -506,8 +496,7 @@ Catch an error with C<eval>. Save C<$@> immediately. Check its class with C<isa>
         print $error->message, "\n";
     }
 
-After a failed fill, treat output and scratch contents as unspecified.
-An absent membership index or integer recurrence guess is C<undef>, a successful absence.
+After a failed fill, treat output and scratch contents as unspecified. An absent membership index or integer recurrence guess is C<undef>, a successful absence.
 
 =head1 NUMBER TYPES AND ACCURACY
 
