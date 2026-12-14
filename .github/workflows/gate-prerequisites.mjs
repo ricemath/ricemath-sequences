@@ -449,7 +449,11 @@ function auditSetup(commands, source = gate) {
     required.push(...match[1].replaceAll("\\\n", " ").trim().split(/\s+/));
   }
   for (const tool of required) assert.ok(provided.has(tool), `setup misses gate tool ${tool}`);
-  for (const module of ["pytest", "setuptools", "wheel", "pip", "venv", "Test2::V0"]) {
+  const modules = ["pip", "venv", "Test2::V0"];
+  for (const match of source.matchAll(/python3 -c 'import ([\w, ]+)'/g)) {
+    modules.push(...match[1].split(/,\s*/));
+  }
+  for (const module of modules) {
     assert.ok(provided.has(module), `setup misses module ${module}`);
   }
   const rustTargets = [...source.matchAll(/require_target ([\w-]+)/g)].map((match) => match[1]);
@@ -459,7 +463,9 @@ function auditSetup(commands, source = gate) {
       && args[2] === "add" && args.includes(target)), `setup misses Rust target ${target}`);
   }
   // The root workspace and the separate pyo3 workspace have different lockfiles.
-  for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml"]) {
+  const manifests = new Set(["Cargo.toml", ...[...source.matchAll(/--manifest-path ([\w/.-]+)/g)]
+    .map((match) => match[1])]);
+  for (const manifest of manifests) {
     assert.ok(commands.some((args) => args[0] === "cargo" && args[1] === "fetch"
       && args.includes("--locked") && (manifest === "Cargo.toml"
         ? !args.includes("--manifest-path")
@@ -487,4 +493,40 @@ for (const name of omissions) {
 test("Given a new gate tool, when setup has no provider, then the audit names it", () => {
   assert.throws(() => auditSetup(setupCommands(setup), `${gate}\nrequire_tool new-tool\n`),
     /setup misses gate tool new-tool/);
+});
+
+
+test("Given a new Python module, when setup has no provider, then the audit names it", () => {
+  assert.throws(() => auditSetup(setupCommands(setup), `${gate}\npython3 -c 'import new_module'\n`),
+    /setup misses module new_module/);
+});
+
+test("Given a new Rust target, when setup has no install, then the audit names it", () => {
+  assert.throws(() => auditSetup(setupCommands(setup), `${gate}\nrequire_target new-target\n`),
+    /setup misses Rust target new-target/);
+});
+
+test("Given a new Cargo manifest, when setup has no locked fetch, then the audit names it", () => {
+  assert.throws(() => auditSetup(setupCommands(setup), `${gate}\ncargo build --manifest-path new/Cargo.toml\n`),
+    /setup misses locked fetch for new\/Cargo.toml/);
+});
+
+for (const manifest of ["Cargo.toml", "capi/Cargo.toml"]) {
+  test(`Given no fetch for ${manifest}, when setup is audited, then it names the manifest`, () => {
+    const commands = setupCommands(setup).filter((args) => !(args[0] === "cargo"
+      && args[1] === "fetch" && (manifest === "Cargo.toml"
+        ? !args.includes("--manifest-path") : args.includes(manifest))));
+    assert.throws(() => auditSetup(commands), (error) => error.message.includes(manifest));
+  });
+}
+
+test("Given CI's Rust version, when setup runs, then targets and fetches use that version", () => {
+  const commands = setupCommands(setup);
+  const override = commands.findIndex((args) => args.join(" ") === "rustup override set 1.100.1");
+  assert.ok(override >= 0, "setup must select CI's installed Rust version");
+  for (const [index, args] of commands.entries()) {
+    if (args[0] === "cargo" || (args[0] === "rustup" && args[1] === "target")) {
+      assert.ok(index > override, "select the Rust version before targets and fetches");
+    }
+  }
 });
