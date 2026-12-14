@@ -25,6 +25,25 @@ function test_docs(document)
     [status, listed] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     names = strsplit(strtrim(listed), sprintf('\n'));
+    headings = {'Install', 'Quick start', 'Functions', 'Errors', 'Number types', ...
+                'Accuracy', 'Release notes', 'Help', 'Technical notes'};
+    positions = zeros(size(headings));
+    for index = 1:numel(headings)
+        position = strfind(document, [sprintf('\n## ') headings{index} sprintf('\n')]);
+        assert(numel(position) == 1, 'Missing or repeated section %s', headings{index});
+        positions(index) = position;
+    end
+    assert(all(diff(positions) > 0), 'User sections are out of order');
+    sections = regexp(document, '\n### `([a-z_0-9]+)`\n([\s\S]*?)(?=\n### |\n## )', 'tokens');
+    assert(numel(sections) == 39, 'Expected all functions and version helper');
+    fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
+    for index = 1:numel(sections)
+        for field = 1:numel(fields)
+            assert(~isempty(strfind(sections{index}{2}, ['**' fields{field} ':**'])), ...
+                   'Function %s omits %s', sections{index}{1}, fields{field});
+        end
+    end
+    assert(~isempty(regexp(strtrim(document), '<!-- user-page -->$', 'once')));
     for index = 1:numel(names)
         assert(~isempty(strfind(document, ['`rm_sequences_' names{index} '`'])), ...
                'Document omits C export %s', names{index});

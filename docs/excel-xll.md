@@ -4,12 +4,14 @@
 
 The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not
 published. It exposes all 38 sequence functions in the `SEQUENCES` namespace, over the
-C library in [c-api.md](c-api.md).
+C library in [c-api.md](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md).
+
+The page with every function, with plain words and an example for each, is [the Excel page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
 
 ## Which route
 
-- The [Office.js add-in](excel.md) works where Office.js exists: Excel on the web, on Mac and on Windows.
-- The XLL works in Windows desktop Excel only. It needs no web server and is faster on large sheets.
+- The [Office.js add-in](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) works where Office.js exists: Excel on the web, on Mac and on Windows.
+- The XLL works in Windows desktop Excel only. It needs no web server and runs the functions through the native C library.
 
 Both routes use the same names `SEQUENCES.<ID>`. Load only one of them in a workbook.
 
@@ -64,13 +66,36 @@ The enum numbers of the C status values are 0 `RM_SEQUENCES_OK`, 1 `RM_SEQUENCES
 | `SEQUENCES.MOBIUS_TRANSFORM` | a, out | `rm_sequences_mobius_transform` | row of integers |
 | `SEQUENCES.INVERSE_MOBIUS_TRANSFORM` | a, out | `rm_sequences_inverse_mobius_transform` | row of integers |
 
+## Number types and range limits
+
+All numeric inputs and outputs use double precision. There is no single precision
+form. Large results can round; the XLL does not return exact digit text.
+Use the Office add-in when you need all result digits.
+
+- A range has 1 through 128 numeric cells. It is read row by row.
+- Each `out` or `work` length is an integer from 0 through 128. The minimum
+  length for each function is on the main Excel page.
+- Signed range terms must be integers strictly between -9e18 and 9e18.
+- `FIBONACCI_INDEX` accepts at most 2^64 - 2048.
+- Array results fill one row. A result with no cells gives `#NUM!`.
+- `IS_PRIME` returns numeric 1 or 0.
+
 ## Errors
 
 - `#NUM!`: the input is invalid (status 1) or no value exists (status 3), for example a negative
   number or `SEQUENCES.FIBONACCI_INDEX` of a number that is not a Fibonacci number.
-- `#VALUE!`: every other status, including overflow of the result type (status 2).
+- `#VALUE!`: every other status, including overflow of the result type (status 2). Invalid range contents also give `#VALUE!`.
 
 ## Build
+
+From a Linux checkout, use Rust with the `x86_64-pc-windows-gnu` target and a
+MinGW-w64 C compiler. Run:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-sequences-capi
+mkdir -p target/xll
+x86_64-w64-mingw32-gcc -std=c11 -O2 -Icapi/include -Iexcel-xll/src -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_sequences_capi.a -lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt -o target/xll/ricemath_sequences.xll
+```
 
 The gate builds the XLL with these steps, in `tools/gate.sh`:
 
