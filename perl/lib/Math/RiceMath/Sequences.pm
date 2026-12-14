@@ -97,9 +97,8 @@ Tells you the n-th Fibonacci number.
 
 B<Call:> C<< Math::RiceMath::Sequences::fibonacci($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: the index, a
-whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result uses u128
-(up to n = 186).
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. F(0) is 0 and F(1) is 1. Terms through
+n = 186 fit u128.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Fibonacci number F(n).
 
@@ -117,8 +116,8 @@ Tells you the n-th Lucas number.
 
 B<Call:> C<< Math::RiceMath::Sequences::lucas($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: the index, a
-whole number from 0 up. L(0) is 2 and L(1) is 1. The result uses u128.
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. L(0) is 2 and L(1) is 1. The result
+uses u128.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Lucas number L(n).
 
@@ -136,9 +135,8 @@ Fills a list with the first Fibonacci numbers.
 
 B<Call:> C<< Math::RiceMath::Sequences::fibonacci_into(\@out) >>.
 
-B<Inputs:> C<< out >>: C<< array reference of u128 decimal strings >>; output buffer; empty is
-allowed; length is the number of terms. C<< out >>: a buffer that you give. Its length is the
-number of terms. It can hold at most 187 terms.
+B<Inputs:> C<out> is an array reference of u128 decimal strings. Its length is the number
+of terms. Empty is valid. At most 187 terms fit.
 
 B<Result:> No scalar result. out holds the terms in order. C<< out[i] >> holds F(i) for each
 place i.
@@ -158,8 +156,7 @@ Tells you if a number is a Fibonacci number, and which one.
 
 B<Call:> C<< Math::RiceMath::Sequences::fibonacci_index($x) >>.
 
-B<Inputs:> C<< x >>: C<< u128 integer >>; number to test; 0 to 2^128 - 1. C<< x >>: any u128
-value, 0 or more.
+B<Inputs:> C<x> is a u128 integer, from 0 to 2^128 - 1.
 
 B<Result:> integer or undef: the first matching index, or undef; one maps to index one. The
 function returns the matching index when x is the Fibonacci number F(n), and no match otherwise.
@@ -177,10 +174,8 @@ Tells you how many ways exist to pick k things from n things when the order does
 
 B<Call:> C<< Math::RiceMath::Sequences::binomial($n, $k) >>.
 
-B<Inputs:> C<< n >>: C<< u64 integer >>; number of items; 0 to 2^64 - 1. C<< k >>: C<< u64
-integer >>; number to choose; 0 to 2^64 - 1; k > n gives zero. C<< n >>: the number of things, 0
-to 2^64 - 1. C<< k >>: the number to pick, 0 to 2^64 - 1. When k is more than n, the answer is
-0.
+B<Inputs:> C<n> and C<k> are u64 integers, from 0 to 2^64 - 1. C<n> is the number of
+things. C<k> is the number to pick. When k exceeds n, the result is zero.
 
 B<Result:> decimal string (u128): the number of choices. This is the binomial coefficient C(n,
 k).
@@ -199,8 +194,7 @@ Tells you the n-th Catalan number.
 
 B<Call:> C<< Math::RiceMath::Sequences::catalan($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: a whole number
-from 0 up. Values above 1000 always overflow.
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. Values above 1000 always overflow.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Catalan number C(n).
 
@@ -218,8 +212,8 @@ Tells you how many ways exist to split a set of n things into groups.
 
 B<Call:> C<< Math::RiceMath::Sequences::bell($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: the size of
-the set, a whole number. Values of 64 or more always overflow.
+B<Inputs:> C<n> is a u32 set size, from 0 to 2^32 - 1. Values of 64 or more always
+overflow.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Bell number B(n).
 
@@ -237,10 +231,8 @@ Tells you how many ways exist to split n things into exactly k non-empty groups.
 
 B<Call:> C<< Math::RiceMath::Sequences::stirling2($n, $k) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; number of items; 0 to 65535. C<< k >>: C<< u32 integer
->>; number of groups or cycles; 0 to 2^32 - 1; k > n gives zero. C<< n >>: the number of things,
-0 to 65535. C<< k >>: the number of groups, a whole number. When k is more than n, the answer is
-0.
+B<Inputs:> C<n> is the number of things, from 0 to 65535. C<k> is a u32 number of groups,
+from 0 to 2^32 - 1. When k exceeds n, the result is zero.
 
 B<Result:> decimal string (u128): the exact count. This is the Stirling number of the second
 kind S(n, k).
@@ -259,10 +251,8 @@ Tells you how many ways exist to seat n people at k round tables.
 
 B<Call:> C<< Math::RiceMath::Sequences::stirling1($n, $k) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; number of items; 0 to 65535. C<< k >>: C<< u32 integer
->>; number of groups or cycles; 0 to 2^32 - 1; k > n gives zero. C<< n >>: the number of things,
-0 to 65535. C<< k >>: the number of cycles, a whole number. When k is more than n, the answer is
-0.
+B<Inputs:> C<n> is the number of things, from 0 to 65535. C<k> is a u32 number of cycles,
+from 0 to 2^32 - 1. When k exceeds n, the result is zero.
 
 B<Result:> decimal string (u128): the exact count. This is the unsigned Stirling number of the
 first kind c(n, k).
@@ -281,8 +271,8 @@ Tells you the product of all whole numbers from 1 up to n.
 
 B<Call:> C<< Math::RiceMath::Sequences::factorial($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: a whole number
-from 0 up. 0! is 1. The last fit is 34! for u128.
+B<Inputs:> C<n> is a u32 integer, from 0 to 2^32 - 1. 0! is 1. The last fit is 34! for
+u128.
 
 B<Result:> decimal string (u128): the exact unsigned term. n!
 
@@ -300,8 +290,7 @@ Tells you the product of n, n-2, n-4 and so on, down to 1 or 2.
 
 B<Call:> C<< Math::RiceMath::Sequences::double_factorial($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: a whole number
-from 0 up. 0!! is 1.
+B<Inputs:> C<n> is a u32 integer, from 0 to 2^32 - 1. 0!! is 1.
 
 B<Result:> decimal string (u128): the exact unsigned term. n!!
 
@@ -320,8 +309,7 @@ place.
 
 B<Call:> C<< Math::RiceMath::Sequences::subfactorial($n) >>.
 
-B<Inputs:> C<< n >>: C<< u32 integer >>; index or count; 0 to 2^32 - 1. C<< n >>: a whole number
-from 0 to 2^32 - 1.
+B<Inputs:> C<n> is a u32 integer, from 0 to 2^32 - 1.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the subfactorial !n.
 
@@ -339,9 +327,8 @@ Tells you the n-th number of a polygon family.
 
 B<Call:> C<< Math::RiceMath::Sequences::polygonal($s, $n) >>.
 
-B<Inputs:> C<< s >>: C<< u32 integer >>; number of sides; 3 to 2^32 - 1. C<< n >>: C<< u64
-integer >>; index or layer count; 0 to 2^64 - 1. C<< s >>: the number of sides, 3 to 2^32 - 1.
-C<< n >>: the index, 0 to 2^64 - 1.
+B<Inputs:> C<s> is a u32 number of sides, from 3 to 2^32 - 1. C<n> is a u64 index, from 0
+to 2^64 - 1.
 
 B<Result:> decimal string (u128): the exact dot count. This is the n-th s-gonal number.
 
@@ -359,9 +346,8 @@ Tells you how many dots stand in a pyramid with n layers when each layer is a po
 
 B<Call:> C<< Math::RiceMath::Sequences::pyramidal($s, $n) >>.
 
-B<Inputs:> C<< s >>: C<< u32 integer >>; number of sides; 3 to 2^32 - 1. C<< n >>: C<< u64
-integer >>; index or layer count; 0 to 2^64 - 1. C<< s >>: the number of sides, 3 to 2^32 - 1.
-C<< n >>: the number of layers, 0 to 2^64 - 1. Zero layers give 0.
+B<Inputs:> C<s> is a u32 number of sides, from 3 to 2^32 - 1. C<n> is a u64 number of
+layers, from 0 to 2^64 - 1. Zero layers give zero.
 
 B<Result:> decimal string (u128): the exact dot count. This is the s-gonal pyramidal number.
 
@@ -379,9 +365,8 @@ Tells you if a number is a polygon number for a given number of sides, and which
 
 B<Call:> C<< Math::RiceMath::Sequences::polygonal_index($s, $x) >>.
 
-B<Inputs:> C<< s >>: C<< u32 integer >>; number of sides; 3 to 2^32 - 1. C<< x >>: C<< u64
-integer >>; number to test; 0 to 2^64 - 1. C<< s >>: the number of sides, 3 to 2^32 - 1. C<< x
->>: the number to test, 0 to 2^64 - 1.
+B<Inputs:> C<s> is a u32 number of sides, from 3 to 2^32 - 1. C<x> is a u64 number to test,
+from 0 to 2^64 - 1.
 
 B<Result:> decimal index string or undef: the matching index, or undef; zero maps to zero. The
 function returns the matching index when x is the n-th s-gonal number, and no match otherwise.
@@ -400,9 +385,9 @@ numbers.
 
 B<Call:> C<< Math::RiceMath::Sequences::partitions_into(\@out) >>.
 
-B<Inputs:> C<< out >>: C<< array reference of u128 decimal strings >>; output buffer; empty is
-allowed; length is the number of terms. C<< out >>: a buffer that you give. Its length is the
-number of terms, so the largest n is length minus 1. At most 1459 terms fit u128.
+B<Inputs:> C<out> is an array reference of u128 decimal strings. Its length is the number
+of terms, so the largest n is length minus 1. Empty is valid. At most 1459 terms
+fit u128.
 
 B<Result:> No scalar result. out holds the terms in order. C<< out[n] >> holds p(n), the number
 of partitions of n.
@@ -423,9 +408,8 @@ numbers.
 
 B<Call:> C<< Math::RiceMath::Sequences::distinct_partitions_into(\@out) >>.
 
-B<Inputs:> C<< out >>: C<< array reference of u128 decimal strings >>; output buffer; empty is
-allowed; length is the number of terms. C<< out >>: a buffer that you give. Its length is the
-number of terms. At most 2822 terms fit u128.
+B<Inputs:> C<out> is an array reference of u128 decimal strings. Its length is the number
+of terms. Empty is valid. At most 2822 terms fit u128.
 
 B<Result:> No scalar result. out holds the terms in order. C<< out[n] >> holds q(n), the number
 of partitions of n into different parts.
