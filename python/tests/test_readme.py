@@ -17,20 +17,40 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
+MIN_KEYWORDS = 3
+PUBLIC_COUNT = 38
+FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
 
-def test_example_prints_the_documented_output(
+def test_every_example_prints_the_block_after_it(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Given the first Python block, when run, then it prints the block after it."""
-    code, following = README.split("```python\n", 1)[1].split("```\n", 1)
-    expected = following.split("```text\n", 1)[1].split("```", 1)[0]
-    script = tmp_path / "readme_example.py"
-    script.write_text(code, encoding="utf-8")
-    runpy.run_path(str(script))
-    _expect(expected.strip(), "expected output block must not be empty")
-    _expect(capsys.readouterr().out == expected, "README example output differs")
+    """Given each Python block with a text block after it, when run, then it prints that text."""
+    pattern = r"```python\n((?:(?!```).)*)```\n\n[^\n]*\n```text\n(.*?)```"
+    pairs = re.findall(pattern, README, re.DOTALL)
+    _expect(len(pairs) >= PUBLIC_COUNT + 3, "too few examples")
+    for number, (code, expected) in enumerate(pairs):
+        script = tmp_path / f"readme_example_{number}.py"
+        script.write_text(code, encoding="utf-8")
+        _expect(expected.strip() != "", "expected output block must not be empty")
+        capsys.readouterr()
+        runpy.run_path(str(script))
+        _expect(capsys.readouterr().out == expected, f"README example {number} output differs")
+
+
+def test_each_public_function_has_a_full_section() -> None:
+    """Given the type stubs, then each public function has a section with every field."""
+    stubs = (ROOT / "python/pyrmathsequences/__init__.pyi").read_text(encoding="utf-8")
+    names = re.findall(r"^def (\w+)\(", stubs, re.MULTILINE)
+    _expect(len(names) == PUBLIC_COUNT, "unexpected public function count")
+    for name in names:
+        section = README.split(f"\n### `{name}`\n", 1)[1].split("\n## ", 1)[0]
+        section = section.split("\n### ", 1)[0]
+        for field in FIELDS:
+            _expect(f"**{field}:**" in section, f"{name}: missing {field}")
+        _expect(f"- **Call:** `{name}(" in section, f"{name}: missing call line")
+        _expect(f"](#{name})" in README, f"{name}: missing index link")
 
 
 def test_readme_sections_links_and_forbidden_text() -> None:
@@ -38,21 +58,24 @@ def test_readme_sections_links_and_forbidden_text() -> None:
     _expect(README.startswith("# pyrmathsequences\n"), "wrong first line")
     sections = [
         "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
+        "Quick start",
+        "Functions",
+        "Errors",
+        "Number types",
         "Accuracy",
-        "Rust core",
-        "Licence",
+        "Release notes",
+        "Help",
     ]
     _expect(re.findall(r"^## (.+)$", README, re.MULTILINE) == sections, "wrong sections")
     _expect("pip install pyrmathsequences\n" in README, "missing pip command")
+    _expect(README.rstrip().endswith("<!-- user-page -->"), "missing user-page line")
+    _expect("justanyone.com" in README, "missing footer")
     links = re.findall(r"\]\(([^)]*)\)|^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     _expect(links, "expected links")
     for inline, reference in links:
-        _expect((inline or reference).startswith("https://"), "link is not absolute")
-    for text in ("factory-progress", "dev-0", "owner", "path/to/"):
-        _expect(text not in README, f"forbidden text: {text}")
+        _expect((inline or reference).startswith(("https://", "#")), "link is not absolute")
+    for text in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3"):
+        _expect(text not in README.split("## Release notes")[0], f"forbidden text: {text}")
 
 
 def test_pyproject_readme_and_urls() -> None:
@@ -61,6 +84,7 @@ def test_pyproject_readme_and_urls() -> None:
     _expect('\nreadme = "README.md"\n' in text, "wrong readme setting")
     project = tomllib.loads(text)["project"]
     _expect(len(project["description"]) <= DESCRIPTION_LIMIT, "description is too long")
+    _expect(len(project["keywords"]) >= MIN_KEYWORDS, "too few keywords")
     base = "https://github.com/ricemath/ricemath-sequences"
     urls = {
         "Homepage": base,
