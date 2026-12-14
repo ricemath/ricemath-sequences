@@ -74,6 +74,33 @@ if ( -d $fixtures ) {
         );
     }
 }
+
+# Given a repository checkout, when the CPAN workflow is inspected, then it has safe tag and duplicate-release gates.
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow ) {
+    open my $wf, '<', $workflow or croak "CPAN workflow: $!";
+    my $text = do { local $/ = undef; <$wf> };
+    close $wf or croak "close CPAN workflow: $!";
+    like( $text, qr/tags:\s*\["v\*",\s*"perl-v\*"\]/xms, 'workflow triggers on v* and perl-v*' );
+    like( $text, qr/^\s{2}workflow_dispatch:\s*$/xms,    'workflow supports manual dispatch' );
+    like( $text, qr/^\s{4}environment:\s*cpan\s*$/xms,   'publish uses the cpan environment' );
+    like(
+        $text,
+        qr/github[.]event_name\s*==\s*'push'.*refs\/tags\/(?:v|perl-v)/xms,
+        'publish is gated on tag pushes'
+    );
+    like(
+        $text,
+        qr/fastapi[.]metacpan[.]org\/v1\/release/xms,
+        'workflow checks MetaCPAN for an existing release'
+    );
+    like(
+        $text,
+        qr/steps[.]release[.]outputs[.]exists/xms,
+        'existing releases skip the upload step'
+    );
+    like( $text, qr/cpan-upload/xms, 'workflow has a CPAN upload command' );
+}
 ok( Math::RiceMath::Sequences->can('VERSION'), 'the module loads' );
 
 done_testing;
