@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { format } from 'node:util';
 import { load } from '../js/sequences.js';
 import '../../capi/tests/docs.mjs';
 
 const root = new URL('../../', import.meta.url);
 const page = await readFile(new URL('wasm/js/README.md', root), 'utf8');
 const declarations = await readFile(new URL('wasm/js/sequences.d.ts', root), 'utf8');
-const methods = [...declarations.matchAll(/^  (\w+)\([^\n]+;/gmu)].map(m => m[1]).filter(n => n !== 'call');
+const methods = [...declarations.split('export interface Functions {')[1].split('\n}')[0].matchAll(/^  (\w+)\([^\n]+;/gmu)].map(m => m[1]).filter(n => n !== 'call');
 const sections = ['Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy', 'Release notes', 'Help', 'Technical notes'];
 
 export function checkPage(text, names) {
@@ -53,7 +54,7 @@ test('Given every JavaScript example, when run, then its output equals the follo
     const { SequencesError } = await import('../js/sequences.js');
     const execute = new AsyncFunction('load', 'SequencesError', 'console', 'fetch', code);
     await execute(input => load(input ?? bytes), SequencesError,
-      { log: (...values) => lines.push(values.map(String).join(' ')) },
+      { log: (...values) => lines.push(format(...values)) },
       async url => {
         assert.equal(url, '/assets/sequences.wasm');
         return { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
