@@ -77,8 +77,7 @@ for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
     }
     my $verbatim    = qr/(?:[ ]{4}[^\n]*\n)+/xms;
     my $output_note = qr/Output:[ ]C<<[ ](.*?)[ ]>>[.]/xms;
-    my ( $example, $expected )
-        = ( $section // q{} ) =~ /^($verbatim)\n$output_note/xms;
+    my ( $example, $expected ) = ( $section // q{} ) =~ /^($verbatim)\n$output_note/xms;
     ok( defined $example && defined $expected, "$name: copyable example with output" );
     if ( defined $example && defined $expected ) {
         push @examples, "{\n$example}\n";
