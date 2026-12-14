@@ -58,6 +58,7 @@ jobs:
           test -n "$archive"
           got="$(basename "$archive" .tar.gz)"
           got="${got#Math-RiceMath-Sequences-}"
+          got="${got#v}"
           if [ "$got" != "$want" ]; then
             echo "archive version $got does not match tag $tag" >&2
             exit 1
@@ -79,4 +80,4 @@ jobs:
         env:
           PAUSE_USER: ${{ secrets.PAUSE_USER }}
           PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
-        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "dist/Math-RiceMath-Sequences-*.tar.gz"
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Sequences-*.tar.gz
