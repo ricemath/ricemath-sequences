@@ -16,6 +16,51 @@ use File::Spec            ();
 use File::Temp            ();
 use FindBin               ();
 
+sub _copy_dist {
+    my ( $root, $dest ) = @_;
+    open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
+    my @manifest;
+    while ( my $line = <$fh> ) {
+        chomp $line;
+        next if $line eq q{};
+        $line =~ s/\s.*//xms;
+        push @manifest, $line;
+    }
+    close $fh or croak "close MANIFEST: $!";
+
+    # Given the dist, when packaged, then the checked example and its tests are shipped.
+    for my $required (
+        qw(examples/example.pl t/20-docs.t t/21-dist.t Changes LICENSE README.md t/fixtures/values.tsv)
+        )
+    {
+        ok( scalar( grep { $_ eq $required } @manifest ), "MANIFEST includes $required" );
+    }
+    for my $file (@manifest) {
+        my @parts  = split m{/}xms, $file;
+        my $target = File::Spec->catfile( $dest, @parts );
+        pop @parts;
+        make_path( File::Spec->catdir( $dest, @parts ) );
+        copy( File::Spec->catfile( $root, $file ), $target ) or croak "copy $file: $!";
+    }
+
+    return @manifest;
+}
+
+sub _run_commands {
+    my @commands = @_;
+    for my $command (@commands) {
+        open my $pipe, '-|', @{$command} or croak "run @{$command}: $!";
+        my $output = do { local $/ = undef; <$pipe> };
+        ok( close($pipe), "@{$command} succeeds" ) or diag( $output // q{} );
+        unlike(
+            $output // q{},
+            qr/(?:Not\s+in\s+MANIFEST|No\s+such\s+file)/xms,
+            "@{$command} has no manifest omissions"
+        );
+    }
+    return;
+}
+
 my $root = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
 plan skip_all => 'repository checkout required'
     if !-f File::Spec->catfile( $root, File::Spec->updir, 'docs', 'perl.md' );
@@ -27,54 +72,22 @@ my $tmp  = File::Temp->newdir( 'sequences-dist-XXXXXX', TMPDIR => 1, CLEANUP => 
 my $dest = File::Spec->catdir( "$tmp", 'perl' );
 make_path($dest);
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my @manifest;
-while ( my $line = <$fh> ) {
-    chomp $line;
-    next if $line eq q{};
-    $line =~ s/\s.*//xms;
-    push @manifest, $line;
-}
-close $fh or croak "close MANIFEST: $!";
-
-# Given the dist, when packaged, then the checked example and its tests are shipped.
-for my $required (
-    qw(examples/example.pl t/20-docs.t t/21-dist.t Changes LICENSE README.md t/fixtures/values.tsv))
-{
-    ok( scalar( grep { $_ eq $required } @manifest ), "MANIFEST includes $required" );
-}
-for my $file (@manifest) {
-    my @parts  = split m{/}xms, $file;
-    my $target = File::Spec->catfile( $dest, @parts );
-    pop @parts;
-    make_path( File::Spec->catdir( $dest, @parts ) );
-    copy( File::Spec->catfile( $root, $file ), $target ) or croak "copy $file: $!";
-}
+my @manifest = _copy_dist( $root, $dest );
 
 # Given a temporary copy outside the checkout, when make runs, then it builds a tarball.
 my $cwd = getcwd();
 chdir $dest or croak "chdir $dest: $!";
-for my $command (
+_run_commands(
     [ $^X,   'Makefile.PL' ],
     [ $make, 'distcheck' ],
     [ $make, 'distmeta' ],
     [ $make, 'dist' ]
-    )
-{
-    open my $pipe, '-|', @{$command} or croak "run @{$command}: $!";
-    my $output  = do { local $/ = undef; <$pipe> };
-    my $success = close $pipe;
-    ok( $success, "@{$command} succeeds" ) or diag( $output // q{} );
-    unlike(
-        $output // q{},
-        qr/(?:Not\s+in\s+MANIFEST|No\s+such\s+file)/xms,
-        "@{$command} has no manifest omissions"
-    );
-}
+);
 opendir my $dh, $dest or croak "opendir: $!";
 my @archives = grep {/[.]tar[.]gz\z/xms} readdir $dh;
 closedir $dh or croak "closedir: $!";
 is( \@archives, ['Math-RiceMath-Sequences-v0.1.1.tar.gz'], 'strict-version distribution tarball' );
+
 if (@archives) {
     my $tar = Archive::Tar->new;
     ok( $tar->read( $archives[0], 1 ), 'tarball can be read' );
@@ -92,7 +105,8 @@ if (@archives) {
     ok( $validator->is_valid, 'META.json validates' ) or diag( $validator->errors );
     is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
     is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+    my %licenses = map { $_ => 1 } @{ $data->{license} };
+    is( [ sort keys %licenses ], [qw(apache_2_0 mit)], 'dual license' );
     my $web = 'https://github.com/ricemath/ricemath-sequences';
     is( $data->{resources},
         {   homepage   => "$web/blob/HEAD/docs/perl.md",
@@ -110,11 +124,7 @@ if (@archives) {
     ok( Archive::Tar->extract_archive( File::Spec->catfile( $dest, $archives[0] ), 1 ),
         'unpack tarball outside the checkout' );
     chdir $dist or croak "chdir $dist: $!";
-    for my $command ( [ $^X, 'Makefile.PL' ], [ $make, '-j', '2', 'test' ] ) {
-        open my $pipe, '-|', @{$command} or croak "run @{$command}: $!";
-        my $output = do { local $/ = undef; <$pipe> };
-        ok( close($pipe), "standalone @{$command} succeeds" ) or diag( $output // q{} );
-    }
+    _run_commands( [ $^X, 'Makefile.PL' ], [ $make, '-j', '2', 'test' ] );
     chdir $dest or croak "chdir $dest: $!";
 }
 chdir $cwd or croak "restore cwd: $!";
