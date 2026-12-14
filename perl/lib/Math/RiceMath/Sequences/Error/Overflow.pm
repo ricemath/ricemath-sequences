@@ -5,7 +5,7 @@ use warnings;
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
-our $VERSION = '0.1.0';
+our $VERSION = 'v0.1.1';
 
 sub message { my ($self) = @_; return "overflow: $self->{reason}" }
 

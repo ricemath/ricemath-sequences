@@ -10,8 +10,7 @@ use Fixture qw(read_rows error_matches);
 use Math::BigInt;
 use Math::RiceMath::Sequences qw(berlekamp_massey binomial catalan bell stirling2 stirling1);
 
-my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
-    'tests', 'fixtures', 'values.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 my %call = (
     binomial         => \&binomial,
     catalan          => \&catalan,

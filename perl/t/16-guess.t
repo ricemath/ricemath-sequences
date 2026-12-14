@@ -11,8 +11,7 @@ use Math::BigInt;
 use Math::RiceMath::Sequences
     qw(guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod);
 
-my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
-    'tests', 'fixtures', 'values.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 
 sub _list {
     my ($text) = @_;

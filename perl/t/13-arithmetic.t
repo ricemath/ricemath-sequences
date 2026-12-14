@@ -11,8 +11,7 @@ use Math::BigInt;
 use Math::RiceMath::Sequences       qw(totient mobius divisor_count divisor_sigma omega big_omega);
 use Math::RiceMath::Sequences::Uint ();
 
-my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
-    'tests', 'fixtures', 'values.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 my $rows = read_rows($path);
 my $u64  = Math::RiceMath::Sequences::Uint->u64;
 

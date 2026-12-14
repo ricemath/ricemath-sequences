@@ -11,8 +11,7 @@ use Math::BigInt;
 use Math::RiceMath::Sequences qw(factorial double_factorial subfactorial polygonal pyramidal
     polygonal_index euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index);
 
-my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
-    'tests', 'fixtures', 'values.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 my %call = map { $_ => __PACKAGE__->can($_) } qw(factorial double_factorial subfactorial
     polygonal pyramidal polygonal_index fibonacci lucas fibonacci_index);
 $call{fibonacci_into} = sub {
