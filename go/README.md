@@ -105,7 +105,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`Fibonacci`](#fibonacci) | The Fibonacci number F(n). |
 | [`Lucas`](#lucas) | The Lucas number L(n). |
 | [`FibonacciInto`](#fibonacciinto) | `out[i]` holds F(i) for each place i. |
-| [`FibonacciIndex`](#fibonacciindex) | a matching index when x is the Fibonacci number F(n), and no match otherwise. |
+| [`FibonacciIndex`](#fibonacciindex) | The matching index when x is the Fibonacci number F(n), and no match otherwise. |
 | [`Binomial`](#binomial) | The binomial coefficient C(n, k). |
 | [`Catalan`](#catalan) | The Catalan number C(n). |
 | [`Bell`](#bell) | The Bell number B(n). |
@@ -116,7 +116,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`Subfactorial`](#subfactorial) | The subfactorial !n. |
 | [`Polygonal`](#polygonal) | The n-th s-gonal number. |
 | [`Pyramidal`](#pyramidal) | The s-gonal pyramidal number. |
-| [`PolygonalIndex`](#polygonalindex) | a matching index when x is the n-th s-gonal number, and no match otherwise. |
+| [`PolygonalIndex`](#polygonalindex) | The matching index when x is the n-th s-gonal number, and no match otherwise. |
 | [`PartitionsInto`](#partitionsinto) | `out[n]` holds p(n), the number of partitions of n. |
 | [`DistinctPartitionsInto`](#distinctpartitionsinto) | `out[n]` holds q(n), the number of partitions of n into different parts. |
 | [`IsPrime`](#isprime) | `true` or `false`. The answer is exact for every `u64`. |
@@ -137,7 +137,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`EulerTransform`](#eulertransform) | `out[0]` holds the first output term (index 1). |
 | [`InverseEulerTransform`](#inverseeulertransform) | `out[0]` holds the first recovered term (index 1). |
 | [`BerlekampMassey`](#berlekampmassey) | The length L of the rule. The first L places of `out` hold its coefficients. |
-| [`GuessLinearRecurrence`](#guesslinearrecurrence) | a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists. |
+| [`GuessLinearRecurrence`](#guesslinearrecurrence) | A matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists. |
 | [`LinearRecurrenceNth`](#linearrecurrencenth) | The exact term a(n) as an `i128`. |
 | [`LinearRecurrenceNthMod`](#linearrecurrencenthmod) | The term a(n) modulo `p`. |
 
@@ -270,7 +270,7 @@ fmt.Println(out, err)
 `x`: any `U128` value, 0 or more.
 
 **Result:** *uint32: the first matching index, or nil; one maps to index one. Unit: none.
-a matching index when x is the Fibonacci number F(n), and no match otherwise.
+The function returns the matching index when x is the Fibonacci number F(n), and no match otherwise.
 
 **Errors:** No errors for inputs of the stated types.
 
@@ -662,7 +662,7 @@ fmt.Println(value, err)
 `s`: the number of sides, 3 to 2^32 - 1. `x`: the number to test, 0 to 2^64 - 1.
 
 **Result:** *uint64: the matching index, or nil; zero maps to zero. Unit: none.
-a matching index when x is the n-th s-gonal number, and no match otherwise.
+The function returns the matching index when x is the n-th s-gonal number, and no match otherwise.
 
 **Errors:**
 
@@ -1428,7 +1428,7 @@ fmt.Println(order, out[:order], err)
 `seq`: the terms (i128). `out`: a buffer with at least as many places as `seq`. `work`: a scratch buffer of at least 5 times the length of `seq`, plus 2.
 
 **Result:** *int: order L, or nil when no rule passes the check; out holds L signed i128 coefficients. Unit: none.
-a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
+The function returns an order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
 
 **Errors:**
 

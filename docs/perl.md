@@ -124,7 +124,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`fibonacci`](#fibonacci) | The Fibonacci number F(n). |
 | [`lucas`](#lucas) | The Lucas number L(n). |
 | [`fibonacci_into`](#fibonacci_into) | `out[i]` holds F(i) for each place i. |
-| [`fibonacci_index`](#fibonacci_index) | a matching index when x is the Fibonacci number F(n), and no match otherwise. |
+| [`fibonacci_index`](#fibonacci_index) | The matching index when x is the Fibonacci number F(n), and no match otherwise. |
 | [`binomial`](#binomial) | The binomial coefficient C(n, k). |
 | [`catalan`](#catalan) | The Catalan number C(n). |
 | [`bell`](#bell) | The Bell number B(n). |
@@ -135,7 +135,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`subfactorial`](#subfactorial) | The subfactorial !n. |
 | [`polygonal`](#polygonal) | The n-th s-gonal number. |
 | [`pyramidal`](#pyramidal) | The s-gonal pyramidal number. |
-| [`polygonal_index`](#polygonal_index) | a matching index when x is the n-th s-gonal number, and no match otherwise. |
+| [`polygonal_index`](#polygonal_index) | The matching index when x is the n-th s-gonal number, and no match otherwise. |
 | [`partitions_into`](#partitions_into) | `out[n]` holds p(n), the number of partitions of n. |
 | [`distinct_partitions_into`](#distinct_partitions_into) | `out[n]` holds q(n), the number of partitions of n into different parts. |
 | [`is_prime`](#is_prime) | A true or false scalar. The answer is exact for every u64. |
@@ -156,7 +156,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`euler_transform`](#euler_transform) | `out[0]` holds the first output term (index 1). |
 | [`inverse_euler_transform`](#inverse_euler_transform) | `out[0]` holds the first recovered term (index 1). |
 | [`berlekamp_massey`](#berlekamp_massey) | The length L of the rule. The first L places of `out` hold its coefficients. |
-| [`guess_linear_recurrence`](#guess_linear_recurrence) | a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists. |
+| [`guess_linear_recurrence`](#guess_linear_recurrence) | A matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists. |
 | [`linear_recurrence_nth`](#linear_recurrence_nth) | The exact term a(n) as an `i128`. |
 | [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | The term a(n) modulo `p`. |
 
@@ -289,7 +289,7 @@ print join( q{ }, @out ), "\n";
 `x`: any u128 value, 0 or more.
 
 **Result:** integer or undef: the first matching index, or undef; one maps to index one. Unit: none.
-a matching index when x is the Fibonacci number F(n), and no match otherwise.
+The function returns the matching index when x is the Fibonacci number F(n), and no match otherwise.
 
 **Errors:**
 
@@ -678,7 +678,7 @@ print Math::RiceMath::Sequences::pyramidal(4, 5), "\n";
 `s`: the number of sides, 3 to 2^32 - 1. `x`: the number to test, 0 to 2^64 - 1.
 
 **Result:** decimal index string or undef: the matching index, or undef; zero maps to zero. Unit: none.
-a matching index when x is the n-th s-gonal number, and no match otherwise.
+The function returns the matching index when x is the n-th s-gonal number, and no match otherwise.
 
 **Errors:**
 
@@ -1420,7 +1420,7 @@ print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
 `seq`: the terms (i128). `out`: a buffer with at least as many places as `seq`. `work`: a scratch buffer of at least 5 times the length of `seq`, plus 2.
 
 **Result:** integer or undef: order L, or undef when no rule passes the check; out holds L signed i128 coefficients. Unit: none.
-a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
+The function returns an order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
 
 **Errors:**
 

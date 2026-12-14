@@ -315,23 +315,32 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 		t.Fatalf("want 40 checked examples, got %d", len(blocks))
 	}
 	var program strings.Builder
-	program.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math/big\"; \"ricemath.com/sequences\")\nfunc main() {\n")
+	program.WriteString("package main\nimport (\"fmt\"; \"math/big\"; \"ricemath.com/sequences\")\nfunc main() {\n")
 	var expected strings.Builder
 	for i, block := range blocks {
 		code := block[1]
 		if strings.HasPrefix(code, "package main") {
-			_, code, _ = strings.Cut(code, "func main() {\n")
-			code = strings.TrimSuffix(strings.TrimSpace(code), "}")
+			if err := docsCompareOutput(block[2], docsRunProgram(t, code)); err != nil {
+				t.Fatal(err)
+			}
+			continue
 		}
 		fmt.Fprintf(&program, "{\n%s\n}\nfmt.Println(\"example %d end\")\n", code, i)
 		fmt.Fprintf(&expected, "%sexample %d end\n", block[2], i)
 	}
 	program.WriteString("}\n")
-	source := filepath.Join(t.TempDir(), "main.go")
-	if err := os.WriteFile(source, []byte(program.String()), 0o600); err != nil {
+	if err := docsCompareOutput(expected.String(), docsRunProgram(t, program.String())); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+}
+
+func docsRunProgram(t *testing.T, program string) string {
+	t.Helper()
+	source := filepath.Join(t.TempDir(), "main.go")
+	if err := os.WriteFile(source, []byte(program), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, "go", "run")
 	command.Args = append(command.Args, source)
@@ -340,9 +349,7 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 	if err != nil {
 		t.Fatalf("page examples: %v\n%s", err, output)
 	}
-	if err := docsCompareOutput(expected.String(), string(output)); err != nil {
-		t.Fatal(err)
-	}
+	return string(output)
 }
 
 func TestDocsReadmeFunctionSections(t *testing.T) {
