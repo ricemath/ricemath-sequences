@@ -47,7 +47,6 @@ print(rs.next_prime(100))
 ```
 
 The example prints this output:
-
 ```text
 55
 101
@@ -65,7 +64,6 @@ except rs.SequencesOverflowError as error:
 ```
 
 The example prints this output:
-
 ```text
 overflow
 ```
@@ -123,7 +121,6 @@ print(rs.fibonacci(10))
 ```
 
 The example prints this output:
-
 ```text
 55
 ```
@@ -149,7 +146,6 @@ print(rs.lucas(10))
 ```
 
 The example prints this output:
-
 ```text
 123
 ```
@@ -175,7 +171,6 @@ print(rs.fibonacci_into(10))
 ```
 
 The example prints this output:
-
 ```text
 [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
 ```
@@ -200,7 +195,6 @@ print(rs.fibonacci_index(55))
 ```
 
 The example prints this output:
-
 ```text
 10
 ```
@@ -227,7 +221,6 @@ print(rs.binomial(12, 5))
 ```
 
 The example prints this output:
-
 ```text
 792
 ```
@@ -253,7 +246,6 @@ print(rs.catalan(10))
 ```
 
 The example prints this output:
-
 ```text
 16796
 ```
@@ -279,7 +271,6 @@ print(rs.bell(10))
 ```
 
 The example prints this output:
-
 ```text
 115975
 ```
@@ -307,7 +298,6 @@ print(rs.stirling2(5, 2))
 ```
 
 The example prints this output:
-
 ```text
 15
 ```
@@ -335,7 +325,6 @@ print(rs.stirling1(5, 2))
 ```
 
 The example prints this output:
-
 ```text
 50
 ```
@@ -361,7 +350,6 @@ print(rs.factorial(10))
 ```
 
 The example prints this output:
-
 ```text
 3628800
 ```
@@ -387,7 +375,6 @@ print(rs.double_factorial(9))
 ```
 
 The example prints this output:
-
 ```text
 945
 ```
@@ -413,7 +400,6 @@ print(rs.subfactorial(5))
 ```
 
 The example prints this output:
-
 ```text
 44
 ```
@@ -441,7 +427,6 @@ print(rs.polygonal(5, 10))
 ```
 
 The example prints this output:
-
 ```text
 145
 ```
@@ -469,7 +454,6 @@ print(rs.pyramidal(4, 5))
 ```
 
 The example prints this output:
-
 ```text
 55
 ```
@@ -496,7 +480,6 @@ print(rs.polygonal_index(5, 35))
 ```
 
 The example prints this output:
-
 ```text
 5
 ```
@@ -522,7 +505,6 @@ print(rs.partitions_into(10))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1, 2, 3, 5, 7, 11, 15, 22, 30]
 ```
@@ -548,7 +530,6 @@ print(rs.distinct_partitions_into(10))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1, 1, 2, 2, 3, 4, 5, 6, 8]
 ```
@@ -573,7 +554,6 @@ print(rs.is_prime(97))
 ```
 
 The example prints this output:
-
 ```text
 True
 ```
@@ -599,7 +579,6 @@ print(rs.next_prime(100))
 ```
 
 The example prints this output:
-
 ```text
 101
 ```
@@ -625,7 +604,6 @@ print(rs.prev_prime(100))
 ```
 
 The example prints this output:
-
 ```text
 97
 ```
@@ -650,7 +628,6 @@ print(rs.primes_into(10))
 ```
 
 The example prints this output:
-
 ```text
 [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
 ```
@@ -677,7 +654,6 @@ print(rs.nth_prime(100))
 ```
 
 The example prints this output:
-
 ```text
 541
 ```
@@ -703,7 +679,6 @@ print(rs.totient(36))
 ```
 
 The example prints this output:
-
 ```text
 12
 ```
@@ -729,7 +704,6 @@ print(rs.mobius(30))
 ```
 
 The example prints this output:
-
 ```text
 -1
 ```
@@ -755,7 +729,6 @@ print(rs.divisor_count(36))
 ```
 
 The example prints this output:
-
 ```text
 9
 ```
@@ -783,7 +756,6 @@ print(rs.divisor_sigma(1, 36))
 ```
 
 The example prints this output:
-
 ```text
 91
 ```
@@ -809,7 +781,6 @@ print(rs.omega(360))
 ```
 
 The example prints this output:
-
 ```text
 3
 ```
@@ -835,7 +806,6 @@ print(rs.big_omega(360))
 ```
 
 The example prints this output:
-
 ```text
 6
 ```
@@ -863,7 +833,6 @@ print(rs.binomial_transform([1, 2, 3, 4], 4))
 ```
 
 The example prints this output:
-
 ```text
 [1, 3, 8, 20]
 ```
@@ -891,7 +860,6 @@ print(rs.inverse_binomial_transform([1, 3, 9, 27], 4))
 ```
 
 The example prints this output:
-
 ```text
 [1, 2, 4, 8]
 ```
@@ -919,7 +887,6 @@ print(rs.mobius_transform([1, 2, 3, 4, 5, 6], 6))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1, 2, 2, 4, 2]
 ```
@@ -947,7 +914,6 @@ print(rs.inverse_mobius_transform([1, 1, 1, 1, 1, 1], 6))
 ```
 
 The example prints this output:
-
 ```text
 [1, 2, 2, 3, 2, 4]
 ```
@@ -976,7 +942,6 @@ print(rs.euler_transform([1, 1, 1, 1, 1, 1], 6, 6))
 ```
 
 The example prints this output:
-
 ```text
 [1, 2, 3, 5, 7, 11]
 ```
@@ -1005,7 +970,6 @@ print(rs.inverse_euler_transform([1, 2, 4, 8, 14, 24], 6, 6))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1, 2, 3, 4, 3]
 ```
@@ -1034,7 +998,6 @@ print(rs.berlekamp_massey([1, 1, 2, 3, 5, 8, 13, 21], 101, 8, 18))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1]
 ```
@@ -1063,7 +1026,6 @@ print(rs.guess_linear_recurrence([1, 1, 2, 3, 5, 8, 13, 21], 8, 42))
 ```
 
 The example prints this output:
-
 ```text
 [1, 1]
 ```
@@ -1093,7 +1055,6 @@ print(rs.linear_recurrence_nth([1, 1], [0, 1], 30, 2))
 ```
 
 The example prints this output:
-
 ```text
 832040
 ```
@@ -1123,7 +1084,6 @@ print(rs.linear_recurrence_nth_mod([1, 1], [0, 1], 1000, 1000003, 8))
 ```
 
 The example prints this output:
-
 ```text
 369829
 ```
@@ -1167,7 +1127,6 @@ except rs.NoValueError as error:
 ```
 
 The example prints this output:
-
 ```text
 invalid_input n must be positive 0
 no_value no prime below n
