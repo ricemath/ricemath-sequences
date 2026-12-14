@@ -67,7 +67,7 @@ for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
     my ($section) = $pod =~ /^=head2[ ]\Q$name\E(?:\([^\n]*\))?\n(.*?)(?=^=head[12]|\z)/xms;
     like( $section // q{}, qr/\S/xms, "$name: nonempty function documentation" );
     for my $field (qw(Call Inputs Result Errors Example)) {
-        like( $section // q{}, qr/^\Q$field\E:/xms, "$name: $field" );
+        like( $section // q{}, qr/^B<\Q$field\E:>\s*\S/xms, "$name: $field" );
     }
 }
 
