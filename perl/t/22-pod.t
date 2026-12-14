@@ -68,12 +68,17 @@ my $example_output = q{};
 for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
     my ($section) = $pod =~ /^=head2[ ]\Q$name\E(?:\([^\n]*\))?\n(.*?)(?=^=head[12]|\z)/xms;
     like( $section // q{}, qr/\S/xms, "$name: nonempty function documentation" );
-    for my $field (qw(Call Inputs Result Errors Example)) {
-        my ($content) = ( $section // q{} ) =~ /^B<\Q$field\E:>[^\S\n]*(.*?)\n\n/xms;
-        like( $content // q{}, qr/\S/xms, "$name: $field has its own paragraph" );
+    for my $field (qw(Call Inputs Result Errors)) {
+        my ($content) = grep {/^B<\Q$field\E:>/xms} split /\n\n/xms, $section // q{};
+        $content //= q{};
+        $content =~ s/\AB<\Q$field\E:>//xms;
+        like( $content, qr/\S/xms, "$name: $field is nonempty" );
+        unlike( $content, qr/^B</xms, "$name: $field has its own paragraph" );
     }
-    my ( $example, $expected ) = ( $section // q{} )
-        =~ /^B<Example:>\n\n((?:[ ]{4}[^\n]*\n)+)\nOutput:[ ]C<<[ ](.*?)[ ]>>[.]/xms;
+    my $verbatim    = qr/(?:[ ]{4}[^\n]*\n)+/xms;
+    my $output_note = qr/Output:[ ]C<<[ ](.*?)[ ]>>[.]/xms;
+    my ( $example, $expected )
+        = ( $section // q{} ) =~ /^B<Example:>\n\n($verbatim)\n$output_note/xms;
     ok( defined $example && defined $expected, "$name: copyable example with output" );
     if ( defined $example && defined $expected ) {
         push @examples, "{\n$example}\n";
@@ -106,8 +111,8 @@ is( $output, "6765\n792\n4\n", 'synopsis prints the documented results' );
 
 # Given function examples, when run together, then each prints its documented result.
 my ( $examples_fh, $examples_path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-print {$examples_fh} "use strict;\nuse warnings;\nuse Math::RiceMath::Sequences ();\n",
-    @examples or croak "write function examples: $!";
+print {$examples_fh} "use strict;\nuse warnings;\nuse Math::RiceMath::Sequences ();\n", @examples
+    or croak "write function examples: $!";
 close $examples_fh or croak "close function examples: $!";
 alarm 45;
 open my $examples_pipe, '-|', $^X, "-I$lib", $examples_path
