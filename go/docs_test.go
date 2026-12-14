@@ -2,6 +2,7 @@
 package sequences
 
 import (
+	"context"
 	"fmt"
 	"go/ast"
 	"go/doc"
@@ -9,10 +10,12 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 )
 
 func docsRead(t *testing.T, path string) string {
@@ -186,8 +189,8 @@ func TestDocsReadmeSections(t *testing.T) {
 	// Given go/README.md, its headings must be the required ones, in order.
 	readme := docsRead(t, "README.md")
 	want := []string{
-		"# sequences", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence",
+		"# sequences", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	var got []string
 	inFence := false
@@ -195,7 +198,7 @@ func TestDocsReadmeSections(t *testing.T) {
 		if strings.HasPrefix(line, "```") {
 			inFence = !inFence
 		}
-		if !inFence && strings.HasPrefix(line, "#") {
+		if !inFence && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ")) {
 			got = append(got, line)
 		}
 	}
@@ -232,9 +235,10 @@ func TestDocsLinks(t *testing.T) {
 	// Given the Markdown files of go/, each link is relative to a file or absolute https.
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, match := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```|`[^`]*`").ReplaceAllString(docsRead(t, name), "")
+		for _, match := range link.FindAllStringSubmatch(text, -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -300,5 +304,74 @@ func TestDocsGoExamplesHaveCheckedOutput(t *testing.T) {
 		if example.Output == "" {
 			t.Errorf("Example%s has no checked output", example.Name)
 		}
+	}
+}
+
+func TestDocsReadmeExecutesEveryExample(t *testing.T) {
+	// Given page examples, when compiled together, then every displayed output agrees.
+	page := docsRead(t, "README.md")
+	blocks := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(page, -1)
+	if len(blocks) != 40 || strings.Count(page, "```go\n") != len(blocks) {
+		t.Fatalf("want 40 checked examples, got %d", len(blocks))
+	}
+	var program strings.Builder
+	program.WriteString("package main\nimport (\"fmt\"; \"math/big\"; \"ricemath.com/sequences\")\nfunc main() {\n")
+	var expected strings.Builder
+	for i, block := range blocks {
+		code := block[1]
+		if strings.HasPrefix(code, "package main") {
+			if err := docsCompareOutput(block[2], docsRunProgram(t, code)); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		fmt.Fprintf(&program, "{\n%s\n}\nfmt.Println(\"example %d end\")\n", code, i)
+		fmt.Fprintf(&expected, "%sexample %d end\n", block[2], i)
+	}
+	program.WriteString("}\n")
+	if err := docsCompareOutput(expected.String(), docsRunProgram(t, program.String())); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func docsRunProgram(t *testing.T, program string) string {
+	t.Helper()
+	source := filepath.Join(t.TempDir(), "main.go")
+	if err := os.WriteFile(source, []byte(program), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	command := exec.CommandContext(ctx, "go", "run")
+	command.Args = append(command.Args, source)
+	command.Env = append(os.Environ(), "GOPROXY=off", "GOMAXPROCS=2", "GOFLAGS=-p=2")
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("page examples: %v\n%s", err, output)
+	}
+	return string(output)
+}
+
+func TestDocsReadmeFunctionSections(t *testing.T) {
+	// Given the public port map, when the page is read, then every section has all fields.
+	guide := docsRead(t, "README.md")
+	sections := strings.Split(guide, "\n### `")
+	count := 0
+	for _, section := range sections[1:] {
+		if !strings.Contains(section, "**Call:**") {
+			continue
+		}
+		count++
+		for _, label := range []string{"In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"} {
+			if !strings.Contains(section, "**"+label+":**") {
+				t.Errorf("function %d lacks %s", count, label)
+			}
+		}
+		if !strings.Contains(section, "| Name | Type | Unit | Meaning | Limits |") {
+			t.Errorf("function %d lacks input table", count)
+		}
+	}
+	if count != 38 {
+		t.Fatalf("want 38 function sections, got %d", count)
 	}
 }
