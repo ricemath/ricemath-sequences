@@ -1,9 +1,10 @@
 // Given both user pages, when the gate runs, then their sections and executable examples agree.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { test } from 'node:test';
-import { format } from 'node:util';
-import { load } from '../js/sequences.js';
 import '../../capi/tests/docs.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -44,21 +45,33 @@ test('Given a broken page, when checked, then missing sections and relative link
 });
 
 test('Given every JavaScript example, when run, then its output equals the following block', async () => {
-  const bytes = await readFile(new URL('target/wasm/ricemath_sequences_wasm.wasm', root));
   const examples = [...page.matchAll(/```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/gu)];
   assert.equal(examples.length, methods.length + 3);
-  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  for (const [, source, expected] of examples) {
-    const lines = [];
-    const code = source.replace(/^import .* from '@ricemath\/sequences';\n/gmu, '');
-    const { SequencesError } = await import('../js/sequences.js');
-    const execute = new AsyncFunction('load', 'SequencesError', 'console', 'fetch', code);
-    await execute(input => load(input ?? bytes), SequencesError,
-      { log: (...values) => lines.push(format(...values)) },
-      async url => {
-        assert.equal(url, '/assets/sequences.wasm');
-        return { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
-      });
-    assert.equal(`${lines.join('\n')}\n`, expected, source);
+  assert.equal(examples.length, [...page.matchAll(/```js\n/gu)].length);
+  const dir = new URL('target/wasm/docs/', root);
+  const pkg = new URL('node_modules/@ricemath/sequences/', dir);
+  await mkdir(pkg, { recursive: true });
+  for (const name of ['package.json', 'sequences.js', 'sequences.d.ts']) {
+    await copyFile(new URL(`wasm/js/${name}`, root), new URL(name, pkg));
+  }
+  const wasm = new URL('target/wasm/ricemath_sequences_wasm.wasm', root);
+  await copyFile(wasm, new URL('sequences.wasm', pkg));
+  const run = promisify(execFile);
+  for (const [i, [, source, expected]] of examples.entries()) {
+    // The browser has no gate runtime; replay fetch with the same local module bytes.
+    const shim = source.includes('fetch(') ? `
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+globalThis.fetch = async url => {
+  assert.equal(url, '/assets/sequences.wasm');
+  const bytes = await readFile(new URL('./node_modules/@ricemath/sequences/sequences.wasm', import.meta.url));
+  return { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) };
+};
+` : '';
+    const file = new URL(`example-${i}.mjs`, dir);
+    await writeFile(file, shim + source);
+    const { stdout, stderr } = await run(process.execPath, [fileURLToPath(file)], { timeout: 1000 });
+    assert.equal(stderr, '', source);
+    assert.equal(stdout, expected, source);
   }
 });
