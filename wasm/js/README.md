@@ -710,6 +710,7 @@ true
 
 **Errors:**
 
+- `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
