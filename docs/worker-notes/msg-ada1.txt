@@ -1,5 +1,0 @@
-SEQ-ADA-1: cut the Ada file count
-
-Fold the Results generic and its two instances into the main package.
-Remove four unit files and the commit-message scratch file.
-Fix the AUnit status check in the test main.
