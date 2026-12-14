@@ -463,7 +463,7 @@ function auditSetup(commands, source = gate) {
       && args[2] === "add" && args.includes(target)), `setup misses Rust target ${target}`);
   }
   // The root workspace and the separate pyo3 workspace have different lockfiles.
-  const manifests = new Set(["Cargo.toml", ...[...source.matchAll(/--manifest-path ([\w/.-]+)/g)]
+  const manifests = new Set(["Cargo.toml", ...[...source.replace(/^\s*#.*$/gm, "").matchAll(/--manifest-path ([\w/.-]+)/g)]
     .map((match) => match[1])]);
   for (const manifest of manifests) {
     assert.ok(commands.some((args) => args[0] === "cargo" && args[1] === "fetch"
