@@ -74,6 +74,18 @@ __END__
 
 Math::RiceMath::Sequences::Transform - binomial and divisor transforms
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Transform ();
+    my @out = (0) x 4;
+    Math::RiceMath::Sequences::Transform::binomial_transform( [ 1, 1, 1, 1 ], \@out );
+    print join( q{ }, @out ), "\n";
+
+=head1 DESCRIPTION
+
+This module provides binomial and divisor transforms.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 C<binomial_transform(a, out)> and C<inverse_binomial_transform(a, out)>
@@ -84,6 +96,10 @@ at index one mathematically. All arguments are disjoint array references
 of i128 integers; short outputs throw C<InvalidInput:out>. Products,
 negations and partial sums are checked in Rust order, throwing C<Overflow>.
 Only the input-length prefix is written as exact decimal strings.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 
