@@ -1,0 +1,27 @@
+# Batch API and SIMD: candidate review
+
+Result: no function qualifies. This crate has no batch API and no SIMD kernel.
+
+## Why
+
+The plan for the batch API asks for lanes that match the scalar function bit for bit
+(`to_bits`) in f64 and f32. This crate has no f64 or f32 function. Every result is an exact
+integer (`u64`, `u128`, `i128`, or a `Uint` type) or `Error::Overflow`. There is no float lane
+to compare. A SIMD kernel would also need `unsafe` code, and the crate keeps `forbid(unsafe_code)`.
+
+## Candidates
+
+| Function | Left out because |
+|---|---|
+| `polygonal`, `pyramidal` | Fixed integer arithmetic, but each step is a checked 128-bit multiply or add. AVX2 and NEON have no 128-bit lane and no overflow flag. A lane kernel could not give the same `Error::Overflow` per lane. |
+| `polygonal_index` | Uses an integer square root and a division check. Not a fixed sequence of add and multiply. |
+| `fibonacci`, `lucas`, `binomial`, `catalan`, `bell`, `stirling1`, `stirling2`, `factorial`, `double_factorial`, `subfactorial` | The work grows with the input and uses checked wide integers. No fixed sequence. |
+| `totient`, `mobius`, `divisor_count`, `divisor_sigma`, `omega`, `big_omega` | Factorization by trial division with early stop. |
+| `is_prime`, `next_prime`, `prev_prime`, `nth_prime`, `primes_into` | Search with early stop. |
+| `binomial_transform`, `mobius_transform` and their inverses | Already slice in, slice out. Each output depends on earlier ones, and checked `i128` sums must keep their order. |
+| `fibonacci_into`, `fibonacci_index` | A running recurrence, and a search. |
+
+## Next step
+
+A batch API fits this crate only if the owner adds a float function or decides on integer
+lanes with a per-lane overflow rule. Parts 2 to 4 of the plan depend on part 1 and are not started.
