@@ -20,7 +20,7 @@ sub _read {
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 plan skip_all => 'repository checkout required'
     if !-f File::Spec->catfile( $root, 'docs', 'perl.md' );
-my $doc  = _read( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
+my $doc = _read( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 
 # Given each public function, when the page is read, then its complete section exists.
 for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {

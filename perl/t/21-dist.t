@@ -3,18 +3,18 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Archive::Tar ();
-use Carp         qw(croak);
-use CPAN::Meta ();
+use Archive::Tar          ();
+use Carp                  qw(croak);
+use CPAN::Meta            ();
 use CPAN::Meta::Validator ();
-use JSON::PP qw(decode_json);
-use version ();
-use Cwd          qw(getcwd);
-use File::Copy   qw(copy);
-use File::Path   qw(make_path);
-use File::Spec   ();
-use File::Temp   ();
-use FindBin      ();
+use JSON::PP              qw(decode_json);
+use version               ();
+use Cwd                   qw(getcwd);
+use File::Copy            qw(copy);
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            ();
+use FindBin               ();
 
 my $root = File::Spec->rel2abs( File::Spec->catdir( $FindBin::Bin, File::Spec->updir ) );
 plan skip_all => 'repository checkout required'
@@ -38,7 +38,9 @@ while ( my $line = <$fh> ) {
 close $fh or croak "close MANIFEST: $!";
 
 # Given the dist, when packaged, then the checked example and its tests are shipped.
-for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t Changes LICENSE README.md t/fixtures/values.tsv)) {
+for my $required (
+    qw(examples/example.pl t/20-docs.t t/21-dist.t Changes LICENSE README.md t/fixtures/values.tsv))
+{
     ok( scalar( grep { $_ eq $required } @manifest ), "MANIFEST includes $required" );
 }
 for my $file (@manifest) {
@@ -52,7 +54,13 @@ for my $file (@manifest) {
 # Given a temporary copy outside the checkout, when make runs, then it builds a tarball.
 my $cwd = getcwd();
 chdir $dest or croak "chdir $dest: $!";
-for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'distmeta' ], [ $make, 'dist' ] ) {
+for my $command (
+    [ $^X,   'Makefile.PL' ],
+    [ $make, 'distcheck' ],
+    [ $make, 'distmeta' ],
+    [ $make, 'dist' ]
+    )
+{
     open my $pipe, '-|', @{$command} or croak "run @{$command}: $!";
     my $output  = do { local $/ = undef; <$pipe> };
     my $success = close $pipe;
@@ -86,15 +94,18 @@ if (@archives) {
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid, 'META.json validates' ) or diag( $validator->errors );
     is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
-    is( $data->{author}, ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-    is( $data->{license}, [qw(mit apache_2_0)], 'dual license' );
+    is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+    is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
     my $web = 'https://github.com/ricemath/ricemath-sequences';
     is( $data->{resources},
-        { homepage => "$web/blob/HEAD/docs/perl.md",
-          repository => { type => 'git', url => "$web.git", web => $web },
-          bugtracker => { web => "$web/issues" } }, 'release resources' );
+        {   homepage   => "$web/blob/HEAD/docs/perl.md",
+            repository => { type => 'git', url => "$web.git", web => $web },
+            bugtracker => { web  => "$web/issues" }
+        },
+        'release resources'
+    );
     my $meta = CPAN::Meta->load_file( File::Spec->catfile( $dest, $dist, 'META.json' ) );
-    is( version->parse($meta->version)->normal, 'v0.1.1', 'metadata release version' );
+    is( version->parse( $meta->version )->normal, 'v0.1.1', 'metadata release version' );
 
     # Given an archive outside the checkout, when tested, then bundled fixture replay passes.
     my $unpack = File::Temp->newdir( 'sequences-unpack-XXXXXX', TMPDIR => 1, CLEANUP => 1 );

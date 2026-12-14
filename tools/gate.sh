@@ -367,6 +367,8 @@ if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; exit 1; fi
 for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
 step "Perl: perltidy -st shows no change"
 for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+step "Perl: standalone CPAN tarball smoke check (metadata, unpack, make test)"
+prove -I perl/lib perl/t/21-dist.t
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 

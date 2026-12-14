@@ -3,12 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp       qw(croak);
+use Carp          qw(croak);
 use File::Compare qw(compare);
-use File::Find ();
-use File::Spec ();
-use FindBin    ();
-use version    ();
+use File::Find    ();
+use File::Spec    ();
+use FindBin       ();
+use version       ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -57,18 +57,21 @@ if ( -f $cargo ) {
     }
     close $ch or croak "close: $!";
     is( version->parse($Math::RiceMath::Sequences::VERSION)->normal,
-        version->parse($cargo_version)->normal, 'VERSION equals Cargo.toml' );
+        version->parse($cargo_version)->normal,
+        'VERSION equals Cargo.toml'
+    );
 }
 
 # Given bundled fixtures in a checkout, when compared, then every byte matches its source.
 my $fixtures = File::Spec->catdir( $root, File::Spec->updir, 'tests', 'fixtures' );
 if ( -d $fixtures ) {
-    for my $file ( sort grep { m{\At/fixtures/}xms } keys %listed ) {
+    for my $file ( sort grep {m{\At/fixtures/}xms} keys %listed ) {
         my $name = $file;
         $name =~ s{\At/fixtures/}{}xms;
-        is( compare( File::Spec->catfile( $root, $file ),
-                File::Spec->catfile( $fixtures, $name ) ),
-            0, "bundled $name equals the generated fixture" );
+        is( compare( File::Spec->catfile( $root, $file ), File::Spec->catfile( $fixtures, $name ) ),
+            0,
+            "bundled $name equals the generated fixture"
+        );
     }
 }
 ok( Math::RiceMath::Sequences->can('VERSION'), 'the module loads' );
