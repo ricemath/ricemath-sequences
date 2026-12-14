@@ -102,6 +102,16 @@ __END__
 
 Math::RiceMath::Sequences::Primes - exact u64 primes
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Primes ();
+    print Math::RiceMath::Sequences::Primes::is_prime(97), "\n";
+
+=head1 DESCRIPTION
+
+This module provides exact u64 primes.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 C<is_prime(n)> is deterministic for all u64 inputs. C<next_prime(n)> and
@@ -110,6 +120,10 @@ C<Overflow> when no greater u64 prime exists and C<NoValue> for n E<lt>= 2.
 C<primes_into(out)> fills an array reference from 2 (empty arrays succeed).
 C<nth_prime(n)> uses a one-based u32 index; zero throws C<InvalidInput>.
 Results are exact decimal strings; invalid unsigned arguments are refused.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

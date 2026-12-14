@@ -51,6 +51,10 @@ C<throw>. The subclasses C<InvalidInput> (fields C<name>, C<reason>),
 C<Overflow> and C<NoValue> (field C<reason>) match the Rust variants. An
 object gives the text of the Rust C<Display> when used as a string.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
 =head1 LICENSE
 
 MIT OR Apache-2.0
