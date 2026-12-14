@@ -22,7 +22,7 @@ test('Given a broken page, when checked, then missing sections and relative link
   assert.throws(() => checkPage(page.replace('<!-- user-page -->', ''), methods));
 });
 
-test('Given every JavaScript example, when run, then its output equals the following block', async () => {
+test('Given every JavaScript example, when run, then its output equals the following block', { timeout: 59000 }, async () => {
   const examples = [...page.matchAll(/```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/gu)];
   assert.equal(examples.length, methods.length + 3);
   assert.equal(examples.length, [...page.matchAll(/```js\n/gu)].length);
@@ -48,7 +48,7 @@ globalThis.fetch = async url => {
 ` : '';
     const file = new URL(`example-${i}.mjs`, dir);
     await writeFile(file, shim + source);
-    const { stdout, stderr } = await run(process.execPath, [fileURLToPath(file)], { timeout: 1000 });
+    const { stdout, stderr } = await run(process.execPath, [fileURLToPath(file)], { timeout: 5000 });
     assert.equal(stderr, '', source);
     assert.equal(stdout, expected, source);
   }

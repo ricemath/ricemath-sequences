@@ -19,7 +19,10 @@ Use Node 22 or later. The package is an ES module only.
 It has no runtime dependencies.
 Browsers must support WebAssembly, ES modules and `bigint` (exact large whole numbers).
 Use a bundler or an import map to resolve the package name in a browser.
-The package includes TypeScript declarations. Use the same import in both languages:
+The package includes TypeScript declarations.
+Set the TypeScript target to ES2020 or later for `bigint` literals.
+Include the DOM library types for `WebAssembly`.
+Use the same import in both languages:
 `import { load, SequencesError } from '@ricemath/sequences';`.
 
 ## Quick start

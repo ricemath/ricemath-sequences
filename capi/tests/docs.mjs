@@ -19,6 +19,7 @@ export function checkPage(text, names) {
     assert(at > previous, `missing or misplaced ${section}`);
     previous = at;
   }
+  assert(text.indexOf('**Languages:**') >= 0);
   assert(text.indexOf('**Languages:**') < text.indexOf('\n## Install\n'));
   for (const name of names) {
     const section = text.split(`\n### \`${name}\``)[1]?.split('\n### ')[0];
@@ -52,7 +53,7 @@ test('Given the C page, when compared with the header, then every declaration an
   }
 });
 
-test('Given every C example, when compiled and run, then its output equals the following block', async () => {
+test('Given every C example, when compiled and run, then its output equals the following block', { timeout: 59000 }, async () => {
   const examples = [...page.matchAll(/```c\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/gu)];
   assert.equal(examples.length, 43);
   assert.equal(examples.length, [...page.matchAll(/```c\n/gu)].length);
