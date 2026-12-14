@@ -1,6 +1,0 @@
-SEQ-ADA-1: fold AUnit suite into test_main to meet the file budget
-
-Ada file count is now 6 (spec and body pairs count as one).
-The tests project builds. The test binary was not run here.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
