@@ -86,11 +86,8 @@ if (@archives) {
     is( [ grep { !$packed{$_} } @manifest ], [], 'tarball contains every manifest entry' );
 
     # Given generated metadata, when validated, then meta-spec 2 and release resources agree.
-    my $dist = 'Math-RiceMath-Sequences-v0.1.1';
-    open my $meta_fh, '<', File::Spec->catfile( $dest, $dist, 'META.json' )
-        or croak "META.json: $!";
-    my $data = decode_json( do { local $/ = undef; <$meta_fh> } );
-    close $meta_fh or croak "close META.json: $!";
+    my $dist      = 'Math-RiceMath-Sequences-v0.1.1';
+    my $data      = decode_json( $tar->get_content("$dist/META.json") );
     my $validator = CPAN::Meta::Validator->new($data);
     ok( $validator->is_valid, 'META.json validates' ) or diag( $validator->errors );
     is( $data->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
@@ -104,7 +101,7 @@ if (@archives) {
         },
         'release resources'
     );
-    my $meta = CPAN::Meta->load_file( File::Spec->catfile( $dest, $dist, 'META.json' ) );
+    my $meta = CPAN::Meta->new($data);
     is( version->parse( $meta->version )->normal, 'v0.1.1', 'metadata release version' );
 
     # Given an archive outside the checkout, when tested, then bundled fixture replay passes.
