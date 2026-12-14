@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use Test2::V0;
 use Carp       qw(croak);
+use File::Compare qw(compare);
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
@@ -15,9 +16,13 @@ my %on_disk;
 File::Find::find(
     {   no_chdir => 1,
         wanted   => sub {
-            return if -d $File::Find::name;
+            if ( -d $File::Find::name ) {
+                $File::Find::prune = 1 if $File::Find::name eq File::Spec->catdir( $root, 'blib' );
+                return;
+            }
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
             $rel =~ s{\\}{/}gxms;
+            return if $rel =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib)\z/xms;
             $on_disk{$rel} = 1;
         },
     },
@@ -39,17 +44,33 @@ is( [ grep { !-e File::Spec->catfile( $root, $_ ) } sort keys %listed ],
     [], 'every MANIFEST line exists' );
 
 my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
-open my $ch, '<', $cargo or croak "Cargo.toml: $!";
-my $cargo_version;
-while ( my $line = <$ch> ) {
-    if ( $line =~ /^version\s*=\s*"([^"]+)"/xms ) { $cargo_version = $1; last; }
-}
-close $ch or croak "close: $!";
-
 require Math::RiceMath::Sequences;
+
+# Given a module version, when parsed, then it is the strict release version.
 ok( version::is_strict($Math::RiceMath::Sequences::VERSION), 'VERSION is strict CPAN syntax' );
 is( $Math::RiceMath::Sequences::VERSION, 'v0.1.1', 'VERSION is v0.1.1' );
-is( $Math::RiceMath::Sequences::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
+if ( -f $cargo ) {
+    open my $ch, '<', $cargo or croak "Cargo.toml: $!";
+    my $cargo_version;
+    while ( my $line = <$ch> ) {
+        if ( $line =~ /^version\s*=\s*"([^"]+)"/xms ) { $cargo_version = $1; last; }
+    }
+    close $ch or croak "close: $!";
+    is( version->parse($Math::RiceMath::Sequences::VERSION)->normal,
+        version->parse($cargo_version)->normal, 'VERSION equals Cargo.toml' );
+}
+
+# Given bundled fixtures in a checkout, when compared, then every byte matches its source.
+my $fixtures = File::Spec->catdir( $root, File::Spec->updir, 'tests', 'fixtures' );
+if ( -d $fixtures ) {
+    for my $file ( sort grep { m{\At/fixtures/}xms } keys %listed ) {
+        my $name = $file;
+        $name =~ s{\At/fixtures/}{}xms;
+        is( compare( File::Spec->catfile( $root, $file ),
+                File::Spec->catfile( $fixtures, $name ) ),
+            0, "bundled $name equals the generated fixture" );
+    }
+}
 ok( Math::RiceMath::Sequences->can('VERSION'), 'the module loads' );
 
 done_testing;
