@@ -103,11 +103,9 @@ whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The re
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Fibonacci number F(n).
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::fibonacci(20), "\n";
 
@@ -124,11 +122,9 @@ whole number from 0 up. L(0) is 2 and L(1) is 1. The result uses u128.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Lucas number L(n).
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::lucas(10), "\n";
 
@@ -147,10 +143,8 @@ number of terms. It can hold at most 187 terms.
 B<Result:> No scalar result. out holds the terms in order. C<< out[i] >> holds F(i) for each
 place i.
 
-B<Errors:> C<< Error::Overflow >>: The result or a checked product or partial sum is outside its
-integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::Overflow >>: A result or checked intermediate value is outside its
+integer range.
 
     my @out = (0) x 5;
     Math::RiceMath::Sequences::fibonacci_into( \@out );
@@ -170,10 +164,8 @@ value, 0 or more.
 B<Result:> integer or undef: the first matching index, or undef; one maps to index one. The
 function returns the matching index when x is the Fibonacci number F(n), and no match otherwise.
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. Supply an exact integer in range.
 
     print Math::RiceMath::Sequences::fibonacci_index(55), "\n";
 
@@ -193,11 +185,9 @@ to 2^64 - 1. C<< k >>: the number to pick, 0 to 2^64 - 1. When k is more than n,
 B<Result:> decimal string (u128): the number of choices. This is the binomial coefficient C(n,
 k).
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::binomial(12, 5), "\n";
 
@@ -214,11 +204,9 @@ from 0 up. Values above 1000 always overflow.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Catalan number C(n).
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::catalan(5), "\n";
 
@@ -235,11 +223,9 @@ the set, a whole number. Values of 64 or more always overflow.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the Bell number B(n).
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::bell(5), "\n";
 
@@ -259,12 +245,9 @@ B<Inputs:> C<< n >>: C<< u32 integer >>; number of items; 0 to 65535. C<< k >>: 
 B<Result:> decimal string (u128): the exact count. This is the Stirling number of the second
 kind S(n, k).
 
-B<Errors:> C<< Error::InvalidInput >>: n is above 65535. Use n <= 65535. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range. C<< Error::Overflow
->>: The result or a checked product or partial sum is outside its integer range. Use smaller
-input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is above 65535. Use n <= 65535. A scalar outside
+its stated integer range also gives this error. C<< Error::Overflow >>: A result or checked
+intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::stirling2(6, 3), "\n";
 
@@ -284,12 +267,9 @@ B<Inputs:> C<< n >>: C<< u32 integer >>; number of items; 0 to 65535. C<< k >>: 
 B<Result:> decimal string (u128): the exact count. This is the unsigned Stirling number of the
 first kind c(n, k).
 
-B<Errors:> C<< Error::InvalidInput >>: n is above 65535. Use n <= 65535. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range. C<< Error::Overflow
->>: The result or a checked product or partial sum is outside its integer range. Use smaller
-input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is above 65535. Use n <= 65535. A scalar outside
+its stated integer range also gives this error. C<< Error::Overflow >>: A result or checked
+intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::stirling1(6, 3), "\n";
 
@@ -306,11 +286,9 @@ from 0 up. 0! is 1. The last fit is 34! for u128.
 
 B<Result:> decimal string (u128): the exact unsigned term. n!
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::factorial(10), "\n";
 
@@ -327,11 +305,9 @@ from 0 up. 0!! is 1.
 
 B<Result:> decimal string (u128): the exact unsigned term. n!!
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::double_factorial(9), "\n";
 
@@ -349,11 +325,9 @@ from 0 to 2^32 - 1.
 
 B<Result:> decimal string (u128): the exact unsigned term. This is the subfactorial !n.
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: The result or a checked product or
-partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: A result or checked intermediate value is outside its integer
+range.
 
     print Math::RiceMath::Sequences::subfactorial(6), "\n";
 
@@ -371,12 +345,9 @@ C<< n >>: the index, 0 to 2^64 - 1.
 
 B<Result:> decimal string (u128): the exact dot count. This is the n-th s-gonal number.
 
-B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar outside
-its stated integer range also gives this error. Use an exact integer in range. C<<
-Error::Overflow >>: The result or a checked product or partial sum is outside its integer range.
-Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar
+outside its stated integer range also gives this error. C<< Error::Overflow >>: A result or
+checked intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::polygonal(4, 5), "\n";
 
@@ -394,12 +365,9 @@ C<< n >>: the number of layers, 0 to 2^64 - 1. Zero layers give 0.
 
 B<Result:> decimal string (u128): the exact dot count. This is the s-gonal pyramidal number.
 
-B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar outside
-its stated integer range also gives this error. Use an exact integer in range. C<<
-Error::Overflow >>: The result or a checked product or partial sum is outside its integer range.
-Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar
+outside its stated integer range also gives this error. C<< Error::Overflow >>: A result or
+checked intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::pyramidal(4, 5), "\n";
 
@@ -418,10 +386,8 @@ integer >>; number to test; 0 to 2^64 - 1. C<< s >>: the number of sides, 3 to 2
 B<Result:> decimal index string or undef: the matching index, or undef; zero maps to zero. The
 function returns the matching index when x is the n-th s-gonal number, and no match otherwise.
 
-B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar outside
-its stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: s is below 3. Use at least three sides. A scalar
+outside its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::polygonal_index(4, 25), "\n";
 
@@ -441,10 +407,8 @@ number of terms, so the largest n is length minus 1. At most 1459 terms fit u128
 B<Result:> No scalar result. out holds the terms in order. C<< out[n] >> holds p(n), the number
 of partitions of n.
 
-B<Errors:> C<< Error::Overflow >>: The result or a checked product or partial sum is outside its
-integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::Overflow >>: A result or checked intermediate value is outside its
+integer range.
 
     my @out = (0) x 5;
     Math::RiceMath::Sequences::partitions_into( \@out );
@@ -466,10 +430,8 @@ number of terms. At most 2822 terms fit u128.
 B<Result:> No scalar result. out holds the terms in order. C<< out[n] >> holds q(n), the number
 of partitions of n into different parts.
 
-B<Errors:> C<< Error::Overflow >>: The result or a checked product or partial sum is outside its
-integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::Overflow >>: A result or checked intermediate value is outside its
+integer range.
 
     my @out = (0) x 5;
     Math::RiceMath::Sequences::distinct_partitions_into( \@out );
@@ -489,10 +451,8 @@ Numbers below 2 are not prime.
 B<Result:> boolean scalar: true for a prime, false otherwise. A true or false scalar. The answer
 is exact for every u64.
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. Supply an exact integer in range.
 
     print Math::RiceMath::Sequences::is_prime(97), "\n";
 
@@ -510,11 +470,8 @@ The answer is above n, also when n is prime.
 B<Result:> decimal string (u64): the strict neighboring prime. This is the smallest prime above
 n.
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::Overflow >>: No larger prime fits u64. Use n below
-18446744073709551557.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::Overflow >>: No larger prime fits u64. Use n below 18446744073709551557.
 
     print Math::RiceMath::Sequences::next_prime(100), "\n";
 
@@ -532,11 +489,8 @@ at least 3.
 B<Result:> decimal string (u64): the strict neighboring prime. This is the largest prime below
 n.
 
-B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated range.
-Supply an exact integer in range. C<< Error::NoValue >>: n is 2 or less. Use n >= 3 to get a
-prime below n.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: A scalar argument is not an integer in its stated
+range. C<< Error::NoValue >>: n is 2 or less. Use n >= 3 to get a prime below n.
 
     print Math::RiceMath::Sequences::prev_prime(100), "\n";
 
@@ -557,8 +511,6 @@ prime, so C<< out[0] >> is 2.
 
 B<Errors:> No errors for inputs of the stated types.
 
-B<Example:>
-
     my @out = (0) x 5;
     Math::RiceMath::Sequences::primes_into( \@out );
     print join( q{ }, @out ), "\n";
@@ -576,12 +528,9 @@ the place, 1 to 2^32 - 1.
 
 B<Result:> decimal string (u64): the prime at index n. This is the n-th prime.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a one-based index of at least 1. A scalar
-outside its stated integer range also gives this error. Use an exact integer in range. C<<
-Error::Overflow >>: The result or a checked product or partial sum is outside its integer range.
-Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a one-based index of at least 1. A
+scalar outside its stated integer range also gives this error. C<< Error::Overflow >>: A
+result or checked intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::nth_prime(10), "\n";
 
@@ -598,10 +547,8 @@ B<Inputs:> C<< n >>: C<< u64 integer >>; number to factor; 1 to 2^64 - 1. C<< n 
 
 B<Result:> decimal string (u64): the count. Euler's totient of n.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::totient(12), "\n";
 
@@ -618,10 +565,8 @@ B<Inputs:> C<< n >>: C<< u64 integer >>; number to factor; 1 to 2^64 - 1. C<< n 
 
 B<Result:> integer: the Moebius value, -1, 0, or 1. This is the Moebius value: -1, 0 or 1.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::mobius(12), "\n";
 
@@ -638,10 +583,8 @@ B<Inputs:> C<< n >>: C<< u64 integer >>; number to factor; 1 to 2^64 - 1. C<< n 
 
 B<Result:> decimal string (u64): the count. This is the number of divisors of n.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::divisor_count(12), "\n";
 
@@ -660,12 +603,9 @@ integer >>; number to factor; 1 to 2^64 - 1. C<< k >>: the power, 0 to 2^32 - 1.
 B<Result:> decimal string (u128): the sum of divisor powers. This is the sum of d to the power
 k, over all divisors d of n.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range. C<< Error::Overflow
->>: The result or a checked product or partial sum is outside its integer range. Use smaller
-input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error. C<< Error::Overflow >>: A result or checked
+intermediate value is outside its integer range.
 
     print Math::RiceMath::Sequences::divisor_sigma(1, 12), "\n";
 
@@ -682,10 +622,8 @@ B<Inputs:> C<< n >>: C<< u64 integer >>; number to factor; 1 to 2^64 - 1. C<< n 
 
 B<Result:> integer: the prime-factor count. This is the number of different prime factors.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::omega(12), "\n";
 
@@ -702,10 +640,8 @@ B<Inputs:> C<< n >>: C<< u64 integer >>; number to factor; 1 to 2^64 - 1. C<< n 
 
 B<Result:> integer: the prime-factor count. This is the number of prime factors with repeats.
 
-B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside its
-stated integer range also gives this error. Use an exact integer in range.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: n is zero. Use a positive integer n. A scalar outside
+its stated integer range also gives this error.
 
     print Math::RiceMath::Sequences::big_omega(12), "\n";
 
@@ -725,11 +661,9 @@ that is at least as long as C<< a >>.
 B<Result:> No scalar result. The first N entries of out hold signed i128 terms. C<< out >> holds
 the transformed terms.
 
-B<Errors:> C<< Error::InvalidInput >>: a has more than 128 terms, or out is too short. Use at
-most 128 terms and an output buffer of length N. C<< Error::Overflow >>: The result or a checked
-product or partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: a has more than 128 terms, or out is too short. Use
+at most 128 terms and an output buffer of length N. C<< Error::Overflow >>: A result or
+checked intermediate value is outside its integer range.
 
     my @out = (0) x 4;
     Math::RiceMath::Sequences::binomial_transform( [ 1, 1, 1, 1 ], \@out );
@@ -751,11 +685,9 @@ that is at least as long as C<< a >>.
 B<Result:> No scalar result. The first N entries of out hold signed i128 terms. C<< out >> holds
 the original terms.
 
-B<Errors:> C<< Error::InvalidInput >>: a has more than 128 terms, or out is too short. Use at
-most 128 terms and an output buffer of length N. C<< Error::Overflow >>: The result or a checked
-product or partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: a has more than 128 terms, or out is too short. Use
+at most 128 terms and an output buffer of length N. C<< Error::Overflow >>: A result or
+checked intermediate value is outside its integer range.
 
     my @out = (0) x 4;
     Math::RiceMath::Sequences::inverse_binomial_transform( [ 1, 2, 4, 8 ], \@out );
@@ -778,10 +710,7 @@ B<Result:> No scalar result. The first N entries of out hold signed i128 terms. 
 the transformed terms.
 
 B<Errors:> C<< Error::InvalidInput >>: out is too short. Give it at least N entries. C<<
-Error::Overflow >>: The result or a checked product or partial sum is outside its integer range.
-Use smaller input values.
-
-B<Example:>
+Error::Overflow >>: A result or checked intermediate value is outside its integer range.
 
     my @out = (0) x 4;
     Math::RiceMath::Sequences::mobius_transform( [ 1, 1, 1, 1 ], \@out );
@@ -804,10 +733,7 @@ B<Result:> No scalar result. The first N entries of out hold signed i128 terms. 
 the summed terms.
 
 B<Errors:> C<< Error::InvalidInput >>: out is too short. Give it at least N entries. C<<
-Error::Overflow >>: The result or a checked product or partial sum is outside its integer range.
-Use smaller input values.
-
-B<Example:>
+Error::Overflow >>: A result or checked intermediate value is outside its integer range.
 
     my @out = (0) x 4;
     Math::RiceMath::Sequences::inverse_mobius_transform( [ 1, 1, 1, 1 ], \@out );
@@ -830,11 +756,9 @@ as long as C<< a >>. C<< work >>: a scratch buffer at least as long as C<< a >>.
 B<Result:> No scalar result. The first N entries of out hold signed i128 terms. C<< out[0] >>
 holds the first output term (index 1).
 
-B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Give each at least N entries.
-C<< Error::Overflow >>: The result or a checked product or partial sum is outside its integer
-range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Give each at least N
+entries. C<< Error::Overflow >>: A result or checked intermediate value is outside its
+integer range.
 
     my @out = (0) x 4;
     my @work = (0) x 4;
@@ -858,11 +782,9 @@ a scratch buffer at least as long as C<< b >>.
 B<Result:> No scalar result. The first N entries of out hold signed i128 terms. C<< out[0] >>
 holds the first recovered term (index 1).
 
-B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Give each at least N entries.
-C<< Error::Overflow >>: The result or a checked product or partial sum is outside its integer
-range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Give each at least N
+entries. C<< Error::Overflow >>: A result or checked intermediate value is outside its
+integer range.
 
     my @out = (0) x 4;
     my @work = (0) x 4;
@@ -889,9 +811,8 @@ B<Result:> integer: order L; out holds L coefficients, each below p. This is the
 rule. The first L places of C<< out >> hold its coefficients.
 
 B<Errors:> C<< Error::InvalidInput >>: p is not prime, a term is outside 0 through p-1, or a
-buffer is too short. Use a prime p, terms below p, out length >= N, and work length >= 2*N+2.
-
-B<Example:>
+buffer is too short. Use a prime p, terms below p, out length >= N, and work length >=
+2*N+2.
 
     my @seq = ( 0, 1, 1, 2, 3, 5 );
     my @out = (0) x 6;
@@ -918,11 +839,9 @@ i128 coefficients. The function returns an order when it finds a rule of length 
 at most the length of C<< seq >>. The first L places of C<< out >> hold the coefficients. It
 gives no match when no such rule exists.
 
-B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Use out length >= N and work
-length >= 5*N+2. Keep every input term in the i128 range. C<< Error::Overflow >>: The result or
-a checked product or partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: out or work is too short. Use out length >= N and
+work length >= 5*N+2. Keep every input term in the i128 range. C<< Error::Overflow >>: A
+result or checked intermediate value is outside its integer range.
 
     my @seq = ( 0, 1, 1, 2, 3, 5 );
     my @out = (0) x 6;
@@ -950,11 +869,9 @@ n steps, so a very large n is slow.
 B<Result:> signed decimal string (i128): the signed i128 term at index n. This is the exact term
 a(n) as an i128.
 
-B<Errors:> C<< Error::InvalidInput >>: coeffs is empty, init has a different length, or work is
-too short. Use L >= 1, init length L, and work length >= L. C<< Error::Overflow >>: The result
-or a checked product or partial sum is outside its integer range. Use smaller input values.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: coeffs is empty, init has a different length, or work
+is too short. Use L >= 1, init length L, and work length >= L. C<< Error::Overflow >>: A
+result or checked intermediate value is outside its integer range.
 
     my @work = (0) x 2;
     print Math::RiceMath::Sequences::linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 20, \@work ), "\n";
@@ -980,11 +897,9 @@ or more. C<< work >>: a scratch buffer of at least 4 times the length of C<< coe
 B<Result:> decimal string (u64): the term modulo p, from zero to p-1. This is the term a(n)
 modulo C<< p >>.
 
-B<Errors:> C<< Error::InvalidInput >>: p is below 2, coeffs is empty, a coefficient or initial
-value is outside 0 through p-1, init has a different length, or work is too short. Use p >= 2, L
->= 1, residues below p, init length L, and work length >= 4*L.
-
-B<Example:>
+B<Errors:> C<< Error::InvalidInput >>: p is below 2, coeffs is empty, a coefficient or
+initial value is outside 0 through p-1, init has a different length, or work is too short.
+Use p >= 2, L >= 1, residues below p, init length L, and work length >= 4*L.
 
     my @work = (0) x 8;
     print Math::RiceMath::Sequences::linear_recurrence_nth_mod( [ 1, 1 ], [ 0, 1 ], 20, 101, \@work ), "\n";
