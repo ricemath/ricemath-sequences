@@ -55,7 +55,8 @@ Include the header with `#include "ricemath_sequences.h"`.
 
 ## Quick start
 
-Save this program as `example.c`. Use the link commands above with this file.
+Save this program as `example.c`.
+In a link command above, replace `capi/examples/example.c` with `example.c`.
 
 ```c
 #include "ricemath_sequences.h"
@@ -76,6 +77,7 @@ int main(void) {
 ```text
 792
 ```
+
 This program reads the error kind and the caller-owned detail record:
 
 ```c
@@ -99,6 +101,10 @@ invalid_input: n: must be positive
 ```
 
 ## Functions
+
+A C ABI is the set of types and calls used to link a C program with the library.
+A pointer identifies a memory location. NULL is the null pointer.
+A status code reports success or an error.
 
 - **Sequence:** a list of numbers in a fixed order, for example 1, 1, 2, 3, 5, 8.
 - **Term:** one number in a sequence. The first term has index 0, unless the text says "indexed from 1".
@@ -132,11 +138,11 @@ The caller owns all input, result, work and detail memory.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 93; larger results overflow |
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 93; larger results overflow |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The Fibonacci number F(n).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Fibonacci number F(n).
 
 **Errors:**
 
@@ -178,11 +184,13 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The Lucas number L(n).
+The first terms are L(0) = 2 and L(1) = 1.
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Lucas number L(n).
 
 **Errors:**
 
@@ -226,9 +234,9 @@ int main(void) {
 |---|---|---|---|---|
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | 0 to 94 terms |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. `out[i]` holds F(i) for each place i.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. `out[i]` holds F(i) for each place i.
 
 **Errors:**
 
@@ -273,12 +281,14 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `rm_sequences_u128` | count or index | Number to test | 0 to 2^128 - 1 |
+| `x` | `rm_sequences_u128` | dimensionless integer | Number to test | 0 to 2^128 - 1 |
 | `out` | `uint32_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `found` | `int32_t *` | record or flag | Presence flag | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: whole numbers or counts. `found = 1` when x is the Fibonacci number F(n), and `found = 0` otherwise. `out` receives the index when `found` is 1. Both are 0 when absent.
+**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: dimensionless integers. `found = 1` when x is the Fibonacci number F(n), and `found = 0` otherwise. `out` receives the index when `found` is 1. Both are 0 when absent.
+
+When a value appears twice, the result is the first index.
 
 **Errors:**
 
@@ -321,12 +331,12 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
-| `k` | `uint64_t` | count or index | Selection size or power | 0 to 2^64 - 1; k > n gives 0 |
+| `n` | `uint64_t` | dimensionless integer | Number of things | 0 to 2^64 - 1 |
+| `k` | `uint64_t` | dimensionless integer | Number to select | 0 to 2^64 - 1; k > n gives 0 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The binomial coefficient C(n, k).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The binomial coefficient C(n, k).
 
 **Errors:**
 
@@ -368,11 +378,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 2^32 - 1; values above 1000 always overflow |
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; values above 1000 always overflow |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The Catalan number C(n).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Catalan number C(n).
 
 **Errors:**
 
@@ -414,11 +424,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 2^32 - 1; values of 64 or more always overflow |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 2^32 - 1; values of 64 or more always overflow |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The Bell number B(n).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Bell number B(n).
 
 **Errors:**
 
@@ -460,16 +470,16 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 65535 |
-| `k` | `uint32_t` | count or index | Selection size or power | 0 to 2^32 - 1; k > n gives 0 |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 65535 |
+| `k` | `uint32_t` | dimensionless integer | Number of groups | 0 to 2^32 - 1; k > n gives 0 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The Stirling number of the second kind S(n, k).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Stirling number of the second kind S(n, k).
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is more than 65535 (invalid input), Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n exceeds 65535. Use n <= 65535.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -508,16 +518,16 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 65535 |
-| `k` | `uint32_t` | count or index | Selection size or power | 0 to 2^32 - 1; k > n gives 0 |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 65535 |
+| `k` | `uint32_t` | dimensionless integer | Number of cycles | 0 to 2^32 - 1; k > n gives 0 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The unsigned Stirling number of the first kind c(n, k).
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The unsigned Stirling number of the first kind c(n, k).
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is more than 65535 (invalid input), Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n exceeds 65535. Use n <= 65535.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -556,11 +566,13 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 20; larger results overflow |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 20; larger results overflow |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. n!
+For n = 0, the result is 1.
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. n!
 
 **Errors:**
 
@@ -602,11 +614,13 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 2^32 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. n!!
+For n = 0, the result is 1.
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. n!!
 
 **Errors:**
 
@@ -648,11 +662,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `uint32_t` | dimensionless integer | Number of things | 0 to 2^32 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The subfactorial !n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The subfactorial !n.
 
 **Errors:**
 
@@ -694,16 +708,16 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `s` | `uint32_t` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The n-th s-gonal number.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The n-th s-gonal number.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `s` is less than 3 (invalid input), Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: s is less than 3. Use at least 3 sides.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -742,16 +756,16 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `s` | `uint32_t` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number of layers | 0 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The s-gonal pyramidal number.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The s-gonal pyramidal number.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `s` is less than 3 (invalid input), Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: s is less than 3. Use at least 3 sides.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -790,17 +804,17 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `uint32_t` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `x` | `uint64_t` | count or index | Number to test | 0 to 2^64 - 1 |
+| `s` | `uint32_t` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `x` | `uint64_t` | dimensionless integer | Number to test | 0 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `found` | `int32_t *` | record or flag | Presence flag | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. `found = 1` when x is the n-th s-gonal number, and `found = 0` otherwise. `out` receives the index when `found` is 1. Both are 0 when absent.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. `found = 1` when x is the n-th s-gonal number, and `found = 0` otherwise. `out` receives the index when `found` is 1. Both are 0 when absent.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `s` is less than 3 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: s is less than 3. Use at least 3 sides.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -842,9 +856,9 @@ int main(void) {
 |---|---|---|---|---|
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | 0 to 417 terms |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. `out[n]` holds p(n), the number of partitions of n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. `out[n]` holds p(n), the number of partitions of n.
 
 **Errors:**
 
@@ -891,9 +905,9 @@ int main(void) {
 |---|---|---|---|---|
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | 0 to 792 terms |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. `out[n]` holds q(n), the number of partitions of n into different parts.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. `out[n]` holds q(n), the number of partitions of n into different parts.
 
 **Errors:**
 
@@ -938,11 +952,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 0 to 2^64 - 1 |
 | `out` | `int32_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `int32_t *`; unit: whole numbers or counts. `true` or `false`. The answer is exact for every `u64`.
+**Result:** Status `int32_t`. `out` has type `int32_t *`; unit: dimensionless integers. `out` is 1 for prime and 0 otherwise. The answer is exact for every unsigned 64-bit input.
 
 **Errors:**
 
@@ -971,7 +985,7 @@ int main(void) {
 1
 ```
 
-**Method:** It uses a fixed test that is correct for every `u64`.
+**Method:** It uses a fixed test that is correct for every unsigned 64-bit input.
 
 ### `next_prime`
 
@@ -983,11 +997,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1; no larger prime fits above or at 18446744073709551557 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 0 to 2^64 - 1; no larger prime fits above or at 18446744073709551557 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The smallest prime above n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The smallest prime above n.
 
 **Errors:**
 
@@ -1029,11 +1043,11 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 3 to 2^64 - 1; smaller inputs give no_value |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 3 to 2^64 - 1; smaller inputs give no_value |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The largest prime below n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The largest prime below n.
 
 **Errors:**
 
@@ -1077,9 +1091,9 @@ int main(void) {
 |---|---|---|---|---|
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | 0 to SIZE_MAX; byte size must fit isize::MAX |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
 
 **Errors:**
 
@@ -1124,15 +1138,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint32_t` | count or index | Index or number to count | 1 to 2^32 - 1 |
+| `n` | `uint32_t` | dimensionless integer | One-based prime index | 1 to 2^32 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The n-th prime.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The n-th prime.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input), or the prime does not fit `u64`. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1171,15 +1185,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. Euler's totient of n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. Euler's totient of n.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1217,15 +1231,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `int8_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `int8_t *`; unit: whole numbers or counts. The Moebius value: -1, 0 or 1.
+**Result:** Status `int32_t`. `out` has type `int8_t *`; unit: dimensionless integers. The Moebius value: -1, 0 or 1.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1263,15 +1277,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The number of divisors of n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The number of divisors of n.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1309,16 +1323,16 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `uint32_t` | count or index | Selection size or power | 0 to 2^32 - 1 |
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `k` | `uint32_t` | dimensionless integer | Power of each divisor | 0 to 2^32 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The sum of d to the power k, over all divisors d of n.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The sum of d to the power k, over all divisors d of n.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1357,15 +1371,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `uint32_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: whole numbers or counts. The number of different prime factors.
+**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: dimensionless integers. The number of different prime factors.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1403,15 +1417,15 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `uint64_t` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 | `out` | `uint32_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: whole numbers or counts. The number of prime factors with repeats.
+**Result:** Status `int32_t`. `out` has type `uint32_t *`; unit: dimensionless integers. The number of prime factors with repeats.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Use n >= 1.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1453,13 +1467,15 @@ int main(void) {
 | `a_len` | `size_t` | elements | Number of a elements | At most 128 signed 128-bit terms |
 | `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out` holds the transformed terms.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out` holds the transformed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The input has more than 128 terms, or the output capacity is too short. Use at most 128 terms and output capacity >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1506,13 +1522,15 @@ int main(void) {
 | `a_len` | `size_t` | elements | Number of a elements | At most 128 signed 128-bit terms |
 | `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out` holds the original terms.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out` holds the original terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The input has more than 128 terms, or the output capacity is too short. Use at most 128 terms and output capacity >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1559,13 +1577,15 @@ int main(void) {
 | `a_len` | `size_t` | elements | Number of a elements | Signed 128-bit terms, indexed from 1 |
 | `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out` holds the transformed terms.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out` holds the transformed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `out` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The output capacity is less than the input length N. Use output capacity >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1612,13 +1632,15 @@ int main(void) {
 | `a_len` | `size_t` | elements | Number of a elements | Signed 128-bit terms, indexed from 1 |
 | `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out` holds the summed terms.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out` holds the summed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `out` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The output capacity is less than the input length N. Use output capacity >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1667,13 +1689,15 @@ int main(void) {
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
 | `work` | `rm_sequences_i128 *` | elements | Temporary storage capacity | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `work_len` | `size_t` | elements | Number of work elements | At least N elements |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out[0]` holds the first output term (index 1).
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out[0]` holds the first output term (index 1).
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The output or work capacity is less than the input length N. Use both capacities >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1723,13 +1747,15 @@ int main(void) {
 | `out_len` | `size_t` | elements | Number of out elements | At least the input element count |
 | `work` | `rm_sequences_i128 *` | elements | Temporary storage capacity | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `work_len` | `size_t` | elements | Number of work elements | At least N elements |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `out[0]` holds the first recovered term (index 1).
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `out[0]` holds the first recovered term (index 1).
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The output or work capacity is less than the input length N. Use both capacities >= N.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1775,19 +1801,19 @@ int main(void) {
 |---|---|---|---|---|
 | `seq` | `const uint64_t *` | elements | Observed terms | Required, aligned, valid and nonoverlapping; caller owns storage; Each term is from 0 to p - 1 |
 | `seq_len` | `size_t` | elements | Number of seq elements | Each term is from 0 to p - 1 |
-| `p` | `uint64_t` | count or index | Modulus (divisor for remainders) | Prime, 2 to 2^64 - 1 |
+| `p` | `uint64_t` | dimensionless integer | Modulus (divisor for remainders) | Prime, 2 to 2^64 - 1 |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `out_len` | `size_t` | elements | Number of out elements | At least N = seq_len elements |
 | `work` | `uint64_t *` | elements | Temporary storage capacity | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `work_len` | `size_t` | elements | Number of work elements | At least 2*N + 2 elements |
 | `written` | `size_t *` | record or flag | Number of coefficients written | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The length L of the rule. The first L places of `out` hold its coefficients. `written` receives L. Only the first L elements of `out` are results.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The length L of the rule. The first L places of `out` hold its coefficients. `written` receives L. Only the first L elements of `out` are results.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: p is not prime, a term is at least p, or a capacity is too short. Use prime p, terms below p, output capacity >= N, and work capacity >= 2*N + 2.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -1839,13 +1865,13 @@ int main(void) {
 | `work_len` | `size_t` | elements | Number of work elements | At least 5*N + 2 elements |
 | `written` | `size_t *` | record or flag | Number of coefficients written | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `found` | `int32_t *` | record or flag | Presence flag | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. `found = 1` with `written = L` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `found = 0` when no such rule exists. `written` receives L. Only the first L elements of `out` are results. `found` is 1 for a rule; otherwise `found` and `written` are 0.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. `found = 1` with `written = L` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `found = 0` when no such rule exists. `written` receives L. Only the first L elements of `out` are results. `found` is 1 for a rule; otherwise `found` and `written` are 0.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `out` or `work` is too short (invalid input), or a step of the check does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: A capacity is too short. Use output capacity >= N and work capacity >= 5*N + 2.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1896,17 +1922,19 @@ int main(void) {
 | `coeffs_len` | `size_t` | elements | Number of coeffs elements | Nonempty, length L |
 | `init` | `const rm_sequences_i128 *` | elements | Initial terms | Required, aligned, valid and nonoverlapping; caller owns storage; Exactly L terms |
 | `init_len` | `size_t` | elements | Number of init elements | Exactly L terms |
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `n` | `uint64_t` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
 | `work` | `rm_sequences_i128 *` | elements | Temporary storage capacity | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `work_len` | `size_t` | elements | Number of work elements | At least L elements |
 | `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: whole numbers or counts. The exact term a(n) as an `rm_sequences_i128`.
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. The exact term a(n) as an `rm_sequences_i128`.
+
+This method takes n steps. Use a modest index for this exact form.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: The coefficient list is empty, the initial list has a different length, or work is too short. Use L >= 1 coefficients, L initial terms, and work capacity >= L.
 - `RM_SEQUENCES_OVERFLOW`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
@@ -1952,18 +1980,18 @@ int main(void) {
 | `coeffs_len` | `size_t` | elements | Number of coeffs elements | Nonempty, length L; each term from 0 to p - 1 |
 | `init` | `const uint64_t *` | elements | Initial terms | Required, aligned, valid and nonoverlapping; caller owns storage; Exactly L terms; each from 0 to p - 1 |
 | `init_len` | `size_t` | elements | Number of init elements | Exactly L terms; each from 0 to p - 1 |
-| `n` | `uint64_t` | count or index | Index or number to count | 0 to 2^64 - 1 |
-| `p` | `uint64_t` | count or index | Modulus (divisor for remainders) | 2 to 2^64 - 1; need not be prime |
+| `n` | `uint64_t` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
+| `p` | `uint64_t` | dimensionless integer | Modulus (divisor for remainders) | 2 to 2^64 - 1; need not be prime |
 | `work` | `uint64_t *` | elements | Temporary storage capacity | Required, aligned, valid and nonoverlapping; caller owns storage |
 | `work_len` | `size_t` | elements | Number of work elements | At least 4*L elements |
 | `out` | `uint64_t *` | elements | Result storage; written only on success for scalars | Required, aligned, valid and nonoverlapping; caller owns storage |
-| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
 
-**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: whole numbers or counts. The term a(n) modulo `p`.
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The term a(n) modulo `p`.
 
 **Errors:**
 
-- `RM_SEQUENCES_INVALID_INPUT`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Correct the input or increase the buffer capacity.
+- `RM_SEQUENCES_INVALID_INPUT`: p is less than 2, a term is at least p, the lists have invalid lengths, or work is too short. Use p >= 2, all terms below p, L >= 1 coefficients, L initial terms, and work capacity >= 4*L.
 - `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
 - `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
 
@@ -2004,7 +2032,7 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `code` | `int32_t` | count or index | Encoded status | 0 to 2^64 - 1 |
+| `code` | `int32_t` | status | Encoded status | -2^31 to 2^31 - 1 |
 
 **Result:** `int32_t`, unit: kind number, the low 8 bits.
 
@@ -2040,7 +2068,7 @@ int main(void) {
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `code` | `int32_t` | count or index | Encoded status | 0 to 2^64 - 1 |
+| `code` | `int32_t` | status | Encoded status | -2^31 to 2^31 - 1 |
 
 **Result:** `const char *`, unit: text, a static zero-terminated name. Do not free or modify it. Unknown kinds give `unknown`.
 

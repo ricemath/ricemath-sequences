@@ -37,6 +37,7 @@ console.log(m.f64.binomial(10n, 3n).toString());
 2880067194370816120
 120
 ```
+
 This second Node program handles an answer that is too large:
 
 ```js
@@ -53,6 +54,7 @@ try {
 ```text
 overflow
 ```
+
 In a browser, put this code in a module script after you set up the import map.
 Copy the packaged `sequences.wasm` to `/assets/sequences.wasm` on your web server.
 You can also call `load()` without an argument when the module stays beside `sequences.js`.
@@ -102,9 +104,9 @@ The `f64` name does not mean floating-point results.
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 93; larger results overflow |
+| `n` | `number` | dimensionless integer | Zero-based term index | 0 to 93; larger results overflow |
 
-**Result:** `bigint`; unit: whole numbers or counts. The Fibonacci number F(n).
+**Result:** `bigint`; unit: dimensionless integers. The Fibonacci number F(n).
 
 **Errors:**
 
@@ -135,9 +137,11 @@ console.log(m.f64.fibonacci(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `number` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The Lucas number L(n).
+The first terms are L(0) = 2 and L(1) = 1.
+
+**Result:** `bigint`; unit: dimensionless integers. The Lucas number L(n).
 
 **Errors:**
 
@@ -170,7 +174,7 @@ console.log(m.f64.lucas(10));
 |---|---|---|---|---|
 | `out` | `number` | elements | Output capacity | 0 to 94 terms |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[i]` holds F(i) for each place i.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[i]` holds F(i) for each place i.
 
 **Errors:**
 
@@ -201,9 +205,11 @@ console.log(m.f64.fibonacciInto(8).join(", "));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `x` | `bigint` | count or index | Number to test | 0 to 2^128 - 1 |
+| `x` | `bigint` | dimensionless integer | Number to test | 0 to 2^128 - 1 |
 
-**Result:** `number | null`; unit: whole numbers or counts. an index when x is the Fibonacci number F(n), and `null` otherwise.
+**Result:** `number | null`; unit: dimensionless integers. an index when x is the Fibonacci number F(n), and `null` otherwise.
+
+When a value appears twice, the result is the first index.
 
 **Errors:**
 
@@ -233,10 +239,10 @@ console.log(m.f64.fibonacciIndex(55n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
-| `k` | `bigint` | count or index | Selection size or power | 0 to 2^64 - 1; k > n gives 0 |
+| `n` | `bigint` | dimensionless integer | Number of things | 0 to 2^64 - 1 |
+| `k` | `bigint` | dimensionless integer | Number to select | 0 to 2^64 - 1; k > n gives 0 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The binomial coefficient C(n, k).
+**Result:** `bigint`; unit: dimensionless integers. The binomial coefficient C(n, k).
 
 **Errors:**
 
@@ -267,9 +273,9 @@ console.log(m.f64.binomial(12n, 5n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 2^32 - 1; values above 1000 always overflow |
+| `n` | `number` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; values above 1000 always overflow |
 
-**Result:** `bigint`; unit: whole numbers or counts. The Catalan number C(n).
+**Result:** `bigint`; unit: dimensionless integers. The Catalan number C(n).
 
 **Errors:**
 
@@ -300,9 +306,9 @@ console.log(m.f64.catalan(5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 2^32 - 1; values of 64 or more always overflow |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 2^32 - 1; values of 64 or more always overflow |
 
-**Result:** `bigint`; unit: whole numbers or counts. The Bell number B(n).
+**Result:** `bigint`; unit: dimensionless integers. The Bell number B(n).
 
 **Errors:**
 
@@ -333,14 +339,14 @@ console.log(m.f64.bell(5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 65535 |
-| `k` | `number` | count or index | Selection size or power | 0 to 2^32 - 1; k > n gives 0 |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 65535 |
+| `k` | `number` | dimensionless integer | Number of groups | 0 to 2^32 - 1; k > n gives 0 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The Stirling number of the second kind S(n, k).
+**Result:** `bigint`; unit: dimensionless integers. The Stirling number of the second kind S(n, k).
 
 **Errors:**
 
-- `invalid_input`: `n` is more than 65535 (invalid input), Correct the input or increase the buffer capacity.
+- `invalid_input`: n exceeds 65535. Use n <= 65535.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -368,14 +374,14 @@ console.log(m.f64.stirling2(5, 3));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 65535 |
-| `k` | `number` | count or index | Selection size or power | 0 to 2^32 - 1; k > n gives 0 |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 65535 |
+| `k` | `number` | dimensionless integer | Number of cycles | 0 to 2^32 - 1; k > n gives 0 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The unsigned Stirling number of the first kind c(n, k).
+**Result:** `bigint`; unit: dimensionless integers. The unsigned Stirling number of the first kind c(n, k).
 
 **Errors:**
 
-- `invalid_input`: `n` is more than 65535 (invalid input), Correct the input or increase the buffer capacity.
+- `invalid_input`: n exceeds 65535. Use n <= 65535.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -403,9 +409,11 @@ console.log(m.f64.stirling1(5, 3));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 20; larger results overflow |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 20; larger results overflow |
 
-**Result:** `bigint`; unit: whole numbers or counts. n!
+For n = 0, the result is 1.
+
+**Result:** `bigint`; unit: dimensionless integers. n!
 
 **Errors:**
 
@@ -436,9 +444,11 @@ console.log(m.f64.factorial(6));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 2^32 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. n!!
+For n = 0, the result is 1.
+
+**Result:** `bigint`; unit: dimensionless integers. n!!
 
 **Errors:**
 
@@ -469,9 +479,9 @@ console.log(m.f64.doubleFactorial(7));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 0 to 2^32 - 1 |
+| `n` | `number` | dimensionless integer | Number of things | 0 to 2^32 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The subfactorial !n.
+**Result:** `bigint`; unit: dimensionless integers. The subfactorial !n.
 
 **Errors:**
 
@@ -502,14 +512,14 @@ console.log(m.f64.subfactorial(5));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `s` | `number` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `n` | `bigint` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The n-th s-gonal number.
+**Result:** `bigint`; unit: dimensionless integers. The n-th s-gonal number.
 
 **Errors:**
 
-- `invalid_input`: `s` is less than 3 (invalid input), Correct the input or increase the buffer capacity.
+- `invalid_input`: s is less than 3. Use at least 3 sides.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -537,14 +547,14 @@ console.log(m.f64.polygonal(4, 5n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `s` | `number` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `n` | `bigint` | dimensionless integer | Number of layers | 0 to 2^64 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The s-gonal pyramidal number.
+**Result:** `bigint`; unit: dimensionless integers. The s-gonal pyramidal number.
 
 **Errors:**
 
-- `invalid_input`: `s` is less than 3 (invalid input), Correct the input or increase the buffer capacity.
+- `invalid_input`: s is less than 3. Use at least 3 sides.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -572,14 +582,14 @@ console.log(m.f64.pyramidal(4, 3n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `s` | `number` | count or index | Number of polygon sides | 3 to 2^32 - 1 |
-| `x` | `bigint` | count or index | Number to test | 0 to 2^64 - 1 |
+| `s` | `number` | dimensionless integer | Number of polygon sides | 3 to 2^32 - 1 |
+| `x` | `bigint` | dimensionless integer | Number to test | 0 to 2^64 - 1 |
 
-**Result:** `bigint | null`; unit: whole numbers or counts. an index when x is the n-th s-gonal number, and `null` otherwise.
+**Result:** `bigint | null`; unit: dimensionless integers. an index when x is the n-th s-gonal number, and `null` otherwise.
 
 **Errors:**
 
-- `invalid_input`: `s` is less than 3 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: s is less than 3. Use at least 3 sides.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -608,7 +618,7 @@ console.log(m.f64.polygonalIndex(4, 25n));
 |---|---|---|---|---|
 | `out` | `number` | elements | Output capacity | 0 to 417 terms |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[n]` holds p(n), the number of partitions of n.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[n]` holds p(n), the number of partitions of n.
 
 **Errors:**
 
@@ -641,7 +651,7 @@ console.log(m.f64.partitionsInto(8).join(", "));
 |---|---|---|---|---|
 | `out` | `number` | elements | Output capacity | 0 to 792 terms |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[n]` holds q(n), the number of partitions of n into different parts.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[n]` holds q(n), the number of partitions of n into different parts.
 
 **Errors:**
 
@@ -672,9 +682,9 @@ console.log(m.f64.distinctPartitionsInto(8).join(", "));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 0 to 2^64 - 1 |
 
-**Result:** `boolean`; unit: whole numbers or counts. `true` or `false`. The answer is exact for every `u64`.
+**Result:** `boolean`; unit: dimensionless integers. `true` or `false`. The answer is exact for every unsigned 64-bit input.
 
 **Errors:**
 
@@ -692,7 +702,7 @@ console.log(m.f64.isPrime(97n));
 true
 ```
 
-**Method:** It uses a fixed test that is correct for every `u64`.
+**Method:** It uses a fixed test that is correct for every unsigned 64-bit input.
 
 ### `nextPrime`
 
@@ -704,9 +714,9 @@ true
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1; no larger prime fits above or at 18446744073709551557 |
+| `n` | `bigint` | dimensionless integer | Number to test | 0 to 2^64 - 1; no larger prime fits above or at 18446744073709551557 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The smallest prime above n.
+**Result:** `bigint`; unit: dimensionless integers. The smallest prime above n.
 
 **Errors:**
 
@@ -737,9 +747,9 @@ console.log(m.f64.nextPrime(100n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 3 to 2^64 - 1; smaller inputs give no_value |
+| `n` | `bigint` | dimensionless integer | Number to test | 3 to 2^64 - 1; smaller inputs give no_value |
 
-**Result:** `bigint`; unit: whole numbers or counts. The largest prime below n.
+**Result:** `bigint`; unit: dimensionless integers. The largest prime below n.
 
 **Errors:**
 
@@ -772,7 +782,7 @@ console.log(m.f64.prevPrime(100n));
 |---|---|---|---|---|
 | `out` | `number` | elements | Output capacity | 0 to 2^32 - 1 |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[i]` holds the (i+1)-th prime, so `result[0]` is 2.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[i]` holds the (i+1)-th prime, so `result[0]` is 2.
 
 **Errors:**
 
@@ -803,13 +813,13 @@ console.log(m.f64.primesInto(8).join(", "));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `number` | count or index | Index or number to count | 1 to 2^32 - 1 |
+| `n` | `number` | dimensionless integer | One-based prime index | 1 to 2^32 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The n-th prime.
+**Result:** `bigint`; unit: dimensionless integers. The n-th prime.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input), or the prime does not fit `u64`. Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -837,13 +847,13 @@ console.log(m.f64.nthPrime(10));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. Euler's totient of n.
+**Result:** `bigint`; unit: dimensionless integers. Euler's totient of n.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -870,13 +880,13 @@ console.log(m.f64.totient(36n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `number`; unit: whole numbers or counts. The Moebius value: -1, 0 or 1.
+**Result:** `number`; unit: dimensionless integers. The Moebius value: -1, 0 or 1.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -903,13 +913,13 @@ console.log(m.f64.mobius(30n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The number of divisors of n.
+**Result:** `bigint`; unit: dimensionless integers. The number of divisors of n.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -936,14 +946,14 @@ console.log(m.f64.divisorCount(36n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `k` | `number` | count or index | Selection size or power | 0 to 2^32 - 1 |
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `k` | `number` | dimensionless integer | Power of each divisor | 0 to 2^32 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `bigint`; unit: whole numbers or counts. The sum of d to the power k, over all divisors d of n.
+**Result:** `bigint`; unit: dimensionless integers. The sum of d to the power k, over all divisors d of n.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -971,13 +981,13 @@ console.log(m.f64.divisorSigma(1, 36n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `number`; unit: whole numbers or counts. The number of different prime factors.
+**Result:** `number`; unit: dimensionless integers. The number of different prime factors.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -1004,13 +1014,13 @@ console.log(m.f64.omega(12n));
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `n` | `bigint` | count or index | Index or number to count | 1 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Number to test | 1 to 2^64 - 1 |
 
-**Result:** `number`; unit: whole numbers or counts. The number of prime factors with repeats.
+**Result:** `number`; unit: dimensionless integers. The number of prime factors with repeats.
 
 **Errors:**
 
-- `invalid_input`: `n` is 0 (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: n is 0. Use n >= 1.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -1040,11 +1050,13 @@ console.log(m.f64.bigOmega(12n));
 | `a` | `readonly bigint[]` | whole numbers | Input terms | At most 128 signed 128-bit terms |
 | `out` | `number` | elements | Output capacity | At least the input length N |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. The array holds the transformed terms.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. The array holds the transformed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The input has more than 128 terms, or the output capacity is too short. Use at most 128 terms and output capacity >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1075,11 +1087,13 @@ console.log(m.f64.binomialTransform([1n, 1n, 1n, 1n], 4).join(", "));
 | `a` | `readonly bigint[]` | whole numbers | Input terms | At most 128 signed 128-bit terms |
 | `out` | `number` | elements | Output capacity | At least the input length N |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. The array holds the original terms.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. The array holds the original terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The input has more than 128 terms, or the output capacity is too short. Use at most 128 terms and output capacity >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1110,11 +1124,13 @@ console.log(m.f64.inverseBinomialTransform([1n, 2n, 4n, 8n], 4).join(", "));
 | `a` | `readonly bigint[]` | whole numbers | Input terms | Signed 128-bit terms, indexed from 1 |
 | `out` | `number` | elements | Output capacity | At least the input length N |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. The array holds the transformed terms.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. The array holds the transformed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `out` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The output capacity is less than the input length N. Use output capacity >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1145,11 +1161,13 @@ console.log(m.f64.mobiusTransform([1n, 2n, 3n, 4n], 4).join(", "));
 | `a` | `readonly bigint[]` | whole numbers | Input terms | Signed 128-bit terms, indexed from 1 |
 | `out` | `number` | elements | Output capacity | At least the input length N |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. The array holds the summed terms.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. The array holds the summed terms.
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `out` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The output capacity is less than the input length N. Use output capacity >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1181,11 +1199,13 @@ console.log(m.f64.inverseMobiusTransform([1n, 1n, 1n, 1n], 4).join(", "));
 | `out` | `number` | elements | Output capacity | At least the input length N |
 | `work` | `number` | elements | Temporary storage capacity | At least N elements |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[0]` holds the first output term (index 1).
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[0]` holds the first output term (index 1).
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The output or work capacity is less than the input length N. Use both capacities >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1217,11 +1237,13 @@ console.log(m.f64.eulerTransform([1n, 1n, 1n, 1n], 4, 4).join(", "));
 | `out` | `number` | elements | Output capacity | At least the input length N |
 | `work` | `number` | elements | Temporary storage capacity | At least N elements |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the output terms. `result[0]` holds the first recovered term (index 1).
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the output terms. `result[0]` holds the first recovered term (index 1).
+
+Only the first N output elements are terms. N is the input length.
 
 **Errors:**
 
-- `invalid_input`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The output or work capacity is less than the input length N. Use both capacities >= N.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1250,15 +1272,15 @@ console.log(m.f64.inverseEulerTransform([1n, 2n, 3n, 5n], 4, 4).join(", "));
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `seq` | `readonly bigint[]` | whole numbers | Observed terms | Each term is from 0 to p - 1 |
-| `p` | `bigint` | count or index | Modulus (divisor for remainders) | Prime, 2 to 2^64 - 1 |
+| `p` | `bigint` | dimensionless integer | Modulus (divisor for remainders) | Prime, 2 to 2^64 - 1 |
 | `out` | `number` | elements | Output capacity | At least N = seq.length elements |
 | `work` | `number` | elements | Temporary storage capacity | At least 2*N + 2 elements |
 
-**Result:** `readonly bigint[]`; unit: whole numbers or counts. The returned array contains the L coefficients, previous term first. It has no separate length field.
+**Result:** `readonly bigint[]`; unit: dimensionless integers. The returned array contains the L coefficients, previous term first. It has no separate length field.
 
 **Errors:**
 
-- `invalid_input`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). Correct the input or increase the buffer capacity.
+- `invalid_input`: p is not prime, a term is at least p, or a capacity is too short. Use prime p, terms below p, output capacity >= N, and work capacity >= 2*N + 2.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -1289,11 +1311,11 @@ console.log(m.f64.berlekampMassey([0n, 1n, 1n, 2n, 3n, 5n], 101n, 6, 14).join(",
 | `out` | `number` | elements | Output capacity | At least N = seq.length elements |
 | `work` | `number` | elements | Temporary storage capacity | At least 5*N + 2 elements |
 
-**Result:** `readonly bigint[] | null`; unit: whole numbers or counts. The returned array contains the L coefficients, previous term first. It has no separate length field. `null` means that no rule was found. A rule requires 2*L <= seq.length.
+**Result:** `readonly bigint[] | null`; unit: dimensionless integers. The returned array contains the L coefficients, previous term first. It has no separate length field. `null` means that no rule was found. A rule requires 2*L <= seq.length.
 
 **Errors:**
 
-- `invalid_input`: `out` or `work` is too short (invalid input), or a step of the check does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: A capacity is too short. Use output capacity >= N and work capacity >= 5*N + 2.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1323,14 +1345,16 @@ console.log(m.f64.guessLinearRecurrence([0n, 1n, 1n, 2n, 3n, 5n], 6, 32)?.join("
 |---|---|---|---|---|
 | `coeffs` | `readonly bigint[]` | whole numbers | Rule coefficients, previous term first | Nonempty, length L |
 | `init` | `readonly bigint[]` | whole numbers | Initial terms | Exactly L terms |
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
+| `n` | `bigint` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
 | `work` | `number` | elements | Temporary storage capacity | At least L elements |
 
-**Result:** `bigint`; unit: whole numbers or counts. The exact term a(n) as an signed 128-bit integer.
+**Result:** `bigint`; unit: dimensionless integers. The exact term a(n) as an signed 128-bit integer.
+
+This method takes n steps. Use a modest index for this exact form.
 
 **Errors:**
 
-- `invalid_input`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit signed 128 bits. Correct the input or increase the buffer capacity.
+- `invalid_input`: The coefficient list is empty, the initial list has a different length, or work is too short. Use L >= 1 coefficients, L initial terms, and work capacity >= L.
 - `overflow`: The result or a checked intermediate exceeds its integer range. Reduce the input size or values.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
@@ -1360,15 +1384,15 @@ console.log(m.f64.linearRecurrenceNth([1n, 1n], [0n, 1n], 10n, 2));
 |---|---|---|---|---|
 | `coeffs` | `readonly bigint[]` | whole numbers | Rule coefficients, previous term first | Nonempty, length L; each term from 0 to p - 1 |
 | `init` | `readonly bigint[]` | whole numbers | Initial terms | Exactly L terms; each from 0 to p - 1 |
-| `n` | `bigint` | count or index | Index or number to count | 0 to 2^64 - 1 |
-| `p` | `bigint` | count or index | Modulus (divisor for remainders) | 2 to 2^64 - 1; need not be prime |
+| `n` | `bigint` | dimensionless integer | Zero-based term index | 0 to 2^64 - 1 |
+| `p` | `bigint` | dimensionless integer | Modulus (divisor for remainders) | 2 to 2^64 - 1; need not be prime |
 | `work` | `number` | elements | Temporary storage capacity | At least 4*L elements |
 
-**Result:** `bigint`; unit: whole numbers or counts. The term a(n) modulo `p`.
+**Result:** `bigint`; unit: dimensionless integers. The term a(n) modulo `p`.
 
 **Errors:**
 
-- `invalid_input`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. Correct the input or increase the buffer capacity.
+- `invalid_input`: p is less than 2, a term is at least p, the lists have invalid lengths, or work is too short. Use p >= 2, all terms below p, L >= 1 coefficients, L initial terms, and work capacity >= 4*L.
 - `bad_call`: An argument has the wrong type or integer range, or the encoded call exceeds 16777216 slots. Correct its type, range or size.
 
 **Example:**
@@ -1389,7 +1413,8 @@ console.log(m.f64.linearRecurrenceNthMod([1n, 1n], [0n, 1n], 100n, 101n, 8));
 
 A failed sequence call throws `SequencesError`.
 Its `code` is `invalid_input`, `overflow`, `no_value`, `null_pointer`, `panic`,
-`unknown_error` or `bad_call`. The per-function sections give the input causes.
+`unknown_error` or `bad_call`.
+An unexpected internal error must be reported with the call and its detail text. The per-function sections give the input causes.
 `status` is the encoded numeric status. Use `code` to select an error kind.
 `STATUS` exports the kind numbers. `bad_call` has status 100.
 `input` names the argument. `reason` explains the error.
@@ -1426,9 +1451,9 @@ These comparisons use equality. They are not a speed measurement or a proof for 
 
 ## Release notes
 
+- **Current documentation:** Each function has a plain-language guide.
 - **0.1.1 (2026-12-12):** First npm release of `@ricemath/sequences`.
   It includes the WebAssembly module, all 38 functions and TypeScript declarations.
-- **Current documentation:** Each function has a plain-language guide.
 
 [Full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
 
