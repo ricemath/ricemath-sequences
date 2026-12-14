@@ -16,11 +16,11 @@ is
    type Error_Kind is (Invalid_Input, Overflow, No_Value);
 
    type Error (Kind : Error_Kind := Overflow) is record
-      Reason      : String (1 .. Max_Text) := (others => ' ');
+      Reason      : String (1 .. Max_Text) := [others => ' '];
       Reason_Last : Text_Length := 0;
       case Kind is
          when Invalid_Input =>
-            Name      : String (1 .. Max_Text) := (others => ' ');
+            Name      : String (1 .. Max_Text) := [others => ' '];
             Name_Last : Text_Length := 0;
 
          when Overflow | No_Value =>

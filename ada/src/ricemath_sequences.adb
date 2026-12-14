@@ -8,7 +8,7 @@ is
      Post => Pad'Result'Length = Max_Text and then Pad'Result'First = 1;
 
    function Pad (Text : String) return String is
-      Result : String (1 .. Max_Text) := (others => ' ');
+      Result : String (1 .. Max_Text) := [others => ' '];
    begin
       Result (1 .. Text'Length) := Text;
       return Result;
