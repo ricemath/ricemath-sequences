@@ -27,9 +27,7 @@ make test
 make install
 ```
 
-Tests require `Test2::V0`; runtime use requires only core modules. The test suite
-uses the surrounding checkout's Cargo version, fixtures, and documentation, so
-run it from a complete checkout. Add the installation's `lib/perl5` directory to
+Tests require `Test2::V0`; runtime use requires only core modules. Run the test suite from a complete checkout. Add the installation's `lib/perl5` directory to
 `PERL5LIB` when using that prefix. `make distcheck` and `make dist` check and
 package the distribution without publishing it.
 
@@ -123,7 +121,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`fibonacci`](#fibonacci) | The Fibonacci number F(n). |
 | [`lucas`](#lucas) | The Lucas number L(n). |
 | [`fibonacci_into`](#fibonacci_into) | `out[i]` holds F(i) for each place i. |
-| [`fibonacci_index`](#fibonacci_index) | `Some(n)` when x is the Fibonacci number F(n), and `None` otherwise. |
+| [`fibonacci_index`](#fibonacci_index) | a matching index when x is the Fibonacci number F(n), and no match otherwise. |
 | [`binomial`](#binomial) | The binomial coefficient C(n, k). |
 | [`catalan`](#catalan) | The Catalan number C(n). |
 | [`bell`](#bell) | The Bell number B(n). |
@@ -134,10 +132,10 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`subfactorial`](#subfactorial) | The subfactorial !n. |
 | [`polygonal`](#polygonal) | The n-th s-gonal number. |
 | [`pyramidal`](#pyramidal) | The s-gonal pyramidal number. |
-| [`polygonal_index`](#polygonal_index) | `Some(n)` when x is the n-th s-gonal number, and `None` otherwise. |
+| [`polygonal_index`](#polygonal_index) | a matching index when x is the n-th s-gonal number, and no match otherwise. |
 | [`partitions_into`](#partitions_into) | `out[n]` holds p(n), the number of partitions of n. |
 | [`distinct_partitions_into`](#distinct_partitions_into) | `out[n]` holds q(n), the number of partitions of n into different parts. |
-| [`is_prime`](#is_prime) | `true` or `false`. The answer is exact for every `u64`. |
+| [`is_prime`](#is_prime) | A true or false scalar. The answer is exact for every u64. |
 | [`next_prime`](#next_prime) | The smallest prime above n. |
 | [`prev_prime`](#prev_prime) | The largest prime below n. |
 | [`primes_into`](#primes_into) | `out[i]` holds the (i+1)-th prime, so `out[0]` is 2. |
@@ -155,7 +153,7 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`euler_transform`](#euler_transform) | `out[0]` holds the first output term (index 1). |
 | [`inverse_euler_transform`](#inverse_euler_transform) | `out[0]` holds the first recovered term (index 1). |
 | [`berlekamp_massey`](#berlekamp_massey) | The length L of the rule. The first L places of `out` hold its coefficients. |
-| [`guess_linear_recurrence`](#guess_linear_recurrence) | `Some(L)` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `None` when no such rule exists. |
+| [`guess_linear_recurrence`](#guess_linear_recurrence) | a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists. |
 | [`linear_recurrence_nth`](#linear_recurrence_nth) | The exact term a(n) as an `i128`. |
 | [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | The term a(n) modulo `p`. |
 
@@ -180,10 +178,10 @@ The unsigned result uses the u128 range.
 |---|---|---|---|---|
 | `n` | `u32 integer` | none | index or count | 0 to 2^32 - 1 |
 
-`n`: the index, a whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The output type is u64 (up to n = 93) or u128 (up to n = 186).
+`n`: the index, a whole number from 0 up. Counting starts at 0, so F(0) is 0 and F(1) is 1. The result uses u128 (up to n = 186).
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes The Fibonacci number F(n).
+This is the Fibonacci number F(n).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -212,10 +210,10 @@ The unsigned result uses the u128 range.
 |---|---|---|---|---|
 | `n` | `u32 integer` | none | index or count | 0 to 2^32 - 1 |
 
-`n`: the index, a whole number from 0 up. L(0) is 2 and L(1) is 1. The output type is u64 or u128.
+`n`: the index, a whole number from 0 up. L(0) is 2 and L(1) is 1. The result uses u128.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes The Lucas number L(n).
+This is the Lucas number L(n).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -247,7 +245,7 @@ The unsigned result uses the u128 range.
 `out`: a buffer that you give. Its length is the number of terms. It can hold at most 187 terms.
 
 **Result:** No scalar result. out holds the terms in order. Unit: none.
-The value describes `out[i]` holds F(i) for each place i.
+`out[i]` holds F(i) for each place i.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -280,7 +278,7 @@ print join( q{ }, @out ), "\n";
 `x`: any u128 value, 0 or more.
 
 **Result:** integer or undef: the first matching index, or undef; one maps to index one. Unit: none.
-The value describes a matching index when x is the Fibonacci number F(n), and no match otherwise.
+a matching index when x is the Fibonacci number F(n), and no match otherwise.
 
 **Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
 
@@ -313,7 +311,7 @@ The unsigned result uses the u128 range.
 `n`: the number of things, 0 to 2^64 - 1. `k`: the number to pick, 0 to 2^64 - 1. When k is more than n, the answer is 0.
 
 **Result:** decimal string (u128): the number of choices. Unit: none.
-The value describes The binomial coefficient C(n, k).
+This is the binomial coefficient C(n, k).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -345,7 +343,7 @@ The unsigned result uses the u128 range.
 `n`: a whole number from 0 up. Values above 1000 always overflow.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes The Catalan number C(n).
+This is the Catalan number C(n).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -377,7 +375,7 @@ The unsigned result uses the u128 range.
 `n`: the size of the set, a whole number. Values of 64 or more always overflow.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes The Bell number B(n).
+This is the Bell number B(n).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -410,7 +408,7 @@ The unsigned result uses the u128 range.
 `n`: the number of things, 0 to 65535. `k`: the number of groups, a whole number. When k is more than n, the answer is 0.
 
 **Result:** decimal string (u128): the exact count. Unit: none.
-The value describes The Stirling number of the second kind S(n, k).
+This is the Stirling number of the second kind S(n, k).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -443,7 +441,7 @@ The unsigned result uses the u128 range.
 `n`: the number of things, 0 to 65535. `k`: the number of cycles, a whole number. When k is more than n, the answer is 0.
 
 **Result:** decimal string (u128): the exact count. Unit: none.
-The value describes The unsigned Stirling number of the first kind c(n, k).
+This is the unsigned Stirling number of the first kind c(n, k).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is more than 65535 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -472,10 +470,10 @@ The unsigned result uses the u128 range.
 |---|---|---|---|---|
 | `n` | `u32 integer` | none | index or count | 0 to 2^32 - 1 |
 
-`n`: a whole number from 0 up. 0! is 1. The last fit is 20! for u64 and 34! for u128.
+`n`: a whole number from 0 up. 0! is 1. The last fit is 34! for u128.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes n!
+n!
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -507,7 +505,7 @@ The unsigned result uses the u128 range.
 `n`: a whole number from 0 up. 0!! is 1.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes n!!
+n!!
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -539,7 +537,7 @@ The unsigned result uses the u128 range.
 `n`: a whole number from 0 to 2^32 - 1.
 
 **Result:** decimal string (u128): the exact unsigned term. Unit: none.
-The value describes The subfactorial !n.
+This is the subfactorial !n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: The exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -572,7 +570,7 @@ The unsigned result uses the u128 range.
 `s`: the number of sides, 3 to 2^32 - 1. `n`: the index, 0 to 2^64 - 1.
 
 **Result:** decimal string (u128): the exact dot count. Unit: none.
-The value describes The n-th s-gonal number.
+This is the n-th s-gonal number.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -605,7 +603,7 @@ The unsigned result uses the u128 range.
 `s`: the number of sides, 3 to 2^32 - 1. `n`: the number of layers, 0 to 2^64 - 1. Zero layers give 0.
 
 **Result:** decimal string (u128): the exact dot count. Unit: none.
-The value describes The s-gonal pyramidal number.
+This is the s-gonal pyramidal number.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `s` is less than 3 (invalid input), or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -637,7 +635,7 @@ print Math::RiceMath::Sequences::pyramidal(4, 5), "\n";
 `s`: the number of sides, 3 to 2^32 - 1. `x`: the number to test, 0 to 2^64 - 1.
 
 **Result:** decimal index string or undef: the matching index, or undef; zero maps to zero. Unit: none.
-The value describes a matching index when x is the n-th s-gonal number, and no match otherwise.
+a matching index when x is the n-th s-gonal number, and no match otherwise.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `s` is less than 3 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -669,7 +667,7 @@ The unsigned result uses the u128 range.
 `out`: a buffer that you give. Its length is the number of terms, so the largest n is length minus 1. At most 1459 terms fit u128.
 
 **Result:** No scalar result. out holds the terms in order. Unit: none.
-The value describes `out[n]` holds p(n), the number of partitions of n.
+`out[n]` holds p(n), the number of partitions of n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -703,7 +701,7 @@ The unsigned result uses the u128 range.
 `out`: a buffer that you give. Its length is the number of terms. At most 2822 terms fit u128.
 
 **Result:** No scalar result. out holds the terms in order. Unit: none.
-The value describes `out[n]` holds q(n), the number of partitions of n into different parts.
+`out[n]` holds q(n), the number of partitions of n into different parts.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: A term does not fit the output type. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -736,7 +734,7 @@ print join( q{ }, @out ), "\n";
 `n`: any u64 value. Numbers below 2 are not prime.
 
 **Result:** boolean scalar: true for a prime, false otherwise. Unit: none.
-The value describes `true` or `false`. The answer is exact for every `u64`.
+A true or false scalar. The answer is exact for every u64.
 
 **Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
 
@@ -767,7 +765,7 @@ print Math::RiceMath::Sequences::is_prime(97), "\n";
 `n`: any u64 value. The answer is above n, also when n is prime.
 
 **Result:** decimal string (u64): the strict neighboring prime. Unit: none.
-The value describes The smallest prime above n.
+This is the smallest prime above n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: No larger prime fits u64. The largest u64 prime is 18446744073709551557. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -798,7 +796,7 @@ print Math::RiceMath::Sequences::next_prime(100), "\n";
 `n`: a u64 value of at least 3.
 
 **Result:** decimal string (u64): the strict neighboring prime. Unit: none.
-The value describes The largest prime below n.
+This is the largest prime below n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::NoValue`: `n` is 2 or less, because no prime exists below 2 (no value). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs. Use n >= 3.
 
@@ -829,7 +827,7 @@ print Math::RiceMath::Sequences::prev_prime(100), "\n";
 `out`: a buffer that you give. Its length is the number of primes, not a limit on their size.
 
 **Result:** No scalar result. out holds the terms in order. Unit: none.
-The value describes `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
+`out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
 
 **Errors:** No arithmetic errors. `InvalidInput` means a scalar argument is outside its stated integer range; use an exact integer in range.
 
@@ -862,7 +860,7 @@ print join( q{ }, @out ), "\n";
 `n`: the place, 1 to 2^32 - 1.
 
 **Result:** decimal string (u64): the prime at index n. Unit: none.
-The value describes The n-th prime.
+This is the n-th prime.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is 0 (invalid input), or the prime does not fit u64. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -893,7 +891,7 @@ print Math::RiceMath::Sequences::nth_prime(10), "\n";
 `n`: 1 to 2^64 - 1. totient(1) is 1.
 
 **Result:** decimal string (u64): the count. Unit: none.
-The value describes Euler's totient of n.
+Euler's totient of n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -924,7 +922,7 @@ print Math::RiceMath::Sequences::totient(12), "\n";
 `n`: 1 to 2^64 - 1.
 
 **Result:** integer: the Moebius value, -1, 0, or 1. Unit: none.
-The value describes The Moebius value: -1, 0 or 1.
+This is the Moebius value: -1, 0 or 1.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -955,7 +953,7 @@ print Math::RiceMath::Sequences::mobius(12), "\n";
 `n`: 1 to 2^64 - 1.
 
 **Result:** decimal string (u64): the count. Unit: none.
-The value describes The number of divisors of n.
+This is the number of divisors of n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -988,7 +986,7 @@ The unsigned result uses the u128 range.
 `k`: the power, 0 to 2^32 - 1. `n`: 1 to 2^64 - 1.
 
 **Result:** decimal string (u128): the sum of divisor powers. Unit: none.
-The value describes The sum of d to the power k, over all divisors d of n.
+This is the sum of d to the power k, over all divisors d of n.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `n` is 0 (invalid input). Or the exact answer does not fit the output type (u128). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1019,7 +1017,7 @@ print Math::RiceMath::Sequences::divisor_sigma(1, 12), "\n";
 `n`: 1 to 2^64 - 1.
 
 **Result:** integer: the prime-factor count. Unit: none.
-The value describes The number of different prime factors.
+This is the number of different prime factors.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1050,7 +1048,7 @@ print Math::RiceMath::Sequences::omega(12), "\n";
 `n`: 1 to 2^64 - 1.
 
 **Result:** integer: the prime-factor count. Unit: none.
-The value describes The number of prime factors with repeats.
+This is the number of prime factors with repeats.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `n` is 0 (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1082,7 +1080,7 @@ print Math::RiceMath::Sequences::big_omega(12), "\n";
 `a`: the input terms, at most 128 whole numbers (i128). `out`: a buffer that is at least as long as `a`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out` holds the transformed terms.
+`out` holds the transformed terms.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1116,7 +1114,7 @@ print join( q{ }, @out ), "\n";
 `a`: the input terms, at most 128 whole numbers (i128). `out`: a buffer that is at least as long as `a`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out` holds the original terms.
+`out` holds the original terms.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `a` has more than 128 terms, `out` is shorter than `a`, or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1150,7 +1148,7 @@ print join( q{ }, @out ), "\n";
 `a`: the input terms, indexed from 1 (`a[0]` is the first term). `out`: a buffer that is at least as long as `a`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out` holds the transformed terms.
+`out` holds the transformed terms.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1184,7 +1182,7 @@ print join( q{ }, @out ), "\n";
 `a`: the input terms, indexed from 1. `out`: a buffer that is at least as long as `a`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out` holds the summed terms.
+`out` holds the summed terms.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1219,7 +1217,7 @@ print join( q{ }, @out ), "\n";
 `a`: the input terms, indexed from 1 (`a[0]` is the first term). `out`: a buffer at least as long as `a`. `work`: a scratch buffer at least as long as `a`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out[0]` holds the first output term (index 1).
+`out[0]` holds the first output term (index 1).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is shorter than `a` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1255,7 +1253,7 @@ print join( q{ }, @out ), "\n";
 `b`: the input terms, indexed from 1. `out`: a buffer at least as long as `b`. `work`: a scratch buffer at least as long as `b`.
 
 **Result:** No scalar result. The first N entries of out hold signed i128 terms. Unit: none.
-The value describes `out[0]` holds the first recovered term (index 1).
+`out[0]` holds the first recovered term (index 1).
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is shorter than `b` (invalid input), or a value does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1292,7 +1290,7 @@ print join( q{ }, @out ), "\n";
 `seq`: the terms, each from 0 up to below `p`. `p`: a prime from 2 to 2^64 - 1. `out`: a buffer with at least as many places as `seq`. `work`: a scratch buffer of at least 2 times the length of `seq`, plus 2.
 
 **Result:** integer: order L; out holds L coefficients, each below p. Unit: none.
-The value describes The length L of the rule. The first L places of `out` hold its coefficients.
+This is the length L of the rule. The first L places of `out` hold its coefficients.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is not prime, a term is `p` or more, or a buffer is too short (invalid input). `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1329,7 +1327,7 @@ print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
 `seq`: the terms (i128). `out`: a buffer with at least as many places as `seq`. `work`: a scratch buffer of at least 5 times the length of `seq`, plus 2.
 
 **Result:** integer or undef: order L, or undef when no rule passes the check; out holds L signed i128 coefficients. Unit: none.
-The value describes a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
+a matching order when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives no match when no such rule exists.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `out` or `work` is too short (invalid input), or a step of the check does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1367,7 +1365,7 @@ print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
 `coeffs`: the coefficients, at least 1, with the one for the previous term first. `init`: the first terms, as many as `coeffs`. `n`: the index, from 0. `work`: a scratch buffer at least as long as `coeffs`. It takes n steps, so a very large n is slow.
 
 **Result:** signed decimal string (i128): the signed i128 term at index n. Unit: none.
-The value describes The exact term a(n) as an i128.
+This is the exact term a(n) as an i128.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`; `Math::RiceMath::Sequences::Error::Overflow`: `coeffs` is empty, `init` has another length, `work` is too short, or a step does not fit i128. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1403,7 +1401,7 @@ print Math::RiceMath::Sequences::linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 20, 
 `coeffs`: the coefficients, each below `p`. `init`: the first terms, each below `p`, as many as `coeffs`. `n`: the index, from 0. `p`: the modulus, 2 or more. `work`: a scratch buffer of at least 4 times the length of `coeffs`.
 
 **Result:** decimal string (u64): the term modulo p, from zero to p-1. Unit: none.
-The value describes The term a(n) modulo `p`.
+This is the term a(n) modulo `p`.
 
 **Errors:** `Math::RiceMath::Sequences::Error::InvalidInput`: `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short. `InvalidInput` also rejects scalar values outside the stated integer ranges. Correct the named argument or buffer. For overflow, use smaller inputs.
 
@@ -1436,7 +1434,7 @@ Catch with `eval`, save `$@` immediately, and test `ref $error` followed by
 `message` expose the details; stringification supplies a readable message.
 No global error state is maintained. After a failed fill or transform, treat
 output and scratch contents as unspecified. A missing membership or integer
-recurrence guess is `undef`, a successful absence rather than an exception.
+recurrence guess is `undef`, a successful absence.
 
 ## Number types
 
