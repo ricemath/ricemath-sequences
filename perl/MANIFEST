@@ -34,3 +34,5 @@ Changes
 LICENSE
 README.md
 t/fixtures/values.tsv
+
+t/22-pod.t
