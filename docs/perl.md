@@ -12,6 +12,15 @@ Students, teachers, programmers and puzzle fans use it. Anyone who needs exact c
 
 Use Perl 5.20 or later. From the repository root, run directly from the checkout:
 
+Install the released package from CPAN with:
+
+```sh
+cpanm Math::RiceMath::Sequences
+```
+
+See [Math::RiceMath::Sequences on MetaCPAN](https://metacpan.org/pod/Math::RiceMath::Sequences).
+You can also use the source instructions below.
+
 ```sh
 perl -Iperl/lib perl/examples/example.pl
 ```
@@ -33,7 +42,6 @@ package the distribution without publishing it.
 
 The pure-Perl module needs no compiler or native library. It uses only Perl core modules at runtime.
 Use a platform with Perl 5.20 or later. The gate runs on its host platform; it does not test every operating system.
-The module is in this repository, not in CPAN.
 
 ## Quick start
 
