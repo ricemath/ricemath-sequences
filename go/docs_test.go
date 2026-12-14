@@ -9,6 +9,9 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
+"os/exec"
+"context"
+"time"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -186,8 +189,8 @@ func TestDocsReadmeSections(t *testing.T) {
 	// Given go/README.md, its headings must be the required ones, in order.
 	readme := docsRead(t, "README.md")
 	want := []string{
-		"# sequences", "## Install", "## Example", "## Functions", "## Errors",
-		"## Accuracy", "## Versions", "## Documentation", "## Lic" + "ence",
+		"# sequences", "## Install", "## Quick start", "## Functions", "## Errors",
+		"## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes",
 	}
 	var got []string
 	inFence := false
@@ -195,7 +198,7 @@ func TestDocsReadmeSections(t *testing.T) {
 		if strings.HasPrefix(line, "```") {
 			inFence = !inFence
 		}
-		if !inFence && strings.HasPrefix(line, "#") {
+		if !inFence && (strings.HasPrefix(line, "# ") || strings.HasPrefix(line, "## ")) {
 			got = append(got, line)
 		}
 	}
@@ -234,7 +237,7 @@ func TestDocsLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range link.FindAllStringSubmatch(docsRead(t, name), -1) {
 			target := match[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
@@ -301,4 +304,33 @@ func TestDocsGoExamplesHaveCheckedOutput(t *testing.T) {
 			t.Errorf("Example%s has no checked output", example.Name)
 		}
 	}
+}
+
+func TestDocsReadmeExecutesEveryExample(t *testing.T) {
+ // Given page examples, when compiled together, then every displayed output agrees.
+ page := docsRead(t, "README.md")
+ blocks := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(page, -1)
+ if len(blocks) != 40 { t.Fatalf("want 40 checked examples, got %d", len(blocks)) }
+ var program strings.Builder
+ program.WriteString("package main\nimport (\"fmt\"; \"errors\"; \"math/big\"; \"ricemath.com/sequences\")\nfunc main() {\n")
+ var expected strings.Builder
+ for i, block := range blocks {
+  code := block[1]
+  if strings.HasPrefix(code, "package main") {
+   _, code, _ = strings.Cut(code, "func main() {\n")
+   code = strings.TrimSuffix(strings.TrimSpace(code), "}")
+  }
+  fmt.Fprintf(&program, "{\n%s\n}\nfmt.Println(\"example %d end\")\n", code, i)
+  fmt.Fprintf(&expected, "%sexample %d end\n", block[2], i)
+ }
+ program.WriteString("}\n")
+ source := filepath.Join(t.TempDir(), "main.go")
+ if err := os.WriteFile(source, []byte(program.String()), 0o600); err != nil { t.Fatal(err) }
+ ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+ defer cancel()
+ command := exec.CommandContext(ctx, "go", "run", source)
+ command.Env = append(os.Environ(), "GOPROXY=off", "GOMAXPROCS=2", "GOFLAGS=-p=2")
+ output, err := command.CombinedOutput()
+ if err != nil { t.Fatalf("page examples: %v\n%s", err, output) }
+ if err := docsCompareOutput(expected.String(), string(output)); err != nil { t.Fatal(err) }
 }
