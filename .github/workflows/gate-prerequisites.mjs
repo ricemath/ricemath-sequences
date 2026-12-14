@@ -352,3 +352,139 @@ test("the gate fails when a workflow names a retired macOS runner", () => {
     assert.equal(result.status, 0, `${current} must pass the gate: ${result.stderr}`);
   }
 });
+
+// Run setup with shell functions so the audit cannot install or fetch anything.
+function setupCommands(source) {
+  const prelude = `
+record() { printf '%s\\t' "$@"; printf '\\n'; }
+sudo() { record "$@"; }
+rustup() { record rustup "$@"; }
+npm() { record npm "$@"; }
+python3() { record python3 "$@"; }
+go() { record go "$@"; }
+cargo() { record cargo "$@"; }
+`;
+  const root = mkdtempSync(join(tmpdir(), "gate-setup-"));
+  try {
+    const directory = join(root, ".github/workflows");
+    mkdirSync(directory, { recursive: true });
+    const script = join(directory, "gate-setup.sh");
+    writeFileSync(script, source);
+    const result = spawnSync("/bin/bash", ["-euc", prelude + '\nsource "$1"', "setup-test", script], {
+      encoding: "utf8", timeout: 5_000,
+      env: { ...process.env, RICEMATH_JS_TOOLS: "/tmp/gate-js-tools" },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim().split("\n").map((line) => line.trim().split("\t"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+const aptTools = {
+  binutils: ["nm"],
+  "build-essential": ["c++", "cc", "g++", "gcc", "make"],
+  "clang-tidy": ["clang-tidy"],
+  cppcheck: ["cppcheck"],
+  "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
+  wine: ["wine"],
+  wine64: [],
+  "libperl-critic-perl": ["perlcritic"],
+  "libtest2-suite-perl": ["Test2::V0"],
+  perltidy: ["perltidy"],
+  octave: ["octave"],
+  "octave-dev": ["mkoctfile"],
+  "python3-pip": ["pip"],
+  "python3-venv": ["venv"],
+};
+const pipTools = {
+  "ruff==0.17.6": ["ruff"],
+  "pytest==9.2.0": ["pytest"],
+  "miss_hit==0.9.44": ["mh_lint", "mh_metric", "mh_style"],
+  "maturin==1.16.0": ["maturin"],
+  "setuptools==78.1.1": ["setuptools"],
+  "wheel==0.46.3": ["wheel"],
+};
+const npmTools = {
+  "typescript@5.9.3": ["tsc", "typescript"],
+  "eslint@9.39.5": ["eslint"],
+  "prettier@3.10.1": ["prettier"],
+  "typescript-eslint@8.74.0": ["typescript-eslint"],
+  "@types/node@22.20.7": ["@types/node"],
+};
+const goTools = {
+  "mvdan.cc/gofumpt@v0.8.0": ["gofumpt"],
+  "golang.org/x/tools/cmd/goimports@v0.31.0": ["goimports"],
+  "honnef.co/go/tools/cmd/staticcheck@v0.8.2": ["staticcheck"],
+  "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0": ["golangci-lint"],
+};
+
+function auditSetup(commands, source = gate) {
+  const provided = new Set([
+    // These commands are in ubuntu-24.04 or the pinned CI setup steps.
+    "bash", "cargo", "rustup", "node", "npm", "go", "python3", "perl",
+    "podchecker", "prove", "git", "awk", "basename", "cmp", "cp", "diff",
+    "find", "grep", "mkdir", "mktemp", "rm", "sed", "sort", "tail", "tar", "nice",
+  ]);
+  function requireInstalls(prefix, packages) {
+    for (const [name, names] of Object.entries(packages)) {
+      const call = commands.find((args) => prefix.every((arg, i) => args[i] === arg)
+        && args.includes(name));
+      assert.ok(call, `setup misses ${names.join(", ") || name}: install ${name}`);
+      for (const tool of names) provided.add(tool);
+    }
+  }
+  assert.ok(commands.some((args) => args.join(" ") === "apt-get update"), "apt-get update");
+  requireInstalls(["apt-get", "install", "-y", "--no-install-recommends"], aptTools);
+  requireInstalls(["python3", "-m", "pip", "install"], pipTools);
+  requireInstalls(["npm", "install", "--prefix", "/tmp/gate-js-tools"], npmTools);
+  requireInstalls(["go", "install"], goTools);
+  assert.ok(commands.some((args) => args.join(" ") === "npm install --global typescript@5.9.3"),
+    "tsc must be available before the Excel PATH change");
+
+  const required = [...source.matchAll(/require_tool ([\w+.-]+)/g)].map((match) => match[1]);
+  for (const match of source.matchAll(/for tool in ([\s\S]*?); do\s*require_tool "\$tool"/g)) {
+    required.push(...match[1].replaceAll("\\\n", " ").trim().split(/\s+/));
+  }
+  for (const tool of required) assert.ok(provided.has(tool), `setup misses gate tool ${tool}`);
+  for (const module of ["pytest", "setuptools", "wheel", "pip", "venv", "Test2::V0"]) {
+    assert.ok(provided.has(module), `setup misses module ${module}`);
+  }
+  const rustTargets = [...source.matchAll(/require_target ([\w-]+)/g)].map((match) => match[1]);
+  rustTargets.push(source.match(/^XLL_TARGET=(\S+)$/m)[1]);
+  for (const target of new Set(rustTargets)) {
+    assert.ok(commands.some((args) => args[0] === "rustup" && args[1] === "target"
+      && args[2] === "add" && args.includes(target)), `setup misses Rust target ${target}`);
+  }
+  // The root workspace and the separate pyo3 workspace have different lockfiles.
+  for (const manifest of ["Cargo.toml", "capi/Cargo.toml", "python/pyo3/Cargo.toml"]) {
+    assert.ok(commands.some((args) => args[0] === "cargo" && args[1] === "fetch"
+      && args.includes("--locked") && (manifest === "Cargo.toml"
+        ? !args.includes("--manifest-path")
+        : args[args.indexOf("--manifest-path") + 1] === manifest)),
+    `setup misses locked fetch for ${manifest}`);
+  }
+}
+
+test("Given all gate prerequisites, when setup is audited, then tools, modules, targets and lockfiles are covered", () => {
+  auditSetup(setupCommands(setup));
+});
+
+const omissions = [
+  ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
+  ...Object.keys(goTools), "thumbv7em-none-eabihf", "wasm32-unknown-unknown",
+  "x86_64-pc-windows-gnu", "python/pyo3/Cargo.toml",
+];
+for (const name of omissions) {
+  test(`Given setup without ${name}, when audited, then it fails and names the missing prerequisite`, () => {
+    const commands = setupCommands(setup).map((args) => args.filter((arg) => arg !== name));
+    assert.throws(() => auditSetup(commands), (error) => error.message.includes(name));
+  });
+}
+
+test("Given a new gate tool, when setup has no provider, then the audit names it", () => {
+  assert.throws(() => auditSetup(setupCommands(setup), `${gate}\nrequire_tool new-tool\n`),
+    /setup misses gate tool new-tool/);
+});
