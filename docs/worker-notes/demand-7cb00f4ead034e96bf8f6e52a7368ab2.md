@@ -31,3 +31,4 @@ Rust and Go lint are green again. The gate is running the Go race tests before t
 The system Git workaround passed the isolated Go module check. The gate is now checking the remaining language bindings; no product-code fix was needed for either environment issue.
 - 2026-12-14T00:00:49Z launcher: no commit for 60 s; 1237 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/matlab.md, docs/worker-notes/demand-7cb00f4ead034e96bf8f6e52a7368ab2.md, excel/tests/docs.test.ts, excel/tests/user-page.test.ts, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
 Perl validation is running after successful Go isolation. The complete page changes and both focused example suites remain ready for hand-in once the full gate finishes.
+Perl passed; the gate is building and testing the existing Python extension before the MATLAB, Excel and XLL checks.
