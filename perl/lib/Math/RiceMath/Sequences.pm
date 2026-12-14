@@ -511,30 +511,11 @@ An absent membership index or integer recurrence guess is C<undef>, a successful
 
 =head1 NUMBER TYPES AND ACCURACY
 
-C<u32>, C<u64> and C<u128> are unsigned integers below C<2**32>, C<2**64>
-and C<2**128>. C<i128> is C<-2**127> through C<2**127-1>.
-Unsigned sequence results use u128. Prime results use u64.
-Quote large input integers as decimal strings to prevent rounding by Perl.
-Keep large results as decimal strings. Use core L<Math::BigInt> for later arithmetic.
-Results are bounded integers. They are not unbounded big integers.
-No function uses floating point. There are no float precision variants.
+C<u32>, C<u64> and C<u128> are unsigned integers below C<2**32>, C<2**64> and C<2**128>. C<i128> is C<-2**127> through C<2**127-1>. Unsigned sequence results use u128. Prime results use u64. Quote large input integers as decimal strings to prevent rounding by Perl. Keep large results as decimal strings. Use core L<Math::BigInt> for later arithmetic. Results are bounded integers. They are not unbounded big integers. No function uses floating point. There are no float precision variants.
 
-Arrays are references. Allocate output and scratch lengths before the call.
-Keep input, output and scratch arrays separate. Empty prefix arrays are valid.
-Fills return no value. Transforms write only the input-length prefix.
-Unused output tails stay unchanged. Membership returns an index or C<undef>.
-Use C<defined> to test membership because index zero is valid.
-Discovery returns order zero for an empty or zero sequence.
-The coefficient order is C<a(i) = c(1)*a(i-1) + ... + c(L)*a(i-L)>.
-Initial terms start at index zero. A Berlekamp-Massey rule is unique when C<2*L E<lt>= N>.
-An integer guess must pass this length check and match all terms.
-Binomial transforms start at index zero. Moebius and Euler transforms start
-at mathematical index one, stored at offset zero. Euler division truncates toward zero.
+Arrays are references. Allocate output and scratch lengths before the call. Keep input, output and scratch arrays separate. Empty prefix arrays are valid. Fills return no value. Transforms write only the input-length prefix. Unused output tails stay unchanged. Membership returns an index or C<undef>. Use C<defined> to test membership because index zero is valid. Discovery returns order zero for an empty or zero sequence. The coefficient order is C<a(i) = c(1)*a(i-1) + ... + c(L)*a(i-L)>. Initial terms start at index zero. A Berlekamp-Massey rule is unique when C<2*L E<lt>= N>. An integer guess must pass this length check and match all terms. Binomial transforms start at index zero. Moebius and Euler transforms start at mathematical index one, stored at offset zero. Euler division truncates toward zero.
 
-Every successful result is exact. There is no rounding tolerance.
-Products and partial sums have range checks. An intermediate step can overflow
-before cancellation, even when the final mathematical result would fit.
-Tests compare exact values, identities, inverse pairs, membership and boundary errors.
+Every successful result is exact. There is no rounding tolerance. Products and partial sums have range checks. An intermediate step can overflow before cancellation, even when the final mathematical result would fit. Tests compare exact values, identities, inverse pairs, membership and boundary errors.
 
 =head1 SEE ALSO
 
