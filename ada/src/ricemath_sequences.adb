@@ -46,4 +46,14 @@ is
       end case;
    end Message;
 
+   package body Results
+     with SPARK_Mode => Off  --  Float arithmetic: the unit is not proved.
+   is
+      function Success (Value : Real) return Result is
+        (Ok => True, Value => Value);
+
+      function Failed (Failure : Error) return Result is
+        (Ok => False, Failure => Failure);
+   end Results;
+
 end Ricemath_Sequences;
