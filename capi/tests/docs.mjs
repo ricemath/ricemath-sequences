@@ -11,9 +11,35 @@ const root = new URL('../../', import.meta.url);
 const page = await readFile(new URL('docs/c-api.md', root), 'utf8');
 const header = await readFile(new URL('capi/include/ricemath_sequences.h', root), 'utf8');
 
+export function checkPage(text, names) {
+  const sections = ['Install', 'Quick start', 'Functions', 'Errors', 'Number types', 'Accuracy', 'Release notes', 'Help', 'Technical notes'];
+  let previous = -1;
+  for (const section of sections) {
+    const at = text.indexOf(`\n## ${section}\n`);
+    assert(at > previous, `missing or misplaced ${section}`);
+    previous = at;
+  }
+  assert(text.indexOf('**Languages:**') < text.indexOf('\n## Install\n'));
+  for (const name of names) {
+    const section = text.split(`\n### \`${name}\``)[1]?.split('\n### ')[0];
+    assert(section, `missing ${name}`);
+    for (const label of ['In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method']) {
+      assert(section.includes(`**${label}:**`), `${name}: missing ${label}`);
+    }
+    assert(section.includes('| Name | Type | Unit | Meaning | Limits |'), `${name}: no input table`);
+    assert(text.includes(`](#${name.toLowerCase()})`), `${name}: missing index link`);
+  }
+  for (const [, link] of text.matchAll(/\]\(([^)]+)\)/gu)) {
+    assert(link.startsWith('https://') || link.startsWith('#'), `relative link ${link}`);
+  }
+  assert(!text.includes('ricemath-sequences-rust'));
+  assert(text.trimEnd().endsWith('<!-- user-page -->'));
+}
+
 test('Given the C page, when compared with the header, then every declaration and function section exists', () => {
   const declarations = [...header.matchAll(/^.* (rm_sequences_(\w+))\([^\n]*;/gmu)];
   assert.equal(declarations.length, 41);
+  checkPage(page, declarations.map(([, , name]) => name));
   for (const [declaration, symbol, name] of declarations) {
     assert(page.includes(declaration), symbol);
     assert(page.includes(`### \`${name}\``), symbol);
@@ -29,6 +55,7 @@ test('Given the C page, when compared with the header, then every declaration an
 test('Given every C example, when compiled and run, then its output equals the following block', async () => {
   const examples = [...page.matchAll(/```c\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/gu)];
   assert.equal(examples.length, 43);
+  assert.equal(examples.length, [...page.matchAll(/```c\n/gu)].length);
   const dir = new URL('target/capi/docs/', root);
   await mkdir(dir, { recursive: true });
   const source = examples.map(([, code], i) => code.replace('int main(void)', `int example_${i}(void);\nint example_${i}(void)`)).join('\n');
