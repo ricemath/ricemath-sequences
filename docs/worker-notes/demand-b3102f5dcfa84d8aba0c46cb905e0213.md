@@ -1,3 +1,3 @@
-# Worker notes: demand-b3102f5dcfa84d8aba0c46cb905e0213
-
-- 2026-12-15T12:26:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+Port elementary, euler_transform, fibonacci to Ada (ada/src), exact u128/i128 integers, errors as values.
+Tests in ada/tests/src/elementary_tests: fixture replay (u128 and u64 limit) and unit ports.
+Next: register in test_main, build, format, run focused tests.
