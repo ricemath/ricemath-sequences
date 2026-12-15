@@ -4,7 +4,9 @@ with Ricemath_Sequences.Combinatorial;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 
 package Ricemath_Sequences.Primes
-  with SPARK_Mode => Off  --  Calls the unproved walk helpers; not proved in this row.
+  with
+    SPARK_Mode =>
+      Off  --  Calls the unproved walk helpers; not proved in this row.
 is
 
    subtype U32 is Ricemath_Sequences.Combinatorial.U32;

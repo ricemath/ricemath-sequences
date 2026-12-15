@@ -105,7 +105,10 @@ is
          Coeff := 1;
          for K in 0 .. N loop
             if not Add_Term
-                     (Sum, Coeff, A (K + 1), Negate_Odd and then (N - K) mod 2 = 1)
+                     (Sum,
+                      Coeff,
+                      A (K + 1),
+                      Negate_Odd and then (N - K) mod 2 = 1)
             then
                return Overflowed;
             end if;

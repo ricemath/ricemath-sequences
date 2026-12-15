@@ -5,8 +5,8 @@
 generic
    type T is mod <>;
    type T_Array is array (Positive range <>) of T;
-package Ricemath_Sequences.Partitions
-  with SPARK_Mode => Off  --  Generic modular loops; not proved in this row.
+package Ricemath_Sequences.Partitions with
+    SPARK_Mode => Off  --  Generic modular loops; not proved in this row.
 is
 
    type Status (Ok : Boolean := True) is record

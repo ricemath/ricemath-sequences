@@ -6,7 +6,8 @@ with Ricemath_Sequences.Euler_Transform;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 
 package Ricemath_Sequences.Transform
-  with SPARK_Mode => Off  --  Checked 128-bit arithmetic; not proved in this row.
+  with
+    SPARK_Mode => Off  --  Checked 128-bit arithmetic; not proved in this row.
 is
 
    subtype I128 is Ricemath_Sequences.Euler_Transform.I128;

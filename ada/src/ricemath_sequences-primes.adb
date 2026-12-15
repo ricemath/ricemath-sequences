@@ -27,8 +27,7 @@ is
       Candidate : U64 := N;
    begin
       if N <= 2 then
-         return
-           (Ok => False, Failure => No_Value_Error ("no prime below n"));
+         return (Ok => False, Failure => No_Value_Error ("no prime below n"));
       end if;
       loop
          Candidate := Candidate - 1;
@@ -71,8 +70,7 @@ is
    begin
       if N = 0 then
          return
-           (Ok      => False,
-            Failure => Invalid ("n", "prime indices start at 1"));
+           (Ok => False, Failure => Invalid ("n", "prime indices start at 1"));
       end if;
       for K in 1 .. N loop
          if not Next_In_Walk (Candidate) then

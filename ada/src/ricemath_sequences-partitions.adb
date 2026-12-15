@@ -14,8 +14,7 @@ is
    end Initialize;
 
    --  Output (I) := Output (I) + Output (I - K), checked. Callers give K <= I.
-   function Add_Term
-     (Output : in out T_Array; I, K : Natural) return Boolean
+   function Add_Term (Output : in out T_Array; I, K : Natural) return Boolean
    is
       Previous : constant T := Output (Output'First + I - K);
       Sum      : constant T := Output (Output'First + I) + Previous;
@@ -45,8 +44,7 @@ is
       return (Ok => True);
    end Partitions_Into;
 
-   function Distinct_Partitions_Into (Output : in out T_Array) return Status
-   is
+   function Distinct_Partitions_Into (Output : in out T_Array) return Status is
    begin
       Initialize (Output);
       for K in 1 .. Output'Length - 1 loop
