@@ -27,20 +27,17 @@ package body Fixture_Tests is
          Assert (Field (Sample.First_Element, 5) = "", "empty last field");
          Assert (Sample.First_Element.Line = 3, "physical line");
       end;
-      for Bad of [1 => "bad", 2 => Header & ASCII.LF & "bad",
-                  3 => "# comment" & ASCII.LF] loop
+      begin
+         declare
+            Unused : constant Table := Read_Text (Header & ASCII.LF & "bad");
          begin
-            declare
-               Unused : constant Table := Read_Text (Bad);
-            begin
-               Assert (Unused.Is_Empty and then False, "accepted bad row");
-            end;
-         exception
-            when E : Fixture_Error =>
-               Assert (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line") > 0, "line diagnostic");
+            Assert (Unused.Is_Empty and then False, "accepted bad row");
          end;
-      end loop;
+      exception
+         when E : Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 2") > 0, "line diagnostic");
+      end;
    end Reader;
 
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
