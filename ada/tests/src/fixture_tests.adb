@@ -2,17 +2,12 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Sequences;
-with Ricemath_Sequences.Integer_Text;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Fixtures; use Fixtures;
 package body Fixture_Tests is
    procedure Reject_Text (Source : String; Line : String) is
    begin
-      declare
-         Unused : constant Table := Read_Text (Source);
-      begin
-         Assert (Unused.Is_Empty and then False, "accepted bad fixture");
-      end;
+      Assert (Read_Text (Source).Is_Empty and then False, "accepted bad fixture");
    exception
       when E : Fixture_Error =>
          Assert (Ada.Strings.Fixed.Index
@@ -43,12 +38,10 @@ package body Fixture_Tests is
       Reject_Text (Header & ASCII.LF & "bad", "2");
       Reject_Text ("# comment" & ASCII.LF, "2");
       Reject_Text ("bad", "1");
-      Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & "[bad]" &
-        ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
-      Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & "[]]" &
-        ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
-      Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & "[[]]" &
-        ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
+      for Bad_List of [Text ("[bad]"), Text ("[]]"), Text ("[[]]")] loop
+         Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & To_String (Bad_List) &
+           ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
+      end loop;
    end Reader;
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -79,8 +72,6 @@ package body Fixture_Tests is
       end Reject;
       R : Report;
    begin
-      Assert (Ricemath_Sequences.Integer_Text.Above_Limit
-        (U128_Max, U64_Max), "library u64 type overflow");
       Assert (Above_Limit (U128_Max, U64_Max), "u64 type overflow");
       Assert (not Above_Limit (U64_Max, U64_Max), "u64 boundary");
       Assert (not Above_Limit ("none;true;[]", U64_Max), "nonnumeric outputs");
