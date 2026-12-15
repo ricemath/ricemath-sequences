@@ -63,7 +63,7 @@ is
       S : Natural := 0;
       X : U64;
    begin
-      while D mod 2 = 0 loop
+      while D mod 2 = 0 and then S < 63 loop
          pragma Loop_Invariant (D > 0 and then S <= 63);
          pragma Loop_Variant (Decreases => D);
          D := D / 2;
@@ -94,6 +94,9 @@ is
             return False;
          end if;
       end loop;
+      if N mod 2 = 0 then  --  Unreachable: 2 is a small prime. Helps the prover.
+         return False;
+      end if;
       if N < 49 * 49 then
          return True;
       end if;
