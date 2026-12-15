@@ -1,6 +1,10 @@
+with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
+
 package body Ricemath_Sequences.Checked_I128
   with SPARK_Mode => Off
 is
+
+   use type Ricemath_Sequences.Euler_Transform.I128;
 
    Half : constant U128 := 2**127;
 

@@ -4,6 +4,7 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures; use Fixtures;
 with Ricemath_Sequences; use Ricemath_Sequences;
 with Ricemath_Sequences.Checked_I128; use Ricemath_Sequences.Checked_I128;
+with Ricemath_Sequences.Euler_Transform;
 with Ricemath_Sequences.Guess; use Ricemath_Sequences.Guess;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Linear_Recurrence; use Ricemath_Sequences.Linear_Recurrence;
@@ -129,6 +130,8 @@ package body Recurrence_Tests is
       Half     : constant I128 := I128 (P1) * I128 (P2) / 2;
       Samples  : constant I128_Array := [0, 1, -1, Half, -Half];
       Total    : I128;
+      Dead     : I128 := 0;
+      Empty    : constant I128_Array (1 .. 0) := [];
       Newest   : constant I128 := 2**126 + 1;
       Work     : U64_Array (1 .. 8) := [others => 0];
       One      : U64_Array (1 .. 4) := [others => 0];
@@ -142,12 +145,14 @@ package body Recurrence_Tests is
       Assert (Is_Overflow (Verify ([Max, 1, Max, 0], [1, 1, -1])), "sum overflow");
       Assert (Verify ([1, 0, Max], [2]) = (Ok => True, Found => False, Length => 0),
               "early mismatch");
-      Assert (Verify ((1 .. 0 => 0), (1 .. 0 => 0)).Found, "empty");
+      Assert (Verify (Empty, Empty).Found, "empty");
       --  Port of checked_step_sums_in_ascending_j_and_stops.
       Assert (Checked_Step ([1, 1], [0, 1], 0, Total) and then Total = 1, "step 1");
       Assert (Checked_Step ([1, 1], [3, 5], 1, Total) and then Total = 8, "step 2");
-      Assert (not Checked_Step ([Max, 1, -1], [1, 1, 1], 0, Total), "first partial sum");
-      Assert (not Checked_Step ([2, -1], [2**126, Newest], 0, Total), "wide product");
+      Assert (not Checked_Step ([Max, 1, -1], [1, 1, 1], 0, Dead) and then Dead >= 0,
+              "first partial sum");
+      Assert (not Checked_Step ([2, -1], [2**126, Newest], 0, Dead) and then Dead >= 0,
+              "wide product");
       --  Port of add_mod_reduces_a_sum_past_the_modulus.
       Assert (Add_Mod (5, 6, 7) = 4, "add_mod 7");
       Assert (Add_Mod (U64'Last - 1, U64'Last - 1, U64'Last) = U64'Last - 2, "add_mod high");
