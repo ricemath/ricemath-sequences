@@ -10,6 +10,7 @@ with Ricemath_Sequences;
 with Fixture_Tests;
 with Integer_Tests;
 with Sequence_Tests;
+with Elementary_Tests;
 
 --  One unit holds the suite and the main program, to keep the file count low.
 procedure Test_Main is
@@ -112,6 +113,8 @@ procedure Test_Main is
       Register_Routine (T, Integer_Tests.Helpers'Access, "Integer helpers");
       Register_Routine (T, Sequence_Tests.Replay'Access, "Berlekamp-Massey and combinatorial replay");
       Register_Routine (T, Sequence_Tests.Unit_Ports'Access, "Ports of the Rust unit tests");
+      Register_Routine (T, Elementary_Tests.Replay'Access, "Elementary, Euler and Fibonacci replay");
+      Register_Routine (T, Elementary_Tests.Unit_Ports'Access, "Ports of the elementary unit tests");
       Register_Routine (T, Fixture_Tests.Reader'Access, "Fixture reader");
       Register_Routine (T, Fixture_Tests.Replay'Access, "Exact fixture replay");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
