@@ -7,6 +7,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/g
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat:$HOME/.local/share/gpr"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true

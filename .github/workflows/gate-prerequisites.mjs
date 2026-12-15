@@ -383,6 +383,7 @@ npm() { record npm "$@"; }
 python3() { record python3 "$@"; }
 go() { record go "$@"; }
 cargo() { record cargo "$@"; }
+alr() { record alr "$@"; }
 `;
   const root = mkdtempSync(join(tmpdir(), "gate-setup-"));
   try {
@@ -404,6 +405,10 @@ cargo() { record cargo "$@"; }
 
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 const aptTools = {
+  alire: ["alr"],
+  gnat: ["gnat"],
+  gprbuild: ["gprbuild", "gprls"],
+  "libaunit22-dev": ["aunit"],
   binutils: ["nm"],
   "build-essential": ["c++", "cc", "g++", "gcc", "make"],
   "clang-tidy": ["clang-tidy"],
@@ -418,6 +423,11 @@ const aptTools = {
   "octave-dev": ["mkoctfile"],
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
+};
+const alireTools = {
+  gnatformat: ["gnatformat"],
+  gnatcheck: ["gnatcheck"],
+  gnatprove: ["gnatprove"],
 };
 const pipTools = {
   "ruff==0.17.6": ["ruff"],
@@ -458,6 +468,7 @@ function auditSetup(commands, source = gate) {
   }
   assert.ok(commands.some((args) => args.join(" ") === "apt-get update"), "apt-get update");
   requireInstalls(["apt-get", "install", "-y", "--no-install-recommends"], aptTools);
+  requireInstalls(["alr", "-n", "install"], alireTools);
   requireInstalls(["python3", "-m", "pip", "install"], pipTools);
   requireInstalls(["npm", "install", "--prefix", "/tmp/gate-js-tools"], npmTools);
   requireInstalls(["go", "install"], goTools);
@@ -499,7 +510,7 @@ test("Given all gate prerequisites, when setup is audited, then tools, modules, 
 });
 
 const omissions = [
-  ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
+  ...Object.keys(alireTools), ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
   ...Object.keys(goTools), "thumbv7em-none-eabihf", "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu", "python/pyo3/Cargo.toml",
 ];
