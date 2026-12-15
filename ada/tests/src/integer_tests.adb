@@ -74,6 +74,16 @@ package body Integer_Tests is
             end if;
          end loop;
       end loop;
+      --  Given integer roots, when square roots run, then the floor bounds hold.
+      for N in U64 range 0 .. 3000 loop
+         R := Isqrt (N);
+         Assert (R * R <= N and (R + 1) * (R + 1) > N, "sqrt floor");
+      end loop;
+      for N of Edges loop
+         R := Isqrt (N);
+         Assert (U128 (R) * U128 (R) <= U128 (N) and then
+           U128 (R + 1) * U128 (R + 1) > U128 (N), "sqrt boundary");
+      end loop;
       Assert (Gcd (U64'Last, 0) = U64'Last, "gcd boundary");
       Assert (Gcd (U64'Last, U64'Last - 1) = 1, "coprime boundary");
    end Helpers;
