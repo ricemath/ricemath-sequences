@@ -27,6 +27,20 @@ is
       end case;
    end record;
 
+   function Add_Mod (A, B, P : U64) return U64;
+   --  (A + B) mod P through a u128 sum. P must be positive.
+
+   function Checked_Step
+     (Coeffs : I128_Array; Window : I128_Array; Start : Natural; Total : out I128)
+      return Boolean;
+   --  One ring-buffer step: the sum of c(j) * Window ((Start + k - j) mod k), ascending
+   --  j, checked in i128. False when a product or a partial sum does not fit.
+
+   procedure Mul_Reduce
+     (Work : in out U64_Array; Coeffs : U64_Array; P : U64; Left, Right, Dest : Natural);
+   --  Work (Left ..) * Work (Right ..) mod the characteristic polynomial, to Dest.
+   --  Offsets count from Work'First; the product area starts at 2 k.
+
    function Linear_Recurrence_Nth
      (Coeffs : I128_Array; Init : I128_Array; N : U64; Work : in out I128_Array)
       return Term_Result;

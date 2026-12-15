@@ -18,6 +18,17 @@ is
       end case;
    end record;
 
+   P1 : constant U64 := 2**61 - 1;
+   P2 : constant U64 := 2**31 - 1;
+   --  The two primes of the method.
+
+   function Lift (R1, R2, Inverse : U64) return I128;
+   --  Symmetric CRT lift of (R1 mod P1, R2 mod P2); Inverse is the inverse of P1 mod P2.
+
+   function Verify (Seq : I128_Array; C : I128_Array) return Guess_Result;
+   --  The exact check of every term from index C'Length on; Overflow at the first
+   --  product or partial sum that does not fit i128.
+
    function Guess_Linear_Recurrence
      (Seq : I128_Array; Out_C : in out I128_Array; Work : in out U64_Array)
       return Guess_Result;

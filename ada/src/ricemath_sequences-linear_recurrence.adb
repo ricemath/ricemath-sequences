@@ -60,8 +60,6 @@ is
               Value => Work (Work'First + (if Start = 0 then Order - 1 else Start - 1)));
    end Linear_Recurrence_Nth;
 
-   --  Work (Left .. Left + k - 1) * Work (Right ..) mod the characteristic polynomial,
-   --  stored at Dest. Offsets are from Work'First; the product area starts at 2 k.
    procedure Mul_Reduce
      (Work : in out U64_Array; Coeffs : U64_Array; P : U64; Left, Right, Dest : Natural)
    is

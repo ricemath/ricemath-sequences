@@ -4,8 +4,6 @@ package body Ricemath_Sequences.Guess
   with SPARK_Mode => Off
 is
 
-   P1 : constant U64 := 2**61 - 1;
-   P2 : constant U64 := 2**31 - 1;
    Reason : constant String := "recurrence check product or partial sum does not fit i128";
 
    procedure Reduce (Seq : I128_Array; Prime : U64; Reduced : out U64_Array) is
