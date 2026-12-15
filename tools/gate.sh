@@ -3,7 +3,11 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.alire/bin"
+if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat:$HOME/.local/share/gpr"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -13,6 +17,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [[ "$1" == aunit ]]; then
+    gprls -P aunit >/dev/null 2>&1 || fail "required tool aunit is not installed"
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -25,7 +33,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
+  golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff \
   rustup staticcheck tsc; do
   require_tool "$tool"
@@ -352,6 +360,20 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+# Ada objects and reports stay under target/ada.
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+step "Ada: build with warnings as errors (ada/)"
+gprbuild -j2 -p -q -P ada/ricemath_sequences.gpr
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_sequences.gpr
+step "Ada: gnatcheck"
+gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+step "Ada: gnatprove level 2 on the SPARK units"
+gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --checks-as-errors=on --report=fail -q
+step "Ada: AUnit tests for Float and Long_Float"
+gprbuild -j2 -p -q -P ada/tests/tests.gpr
+"$RICEMATH_ADA_OBJ/tests/test_main"
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
 PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)

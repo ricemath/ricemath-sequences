@@ -7,8 +7,11 @@ export GOFLAGS="-p=2"
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends binutils build-essential clang-tidy cppcheck \
   gcc-mingw-w64-x86-64 wine wine64 \
+  alire gnat gprbuild libaunit22-dev \
   libperl-critic-perl libtest2-suite-perl perltidy octave octave-dev \
   python3-pip python3-venv
+alr -n install gnatformat gnatcheck gnatprove
+export PATH="$PATH:$HOME/.alire/bin"
 # The repository toolchain file selects stable; use the version installed by CI.
 rustup override set 1.100.1
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu

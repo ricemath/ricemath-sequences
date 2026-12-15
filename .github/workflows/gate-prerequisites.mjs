@@ -8,7 +8,8 @@ import test from "node:test";
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
-  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
+  "gofumpt", "goimports", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
+  "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
   "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc",
 ];
@@ -125,8 +126,11 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
     writeFileSync(join(root, "tools/gate.sh"), gate);
     for (const tool of tools) {
       if (tool === missing) continue;
+      if (tool === "aunit") continue;
       let body = "exit 0";
-      if (tool === "rustup") {
+      if (tool === "gprls") {
+        body = missing === "aunit" ? "exit 1" : "exit 0";
+      } else if (tool === "rustup") {
         body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
       } else if (tool === "cargo") {
         const allowVersions = !missing && !rustupFails && !module;
@@ -379,6 +383,7 @@ npm() { record npm "$@"; }
 python3() { record python3 "$@"; }
 go() { record go "$@"; }
 cargo() { record cargo "$@"; }
+alr() { record alr "$@"; }
 `;
   const root = mkdtempSync(join(tmpdir(), "gate-setup-"));
   try {
@@ -400,6 +405,10 @@ cargo() { record cargo "$@"; }
 
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 const aptTools = {
+  alire: ["alr"],
+  gnat: ["gnat"],
+  gprbuild: ["gprbuild", "gprls"],
+  "libaunit22-dev": ["aunit"],
   binutils: ["nm"],
   "build-essential": ["c++", "cc", "g++", "gcc", "make"],
   "clang-tidy": ["clang-tidy"],
@@ -414,6 +423,11 @@ const aptTools = {
   "octave-dev": ["mkoctfile"],
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
+};
+const alireTools = {
+  gnatformat: ["gnatformat"],
+  gnatcheck: ["gnatcheck"],
+  gnatprove: ["gnatprove"],
 };
 const pipTools = {
   "ruff==0.17.6": ["ruff"],
@@ -454,6 +468,7 @@ function auditSetup(commands, source = gate) {
   }
   assert.ok(commands.some((args) => args.join(" ") === "apt-get update"), "apt-get update");
   requireInstalls(["apt-get", "install", "-y", "--no-install-recommends"], aptTools);
+  requireInstalls(["alr", "-n", "install"], alireTools);
   requireInstalls(["python3", "-m", "pip", "install"], pipTools);
   requireInstalls(["npm", "install", "--prefix", "/tmp/gate-js-tools"], npmTools);
   requireInstalls(["go", "install"], goTools);
@@ -495,7 +510,7 @@ test("Given all gate prerequisites, when setup is audited, then tools, modules, 
 });
 
 const omissions = [
-  ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
+  ...Object.keys(alireTools), ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
   ...Object.keys(goTools), "thumbv7em-none-eabihf", "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu", "python/pyo3/Cargo.toml",
 ];

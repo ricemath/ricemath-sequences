@@ -1,0 +1,5 @@
+name = "ricemath_sequences"
+version = "0.1.1"
+description = "Exact integer sequences and number theory, a native Ada 2022 port"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_sequences.gpr"]
