@@ -203,6 +203,10 @@ The number of distinct prime factors of C<n>.
 
 The number of prime factors of C<n> with multiplicity.
 
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
 =head1 LICENSE
 
 MIT OR Apache-2.0

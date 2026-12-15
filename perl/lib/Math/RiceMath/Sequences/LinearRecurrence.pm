@@ -177,6 +177,17 @@ __END__
 
 Math::RiceMath::Sequences::LinearRecurrence - terms of constant-coefficient recurrences
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::LinearRecurrence ();
+    my @work = (0) x 2;
+    print Math::RiceMath::Sequences::LinearRecurrence::linear_recurrence_nth( [ 1, 1 ], [ 0, 1 ], 20, \@work ), "\n";
+
+=head1 DESCRIPTION
+
+This module provides terms of constant-coefficient recurrences.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 =head2 linear_recurrence_nth(coeffs, init, n, work)
@@ -195,6 +206,10 @@ polynomial). C<p> need not be prime. Checks C<p> at least 2, C<coeffs> not
 empty and each below C<p>, C<init> length C<L> and each below C<p>, then
 C<work> length at least C<4*L>; each failure throws C<InvalidInput> with that
 name. Returns a decimal string.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

@@ -95,6 +95,20 @@ __END__
 
 Math::RiceMath::Sequences::Guess - guess an integer linear recurrence
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Guess ();
+    my @seq = ( 0, 1, 1, 2, 3, 5 );
+    my @out = (0) x 6;
+    my @work = (0) x 32;
+    my $order = Math::RiceMath::Sequences::Guess::guess_linear_recurrence( \@seq, \@out, \@work );
+    print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
+
+=head1 DESCRIPTION
+
+This module provides guess an integer linear recurrence.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 =head2 guess_linear_recurrence(seq, out, work)
@@ -108,6 +122,10 @@ Returns the length C<L> and writes C<c_1 .. c_L> as decimal strings into
 C<out>, or returns undef when no integer recurrence with C<2*L E<lt>= N>
 exists. Empty and zero sequences return zero. A product or partial sum of
 the check that leaves the i128 range throws C<Overflow>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 
