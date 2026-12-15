@@ -1,7 +1,7 @@
 --  Elementary counting numbers: factorials, derangements, polygonal and
 --  pyramidal numbers. The output type is u128; a u64 caller checks the limit.
 
-with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
+with Ricemath_Sequences.Integers;      use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Combinatorial; use Ricemath_Sequences.Combinatorial;
 
 package Ricemath_Sequences.Elementary

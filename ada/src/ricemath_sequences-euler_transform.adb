@@ -2,7 +2,8 @@ package body Ricemath_Sequences.Euler_Transform
   with SPARK_Mode => Off  --  Same reason as the spec.
 is
 
-   Reason : constant String := "Euler transform intermediate does not fit i128";
+   Reason : constant String :=
+     "Euler transform intermediate does not fit i128";
 
    function Overflowed return Status
    is (Ok => False, Failure => Overflow_Error (Reason));

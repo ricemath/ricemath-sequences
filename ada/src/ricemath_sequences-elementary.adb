@@ -164,7 +164,7 @@ is
 
    function Polygonal_Index (S : U32; X : U64) return Index_Result is
       Offset : constant Long_Long_Integer := Long_Long_Integer (S) - 4;
-      Square : constant U128 := U128 (abs Offset) ** 2;
+      Square : constant U128 := U128 (abs Offset)**2;
       Den    : constant Long_Long_Integer := 2 * (Long_Long_Integer (S) - 2);
       D      : U128;
       Root   : U128;

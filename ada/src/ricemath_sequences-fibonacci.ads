@@ -1,6 +1,6 @@
 --  The Fibonacci numbers F(n) and the Lucas numbers L(n), exact in u128.
 
-with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
+with Ricemath_Sequences.Integers;      use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Combinatorial; use Ricemath_Sequences.Combinatorial;
 
 package Ricemath_Sequences.Fibonacci
