@@ -24,13 +24,11 @@ package body Fixtures is
                   pragma Unreferenced (N);
                begin
                   N := Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
-                  for J in Start_Item .. I - 1 loop
-                     if Args (J) not in '0' .. '9' and then
-                       not (J = Start_Item and then Args (J) = '-')
-                     then
-                        Bad (Line, "bad decimal list item");
-                     end if;
-                  end loop;
+                  if (for some Ch of Args (Start_Item .. I - 1) =>
+                        Ch not in '-' | '0' .. '9')
+                  then
+                     Bad (Line, "bad decimal list item");
+                  end if;
                exception
                   when Constraint_Error => Bad (Line, "bad i128 list item");
                end;
@@ -124,21 +122,14 @@ package body Fixtures is
          end if;
          raise;
    end Read;
+   Error_Prefix : constant String := "InvalidInput:";
    function Error_From (Token : String) return Ricemath_Sequences.Error is
-      use Ricemath_Sequences;
-      Prefix : constant String := "InvalidInput:";
-   begin
-      if Token = "Overflow" then
-         return Overflow_Error ("");
-      elsif Token = "NoValue" then
-         return No_Value_Error ("");
-      elsif Token'Length > Prefix'Length and then
-        Token (Token'First .. Token'First + Prefix'Length - 1) = Prefix
-      then
-         return Invalid (Token (Token'First + Prefix'Length .. Token'Last), "");
-      end if;
-      raise Fixture_Error with "unknown error token " & Token;
-   end Error_From;
+     (if Token = "Overflow" then Ricemath_Sequences.Overflow_Error ("")
+      elsif Token = "NoValue" then Ricemath_Sequences.No_Value_Error ("")
+      elsif Token'Length > Error_Prefix'Length and then
+        Token (Token'First .. Token'First + Error_Prefix'Length - 1) = Error_Prefix
+      then Ricemath_Sequences.Invalid (Token (Token'First + Error_Prefix'Length .. Token'Last), "")
+      else raise Fixture_Error with "unknown error token " & Token);
    function Replay_Rows
      (Data : Table; Name : String; Limit : String := U128_Max) return Report
    is
