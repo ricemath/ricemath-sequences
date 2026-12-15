@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-sequences-rust/go
+module ricemath.com/sequences
 
 go 1.24

@@ -11,8 +11,7 @@ use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
 
 # Replay: Uint has no function rows of its own; every row of the file must still parse.
-my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
-    'tests', 'fixtures', 'values.tsv' );
+my $path = File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' );
 my $rows = read_rows($path);
 is( scalar @{$rows}, 2698, 'the reader gives all 2698 fixture rows' );
 is( scalar( grep { $_->{function} eq 'Uint' } @{$rows} ), 0, 'Uint has 0 fixture rows' );

@@ -24,3 +24,18 @@ may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library,
 of Numerical Recipes, of sympy or of `math-prime-util` while writing this repository, and did not
 read or copy OEIS data. Nothing was downloaded.
+
+## Citations
+
+Each row records what the authors read. `none` means that no source text was read, so no page or
+equation locator is claimed. The specifications in `spec/` record the same values.
+
+| Source | Locator | Read |
+|---|---|---|
+| Definitions and recurrences for Fibonacci, Lucas, combinatorial, factorial, figurate, multiplicative, binomial-transform and Moebius-transform functions | `missing` | none |
+| Partition generating functions and Euler's pentagonal number theorem; Euler transform definition and recurrence | `missing` | none |
+| J. L. Massey (1969), *Shift-register synthesis and BCH decoding*, IEEE Transactions on Information Theory | `missing` | none |
+| C. M. Fiduccia (1985), *An efficient formula for linear recurrences*, SIAM Journal on Computing | `missing` | none |
+| Miller-Rabin strong probable-prime testing and the deterministic base set for 64-bit integers | `missing` | none |
+| The On-Line Encyclopedia of Integer Sequences (OEIS), CC BY-SA 4.0: A-numbers are references named from memory, unverified; no sequence data, formulas, programs or text were read or copied | `missing` | none |
+| sympy 1.14.0, BSD-3-Clause: check values only; its source was not read | `route X values only` | none |

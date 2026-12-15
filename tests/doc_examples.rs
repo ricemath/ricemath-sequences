@@ -7,16 +7,20 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         let (_, rest) = remaining.split_once(heading).unwrap();
         remaining = rest;
     }
     let root = include_str!("../src/lib.rs");
+    let reference = include_str!("../docs/pages/functions.md");
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
         if declaration.starts_with("error::") || declaration.starts_with("uint::") {
@@ -27,11 +31,34 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
             |(_, names)| names.trim_end_matches('}'),
         );
         for name in names.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+            assert!(
+                readme.contains(&format!("\n### `{name}`\n")),
+                "missing {name}"
+            );
+            let heading = format!("### `{name}`\n");
+            let section = readme
+                .split_once(&heading)
+                .unwrap()
+                .1
+                .split("\n### ")
+                .next()
+                .unwrap();
+            let plain = reference
+                .split_once(&heading)
+                .unwrap()
+                .1
+                .lines()
+                .find(|line| line.starts_with("**In plain words:**"))
+                .unwrap();
+            assert!(
+                section.lines().any(|line| line == plain),
+                "plain words: {name}"
+            );
         }
     }
     assert!(readme.contains("dimensionless"));
-    assert!(readme.contains("read: none"));
+    let provenance = include_str!("../PROVENANCE.md");
+    assert!(provenance.contains("| Source | Locator | Read |"));
 }
 
 #[test]
@@ -41,42 +68,102 @@ fn documentation_examples_replay_the_definition() {
     });
 }
 
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_sequences::Error> {
-    use ricemath_sequences::{Error, fibonacci, fibonacci_into};
+fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathBuf {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
 
-    let mut terms = [0_u64; 12];
-    fibonacci_into(&mut terms)?;
-    for (n, term) in (0_u32..).zip(terms) {
-        assert_eq!(fibonacci::<u64>(n)?, term);
-    }
-    assert!(matches!(fibonacci::<u64>(94), Err(Error::Overflow { .. })));
-    assert!(fibonacci::<u128>(94).is_ok());
-    Ok::<(), Error>(())
+    let library = directory.join("libricemath_sequences.rlib");
+    let output = Command::new("rustc")
+        .args([
+            "--edition=2024",
+            "--crate-name=ricemath_sequences",
+            "--crate-type=rlib",
+        ])
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
+        .env("CARGO_PKG_VERSION", env!("CARGO_PKG_VERSION"))
+        .arg("-o")
+        .arg(&library)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let binary = directory.join(format!("readme_examples{}", std::env::consts::EXE_SUFFIX));
+    let mut compiler = Command::new("rustc")
+        .args(["--edition=2024", "--crate-name=readme_examples", "-"])
+        .arg("--extern")
+        .arg(format!("ricemath_sequences={}", library.display()))
+        .arg("-o")
+        .arg(&binary)
+        .stdin(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    compiler
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
+    let output = compiler.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    binary
 }
 
 #[test]
-fn given_rust_blocks_when_read_then_each_matches_its_test_body() {
-    let tests = include_str!("doc_examples.rs");
+fn given_readme_examples_when_run_then_each_prints_its_result() {
+    use core::fmt::Write;
     let readme = include_str!("../README.md");
+    let mut source = String::new();
+    let mut main = String::from("fn main() {\n");
+    let mut expected = String::new();
     let mut count = 0;
-    for block in readme.split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap();
-        let indented = body
-            .lines()
-            .map(|line| {
-                if line.is_empty() {
-                    String::new()
-                } else {
-                    format!("    {line}")
-                }
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(tests.contains(&indented));
+    for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
+        let (body, rest) = block.split_once("```").unwrap();
+        let printed = rest
+            .strip_prefix("\n")
+            .unwrap()
+            .split_once("```text\n")
+            .unwrap()
+            .1
+            .split_once("\n```")
+            .unwrap()
+            .0;
+        if body.contains("fn main()") {
+            source.push_str(&body.replacen("fn main()", &format!("fn example_{index}()"), 1));
+            writeln!(main, "example_{index}();").unwrap();
+        } else {
+            writeln!(
+                source,
+                "fn example_{index}() -> impl core::fmt::Debug {{\n{body}}}"
+            )
+            .unwrap();
+            writeln!(main, "println!(\"{{:?}}\", example_{index}());").unwrap();
+        }
+        expected.push_str(printed);
+        expected.push('\n');
         count += 1;
     }
-    assert_eq!(count, 1);
+    assert_eq!(count, 41, "every quick start and function has an example");
+    source.push_str(&main);
+    source.push_str("}\n");
+    let directory = std::env::temp_dir().join(format!("ricemath-readme-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let binary = compile_readme(&source, &directory);
+    let output = std::process::Command::new(binary).output().unwrap();
+    std::fs::remove_dir_all(directory).unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
 }
 
 fn quoted_field<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
@@ -124,7 +211,7 @@ fn given_validation_report_when_summed_then_readme_counts_match() {
     let report = include_str!("../docs/validation-report.json");
     let readme = include_str!("../README.md");
     for (field, label) in [
-        ("rows", "fixture replays"),
+        ("rows", "replays"),
         ("error_rows", "explicit error rows"),
         ("type_overflow_rows", "additional u64 type-overflow rows"),
         ("x_rows", "successful sympy comparisons"),

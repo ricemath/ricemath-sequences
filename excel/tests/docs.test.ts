@@ -83,26 +83,38 @@ await test("Given metadata, when the guide is read, then every id and required s
     assert.ok(document.includes(`| \`SEQUENCES.${id}\` |`), `missing function table row: ${id}`);
   }
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
     "Build and sideload",
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(document.includes(`## ${section}\n`), `missing section: ${section}`);
+    assert.ok(document.includes(` ${section}\n`), `missing section: ${section}`);
   }
   assert.match(document, /owner steps/i);
   assert.match(document, /not run by the gate/i);
   assert.doesNotMatch(document, /TODO/);
 });
 
-await test("Given the README, when bindings are read, then the Excel guide has one bullet", async (): Promise<void> => {
+await test("Given the README, when Languages is read, then it links to the Excel guide once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal(
-    readme.split("\n").filter((line: string): boolean => line === "- [Excel add-in](docs/excel.md)")
-      .length,
+    readme
+      .split("\n")
+      .filter(
+        (line: string): boolean =>
+          line.startsWith("**Languages:** ") &&
+          line.includes(
+            "[Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md)",
+          ),
+      ).length,
     1,
   );
 });
@@ -112,4 +124,27 @@ await test("Given numeric and text cells, when displayed, then precision and exa
   assert.equal(display("12345678901234567890"), "12345678901234567890");
   assert.equal(display(true), "TRUE");
   assert.equal(display(false), "FALSE");
+});
+
+await test("Given the user page, when read, then each function has a complete user contract", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const sections = [
+    ...document.matchAll(/^### `([a-z_0-9]+)`\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gmu),
+  ];
+  assert.equal(sections.length, 38);
+  for (const section of sections) {
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section[2]?.includes(`**${field}:**`), `${section[1] ?? "unknown"}: ${field}`);
+    }
+  }
+  assert.ok(document.includes("## Number types\n\nExcel"));
+  assert.ok(document.trimEnd().endsWith("<!-- user-page -->"));
 });

@@ -6,7 +6,7 @@ use warnings;
 use Math::BigInt                     ();
 use Math::RiceMath::Sequences::Error ();
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub new {
     my ( $class, $bits ) = @_;
@@ -46,6 +46,7 @@ Math::RiceMath::Sequences::Uint - the output types u64 and u128
 
 =head1 SYNOPSIS
 
+    use Math::RiceMath::Sequences::Uint ();
     my $t = Math::RiceMath::Sequences::Uint->u64;
     my $v = $t->fit( '18446744073709551615', 'r' );
 
@@ -54,6 +55,10 @@ Math::RiceMath::Sequences::Uint - the output types u64 and u128
 A hash based class with the fields C<BITS> and C<MAX_U128>. C<from_u128>
 returns a L<Math::BigInt> or undef when the value does not fit. C<fit> throws
 C<Overflow> instead.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

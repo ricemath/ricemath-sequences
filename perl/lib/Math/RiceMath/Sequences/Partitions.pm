@@ -5,7 +5,7 @@ use warnings;
 use integer;
 use Exporter 'import';
 use Math::RiceMath::Sequences::Error ();
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(partitions_into distinct_partitions_into);
 
 sub _prefix {
@@ -47,11 +47,27 @@ __END__
 
 Math::RiceMath::Sequences::Partitions - partition prefixes
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Partitions ();
+    my @out = (0) x 5;
+    Math::RiceMath::Sequences::Partitions::partitions_into( \@out );
+    print join( q{ }, @out ), "\n";
+
+=head1 DESCRIPTION
+
+This module provides partition prefixes.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 C<partitions_into(out)> counts partitions; C<distinct_partitions_into(out)>
 requires distinct parts. Array references receive decimal strings from index
 zero; empty arrays succeed. Lengths 1460 and 2823 throw C<Overflow> above u128.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

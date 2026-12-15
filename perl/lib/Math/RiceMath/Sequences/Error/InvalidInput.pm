@@ -5,7 +5,7 @@ use warnings;
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
-our $VERSION = '0.1.0';
+our $VERSION = 'v0.1.2';
 
 sub message {
     my ($self) = @_;
@@ -20,10 +20,20 @@ __END__
 
 Math::RiceMath::Sequences::Error::InvalidInput - the invalid input error
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Error ();
+    my $error = Math::RiceMath::Sequences::Error::InvalidInput->new(name => 'n', reason => 'outside domain');
+    print $error->message, "\n";
+
 =head1 DESCRIPTION
 
 A subclass of C<Math::RiceMath::Sequences::Error> with the fields C<name>
 and C<reason>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

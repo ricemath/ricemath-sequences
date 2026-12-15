@@ -5,6 +5,7 @@ use warnings;
 use Test2::V0;
 use Carp                      qw(croak);
 use File::Spec                ();
+use File::Temp                qw(tempfile);
 use FindBin                   ();
 use Math::RiceMath::Sequences ();
 
@@ -16,33 +17,64 @@ sub _read {
     return $text;
 }
 
-my $root   = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
-my $doc    = _read( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required'
+    if !-f File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $doc = _read( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 
-# Given the guide, when the example runs, then source and every output line agree.
-my @blocks = $doc =~ /^```perl\n(.*?)^```[ \t]*$/gxms;
-is( scalar @blocks, 1,              'one complete Perl example block' );
-is( $blocks[0],     _read($script), 'Perl block equals the complete example script' );
-my $marker  = '<!-- expected output of perl/examples/example.pl -->';
-my @outputs = $doc =~ /^\Q$marker\E\n\n```text\n(.*?)^```[ \t]*$/gxms;
-is( scalar @outputs, 1, 'one output block immediately after the marker' );
-open my $pipe, '-|', $^X, "-I$root/perl/lib", $script or croak "example: $!";
-my $actual = do { local $/ = undef; <$pipe> };
-ok( close($pipe), 'example exits successfully' );
-my @expected = split /\n/xms, $outputs[0] // q{}, -1;
-my @actual   = split /\n/xms, $actual     // q{}, -1;
-is( scalar @actual, scalar @expected, 'output line count including final newline' );
-my ($prefix) = split /\Q$marker\E/xms, $doc, 2;
-my $line     = 4 + ( $prefix =~ tr/\n/\n/ );
-
-for my $i ( 0 .. $#expected ) {
-    is( $actual[$i], $expected[$i], 'docs/perl.md line ' . ( $line + $i ) );
+# Given each public function, when the page is read, then its complete section exists.
+for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
+    my ($section) = $doc =~ /^[#]{3}[ ]`\Q$name\E`\n(.*?)(?=^[#]{2}|\z)/xms;
+    ok( defined $section, "section: $name" );
+    for my $field ( 'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method' ) {
+        like( $section // q{}, qr/\*\*\Q$field\E:\*\*/xms, "$name: $field" );
+    }
 }
 
-# Given every export, when reading the API table, then its arguments and result are named.
-for my $name (@Math::RiceMath::Sequences::EXPORT_OK) {
-    like( $doc, qr/^\|\s*`\Q$name\E`\s*\|[^\n|]+\|[^\n|]+\|/xms, "API table: $name" );
+# Given the page, when its headings are read, then install and the quick start precede functions.
+my @headings = $doc =~ /^([#]{2}[ ][^\n]+)$/gxms;
+is( \@headings,
+    [   map {"## $_"} (
+            'Install',      'Quick start', 'Functions',     'Errors',
+            'Number types', 'Accuracy',    'Release notes', 'Help',
+            'Technical notes'
+        )
+    ],
+    'page section order'
+);
+
+# Given all page examples, when Perl executes them, then each shown output agrees.
+my @blocks = $doc =~ /^```perl\n(.*?)^```\n\n```text\n(.*?)^```/gxms;
+is( scalar @blocks, 80, '40 executable examples with output' );
+my @code_blocks = $doc =~ /^```perl$/gxms;
+is( scalar @code_blocks, scalar @blocks / 2, 'every code block has checked output' );
+is( $blocks[0],
+    _read( File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' ) ),
+    'quick start keeps the complete example script'
+);
+my ( $fh, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+print {$fh} "use strict;\nuse warnings;\nuse Math::RiceMath::Sequences ();\n" or croak "print: $!";
+my $expected = q{};
+my $index    = 0;
+
+while (@blocks) {
+    my ( $code, $output ) = splice @blocks, 0, 2;
+    print {$fh} "{\n$code\n}\nprint qq(example $index end\\n);\n" or croak "print: $!";
+    $expected .= $output . "example $index end\n";
+    $index++;
+}
+close $fh or croak "close: $!";
+alarm 45;
+open my $pipe, '-|', $^X, "-I$root/perl/lib", $path or croak "example: $!";
+my $actual = do { local $/ = undef; <$pipe> };
+ok( close($pipe), 'examples exit successfully' );
+alarm 0;
+my @expected = split /\n/xms, $expected, -1;
+my @actual   = split /\n/xms, $actual // q{}, -1;
+is( scalar @actual, scalar @expected, 'output line count including final newline' );
+
+for my $i ( 0 .. $#expected ) {
+    is( $actual[$i], $expected[$i], 'combined example output line ' . ( $i + 1 ) );
 }
 
 done_testing;

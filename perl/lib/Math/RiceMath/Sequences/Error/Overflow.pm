@@ -5,7 +5,7 @@ use warnings;
 
 use parent -norequire, 'Math::RiceMath::Sequences::Error';
 
-our $VERSION = '0.1.0';
+our $VERSION = 'v0.1.2';
 
 sub message { my ($self) = @_; return "overflow: $self->{reason}" }
 
@@ -17,9 +17,19 @@ __END__
 
 Math::RiceMath::Sequences::Error::Overflow - the overflow error
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Error ();
+    my $error = Math::RiceMath::Sequences::Error::Overflow->new(reason => 'no result');
+    print $error->message, "\n";
+
 =head1 DESCRIPTION
 
 A subclass of C<Math::RiceMath::Sequences::Error> with the field C<reason>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

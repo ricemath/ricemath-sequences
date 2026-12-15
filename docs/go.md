@@ -2,8 +2,7 @@
 
 ## Status
 
-The pure Go port covers all 38 public Rust functions. Nothing is published.
-
+The pure Go port covers all 38 public Rust functions.
 | Go part | Status |
 |---|---|
 | 1 | done |
@@ -17,23 +16,26 @@ The pure Go port covers all 38 public Rust functions. Nothing is published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-sequences-rust/go`, and the
+The module path is `ricemath.com/sequences`, and the
 package name is `sequences`. Use Go 1.24 or newer. The package uses only the
 standard library and has no third-party module dependencies.
 
-Use it from a clone while it is unpublished. Add these lines to your application's
-`go.mod`, replacing the local path with the path to your clone's `go/` directory:
+The Go module has no release as of 2026-12-13. `go get` does not work yet.
+Build from a complete checkout:
 
-```gomod
-require github.com/ricemath/ricemath-sequences-rust/go v0.0.0
-
-replace github.com/ricemath/ricemath-sequences-rust/go => ../ricemath-sequences-rust/go
+```sh
+git clone https://github.com/ricemath/ricemath-sequences
+cd ricemath-sequences/go
+go build ./...
+go test ./...
 ```
+
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more.
 
 Import it as:
 
 ```go
-import "github.com/ricemath/ricemath-sequences-rust/go"
+import "ricemath.com/sequences"
 ```
 
 ## API
@@ -191,7 +193,7 @@ cd go && go test -race -run 'Example|Docs' -v ./...
 
 The snippets below are the bodies of `ExampleTotient` and `Example_errors` in
 [go/example_test.go](../go/example_test.go). Put each body in a function and import
-`fmt`, `errors`, and `github.com/ricemath/ricemath-sequences-rust/go` as needed.
+`fmt`, `errors`, and `ricemath.com/sequences` as needed.
 The tests check each code block and the combined output below against that file.
 The other executable examples show factorials, Berlekamp–Massey, and recurrence guessing.
 Integers print in exact decimal form; no floating-point rounding is involved.

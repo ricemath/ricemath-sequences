@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(factorial double_factorial subfactorial polygonal pyramidal polygonal_index);
 my $TYPE = Math::RiceMath::Sequences::Uint->u128;
 sub _fit { my ($v) = @_; return $TYPE->fit( $v, 'the term does not fit the output type' ) }
@@ -84,8 +84,26 @@ __END__
 
 Math::RiceMath::Sequences::Elementary - factorial and figurate numbers
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Elementary ();
+    print Math::RiceMath::Sequences::Elementary::factorial(10), "\n";
+
+=head1 DESCRIPTION
+
+This module provides factorial and figurate numbers.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 C<factorial(n)>, C<double_factorial(n)> and C<subfactorial(n)> take u32 indices. Empty products and the empty derangement count are one. C<polygonal(s, n)> computes a layer and C<pyramidal(s, n)> sums layers through the u64 index C<n>. C<polygonal_index(s, x)> returns the index of a u64 value, or undef for a nonmember. Zero has index zero. Sides C<s> must be a u32 of at least three, checked before arithmetic. Results are exact decimal strings; results above 2**128-1 throw C<Overflow>. Arguments outside their unsigned domain throw C<InvalidInput>.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
+
+=head1 LICENSE
+
+MIT OR Apache-2.0
 
 =cut

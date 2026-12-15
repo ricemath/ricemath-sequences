@@ -272,6 +272,27 @@ const _: Helpers = (
 mod tests {
     use super::*;
 
+    /// A full list of `MAX_FACTORS` distinct primes takes one more insertion at the front:
+    /// the last entry drops out, the count stays `MAX_FACTORS`, and nothing panics.
+    #[test]
+    fn push_into_a_full_list_keeps_the_count() {
+        let mut out: Factors = [(0, 0); MAX_FACTORS];
+        let mut len = 0;
+        let mut p = 3_u64;
+        while len < MAX_FACTORS {
+            if is_prime(p) {
+                push(&mut out, &mut len, p, 1);
+            }
+            p += 2;
+        }
+        assert_eq!(len, MAX_FACTORS);
+        push(&mut out, &mut len, 2, 1);
+        assert_eq!(len, MAX_FACTORS);
+        assert_eq!(out[0], (2, 1));
+        assert_eq!(out[1], (3, 1));
+        assert!(out.windows(2).all(|w| w[0].0 < w[1].0));
+    }
+
     fn product(f: &Factors, len: usize) -> u128 {
         f.iter()
             .take(len)

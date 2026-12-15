@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-sequences-rust/go/internal/fixture"
+	"ricemath.com/sequences/internal/fixture"
 )
 
 func TestUintFitRefusesAValueAboveTheType(t *testing.T) {
@@ -63,7 +63,7 @@ func TestUintCheckLen(t *testing.T) {
 }
 
 func TestUintFixtureConversions(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/values.tsv")
+	table, err := fixture.Read("testdata/fixtures/values.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

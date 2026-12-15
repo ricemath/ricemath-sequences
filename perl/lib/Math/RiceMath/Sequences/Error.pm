@@ -8,7 +8,7 @@ use overload
     q{""}    => sub { $_[0]->message },
     fallback => 1;
 
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.2';
 
 sub new {
     my ( $class, %arg ) = @_;
@@ -50,6 +50,10 @@ The base class has the methods C<kind>, C<name>, C<reason>, C<message> and
 C<throw>. The subclasses C<InvalidInput> (fields C<name>, C<reason>),
 C<Overflow> and C<NoValue> (field C<reason>) match the Rust variants. An
 object gives the text of the Rust C<Display> when used as a string.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

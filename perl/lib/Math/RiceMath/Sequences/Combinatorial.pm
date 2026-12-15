@@ -7,7 +7,7 @@ use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(binomial catalan bell stirling2 stirling1);
 my $TYPE   = Math::RiceMath::Sequences::Uint->u128;
 my $REASON = 'the number does not fit the output type';
@@ -107,6 +107,16 @@ __END__
 
 Math::RiceMath::Sequences::Combinatorial - exact combinatorial numbers
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::Combinatorial ();
+    print Math::RiceMath::Sequences::Combinatorial::binomial(12, 5), "\n";
+
+=head1 DESCRIPTION
+
+This module provides exact combinatorial numbers.
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 =head2 binomial(n, k)
@@ -132,6 +142,10 @@ arguments, require C<n E<lt>= 65535>, and return zero for C<k E<gt> n>.
 
 Results are exact decimal strings. C<Overflow> means the result exceeds
 2**128-1. C<InvalidInput> names an argument outside its Rust input domain.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 

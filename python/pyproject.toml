@@ -6,8 +6,9 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsequences"
-version = "0.1.1"
-description = "Exact integer sequences, primes, sequence transforms and linear recurrences for Python."
+version = "0.1.2"
+description = "Exact answers for Fibonacci numbers, primes, counting numbers and other whole-number sequences."
+keywords = ["integer sequences", "fibonacci", "prime numbers", "combinatorics", "number theory", "partitions", "recurrences", "exact arithmetic"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -15,12 +16,19 @@ requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Education",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]

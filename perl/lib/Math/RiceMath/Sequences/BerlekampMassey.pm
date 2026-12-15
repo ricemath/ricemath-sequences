@@ -6,7 +6,7 @@ use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Error ();
 
-our $VERSION   = '0.1.1';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(berlekamp_massey);
 
 sub _invalid {
@@ -99,6 +99,20 @@ __END__
 
 Math::RiceMath::Sequences::BerlekampMassey - shortest recurrence over GF(p)
 
+=head1 SYNOPSIS
+
+    use Math::RiceMath::Sequences::BerlekampMassey ();
+    my @seq = ( 0, 1, 1, 2, 3, 5 );
+    my @out = (0) x 6;
+    my @work = (0) x 14;
+    my $order = Math::RiceMath::Sequences::BerlekampMassey::berlekamp_massey( \@seq, 101, \@out, \@work );
+    print $order, q{ }, join( q{ }, @out[ 0 .. $order - 1 ] ), "\n";
+
+=head1 DESCRIPTION
+
+This module provides shortest recurrence over GF(p).
+See L<Math::RiceMath::Sequences> for input domains, results and error rules.
+
 =head1 FUNCTIONS
 
 =head2 berlekamp_massey(seq, p, out, work)
@@ -111,6 +125,10 @@ Returns C<L> and writes exact decimal coefficients into the first C<L>
 output entries, so C<a_i = sum c_j*a_(i-j) mod p>. Empty or zero sequences
 return zero. Coefficients are unique when C<2*L E<lt>= N>. Scratch is modified.
 Pass separate sequence, output and scratch arrays; large integers may be strings.
+
+=head1 AUTHOR
+
+Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 LICENSE
 
