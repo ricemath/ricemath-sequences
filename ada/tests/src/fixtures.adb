@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 package body Fixtures is
    function Field (C : Fixture_Case; Index : Positive) return String is
