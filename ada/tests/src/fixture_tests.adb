@@ -1,5 +1,6 @@
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Sequences;
 with Ada.Containers; use type Ada.Containers.Count_Type;
@@ -50,18 +51,14 @@ package body Fixture_Tests is
       Wrong : Boolean := False;
       Wrong_Name : Boolean := False;
       function Echo (C : Fixture_Case) return Outcome is
-      begin
-         if Wrong_Name then
-            return (Ok => False, Failure => Ricemath_Sequences.Invalid ("wrong", ""));
-         elsif Wrong then
-            return (Ok => True, Value => Text ("wrong"));
+        (if Wrong_Name then
+           (Ok => False, Failure => Ricemath_Sequences.Invalid ("wrong", ""))
+         elsif Wrong then (Ok => True, Value => Text ("wrong"))
          elsif Field (C, 3) /= "-" then
-            return (Ok => False, Failure => Error_From (Field (C, 3)));
+           (Ok => False, Failure => Error_From (Field (C, 3)))
          elsif Above_Limit (Field (C, 4), U64_Max) then
-            return (Ok => False, Failure => Ricemath_Sequences.Overflow_Error ("test"));
-         end if;
-         return (Ok => True, Value => C.Fields (4));
-      end Echo;
+           (Ok => False, Failure => Ricemath_Sequences.Overflow_Error ("test"))
+         else (Ok => True, Value => C.Fields (4)));
       function Run is new Replay_Rows (Echo);
       procedure Reject (Rows : Table; Name : String) is
          Unused : Report;
