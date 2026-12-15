@@ -2,6 +2,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Sequences;
+with Ricemath_Sequences.Integer_Text;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Fixtures; use Fixtures;
 package body Fixture_Tests is
@@ -78,6 +79,8 @@ package body Fixture_Tests is
       end Reject;
       R : Report;
    begin
+      Assert (Ricemath_Sequences.Integer_Text.Above_Limit
+        (U128_Max, U64_Max), "library u64 type overflow");
       Assert (Above_Limit (U128_Max, U64_Max), "u64 type overflow");
       Assert (not Above_Limit (U64_Max, U64_Max), "u64 boundary");
       Assert (not Above_Limit ("none;true;[]", U64_Max), "nonnumeric outputs");
