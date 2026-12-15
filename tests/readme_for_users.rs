@@ -124,12 +124,12 @@ fn given_function_sections_when_read_then_each_has_the_required_details() {
                 .unwrap_or_else(|| panic!("{name}: {label}"))
                 .1;
         }
-        assert!(
-            section.contains("| Name | Type | Unit | Meaning | Limits |"),
-            "{name}"
-        );
+        assert!(section.contains("**Inputs:**\n\n- `"), "{name}");
         assert!(section.contains(&format!("pub fn {name}")), "{name}");
-        assert!(!section.contains("| `?` |"), "missing input type: {name}");
+        assert!(
+            !section.contains(": type `?`;"),
+            "missing input type: {name}"
+        );
         assert!(
             section.contains("```text\n"),
             "missing printed result: {name}"

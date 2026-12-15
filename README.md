@@ -136,46 +136,44 @@ Each task has a guide page. The [guide index](https://github.com/ricemath/ricema
 
 A `-` in the OEIS column means that the module documentation names no A-number. The A-numbers were not checked against the OEIS. The `divisor_sigma` A-number is for `k = 1`.
 
-| Function | What it gives | Inputs | OEIS |
-|---|---|---|---|
-| [`fibonacci`](#fibonacci) | Fibonacci term F(n), `T` | Index n, `u32` | A000045 |
-| [`lucas`](#lucas) | Lucas term L(n), `T` | Index n, `u32` | A000032 |
-| [`fibonacci_into`](#fibonacci_into) | Fibonacci prefix in `out: &mut [T]` | Output length, a term count | A000045 |
-| [`fibonacci_index`](#fibonacci_index) | Smallest matching index, `Option<u32>` | Candidate term x, `u128` | A000045 |
-| [`binomial`](#binomial) | Binomial coefficient C(n,k), `T` | Counts n and k, `u64` | A007318 |
-| [`catalan`](#catalan) | Catalan number C(n), `T` | Index n, `u32` | A000108 |
-| [`bell`](#bell) | Number of set partitions, `T` | Set size n, `u32` | A000110 |
-| [`stirling2`](#stirling2) | Partitions into k nonempty sets, `T` | Counts n and k, `u32` | A008277 |
-| [`stirling1`](#stirling1) | Permutations with k cycles, `T` | Counts n and k, `u32` | A008275 (signed; this function gives absolute values) |
-| [`factorial`](#factorial) | Factorial n!, `T` | Count n, `u32` | A000142 |
-| [`double_factorial`](#double_factorial) | Double factorial n!!, `T` | Count n, `u32` | A006882 |
-| [`subfactorial`](#subfactorial) | Derangement count !n, `T` | Count n, `u32` | A000166 |
-| [`polygonal`](#polygonal) | Polygonal term P(s,n), `T` | Sides s, `u32`; index n, `u64` | - |
-| [`pyramidal`](#pyramidal) | Sum of P(s,i) through n, `T` | Sides s, `u32`; index n, `u64` | - |
-| [`polygonal_index`](#polygonal_index) | Matching index, `Option<u64>` | Sides s, `u32`; candidate x, `u64` | - |
-| [`partitions_into`](#partitions_into) | Partition counts p(n) in `out: &mut [T]` | Output length, a term count | A000041 |
-| [`distinct_partitions_into`](#distinct_partitions_into) | Distinct-part counts q(n) in `out: &mut [T]` | Output length, a term count | A000009 |
-| [`is_prime`](#is_prime) | Primality, `bool` | Candidate n, `u64` | A000040 |
-| [`next_prime`](#next_prime) | Smallest prime strictly above n, `u64` | Lower bound n, `u64` | A000040 |
-| [`prev_prime`](#prev_prime) | Largest prime strictly below n, `u64` | Upper bound n, `u64` | A000040 |
-| [`primes_into`](#primes_into) | First primes in `out: &mut [u64]` | Output length, a prime count | A000040 |
-| [`nth_prime`](#nth_prime) | nth prime, `u64` | One-based index n, `u32` | A000040 |
-| [`totient`](#totient) | Euler totient phi(n), `u64` | Positive integer n, `u64` | A000010 |
-| [`mobius`](#mobius) | Moebius value mu(n), `i8` | Positive integer n, `u64` | A008683 |
-| [`divisor_count`](#divisor_count) | Number of positive divisors, `u64` | Positive integer n, `u64` | A000005 |
-| [`divisor_sigma`](#divisor_sigma) | Sum of kth powers of divisors, `T` | Exponent k, `u32`; positive n, `u64` | A000203 |
-| [`omega`](#omega) | Distinct prime-factor count, `u32` | Positive integer n, `u64` | A001221 |
-| [`big_omega`](#big_omega) | Prime-factor count with multiplicity, `u32` | Positive integer n, `u64` | A001222 |
-| [`binomial_transform`](#binomial_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
-| [`inverse_binomial_transform`](#inverse_binomial_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
-| [`mobius_transform`](#mobius_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
-| [`inverse_mobius_transform`](#inverse_mobius_transform) | Recovered terms in `out: &mut [i128]` | Terms a, `&[i128]`; output buffer | - |
-| [`euler_transform`](#euler_transform) | Transformed terms in `out: &mut [i128]` | Terms a, `&[i128]`; output and work buffers | - |
-| [`inverse_euler_transform`](#inverse_euler_transform) | Recovered terms in `out: &mut [i128]` | Terms b, `&[i128]`; output and work buffers | - |
-| [`berlekamp_massey`](#berlekamp_massey) | Recurrence order L, `usize`; coefficients in `out` | Residues seq, `&[u64]`; prime p, `u64`; buffers | - |
-| [`linear_recurrence_nth`](#linear_recurrence_nth) | Exact nth term, `i128` | Coefficients and initial terms, `&[i128]`; n, `u64`; work | - |
-| [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | nth term modulo p, `u64` | Coefficients and initial residues, `&[u64]`; n and p, `u64`; work | - |
-| [`guess_linear_recurrence`](#guess_linear_recurrence) | Optional order, `Option<usize>`; integer coefficients in `out` | Terms seq, `&[i128]`; output and work buffers | - |
+- [`fibonacci`](#fibonacci): returns Fibonacci term F(n), `T`; inputs Index n, `u32`. OEIS A000045.
+- [`lucas`](#lucas): returns Lucas term L(n), `T`; inputs Index n, `u32`. OEIS A000032.
+- [`fibonacci_into`](#fibonacci_into): returns Fibonacci prefix in `out: &mut [T]`; inputs Output length, a term count. OEIS A000045.
+- [`fibonacci_index`](#fibonacci_index): returns Smallest matching index, `Option<u32>`; inputs Candidate term x, `u128`. OEIS A000045.
+- [`binomial`](#binomial): returns Binomial coefficient C(n,k), `T`; inputs Counts n and k, `u64`. OEIS A007318.
+- [`catalan`](#catalan): returns Catalan number C(n), `T`; inputs Index n, `u32`. OEIS A000108.
+- [`bell`](#bell): returns Number of set partitions, `T`; inputs Set size n, `u32`. OEIS A000110.
+- [`stirling2`](#stirling2): returns Partitions into k nonempty sets, `T`; inputs Counts n and k, `u32`. OEIS A008277.
+- [`stirling1`](#stirling1): returns Permutations with k cycles, `T`; inputs Counts n and k, `u32`. OEIS A008275 (signed; this function gives absolute values).
+- [`factorial`](#factorial): returns Factorial n!, `T`; inputs Count n, `u32`. OEIS A000142.
+- [`double_factorial`](#double_factorial): returns Double factorial n!!, `T`; inputs Count n, `u32`. OEIS A006882.
+- [`subfactorial`](#subfactorial): returns Derangement count !n, `T`; inputs Count n, `u32`. OEIS A000166.
+- [`polygonal`](#polygonal): returns Polygonal term P(s,n), `T`; inputs Sides s, `u32`; index n, `u64`.
+- [`pyramidal`](#pyramidal): returns Sum of P(s,i) through n, `T`; inputs Sides s, `u32`; index n, `u64`.
+- [`polygonal_index`](#polygonal_index): returns Matching index, `Option<u64>`; inputs Sides s, `u32`; candidate x, `u64`.
+- [`partitions_into`](#partitions_into): returns Partition counts p(n) in `out: &mut [T]`; inputs Output length, a term count. OEIS A000041.
+- [`distinct_partitions_into`](#distinct_partitions_into): returns Distinct-part counts q(n) in `out: &mut [T]`; inputs Output length, a term count. OEIS A000009.
+- [`is_prime`](#is_prime): returns Primality, `bool`; inputs Candidate n, `u64`. OEIS A000040.
+- [`next_prime`](#next_prime): returns Smallest prime strictly above n, `u64`; inputs Lower bound n, `u64`. OEIS A000040.
+- [`prev_prime`](#prev_prime): returns Largest prime strictly below n, `u64`; inputs Upper bound n, `u64`. OEIS A000040.
+- [`primes_into`](#primes_into): returns First primes in `out: &mut [u64]`; inputs Output length, a prime count. OEIS A000040.
+- [`nth_prime`](#nth_prime): returns nth prime, `u64`; inputs One-based index n, `u32`. OEIS A000040.
+- [`totient`](#totient): returns Euler totient phi(n), `u64`; inputs Positive integer n, `u64`. OEIS A000010.
+- [`mobius`](#mobius): returns Moebius value mu(n), `i8`; inputs Positive integer n, `u64`. OEIS A008683.
+- [`divisor_count`](#divisor_count): returns Number of positive divisors, `u64`; inputs Positive integer n, `u64`. OEIS A000005.
+- [`divisor_sigma`](#divisor_sigma): returns Sum of kth powers of divisors, `T`; inputs Exponent k, `u32`; positive n, `u64`. OEIS A000203.
+- [`omega`](#omega): returns Distinct prime-factor count, `u32`; inputs Positive integer n, `u64`. OEIS A001221.
+- [`big_omega`](#big_omega): returns Prime-factor count with multiplicity, `u32`; inputs Positive integer n, `u64`. OEIS A001222.
+- [`binomial_transform`](#binomial_transform): returns Transformed terms in `out: &mut [i128]`; inputs Terms a, `&[i128]`; output buffer.
+- [`inverse_binomial_transform`](#inverse_binomial_transform): returns Recovered terms in `out: &mut [i128]`; inputs Terms a, `&[i128]`; output buffer.
+- [`mobius_transform`](#mobius_transform): returns Transformed terms in `out: &mut [i128]`; inputs Terms a, `&[i128]`; output buffer.
+- [`inverse_mobius_transform`](#inverse_mobius_transform): returns Recovered terms in `out: &mut [i128]`; inputs Terms a, `&[i128]`; output buffer.
+- [`euler_transform`](#euler_transform): returns Transformed terms in `out: &mut [i128]`; inputs Terms a, `&[i128]`; output and work buffers.
+- [`inverse_euler_transform`](#inverse_euler_transform): returns Recovered terms in `out: &mut [i128]`; inputs Terms b, `&[i128]`; output and work buffers.
+- [`berlekamp_massey`](#berlekamp_massey): returns Recurrence order L, `usize`; coefficients in `out`; inputs Residues seq, `&[u64]`; prime p, `u64`; buffers.
+- [`linear_recurrence_nth`](#linear_recurrence_nth): returns Exact nth term, `i128`; inputs Coefficients and initial terms, `&[i128]`; n, `u64`; work.
+- [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod): returns nth term modulo p, `u64`; inputs Coefficients and initial residues, `&[u64]`; n and p, `u64`; work.
+- [`guess_linear_recurrence`](#guess_linear_recurrence): returns Optional order, `Option<usize>`; integer coefficients in `out`; inputs Terms seq, `&[i128]`; output and work buffers.
 
 ### `fibonacci`
 
@@ -189,9 +187,7 @@ pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; result fits `u64` to n = 93, `u128` to n = 186 |
+- `n`: type `u32`; unit none (index); Place of the term, counted from 0. Limits: 0 to `u32::MAX`; result fits `u64` to n = 93, `u128` to n = 186.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -237,9 +233,7 @@ pub fn lucas<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (index) | Place of the term, counted from 0. | 0 to `u32::MAX`; L(0) = 2, L(1) = 1 |
+- `n`: type `u32`; unit none (index); Place of the term, counted from 0. Limits: 0 to `u32::MAX`; L(0) = 2, L(1) = 1.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -276,9 +270,7 @@ pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 94 terms for `u64`, 187 for `u128`; an empty buffer is allowed |
+- `out`: type `&mut [T]`; unit none (terms); Buffer that you give. Its length is the number of terms. Limits: at most 94 terms for `u64`, 187 for `u128`; an empty buffer is allowed.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -316,9 +308,7 @@ pub fn fibonacci_index(x: u128) -> Option<u32>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `u128` | none (term) | Number to test. | any `u128`; 1 gives index 1 |
+- `x`: type `u128`; unit none (term); Number to test. Limits: any `u128`; 1 gives index 1.
 
 **Result:** `Option<u32>`. Unit: none (dimensionless). `Some(n)` when x is the Fibonacci number F(n), and `None` otherwise.
 
@@ -353,10 +343,8 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | Number of things. | 0 to `u64::MAX` |
-| `k` | `u64` | none (count) | Number to pick. | 0 to `u64::MAX`; k > n gives 0 |
+- `n`: type `u64`; unit none (count); Number of things. Limits: 0 to `u64::MAX`.
+- `k`: type `u64`; unit none (count); Number to pick. Limits: 0 to `u64::MAX`; k > n gives 0.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -393,9 +381,7 @@ pub fn catalan<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (index) | Place of the term. | 0 to `u32::MAX`; above 1000 always overflows |
+- `n`: type `u32`; unit none (index); Place of the term. Limits: 0 to `u32::MAX`; above 1000 always overflows.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -432,9 +418,7 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | Size of the set. | 0 to `u32::MAX`; 64 or more always overflows |
+- `n`: type `u32`; unit none (count); Size of the set. Limits: 0 to `u32::MAX`; 64 or more always overflows.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -471,10 +455,8 @@ pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
-| `k` | `u32` | none (count) | Number of groups. | 0 to `u32::MAX`; k > n gives 0 |
+- `n`: type `u32`; unit none (count); Number of things. Limits: 0 to 65535.
+- `k`: type `u32`; unit none (count); Number of groups. Limits: 0 to `u32::MAX`; k > n gives 0.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -512,10 +494,8 @@ pub fn stirling1<T: Uint>(n: u32, k: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | Number of things. | 0 to 65535 |
-| `k` | `u32` | none (count) | Number of cycles. | 0 to `u32::MAX`; k > n gives 0 |
+- `n`: type `u32`; unit none (count); Number of things. Limits: 0 to 65535.
+- `k`: type `u32`; unit none (count); Number of cycles. Limits: 0 to `u32::MAX`; k > n gives 0.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -553,9 +533,7 @@ pub fn factorial<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0! = 1; result fits `u64` to 20!, `u128` to 34! |
+- `n`: type `u32`; unit none (count); The number n. Limits: 0 to `u32::MAX`; 0! = 1; result fits `u64` to 20!, `u128` to 34!.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -592,9 +570,7 @@ pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX`; 0!! = 1 |
+- `n`: type `u32`; unit none (count); The number n. Limits: 0 to `u32::MAX`; 0!! = 1.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -631,9 +607,7 @@ pub fn subfactorial<T: Uint>(n: u32) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (count) | The number n. | 0 to `u32::MAX` |
+- `n`: type `u32`; unit none (count); The number n. Limits: 0 to `u32::MAX`.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -670,10 +644,8 @@ pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
-| `n` | `u64` | none (index) | Place of the term. | 0 to `u64::MAX` |
+- `s`: type `u32`; unit none (count); Number of sides. Limits: 3 to `u32::MAX`.
+- `n`: type `u64`; unit none (index); Place of the term. Limits: 0 to `u64::MAX`.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -711,10 +683,8 @@ pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
-| `n` | `u64` | none (count) | Number of layers. | 0 to `u64::MAX`; 0 layers give 0 |
+- `s`: type `u32`; unit none (count); Number of sides. Limits: 3 to `u32::MAX`.
+- `n`: type `u64`; unit none (count); Number of layers. Limits: 0 to `u64::MAX`; 0 layers give 0.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -752,10 +722,8 @@ pub fn polygonal_index(s: u32, x: u64) -> Result<Option<u64>, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `s` | `u32` | none (count) | Number of sides. | 3 to `u32::MAX` |
-| `x` | `u64` | none (term) | Number to test. | 0 to `u64::MAX` |
+- `s`: type `u32`; unit none (count); Number of sides. Limits: 3 to `u32::MAX`.
+- `x`: type `u64`; unit none (term); Number to test. Limits: 0 to `u64::MAX`.
 
 **Result:** `Result<Option<u64>, Error>`. Unit: none (dimensionless). `Some(n)` when x is the n-th s-gonal number, and `None` otherwise.
 
@@ -790,9 +758,7 @@ pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms; the largest n is length - 1. | at most 417 terms for `u64`, 1459 for `u128`; an empty buffer is allowed |
+- `out`: type `&mut [T]`; unit none (terms); Buffer that you give. Its length is the number of terms; the largest n is length - 1. Limits: at most 417 terms for `u64`, 1459 for `u128`; an empty buffer is allowed.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -825,14 +791,14 @@ Ok([1, 1, 2, 3, 5, 7, 11, 15, 22, 30])
 **Call:**
 
 ```rust,ignore
-pub fn distinct_partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error>
+pub fn distinct_partitions_into<T: Uint>(
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `out` | `&mut [T]` | none (terms) | Buffer that you give. Its length is the number of terms. | at most 792 terms for `u64`, 2822 for `u128`; an empty buffer is allowed |
+- `out`: type `&mut [T]`; unit none (terms); Buffer that you give. Its length is the number of terms. Limits: at most 792 terms for `u64`, 2822 for `u128`; an empty buffer is allowed.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -870,9 +836,7 @@ pub fn is_prime(n: u64) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | Number to test. | any `u64`; below 2 is not prime |
+- `n`: type `u64`; unit none (count); Number to test. Limits: any `u64`; below 2 is not prime.
 
 **Result:** `bool`. Unit: none (dimensionless). `true` or `false`. The answer is exact for every `u64`.
 
@@ -907,9 +871,7 @@ pub fn next_prime(mut n: u64) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | Lower bound. The answer is above n, also when n is prime. | any `u64` |
+- `n`: type `u64`; unit none (count); Lower bound. The answer is above n, also when n is prime. Limits: any `u64`.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The smallest prime above n.
 
@@ -944,9 +906,7 @@ pub fn prev_prime(mut n: u64) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | Upper bound. The answer is below n. | 3 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); Upper bound. The answer is below n. Limits: 3 to `u64::MAX`.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The largest prime below n.
 
@@ -981,9 +941,7 @@ pub fn primes_into(out: &mut [u64])
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `out` | `&mut [u64]` | none (primes) | Buffer that you give. Its length is the number of primes. | any length, also empty |
+- `out`: type `&mut [u64]`; unit none (primes); Buffer that you give. Its length is the number of primes. Limits: any length, also empty.
 
 **Result:** `()`. Unit: none (dimensionless). `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
 
@@ -1020,9 +978,7 @@ pub fn nth_prime(n: u32) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none (index) | Place of the prime, counted from 1. | 1 to `u32::MAX` |
+- `n`: type `u32`; unit none (index); Place of the prime, counted from 1. Limits: 1 to `u32::MAX`.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The n-th prime.
 
@@ -1058,9 +1014,7 @@ pub fn totient(n: u64) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). Euler's totient of n.
 
@@ -1095,9 +1049,7 @@ pub fn mobius(n: u64) -> Result<i8, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 **Result:** `Result<i8, Error>`. Unit: none (dimensionless). The Moebius value: -1, 0 or 1.
 
@@ -1132,9 +1084,7 @@ pub fn divisor_count(n: u64) -> Result<u64, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The number of divisors of n.
 
@@ -1169,10 +1119,8 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `u32` | none (power) | The power of each divisor. 0 gives the divisor count. | 0 to `u32::MAX` |
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `k`: type `u32`; unit none (power); The power of each divisor. 0 gives the divisor count. Limits: 0 to `u32::MAX`.
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 `T` is `u64` or `u128`. Choose the output type with `::<u64>` or `::<u128>`.
 
@@ -1210,9 +1158,7 @@ pub fn omega(n: u64) -> Result<u32, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 **Result:** `Result<u32, Error>`. Unit: none (dimensionless). The number of different prime factors.
 
@@ -1247,9 +1193,7 @@ pub fn big_omega(n: u64) -> Result<u32, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u64` | none (count) | The number n. | 1 to `u64::MAX` |
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
 
 **Result:** `Result<u32, Error>`. Unit: none (dimensionless). The number of prime factors with repeats.
 
@@ -1279,15 +1223,16 @@ Ok(4)
 **Call:**
 
 ```rust,ignore
-pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+pub fn binomial_transform(
+    a: &[i128],
+    out: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[i128]` | none (terms) | Input terms, counted from index 0. | at most 128 terms |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+- `a`: type `&[i128]`; unit none (terms); Input terms, counted from index 0. Limits: at most 128 terms.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `a`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the transformed terms.
 
@@ -1320,15 +1265,16 @@ Ok([1, 3, 8, 20])
 **Call:**
 
 ```rust,ignore
-pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+pub fn inverse_binomial_transform(
+    a: &[i128],
+    out: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[i128]` | none (terms) | Input terms, counted from index 0. | at most 128 terms |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+- `a`: type `&[i128]`; unit none (terms); Input terms, counted from index 0. Limits: at most 128 terms.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `a`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the original terms.
 
@@ -1361,15 +1307,16 @@ Ok([1, 2, 2, 2])
 **Call:**
 
 ```rust,ignore
-pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+pub fn mobius_transform(
+    a: &[i128],
+    out: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+- `a`: type `&[i128]`; unit none (terms); Input terms. `a[0]` is the term with index 1. Limits: any length.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `a`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the transformed terms.
 
@@ -1401,15 +1348,16 @@ Ok([1, 1, 2, 2, 4, 2])
 **Call:**
 
 ```rust,ignore
-pub fn inverse_mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error>
+pub fn inverse_mobius_transform(
+    a: &[i128],
+    out: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
+- `a`: type `&[i128]`; unit none (terms); Input terms. `a[0]` is the term with index 1. Limits: any length.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `a`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out` holds the summed terms.
 
@@ -1441,16 +1389,18 @@ Ok([1, 2, 3, 4, 5, 6])
 **Call:**
 
 ```rust,ignore
-pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+pub fn euler_transform(
+    a: &[i128],
+    out: &mut [i128],
+    work: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a` | `&[i128]` | none (terms) | Input terms. `a[0]` is the term with index 1. | any length |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `a` |
-| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least as long as `a` |
+- `a`: type `&[i128]`; unit none (terms); Input terms. `a[0]` is the term with index 1. Limits: any length.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `a`.
+- `work`: type `&mut [i128]`; unit none (terms); Scratch buffer. Limits: at least as long as `a`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[0]` holds the first output term (index 1).
 
@@ -1483,16 +1433,18 @@ Ok([1, 2, 3, 5, 7, 11])
 **Call:**
 
 ```rust,ignore
-pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) -> Result<(), Error>
+pub fn inverse_euler_transform(
+    b: &[i128],
+    out: &mut [i128],
+    work: &mut [i128],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `b` | `&[i128]` | none (terms) | Input terms. `b[0]` is the term with index 1. | any length |
-| `out` | `&mut [i128]` | none (terms) | Buffer for the answer. | at least as long as `b` |
-| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least as long as `b` |
+- `b`: type `&[i128]`; unit none (terms); Input terms. `b[0]` is the term with index 1. Limits: any length.
+- `out`: type `&mut [i128]`; unit none (terms); Buffer for the answer. Limits: at least as long as `b`.
+- `work`: type `&mut [i128]`; unit none (terms); Scratch buffer. Limits: at least as long as `b`.
 
 **Result:** `Result<(), Error>`. Unit: none (dimensionless). `out[0]` holds the first recovered term (index 1).
 
@@ -1507,7 +1459,8 @@ pub fn inverse_euler_transform(b: &[i128], out: &mut [i128], work: &mut [i128]) 
 use ricemath_sequences::inverse_euler_transform;
 let mut out = [0_i128; 6];
 let mut work = [0_i128; 6];
-inverse_euler_transform(&[1, 3, 6, 13, 24, 48], &mut out, &mut work).map(|()| out)
+inverse_euler_transform(&[1, 3, 6, 13, 24, 48], &mut out, &mut work)
+    .map(|()| out)
 ```
 
 Printed result (the `Debug` form of the value):
@@ -1525,17 +1478,20 @@ Ok([1, 2, 3, 4, 5, 6])
 **Call:**
 
 ```rust,ignore
-pub fn berlekamp_massey(seq: &[u64], p: u64, out: &mut [u64], work: &mut [u64]) -> Result<usize, Error>
+pub fn berlekamp_massey(
+    seq: &[u64],
+    p: u64,
+    out: &mut [u64],
+    work: &mut [u64],
+) -> Result<usize, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `seq` | `&[u64]` | none (residues) | The terms of the sequence. | each below `p` |
-| `p` | `u64` | none (modulus) | The prime modulus. | a prime, 2 to `u64::MAX` |
-| `out` | `&mut [u64]` | none (coefficients) | Buffer for the coefficients. | at least `seq.len()` places |
-| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `2 * seq.len() + 2` places |
+- `seq`: type `&[u64]`; unit none (residues); The terms of the sequence. Limits: each below `p`.
+- `p`: type `u64`; unit none (modulus); The prime modulus. Limits: a prime, 2 to `u64::MAX`.
+- `out`: type `&mut [u64]`; unit none (coefficients); Buffer for the coefficients. Limits: at least `seq.len()` places.
+- `work`: type `&mut [u64]`; unit none (residues); Scratch buffer. Limits: at least `2 * seq.len() + 2` places.
 
 **Result:** `Result<usize, Error>`. Unit: none (dimensionless). The length L of the rule. The first L places of `out` hold its coefficients.
 
@@ -1551,7 +1507,8 @@ use ricemath_sequences::berlekamp_massey;
 let seq = [1, 1, 2, 3, 5, 8, 13, 21];
 let mut out = [0_u64; 8];
 let mut work = [0_u64; 18];
-berlekamp_massey(&seq, 101, &mut out, &mut work).map(|order| (order, out))
+berlekamp_massey(&seq, 101, &mut out, &mut work)
+    .map(|order| (order, out))
 ```
 
 Printed result (the `Debug` form of the value):
@@ -1569,17 +1526,20 @@ Ok((2, [1, 1, 0, 0, 0, 0, 0, 0]))
 **Call:**
 
 ```rust,ignore
-pub fn linear_recurrence_nth(coeffs: &[i128], init: &[i128], n: u64, work: &mut [i128]) -> Result<i128, Error>
+pub fn linear_recurrence_nth(
+    coeffs: &[i128],
+    init: &[i128],
+    n: u64,
+    work: &mut [i128],
+) -> Result<i128, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `coeffs` | `&[i128]` | none (coefficients) | Coefficients. The one for the previous term comes first. | not empty |
-| `init` | `&[i128]` | none (terms) | The first terms. | same length as `coeffs` |
-| `n` | `u64` | none (index) | Place of the term, counted from 0. | 0 to `u64::MAX`; the work grows with n |
-| `work` | `&mut [i128]` | none (terms) | Scratch buffer. | at least `coeffs.len()` places |
+- `coeffs`: type `&[i128]`; unit none (coefficients); Coefficients. The one for the previous term comes first. Limits: not empty.
+- `init`: type `&[i128]`; unit none (terms); The first terms. Limits: same length as `coeffs`.
+- `n`: type `u64`; unit none (index); Place of the term, counted from 0. Limits: 0 to `u64::MAX`; the work grows with n.
+- `work`: type `&mut [i128]`; unit none (terms); Scratch buffer. Limits: at least `coeffs.len()` places.
 
 **Result:** `Result<i128, Error>`. Unit: none (dimensionless). The exact term a(n) as an `i128`.
 
@@ -1611,18 +1571,22 @@ Ok(55)
 **Call:**
 
 ```rust,ignore
-pub fn linear_recurrence_nth_mod(coeffs: &[u64], init: &[u64], n: u64, p: u64, work: &mut [u64]) -> Result<u64, Error>
+pub fn linear_recurrence_nth_mod(
+    coeffs: &[u64],
+    init: &[u64],
+    n: u64,
+    p: u64,
+    work: &mut [u64],
+) -> Result<u64, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `coeffs` | `&[u64]` | none (residues) | Coefficients. The one for the previous term comes first. | not empty; each below `p` |
-| `init` | `&[u64]` | none (residues) | The first terms. | same length as `coeffs`; each below `p` |
-| `n` | `u64` | none (index) | Place of the term, counted from 0. | 0 to `u64::MAX` |
-| `p` | `u64` | none (modulus) | The modulus. | 2 to `u64::MAX`; need not be prime |
-| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `4 * coeffs.len()` places |
+- `coeffs`: type `&[u64]`; unit none (residues); Coefficients. The one for the previous term comes first. Limits: not empty; each below `p`.
+- `init`: type `&[u64]`; unit none (residues); The first terms. Limits: same length as `coeffs`; each below `p`.
+- `n`: type `u64`; unit none (index); Place of the term, counted from 0. Limits: 0 to `u64::MAX`.
+- `p`: type `u64`; unit none (modulus); The modulus. Limits: 2 to `u64::MAX`; need not be prime.
+- `work`: type `&mut [u64]`; unit none (residues); Scratch buffer. Limits: at least `4 * coeffs.len()` places.
 
 **Result:** `Result<u64, Error>`. Unit: none (dimensionless). The term a(n) modulo `p`.
 
@@ -1635,7 +1599,13 @@ pub fn linear_recurrence_nth_mod(coeffs: &[u64], init: &[u64], n: u64, p: u64, w
 ```rust
 use ricemath_sequences::linear_recurrence_nth_mod;
 let mut work = [0_u64; 8];
-linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000, 1_000_000_007, &mut work)
+linear_recurrence_nth_mod(
+    &[1, 1],
+    &[0, 1],
+    1_000_000,
+    1_000_000_007,
+    &mut work,
+)
 ```
 
 Printed result (the `Debug` form of the value):
@@ -1653,16 +1623,18 @@ Ok(918091266)
 **Call:**
 
 ```rust,ignore
-pub fn guess_linear_recurrence(seq: &[i128], out: &mut [i128], work: &mut [u64]) -> Result<Option<usize>, Error>
+pub fn guess_linear_recurrence(
+    seq: &[i128],
+    out: &mut [i128],
+    work: &mut [u64],
+) -> Result<Option<usize>, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `seq` | `&[i128]` | none (terms) | The terms of the sequence. | any length |
-| `out` | `&mut [i128]` | none (coefficients) | Buffer for the coefficients. | at least `seq.len()` places |
-| `work` | `&mut [u64]` | none (residues) | Scratch buffer. | at least `5 * seq.len() + 2` places |
+- `seq`: type `&[i128]`; unit none (terms); The terms of the sequence. Limits: any length.
+- `out`: type `&mut [i128]`; unit none (coefficients); Buffer for the coefficients. Limits: at least `seq.len()` places.
+- `work`: type `&mut [u64]`; unit none (residues); Scratch buffer. Limits: at least `5 * seq.len() + 2` places.
 
 **Result:** `Result<Option<usize>, Error>`. Unit: none (dimensionless). `Some(L)` when it finds a rule of length L with 2 times L at most the length of `seq`. The first L places of `out` hold the coefficients. It gives `None` when no such rule exists.
 
@@ -1678,7 +1650,8 @@ use ricemath_sequences::guess_linear_recurrence;
 let seq = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
 let mut out = [0_i128; 10];
 let mut work = [0_u64; 52];
-guess_linear_recurrence(&seq, &mut out, &mut work).map(|order| (order, out))
+guess_linear_recurrence(&seq, &mut out, &mut work)
+    .map(|order| (order, out))
 ```
 
 Printed result (the `Debug` form of the value):
