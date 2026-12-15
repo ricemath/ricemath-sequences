@@ -72,6 +72,9 @@ package body Fixture_Tests is
       end Reject;
       R : Report;
    begin
+      Assert (Above_Limit (U128_Max, U64_Max), "u64 type overflow");
+      Assert (not Above_Limit (U64_Max, U64_Max), "u64 boundary");
+      Assert (not Above_Limit ("none;true;[]", U64_Max), "nonnumeric outputs");
       --  Given each function, replay checks O, X, errors and u64 overflow exactly.
       for C of Data loop
          R := Run (Data, Field (C, 1), U64_Max);
