@@ -97,9 +97,6 @@ is
             return False;
          end if;
       end loop;
-      if N mod 2 = 0 then  --  Unreachable: 2 is a small prime. Helps the prover.
-         return False;
-      end if;
       if N < 49 * 49 then
          return True;
       end if;
