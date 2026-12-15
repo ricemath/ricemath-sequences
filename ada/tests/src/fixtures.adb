@@ -12,9 +12,7 @@ package body Fixtures is
    begin
       for I in Args'Range loop
          if Args (I) = '[' then
-            if In_List then
-               Bad (Line, "nested list");
-            end if;
+            if In_List then Bad (Line, "nested list"); end if;
             In_List := True;
             Start_Item := I + 1;
          elsif In_List and then Args (I) in ',' | ']' then
@@ -41,9 +39,7 @@ package body Fixtures is
             Bad (Line, "unexpected list end");
          end if;
       end loop;
-      if In_List then
-         Bad (Line, "unclosed list");
-      end if;
+      if In_List then Bad (Line, "unclosed list"); end if;
    end Check_Lists;
    function Read_Text (Source : String) return Table is
       Result : Table;
@@ -58,25 +54,19 @@ package body Fixtures is
          if S'Length > 0 and then S (S'First) = '#' then
             return;
          elsif not Have_Header then
-            if S /= Header then
-               Bad (Line, "expected function, args, error, o, x columns");
-            end if;
+            if S /= Header then Bad (Line, "expected function, args, error, o, x columns"); end if;
             Have_Header := True;
             return;
          end if;
          for I in S'Range loop
             if S (I) = ASCII.HT then
-               if Column = 5 then
-                  Bad (Line, "too many fields");
-               end if;
+               if Column = 5 then Bad (Line, "too many fields"); end if;
                C.Fields (Column) := Text (S (First .. I - 1));
                First := I + 1;
                Column := Column + 1;
             end if;
          end loop;
-         if Column /= 5 then
-            Bad (Line, "expected five fields");
-         end if;
+         if Column /= 5 then Bad (Line, "expected five fields"); end if;
          C.Fields (5) := Text (S (First .. S'Last));
          Check_Lists (Field (C, 2), Line);
          Result.Append (C);
@@ -100,9 +90,7 @@ package body Fixtures is
       if Start <= Source'Last then
          Take_Line (Source'Last);
       end if;
-      if not Have_Header then
-         Bad (Line, "no header");
-      end if;
+      if not Have_Header then Bad (Line, "no header"); end if;
       return Result;
    end Read_Text;
    function Read (Path : String) return Table is
