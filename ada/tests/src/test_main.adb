@@ -63,6 +63,20 @@ procedure Test_Main is
       Assert (Message (Invalid ("", "")) = "invalid input : ", "empty parts");
    end Test_Texts;
 
+   procedure Test_Bounds (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Full : constant String (1 .. Max_Text) := [others => 'x'];
+      Shifted : constant String (7 .. 9) := "why";
+   begin
+      Assert
+        (Message (Invalid (Full, Full)) = "invalid input " & Full & ": " & Full,
+         "maximum name and reason lengths");
+      Assert (Message (Overflow_Error (Full)) = "overflow: " & Full, "maximum reason");
+      Assert (Message (No_Value_Error (Shifted)) = "no value: why", "non-unit bounds");
+      Assert (Message (Overflow_Error ("")) = "overflow: ", "empty overflow reason");
+      Assert (Message (No_Value_Error ("")) = "no value: ", "empty no-value reason");
+   end Test_Bounds;
+
    procedure Test_Kinds (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -77,11 +91,14 @@ procedure Test_Main is
       use Ricemath_Sequences.Long_Float_Results;
       F : constant Float_Results.Result := Float_Results.Success (1.5);
       L : constant Long_Float_Results.Result := Long_Float_Results.Success (2.5);
+      FE : constant Float_Results.Result :=
+        Float_Results.Failed (No_Value_Error ("x"));
       E : constant Long_Float_Results.Result :=
         Long_Float_Results.Failed (Overflow_Error ("x"));
    begin
       Assert (F.Ok and then F.Value = 1.5, "Float result");
       Assert (L.Ok and then L.Value = 2.5, "Long_Float result");
+      Assert (not FE.Ok and then Message (FE.Failure) = "no value: x", "Float failure");
       Assert (not E.Ok and then Message (E.Failure) = "overflow: x", "failed result");
    end Test_Results;
 
@@ -91,6 +108,7 @@ procedure Test_Main is
    begin
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal the Rust text");
+      Register_Routine (T, Test_Bounds'Unrestricted_Access, "Error text bounds");
       Register_Routine (T, Test_Kinds'Unrestricted_Access, "Error kinds");
       Register_Routine (T, Test_Results'Unrestricted_Access, "Results for Float and Long_Float");
    end Register_Tests;

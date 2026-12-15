@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.alire/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
@@ -370,7 +370,7 @@ gnatformat --check -P ada/ricemath_sequences.gpr
 step "Ada: gnatcheck"
 gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove level 2 on the SPARK units"
-gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --report=fail -q
+gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --checks-as-errors=on --report=fail -q
 step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -j2 -p -q -P ada/tests/tests.gpr
 "$RICEMATH_ADA_OBJ/tests/test_main"
