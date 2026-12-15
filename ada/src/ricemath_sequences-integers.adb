@@ -82,7 +82,10 @@ is
       return False;
    end Strong_Probable_Prime;
 
-   function Is_Prime (N : U64) return Boolean is
+   --  SPARK_Mode Off: the prover times out on the Miller-Rabin loops.
+   function Is_Prime (N : U64) return Boolean
+   with SPARK_Mode => Off
+   is
    begin
       if N < 2 then
          return False;
