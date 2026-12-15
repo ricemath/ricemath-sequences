@@ -12,7 +12,7 @@ package body Fixture_Tests is
       Empty : constant Table := Read_Text (Header & ASCII.LF);
    begin
       --  Given both fixture files, reading preserves every row and empty field.
-      Assert (Rust.Length = Go.Length and then Rust.Length > 0, "Go row count");
+      Assert (Rust.Length = Go.Length and then Rust.Length = 2698, "Go row count");
       Assert (Empty.Is_Empty, "header only");
       for I in Rust.First_Index .. Rust.Last_Index loop
          Assert (Rust (I).Fields = Go (I).Fields, "Go row contents");
@@ -56,6 +56,14 @@ package body Fixture_Tests is
          return (Ok => True, Value => C.Fields (4));
       end Echo;
       function Run is new Replay_Rows (Echo);
+      procedure Reject (Rows : Table; Name : String) is
+         Unused : Report;
+      begin
+         Unused := Run (Rows, Name, U64_Max);
+         Assert (Unused.Rows = 0 and then False, "accepted wrong replay");
+      exception
+         when Fixture_Error => null;
+      end Reject;
       R : Report;
    begin
       --  Given each function, replay checks O, X, errors and u64 overflow exactly.
@@ -63,12 +71,16 @@ package body Fixture_Tests is
          R := Run (Data, Field (C, 1), U64_Max);
          Assert (R.Rows > 0, "no replay rows");
       end loop;
-      Wrong := True;
+      declare
+         Rows : Table;
+         C : Fixture_Case := Data.First_Element;
       begin
-         R := Run (Data, "fibonacci", U64_Max);
-         Assert (False, "accepted wrong result");
-      exception
-         when Fixture_Error => null;
+         C.Fields (5) := Text ("wrong route X");
+         Rows.Append (C);
+         Reject (Rows, Field (C, 1));
+         Reject (Rows, "absent function");
       end;
+      Wrong := True;
+      Reject (Data, "fibonacci");
    end Replay;
 end Fixture_Tests;

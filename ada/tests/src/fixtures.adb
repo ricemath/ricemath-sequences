@@ -41,6 +41,37 @@ package body Fixtures is
             Bad (Line, "expected five fields");
          end if;
          C.Fields (5) := Text (S (First .. S'Last));
+         declare
+            Args : constant String := Field (C, 2);
+            Start_Item : Integer := Args'First;
+            In_List : Boolean := False;
+         begin
+            for I in Args'Range loop
+               if Args (I) = '[' then
+                  In_List := True;
+                  Start_Item := I + 1;
+               elsif In_List and then Args (I) in ',' | ']' then
+                  if I > Start_Item or else Args (I) = ',' then
+                     declare
+                        N : constant Long_Long_Long_Integer :=
+                          Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
+                        pragma Unreferenced (N);
+                     begin
+                        null;
+                     exception
+                        when Constraint_Error => Bad (Line, "bad i128 list item");
+                     end;
+                  elsif I = Args'Last and then Args (I - 1) = ',' then
+                     Bad (Line, "empty list item");
+                  end if;
+                  In_List := Args (I) /= ']';
+                  Start_Item := I + 1;
+               end if;
+            end loop;
+            if In_List then
+               Bad (Line, "unclosed list");
+            end if;
+         end;
          Result.Append (C);
       end Accept_Line;
       procedure Take_Line (Last : Integer) is
