@@ -1599,7 +1599,13 @@ pub fn linear_recurrence_nth_mod(
 ```rust
 use ricemath_sequences::linear_recurrence_nth_mod;
 let mut work = [0_u64; 8];
-linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000, 1_000_000_007, &mut work)
+linear_recurrence_nth_mod(
+    &[1, 1],
+    &[0, 1],
+    1_000_000,
+    1_000_000_007,
+    &mut work,
+)
 ```
 
 Printed result (the `Debug` form of the value):
