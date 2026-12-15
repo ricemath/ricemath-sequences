@@ -3,7 +3,9 @@
 with Ricemath_Sequences.Euler_Transform;
 
 package Ricemath_Sequences.Checked_I128
-  with SPARK_Mode => Off  --  128-bit magnitude arithmetic; not proved in this row.
+  with
+    SPARK_Mode =>
+      Off  --  128-bit magnitude arithmetic; not proved in this row.
 is
 
    subtype I128 is Ricemath_Sequences.Euler_Transform.I128;

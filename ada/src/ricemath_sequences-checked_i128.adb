@@ -39,7 +39,9 @@ is
    function Add (A, B : I128; Sum : out I128) return Boolean is
    begin
       Sum := 0;
-      if (B > 0 and then A > I128'Last - B) or else (B < 0 and then A < I128'First - B) then
+      if (B > 0 and then A > I128'Last - B)
+        or else (B < 0 and then A < I128'First - B)
+      then
          return False;
       end if;
       Sum := A + B;

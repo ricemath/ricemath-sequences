@@ -7,22 +7,28 @@ is
 
    use type Ricemath_Sequences.Euler_Transform.I128;
    function Berlekamp_Massey
-     (Seq : U64_Array; P : U64; Out_C : in out U64_Array; Work : in out U64_Array)
+     (Seq   : U64_Array;
+      P     : U64;
+      Out_C : in out U64_Array;
+      Work  : in out U64_Array)
       return Ricemath_Sequences.Berlekamp_Massey.Length_Result
    renames Ricemath_Sequences.Berlekamp_Massey.Berlekamp_Massey;
 
-   Reason : constant String := "recurrence check product or partial sum does not fit i128";
+   Reason : constant String :=
+     "recurrence check product or partial sum does not fit i128";
 
    procedure Reduce (Seq : I128_Array; Prime : U64; Reduced : out U64_Array) is
    begin
       for I in 0 .. Seq'Length - 1 loop
-         Reduced (Reduced'First + I) := U64 (Seq (Seq'First + I) mod I128 (Prime));
+         Reduced (Reduced'First + I) :=
+           U64 (Seq (Seq'First + I) mod I128 (Prime));
       end loop;
    end Reduce;
 
    function Lift (R1, R2, Inverse : U64) return I128 is
       Residue    : constant U64 := R1 mod P2;
-      Difference : constant U64 := (if R2 >= Residue then R2 - Residue else P2 - (Residue - R2));
+      Difference : constant U64 :=
+        (if R2 >= Residue then R2 - Residue else P2 - (Residue - R2));
       Modulus    : constant I128 := I128 (P1) * I128 (P2);
       Value      : constant I128 :=
         I128 (R1) + I128 (P1) * I128 (Mul_Mod (Difference, Inverse, P2));
@@ -91,9 +97,11 @@ is
          Inverse := Pow_Mod (P1 mod P2, P2 - 2, P2);
          for I in 0 .. L1.Length - 1 loop
             Out_C (Out_C'First + I) :=
-              Lift (Saved (Saved'First + I), Coeffs (Coeffs'First + I), Inverse);
+              Lift
+                (Saved (Saved'First + I), Coeffs (Coeffs'First + I), Inverse);
          end loop;
-         return Verify (Seq, Out_C (Out_C'First .. Out_C'First + L1.Length - 1));
+         return
+           Verify (Seq, Out_C (Out_C'First .. Out_C'First + L1.Length - 1));
       end;
    end Guess_Linear_Recurrence;
 

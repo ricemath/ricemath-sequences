@@ -1,7 +1,7 @@
 --  A guess of an integer linear recurrence from the first terms of a sequence.
 
 with Ricemath_Sequences.Checked_I128; use Ricemath_Sequences.Checked_I128;
-with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
+with Ricemath_Sequences.Integers;     use Ricemath_Sequences.Integers;
 
 package Ricemath_Sequences.Guess
   with SPARK_Mode => Off  --  Checked 128-bit loops; not proved in this row.
