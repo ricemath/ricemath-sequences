@@ -374,6 +374,8 @@ gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --checks-as-errors=on --re
 step "Ada: AUnit tests for Float and Long_Float"
 gprbuild -j2 -p -q -P ada/tests/tests.gpr
 "$RICEMATH_ADA_OBJ/tests/test_main"
+step "Ada: build the example"
+gprbuild -j2 -p -q -P ada/examples/example.gpr
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
 PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)

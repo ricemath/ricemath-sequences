@@ -1,5 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Example;
@@ -55,60 +56,70 @@ package body Docs_Tests is
    begin
       for I in 1 .. Natural'Min (Natural (Want.Length), Natural (Got.Length)) loop
          Assert
-           (Want (I) = Got (I),
+           (Want.Element (I) = Got.Element (I),
             What & " differs at line" & I'Image & ": page has """ & Got (I)
             & """ but expected """ & Want (I) & """");
       end loop;
-      Assert (Want.Length = Got.Length, What & " has another number of lines");
+      Assert (Natural (Want.Length) = Natural (Got.Length), What & " has another number of lines");
    end Compare;
 
-   type Name_List is array (Positive range <>) of access constant String;
+   Names : constant String :=
+      "Fibonacci Lucas Fibonacci_Into Fibonacci_Index Binomial Catalan Bell " &
+      "Stirling2 Stirling1 Factorial Double_Factorial Subfactorial Polygonal " &
+      "Pyramidal Polygonal_Index Partitions_Into Distinct_Partitions_Into " &
+      "Is_Prime Next_Prime Prev_Prime Primes_Into Nth_Prime " &
+      "Binomial_Transform Inverse_Binomial_Transform Mobius_Transform " &
+      "Inverse_Mobius_Transform Euler_Transform Inverse_Euler_Transform " &
+      "Berlekamp_Massey Guess_Linear_Recurrence Linear_Recurrence_Nth " &
+      "Linear_Recurrence_Nth_Mod ";
+   --  The public functions of the Ada package, separated by spaces.
 
-   function N (Text : String) return access constant String
-   is (new String'(Text));
-
-   Names : constant Name_List :=
-     [N ("Fibonacci"), N ("Lucas"), N ("Fibonacci_Into"), N ("Fibonacci_Index"),
-      N ("Binomial"), N ("Catalan"), N ("Bell"), N ("Stirling2"), N ("Stirling1"),
-      N ("Factorial"), N ("Double_Factorial"), N ("Subfactorial"), N ("Polygonal"),
-      N ("Pyramidal"), N ("Polygonal_Index"), N ("Partitions_Into"),
-      N ("Distinct_Partitions_Into"), N ("Is_Prime"), N ("Next_Prime"),
-      N ("Prev_Prime"), N ("Primes_Into"), N ("Nth_Prime"), N ("Binomial_Transform"),
-      N ("Inverse_Binomial_Transform"), N ("Mobius_Transform"),
-      N ("Inverse_Mobius_Transform"), N ("Euler_Transform"),
-      N ("Inverse_Euler_Transform"), N ("Berlekamp_Massey"),
-      N ("Guess_Linear_Recurrence"), N ("Linear_Recurrence_Nth"),
-      N ("Linear_Recurrence_Nth_Mod")];
+   function Split (Text : String) return Vector is
+      Result : Vector;
+      First  : Positive := Text'First;
+   begin
+      for I in Text'Range loop
+         if Text (I) = ' ' then
+            if I > First then
+               Result.Append (Text (First .. I - 1));
+            end if;
+            First := I + 1;
+         end if;
+      end loop;
+      return Result;
+   end Split;
 
    procedure Functions_Documented (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Lines : constant Vector := Read (Page);
-      Parts : constant array (1 .. 4) of access constant String :=
-        [N ("**Ada call:**"), N ("**Units:**"), N ("**It fails when:**"),
-         N ("**Example:**")];
+      Parts : constant Vector :=
+        Split ("**Ada_call:** **Units:** **It_fails_when:** **Example:** ");
    begin
-      for Name of Names loop
+      for Name of Split (Names) loop
          declare
             Start : Natural := 0;
          begin
             for I in 1 .. Natural (Lines.Length) loop
-               if Lines (I) = "### " & Name.all then
+               if Lines.Element (I) = "### " & Name then
                   Start := I;
                end if;
             end loop;
-            Assert (Start > 0, "docs/ada.md has no section for " & Name.all);
-            for Part of Parts loop
+            Assert (Start > 0, "docs/ada.md has no section for " & Name);
+            for Raw of Parts loop
                declare
+                  Part  : constant String :=
+                    Ada.Strings.Fixed.Translate
+                      (Raw, Ada.Strings.Maps.To_Mapping ("_", " "));
                   Found : Boolean := False;
                   I     : Natural := Start + 1;
                begin
                   while I <= Natural (Lines.Length)
-                    and then not Starts (Lines (I), "#")
+                    and then not Starts (Lines.Element (I), "#")
                   loop
-                     Found := Found or else Starts (Lines (I), Part.all);
+                     Found := Found or else Starts (Lines.Element (I), Part);
                      I := I + 1;
                   end loop;
-                  Assert (Found, Name.all & " has no " & Part.all & " line");
+                  Assert (Found, Name & " has no " & Part & " line");
                end;
             end loop;
          end;
