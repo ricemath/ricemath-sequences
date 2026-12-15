@@ -38,7 +38,8 @@ package body Fixture_Tests is
       Reject_Text (Header & ASCII.LF & "bad", "2");
       Reject_Text ("# comment" & ASCII.LF, "2");
       Reject_Text ("bad", "1");
-      for Bad_List of [Text ("[bad]"), Text ("[]]"), Text ("[[]]")] loop
+      for Bad_List of Field_Array'(Text ("[bad]"), Text ("[]]"), Text ("[[]]"),
+                                    Text ("[, ]"), Text ("[ ]")) loop
          Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & To_String (Bad_List) &
            ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
       end loop;
