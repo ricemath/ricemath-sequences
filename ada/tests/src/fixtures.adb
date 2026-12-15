@@ -9,40 +9,40 @@ package body Fixtures is
    end Bad;
 
    procedure Check_Lists (Args : String; Line : Positive) is
-            Start_Item : Integer := Args'First;
-            In_List : Boolean := False;
+      Start_Item : Integer := Args'First;
+      In_List : Boolean := False;
    begin
-            for I in Args'Range loop
-               if Args (I) = '[' then
-                  In_List := True;
-                  Start_Item := I + 1;
-               elsif In_List and then Args (I) in ',' | ']' then
-                  if I > Start_Item or else Args (I) = ',' then
-                     declare
-                        N : constant Long_Long_Long_Integer :=
-                          Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
-                        pragma Unreferenced (N);
-                     begin
-                        for J in Start_Item .. I - 1 loop
-                           if Args (J) not in '0' .. '9' and then
-                             not (J = Start_Item and then Args (J) = '-')
-                           then
-                              Bad (Line, "bad decimal list item");
-                           end if;
-                        end loop;
-                     exception
-                        when Constraint_Error => Bad (Line, "bad i128 list item");
-                     end;
-                  elsif I > Args'First and then Args (I - 1) = ',' then
-                     Bad (Line, "empty list item");
-                  end if;
-                  In_List := Args (I) /= ']';
-                  Start_Item := I + 1;
-               end if;
-            end loop;
-            if In_List then
-               Bad (Line, "unclosed list");
+      for I in Args'Range loop
+         if Args (I) = '[' then
+            In_List := True;
+            Start_Item := I + 1;
+         elsif In_List and then Args (I) in ',' | ']' then
+            if I > Start_Item or else Args (I) = ',' then
+               declare
+                  N : Long_Long_Long_Integer;
+                  pragma Unreferenced (N);
+               begin
+                  N := Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
+                  for J in Start_Item .. I - 1 loop
+                     if Args (J) not in '0' .. '9' and then
+                       not (J = Start_Item and then Args (J) = '-')
+                     then
+                        Bad (Line, "bad decimal list item");
+                     end if;
+                  end loop;
+               exception
+                  when Constraint_Error => Bad (Line, "bad i128 list item");
+               end;
+            elsif I > Args'First and then Args (I - 1) = ',' then
+               Bad (Line, "empty list item");
             end if;
+            In_List := Args (I) /= ']';
+            Start_Item := I + 1;
+         end if;
+      end loop;
+      if In_List then
+         Bad (Line, "unclosed list");
+      end if;
    end Check_Lists;
 
    function Read_Text (Source : String) return Table is
