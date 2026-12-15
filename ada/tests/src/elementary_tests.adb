@@ -156,18 +156,13 @@ package body Elementary_Tests is
       Data : constant Table := Read ("tests/fixtures/values.tsv");
       function Run_Factorial is new Replay_Rows (Factorial_Row);
       function Run_Factorial_64 is new Replay_Rows (Factorial_Row_64);
-      function Run_Double is new Replay_Rows (Double_Row);
       function Run_Double_64 is new Replay_Rows (Double_Row_64);
-      function Run_Sub is new Replay_Rows (Sub_Row);
       function Run_Sub_64 is new Replay_Rows (Sub_Row_64);
-      function Run_Polygonal is new Replay_Rows (Polygonal_Row);
       function Run_Polygonal_64 is new Replay_Rows (Polygonal_Row_64);
-      function Run_Pyramidal is new Replay_Rows (Pyramidal_Row);
       function Run_Pyramidal_64 is new Replay_Rows (Pyramidal_Row_64);
       function Run_Poly_Index is new Replay_Rows (Poly_Index_Row);
       function Run_Fibonacci is new Replay_Rows (Fibonacci_Row);
       function Run_Fibonacci_64 is new Replay_Rows (Fibonacci_Row_64);
-      function Run_Lucas is new Replay_Rows (Lucas_Row);
       function Run_Lucas_64 is new Replay_Rows (Lucas_Row_64);
       function Run_Fib_Index is new Replay_Rows (Fib_Index_Row);
       function Run_Fib_Into is new Replay_Rows (Fib_Into_Row);
