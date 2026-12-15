@@ -14,22 +14,18 @@ is
       return Result;
    end Pad;
 
-   function Invalid (Name, Reason : String) return Error is
-     (Kind        => Invalid_Input,
-      Reason      => Pad (Reason),
-      Reason_Last => Reason'Length,
-      Name        => Pad (Name),
-      Name_Last   => Name'Length);
+   function Invalid (Name, Reason : String) return Error
+   is (Kind        => Invalid_Input,
+       Reason      => Pad (Reason),
+       Reason_Last => Reason'Length,
+       Name        => Pad (Name),
+       Name_Last   => Name'Length);
 
-   function Overflow_Error (Reason : String) return Error is
-     (Kind        => Overflow,
-      Reason      => Pad (Reason),
-      Reason_Last => Reason'Length);
+   function Overflow_Error (Reason : String) return Error
+   is (Kind => Overflow, Reason => Pad (Reason), Reason_Last => Reason'Length);
 
-   function No_Value_Error (Reason : String) return Error is
-     (Kind        => No_Value,
-      Reason      => Pad (Reason),
-      Reason_Last => Reason'Length);
+   function No_Value_Error (Reason : String) return Error
+   is (Kind => No_Value, Reason => Pad (Reason), Reason_Last => Reason'Length);
 
    function Message (E : Error) return String is
       Why : constant String := E.Reason (1 .. E.Reason_Last);
@@ -38,10 +34,10 @@ is
          when Invalid_Input =>
             return "invalid input " & E.Name (1 .. E.Name_Last) & ": " & Why;
 
-         when Overflow =>
+         when Overflow      =>
             return "overflow: " & Why;
 
-         when No_Value =>
+         when No_Value      =>
             return "no value: " & Why;
       end case;
    end Message;

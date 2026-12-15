@@ -16,6 +16,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
+  if [[ "$1" == aunit ]]; then
+    gprls -P aunit >/dev/null 2>&1 || fail "required tool aunit is not installed"
+    return
+  fi
   command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
 }
 require_target() {
@@ -28,7 +32,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint gnat gprbuild gnatformat gnatcheck gnatprove mh_lint mh_metric mh_style mkoctfile nm node octave perl \
+  golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff \
   rustup staticcheck tsc; do
   require_tool "$tool"
@@ -363,7 +367,7 @@ gprbuild -j2 -p -q -P ada/ricemath_sequences.gpr
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_sequences.gpr
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from=ada/gnatcheck.rules
+gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules"
 step "Ada: gnatprove level 2 on the SPARK units"
 gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --report=fail -q
 step "Ada: AUnit tests for Float and Long_Float"

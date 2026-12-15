@@ -45,8 +45,8 @@ is
 
    generic
       type Real is digits <>;
-   package Results
-     with SPARK_Mode => Off  --  Float arithmetic: the unit is not proved.
+   package Results with
+       SPARK_Mode => Off  --  Float arithmetic: the unit is not proved.
    is
       --  The result of a function that makes a real value: a value or an error.
 
@@ -60,9 +60,11 @@ is
          end case;
       end record;
 
-      function Success (Value : Real) return Result is (Ok => True, Value => Value);
+      function Success (Value : Real) return Result
+      is (Ok => True, Value => Value);
 
-      function Failed (Failure : Error) return Result is (Ok => False, Failure => Failure);
+      function Failed (Failure : Error) return Result
+      is (Ok => False, Failure => Failure);
    end Results;
 
    package Float_Results is new Results (Real => Float);
