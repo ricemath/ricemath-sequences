@@ -61,10 +61,8 @@ package body Fixture_Tests is
          else (Ok => True, Value => C.Fields (4)));
       function Run is new Replay_Rows (Echo);
       procedure Reject (Rows : Table; Name : String) is
-         Unused : Report;
       begin
-         Unused := Run (Rows, Name, U64_Max);
-         Assert (Unused.Rows = 0 and then False, "accepted wrong replay");
+         Assert (Run (Rows, Name, U64_Max).Rows = 0 and then False, "accepted wrong replay");
       exception
          when Fixture_Error => null;
       end Reject;

@@ -20,10 +20,10 @@ package body Fixtures is
          elsif In_List and then Args (I) in ',' | ']' then
             if I > Start_Item or else Args (I) = ',' then
                declare
-                  N : Long_Long_Long_Integer;
+                  N : constant Long_Long_Long_Integer :=
+                    Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
                   pragma Unreferenced (N);
                begin
-                  N := Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
                   if (for some Ch of Args (Start_Item .. I - 1) =>
                         Ch not in '-' | '0' .. '9')
                   then
