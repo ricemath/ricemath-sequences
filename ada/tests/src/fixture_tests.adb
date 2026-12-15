@@ -45,7 +45,6 @@ package body Fixture_Tests is
       Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & "[bad]" &
         ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
    end Reader;
-
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Data : constant Table := Read ("tests/fixtures/values.tsv");
