@@ -5,6 +5,18 @@ with Ricemath_Sequences;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Fixtures; use Fixtures;
 package body Fixture_Tests is
+   procedure Reject_Text (Source : String; Line : String) is
+   begin
+      declare
+         Unused : constant Table := Read_Text (Source);
+      begin
+         Assert (Unused.Is_Empty and then False, "accepted bad fixture");
+      end;
+   exception
+      when E : Fixture_Error =>
+         Assert (Ada.Strings.Fixed.Index
+           (Ada.Exceptions.Exception_Message (E), "line " & Line) > 0, "line diagnostic");
+   end Reject_Text;
    procedure Reader (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       Rust : constant Table := Read ("tests/fixtures/values.tsv");
@@ -27,17 +39,11 @@ package body Fixture_Tests is
          Assert (Field (Sample.First_Element, 5) = "", "empty last field");
          Assert (Sample.First_Element.Line = 3, "physical line");
       end;
-      begin
-         declare
-            Unused : constant Table := Read_Text (Header & ASCII.LF & "bad");
-         begin
-            Assert (Unused.Is_Empty and then False, "accepted bad row");
-         end;
-      exception
-         when E : Fixture_Error =>
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 2") > 0, "line diagnostic");
-      end;
+      Reject_Text (Header & ASCII.LF & "bad", "2");
+      Reject_Text ("# comment" & ASCII.LF, "2");
+      Reject_Text ("bad", "1");
+      Reject_Text (Header & ASCII.LF & "sample" & ASCII.HT & "[bad]" &
+        ASCII.HT & "-" & ASCII.HT & "[]" & ASCII.HT & "-", "2");
    end Reader;
 
    procedure Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
