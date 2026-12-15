@@ -12,6 +12,7 @@ with Integer_Tests;
 with Sequence_Tests;
 with Recurrence_Tests;
 with Elementary_Tests;
+with Number_Tests;
 
 --  One unit holds the suite and the main program, to keep the file count low.
 procedure Test_Main is
@@ -116,6 +117,8 @@ procedure Test_Main is
       Register_Routine (T, Sequence_Tests.Unit_Ports'Access, "Ports of the Rust unit tests");
       Register_Routine (T, Recurrence_Tests.Replay'Access, "Guess and linear recurrence replay");
       Register_Routine (T, Recurrence_Tests.Unit_Ports'Access, "Ports of the recurrence unit tests");
+      Register_Routine (T, Number_Tests.Replay'Access, "Partitions, primes and transform replay");
+      Register_Routine (T, Number_Tests.Unit_Ports'Access, "Ports of the partitions, primes and transform unit tests");
       Register_Routine (T, Elementary_Tests.Replay'Access, "Elementary, Euler and Fibonacci replay");
       Register_Routine (T, Elementary_Tests.Unit_Ports'Access, "Ports of the elementary unit tests");
       Register_Routine (T, Fixture_Tests.Reader'Access, "Fixture reader");
