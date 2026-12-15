@@ -5,16 +5,20 @@ with Fixtures; use Fixtures;
 with Ricemath_Sequences; use Ricemath_Sequences;
 with Ricemath_Sequences.Combinatorial; use Ricemath_Sequences.Combinatorial;
 with Ricemath_Sequences.Elementary; use Ricemath_Sequences.Elementary;
-with Ricemath_Sequences.Euler_Transform; use Ricemath_Sequences.Euler_Transform;
-with Ricemath_Sequences.Fibonacci; use Ricemath_Sequences.Fibonacci;
+with Ricemath_Sequences.Euler_Transform;
+with Ricemath_Sequences.Fibonacci;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 
 package body Elementary_Tests is
 
+   package Fib renames Ricemath_Sequences.Fibonacci;
+   package Euler renames Ricemath_Sequences.Euler_Transform;
+   use type Euler.I128;
+
    function Img (V : U128) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Both));
 
-   function Img (V : I128) return String
+   function Img (V : Euler.I128) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Both));
 
    --  The Index-th part of S, split at ';'.
@@ -34,15 +38,15 @@ package body Elementary_Tests is
       return (if Count = Index then S (First .. S'Last) else "");
    end Part;
 
-   function Parse_List (S : String) return I128_Array is
-      Items : I128_Array (1 .. S'Length) := [others => 0];
+   function Parse_List (S : String) return Euler.I128_Array is
+      Items : Euler.I128_Array (1 .. S'Length) := [others => 0];
       Count : Natural := 0;
       First : Positive := S'First + 1;
    begin
       for I in S'First + 1 .. S'Last loop
          if (S (I) = ',' or else S (I) = ']') and then I > First then
             Count := Count + 1;
-            Items (Count) := I128'Value (S (First .. I - 1));
+            Items (Count) := Euler.I128'Value (S (First .. I - 1));
             First := I + 1;
          end if;
       end loop;
@@ -72,7 +76,7 @@ package body Elementary_Tests is
    function Pyramidal_Row (C : Fixture_Case) return Outcome
    is (Count_Outcome (Pyramidal (U32'Value (Arg (C, 1)), U64'Value (Arg (C, 2)))));
    function Poly_Index_Row (C : Fixture_Case) return Outcome is
-      R : constant Elementary.Index_Result :=
+      R : constant Index_Result :=
         Polygonal_Index (U32'Value (Arg (C, 1)), U64'Value (Arg (C, 2)));
    begin
       if not R.Ok then
@@ -82,19 +86,19 @@ package body Elementary_Tests is
                 (if R.Found then Img (U128 (R.Index)) else "none"));
    end Poly_Index_Row;
    function Fibonacci_Row (C : Fixture_Case) return Outcome
-   is (Count_Outcome (Fibonacci (U32'Value (Arg (C, 1)))));
+   is (Count_Outcome (Fib.Fibonacci (U32'Value (Arg (C, 1)))));
    function Lucas_Row (C : Fixture_Case) return Outcome
-   is (Count_Outcome (Lucas (U32'Value (Arg (C, 1)))));
+   is (Count_Outcome (Fib.Lucas (U32'Value (Arg (C, 1)))));
    function Fib_Index_Row (C : Fixture_Case) return Outcome is
-      R : constant Fibonacci.Index_Result := Fibonacci_Index (U128'Value (Arg (C, 1)));
+      R : constant Fib.Index_Result := Fib.Fibonacci_Index (U128'Value (Arg (C, 1)));
    begin
       return (Ok => True, Value => To_Unbounded_String
                 (if R.Found then Img (U128 (R.Index)) else "none"));
    end Fib_Index_Row;
 
    function Fib_Into_Row (C : Fixture_Case) return Outcome is
-      Buf  : U128_Array (1 .. Natural'Value (Arg (C, 1))) := [others => 0];
-      R    : constant Fill_Result := Fibonacci_Into (Buf);
+      Buf  : Fib.U128_Array (1 .. Natural'Value (Arg (C, 1))) := [others => 0];
+      R    : constant Fib.Fill_Result := Fib.Fibonacci_Into (Buf);
       Text : Unbounded_String;
    begin
       if not R.Ok then
@@ -107,12 +111,12 @@ package body Elementary_Tests is
    end Fib_Into_Row;
 
    function Euler_Row (C : Fixture_Case; Inverse : Boolean) return Outcome is
-      Input : constant I128_Array := Parse_List (Arg (C, 1));
-      Buf   : I128_Array (1 .. Natural'Value (Arg (C, 2))) := [others => 0];
-      Work  : I128_Array (1 .. Natural'Value (Arg (C, 3))) := [others => 0];
-      R     : constant Status :=
-        (if Inverse then Inverse_Euler_Transform (Input, Buf, Work)
-         else Euler_Transform (Input, Buf, Work));
+      Input : constant Euler.I128_Array := Parse_List (Arg (C, 1));
+      Buf   : Euler.I128_Array (1 .. Natural'Value (Arg (C, 2))) := [others => 0];
+      Work  : Euler.I128_Array (1 .. Natural'Value (Arg (C, 3))) := [others => 0];
+      R     : constant Euler.Status :=
+        (if Inverse then Euler.Inverse_Euler_Transform (Input, Buf, Work)
+         else Euler.Euler_Transform (Input, Buf, Work));
       Text  : Unbounded_String;
    begin
       if not R.Ok then
@@ -183,17 +187,17 @@ package body Elementary_Tests is
       V := Triples (U128'Last, Ok);
       Assert (not Ok, "triples max");
       --  Port of moebius_detects_square_factors_and_parity.
-      Assert (Mu (1) = 1 and then Mu (2) = -1 and then Mu (4) = 0
-              and then Mu (6) = 1 and then Mu (30) = -1 and then Mu (49) = 0
-              and then Mu (101) = -1, "moebius");
+      Assert (Euler.Mu (1) = 1 and then Euler.Mu (2) = -1 and then Euler.Mu (4) = 0
+              and then Euler.Mu (6) = 1 and then Euler.Mu (30) = -1 and then Euler.Mu (49) = 0
+              and then Euler.Mu (101) = -1, "moebius");
       --  Port of term_stops_at_the_first_overflow.
-      V := Term (0, 1, 186, Ok);
+      V := Fib.Term (0, 1, 186, Ok);
       Assert (Ok and then V > 0, "term 186");
-      V := Term (0, 1, 187, Skip);
+      V := Fib.Term (0, 1, 187, Skip);
       Assert (not Skip, "term 187");
-      V := Term (0, 1, U32'Last, Skip);
+      V := Fib.Term (0, 1, U32'Last, Skip);
       Assert (not Skip, "term max");
-      V := Term (2, 1, 1, Ok);
+      V := Fib.Term (2, 1, 1, Ok);
       Assert (Ok and then V = 1, "term lucas 1");
    end Unit_Ports;
 

@@ -10,6 +10,7 @@ with Ricemath_Sequences;
 with Fixture_Tests;
 with Integer_Tests;
 with Sequence_Tests;
+with Elementary_Tests;
 
 --  One unit holds the suite and the main program, to keep the file count low.
 procedure Test_Main is
