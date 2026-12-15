@@ -11,7 +11,7 @@ sudo apt-get install -y --no-install-recommends binutils build-essential clang-t
   libperl-critic-perl libtest2-suite-perl perltidy octave octave-dev \
   python3-pip python3-venv
 alr -n install gnatformat gnatcheck gnatprove
-export PATH="$HOME/.alire/bin:$PATH"
+export PATH="$PATH:$HOME/.alire/bin"
 # The repository toolchain file selects stable; use the version installed by CI.
 rustup override set 1.100.1
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
