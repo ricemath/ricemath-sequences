@@ -20,12 +20,10 @@ package body Fixture_Tests is
       Go : constant Table := Read ("go/testdata/fixtures/values.tsv");
       Empty : constant Table := Read_Text (Header & ASCII.LF);
    begin
-      --  Given both fixture files, reading preserves every row and empty field.
       Assert (Rust.Length = Go.Length and then Rust.Length = 2698, "Go row count");
       Assert (Empty.Is_Empty, "header only");
-      for I in Rust.First_Index .. Rust.Last_Index loop
-         Assert (Rust (I).Fields = Go (I).Fields, "Go row contents");
-      end loop;
+      Assert ((for all I in Rust.First_Index .. Rust.Last_Index =>
+        Rust (I).Fields = Go (I).Fields), "Go row contents");
       declare
          Sample : constant Table := Read_Text
            ("# comment" & ASCII.LF & Header & ASCII.CR & ASCII.LF &
@@ -71,7 +69,6 @@ package body Fixture_Tests is
       Assert (Above_Limit (U128_Max, U64_Max), "u64 type overflow");
       Assert (not Above_Limit (U64_Max, U64_Max), "u64 boundary");
       Assert (not Above_Limit ("none;true;[]", U64_Max), "nonnumeric outputs");
-      --  Given each function, replay checks O, X, errors and u64 overflow exactly.
       for C of Data loop
          R := Run (Data, Field (C, 1), U64_Max);
          Assert (R.Rows > 0, "no replay rows");
