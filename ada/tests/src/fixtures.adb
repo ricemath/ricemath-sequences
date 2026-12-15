@@ -2,12 +2,10 @@ with Ada.Text_IO;
 package body Fixtures is
    function Field (C : Fixture_Case; Index : Positive) return String is
      (To_String (C.Fields (Index)));
-
    procedure Bad (Line : Positive; Reason : String) is
    begin
       raise Fixture_Error with "fixture line" & Line'Image & ": " & Reason;
    end Bad;
-
    procedure Check_Lists (Args : String; Line : Positive) is
       Start_Item : Integer := Args'First;
       In_List : Boolean := False;
@@ -44,7 +42,6 @@ package body Fixtures is
          Bad (Line, "unclosed list");
       end if;
    end Check_Lists;
-
    function Read_Text (Source : String) return Table is
       Result : Table;
       Start : Integer := Source'First;
@@ -105,7 +102,6 @@ package body Fixtures is
       end if;
       return Result;
    end Read_Text;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Source : Unbounded_String;
@@ -123,7 +119,6 @@ package body Fixtures is
          end if;
          raise;
    end Read;
-
    function Above_Limit (Output, Limit : String) return Boolean is
       First : Integer := Output'First;
       function Exceeds (Token : String) return Boolean is
@@ -163,7 +158,6 @@ package body Fixtures is
       end loop;
       return Exceeds (Output (First .. Output'Last));
    end Above_Limit;
-
    function Error_From (Token : String) return Ricemath_Sequences.Error is
       use Ricemath_Sequences;
       Prefix : constant String := "InvalidInput:";
@@ -179,7 +173,6 @@ package body Fixtures is
       end if;
       raise Fixture_Error with "unknown error token " & Token;
    end Error_From;
-
    function Replay_Rows
      (Data : Table; Name : String; Limit : String := U128_Max) return Report
    is
