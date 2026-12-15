@@ -13,7 +13,6 @@ package body Elementary_Tests is
 
    package Fib renames Ricemath_Sequences.Fibonacci;
    package Euler renames Ricemath_Sequences.Euler_Transform;
-   use type Euler.I128;
 
    function Img (V : U128) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Both));
@@ -56,11 +55,6 @@ package body Elementary_Tests is
    function Count_Outcome (R : Count_Result) return Outcome
    is (if R.Ok then (Ok => True, Value => To_Unbounded_String (Img (R.Value)))
        else (Ok => False, Failure => R.Failure));
-
-   function Index_Outcome (R : Index_Result) return Outcome
-   is (if not R.Ok then (Ok => False, Failure => R.Failure)
-       elsif not R.Found then (Ok => True, Value => To_Unbounded_String ("none"))
-       else (Ok => True, Value => To_Unbounded_String (Img (U128 (R.Index)))));
 
    function Arg (C : Fixture_Case; I : Positive) return String
    is (Part (Field (C, 2), I));
@@ -193,10 +187,8 @@ package body Elementary_Tests is
       --  Port of term_stops_at_the_first_overflow.
       V := Fib.Term (0, 1, 186, Ok);
       Assert (Ok and then V > 0, "term 186");
-      V := Fib.Term (0, 1, 187, Skip);
-      Assert (not Skip, "term 187");
-      V := Fib.Term (0, 1, U32'Last, Skip);
-      Assert (not Skip, "term max");
+      Assert (Fib.Term (0, 1, 187, Skip) = 0 and then not Skip, "term 187");
+      Assert (Fib.Term (0, 1, U32'Last, Skip) = 0 and then not Skip, "term max");
       V := Fib.Term (2, 1, 1, Ok);
       Assert (Ok and then V = 1, "term lucas 1");
    end Unit_Ports;
