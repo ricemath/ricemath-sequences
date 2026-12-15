@@ -56,7 +56,7 @@ package body Sequence_Tests is
       Out_C : U64_Array (1 .. Natural'Value (Part (Args, 3))) := [others => 0];
       Work  : U64_Array (1 .. Natural'Value (Part (Args, 4))) := [others => 0];
       R : constant Length_Result :=
-        Berlekamp_Massey (Seq, U64'Value (Part (Args, 2)), Out_C, Work);
+        Ricemath_Sequences.Berlekamp_Massey.Berlekamp_Massey (Seq,U64'Value (Part (Args, 2)), Out_C, Work);
       Text : Unbounded_String;
    begin
       if not R.Ok then

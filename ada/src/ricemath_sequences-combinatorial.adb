@@ -79,9 +79,9 @@ is
    end Catalan;
 
    function Bell (N : U32) return Count_Result is
-      Row  : array (0 .. 63) of U128 := [0 => 1, others => 0];
-      Last : U128 := 1;
-      Left : U128;
+      Row   : array (0 .. 63) of U128 := [0 => 1, others => 0];
+      Last  : U128 := 1;
+      Left  : U128;
       Above : U128;
    begin
       if N >= 64 then
@@ -111,7 +111,8 @@ is
       Width  : Natural;
    begin
       if N > 65_535 then
-         return (Ok => False, Failure => Invalid ("n", "must be at most 65535"));
+         return
+           (Ok => False, Failure => Invalid ("n", "must be at most 65535"));
       end if;
       if K > N then
          return (Ok => True, Value => 0);

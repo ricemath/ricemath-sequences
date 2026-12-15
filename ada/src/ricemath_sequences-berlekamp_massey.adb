@@ -6,17 +6,22 @@ is
    is (if A >= B then A - B else P - (B - A));
 
    function Berlekamp_Massey
-     (Seq : U64_Array; P : U64; Out_C : in out U64_Array; Work : in out U64_Array)
-      return Length_Result
+     (Seq   : U64_Array;
+      P     : U64;
+      Out_C : in out U64_Array;
+      Work  : in out U64_Array) return Length_Result
    is
       Size : constant Natural := Seq'Length;
       --  Index 0 of the Rust slices is the first index here.
-      O : constant Integer := Out_C'First;
-      W : constant Integer := Work'First;
-      C : constant Integer := Work'First + Size + 1;  --  start of the copy half
+      O    : constant Integer := Out_C'First;
+      W    : constant Integer := Work'First;
+      C    : constant Integer :=
+        Work'First + Size + 1;  --  start of the copy half
 
-      function Term (N : Natural) return U64 is (Seq (Seq'First + N));
-      function Prev (I : Natural) return U64 is (Work (W + I));
+      function Term (N : Natural) return U64
+      is (Seq (Seq'First + N));
+      function Prev (I : Natural) return U64
+      is (Work (W + I));
 
       Length : Natural := 0;
       Shift  : Natural := 1;
@@ -28,12 +33,15 @@ is
          return (Ok => False, Failure => Invalid ("p", "must be prime"));
       end if;
       if (for some V of Seq => V >= P) then
-         return (Ok => False, Failure => Invalid ("seq", "elements must be below p"));
+         return
+           (Ok      => False,
+            Failure => Invalid ("seq", "elements must be below p"));
       end if;
       if Out_C'Length < Size then
          return (Ok => False, Failure => Invalid ("out", "buffer too short"));
       end if;
-      if Long_Long_Integer (Work'Length) < 2 * (Long_Long_Integer (Size) + 1) then
+      if Long_Long_Integer (Work'Length) < 2 * (Long_Long_Integer (Size) + 1)
+      then
          return (Ok => False, Failure => Invalid ("work", "buffer too short"));
       end if;
       for I in 0 .. Size loop
@@ -46,7 +54,10 @@ is
             if J < N then
                Disc :=
                  Sub_Mod
-                   (Disc, Sub_Mod (0, Mul_Mod (Out_C (O + J), Term (N - J - 1), P), P), P);
+                   (Disc,
+                    Sub_Mod
+                      (0, Mul_Mod (Out_C (O + J), Term (N - J - 1), P), P),
+                    P);
             end if;
          end loop;
          if Disc = 0 then
@@ -60,7 +71,10 @@ is
             for J in 0 .. Size - 1 loop
                if J + 1 >= Shift and then J + 1 - Shift <= Size then
                   Out_C (O + J) :=
-                    Sub_Mod (Out_C (O + J), Mul_Mod (Factor, Prev (J + 1 - Shift), P), P);
+                    Sub_Mod
+                      (Out_C (O + J),
+                       Mul_Mod (Factor, Prev (J + 1 - Shift), P),
+                       P);
                end if;
             end loop;
             if Length <= N / 2 then
