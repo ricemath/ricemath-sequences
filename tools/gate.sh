@@ -4,6 +4,9 @@
 # "GATE GREEN".
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
@@ -25,7 +28,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl \
+  golangci-lint gnat gprbuild gnatformat gnatcheck gnatprove mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff \
   rustup staticcheck tsc; do
   require_tool "$tool"
@@ -353,38 +356,19 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
-# Ada steps: each one prints one SKIPPED line when its tool is missing. Objects go to target/ada.
+# Ada objects and reports stay under target/ada.
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
-ada_aunit_found() {
-  local dir
-  local -a dirs
-  IFS=: read -r -a dirs <<< "${GPR_PROJECT_PATH:-}:${ADA_PROJECT_PATH:-}:/usr/share/gpr:/usr/lib/gnat:$HOME/.local/share/gpr"
-  for dir in "${dirs[@]}"; do
-    if [ -n "$dir" ] && [ -f "$dir/aunit.gpr" ]; then return 0; fi
-  done
-  return 1
-}
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -p -q -P ada/ricemath_sequences.gpr
-else echo "SKIPPED: gprbuild"; fi
+gprbuild -j2 -p -q -P ada/ricemath_sequences.gpr
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check -P ada/ricemath_sequences.gpr
-else echo "SKIPPED: gnatformat"; fi
+gnatformat --check -P ada/ricemath_sequences.gpr
 step "Ada: gnatcheck"
-if command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from=ada/gnatcheck.rules
-else echo "SKIPPED: gnatcheck"; fi
+gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from=ada/gnatcheck.rules
 step "Ada: gnatprove level 2 on the SPARK units"
-if command -v gnatprove >/dev/null 2>&1; then
-  gnatprove -P ada/ricemath_sequences.gpr --level=2 --report=fail -q
-else echo "SKIPPED: gnatprove"; fi
+gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --report=fail -q
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && ada_aunit_found; then
-  gprbuild -p -q -P ada/tests/tests.gpr
-  "$RICEMATH_ADA_OBJ/tests/test_main"
-else echo "SKIPPED: aunit"; fi
+gprbuild -j2 -p -q -P ada/tests/tests.gpr
+"$RICEMATH_ADA_OBJ/tests/test_main"
 
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
 PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)

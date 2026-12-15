@@ -106,7 +106,7 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 
 11. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `SEQUENCES`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
-13. The Ada crate `ada/` (Alire crate `ricemath_sequences`, Ada 2022, generic over `type Real is digits <>`) returns errors as values, never as exceptions; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), never edit the Ada steps of `tools/gate.sh`, keep each subprogram at most 80 lines, keep those steps green (a missing tool prints `SKIPPED: <tool>`), and write a lint exception only as `pragma Warnings (Off, "<text>"); --  reason` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")`, with the reason on the same pragma.
+13. The Ada crate `ada/` (Alire crate `ricemath_sequences`, Ada 2022, generic over `type Real is digits <>`) returns errors as values, never as exceptions; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), never edit the Ada steps of `tools/gate.sh`, keep each subprogram at most 80 lines, keep those steps green (a missing tool fails the gate with its name), and write a lint exception only as `pragma Warnings (Off, "<text>"); --  reason` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>")`, with the reason on the same pragma.
 
 ## 7. Where things are
 
