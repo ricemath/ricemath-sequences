@@ -7,6 +7,7 @@ with Ricemath_Sequences.Euler_Transform;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Partitions;
 with Ricemath_Sequences.Primes; use Ricemath_Sequences.Primes;
+--  Is_Prime exists in Integers and Primes; the test names the Primes one.
 with Ricemath_Sequences.Transform; use Ricemath_Sequences.Transform;
 --  The rows are exact integers: there is no f32 or f64 bound to apply.
 package body Number_Tests is
@@ -126,7 +127,7 @@ package body Number_Tests is
    is (Ok    => True,
        Value =>
          To_Unbounded_String
-           (if Is_Prime (U64'Value (Field (C, 2))) then "true" else "false"));
+           (if Primes.Is_Prime (U64'Value (Field (C, 2))) then "true" else "false"));
 
    function Prime_Outcome (R : Prime_Result) return Outcome
    is (if R.Ok then (Ok => True, Value => To_Unbounded_String (Img (R.Value)))
