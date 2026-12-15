@@ -3,7 +3,6 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixtures; use Fixtures;
 with Ricemath_Sequences; use Ricemath_Sequences;
-with Ricemath_Sequences.Euler_Transform;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Partitions;
 with Ricemath_Sequences.Primes; use Ricemath_Sequences.Primes;
@@ -11,8 +10,6 @@ with Ricemath_Sequences.Primes; use Ricemath_Sequences.Primes;
 with Ricemath_Sequences.Transform; use Ricemath_Sequences.Transform;
 --  The rows are exact integers: there is no f32 or f64 bound to apply.
 package body Number_Tests is
-
-   use type Ricemath_Sequences.Euler_Transform.I128;
 
    type U128_Array is array (Positive range <>) of U128;
 

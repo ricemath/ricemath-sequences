@@ -2,6 +2,8 @@ package body Ricemath_Sequences.Primes
   with SPARK_Mode => Off  --  Same reason as the spec.
 is
 
+   use type U32;
+
    function Is_Prime (N : U64) return Boolean
    is (Ricemath_Sequences.Integers.Is_Prime (N));
 
