@@ -10,6 +10,8 @@ with Ricemath_Sequences.Linear_Recurrence; use Ricemath_Sequences.Linear_Recurre
 --  The rows are exact integers: there is no f32 or f64 bound to apply.
 package body Recurrence_Tests is
 
+   use type Ricemath_Sequences.Euler_Transform.I128;
+
    function Img (V : I128) return String
    is (Ada.Strings.Fixed.Trim (V'Image, Ada.Strings.Both));
 
@@ -125,13 +127,14 @@ package body Recurrence_Tests is
       Max      : constant I128 := I128'Last;
       Inverse  : constant U64 := Pow_Mod (P1 mod P2, P2 - 2, P2);
       Half     : constant I128 := I128 (P1) * I128 (P2) / 2;
+      Samples  : constant I128_Array := [0, 1, -1, Half, -Half];
       Total    : I128;
       Newest   : constant I128 := 2**126 + 1;
       Work     : U64_Array (1 .. 8) := [others => 0];
       One      : U64_Array (1 .. 4) := [others => 0];
    begin
       --  Port of crt_symmetric_boundaries.
-      for V of I128_Array'[0, 1, -1, Half, -Half] loop
+      for V of Samples loop
          Assert (Lift (U64 (V mod I128 (P1)), U64 (V mod I128 (P2)), Inverse) = V, "crt lift");
       end loop;
       --  Port of exact_check_overflow_and_early_mismatch.
