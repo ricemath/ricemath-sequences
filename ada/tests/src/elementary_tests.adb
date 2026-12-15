@@ -69,6 +69,26 @@ package body Elementary_Tests is
    is (Count_Outcome (Polygonal (U32'Value (Arg (C, 1)), U64'Value (Arg (C, 2)))));
    function Pyramidal_Row (C : Fixture_Case) return Outcome
    is (Count_Outcome (Pyramidal (U32'Value (Arg (C, 1)), U64'Value (Arg (C, 2)))));
+   --  The u64 replay: a value above u64 is an overflow of that type.
+   function Narrow (O : Outcome) return Outcome is
+   begin
+      if O.Ok and then Length (O.Value) > 0
+        and then U128'Value (To_String (O.Value)) > U128 (U64'Last)
+      then
+         return (Ok => False, Failure => Overflow_Error (""));
+      end if;
+      return O;
+   end Narrow;
+   function Factorial_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Factorial_Row (C)));
+   function Double_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Double_Row (C)));
+   function Sub_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Sub_Row (C)));
+   function Polygonal_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Polygonal_Row (C)));
+   function Pyramidal_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Pyramidal_Row (C)));
    function Poly_Index_Row (C : Fixture_Case) return Outcome is
       R : constant Index_Result :=
         Polygonal_Index (U32'Value (Arg (C, 1)), U64'Value (Arg (C, 2)));
@@ -83,6 +103,10 @@ package body Elementary_Tests is
    is (Count_Outcome (Fib.Fibonacci (U32'Value (Arg (C, 1)))));
    function Lucas_Row (C : Fixture_Case) return Outcome
    is (Count_Outcome (Fib.Lucas (U32'Value (Arg (C, 1)))));
+   function Fibonacci_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Fibonacci_Row (C)));
+   function Lucas_Row_64 (C : Fixture_Case) return Outcome
+   is (Narrow (Lucas_Row (C)));
    function Fib_Index_Row (C : Fixture_Case) return Outcome is
       R : constant Fib.Index_Result := Fib.Fibonacci_Index (U128'Value (Arg (C, 1)));
    begin
@@ -131,13 +155,20 @@ package body Elementary_Tests is
       pragma Unreferenced (T);
       Data : constant Table := Read ("tests/fixtures/values.tsv");
       function Run_Factorial is new Replay_Rows (Factorial_Row);
+      function Run_Factorial_64 is new Replay_Rows (Factorial_Row_64);
       function Run_Double is new Replay_Rows (Double_Row);
+      function Run_Double_64 is new Replay_Rows (Double_Row_64);
       function Run_Sub is new Replay_Rows (Sub_Row);
+      function Run_Sub_64 is new Replay_Rows (Sub_Row_64);
       function Run_Polygonal is new Replay_Rows (Polygonal_Row);
+      function Run_Polygonal_64 is new Replay_Rows (Polygonal_Row_64);
       function Run_Pyramidal is new Replay_Rows (Pyramidal_Row);
+      function Run_Pyramidal_64 is new Replay_Rows (Pyramidal_Row_64);
       function Run_Poly_Index is new Replay_Rows (Poly_Index_Row);
       function Run_Fibonacci is new Replay_Rows (Fibonacci_Row);
+      function Run_Fibonacci_64 is new Replay_Rows (Fibonacci_Row_64);
       function Run_Lucas is new Replay_Rows (Lucas_Row);
+      function Run_Lucas_64 is new Replay_Rows (Lucas_Row_64);
       function Run_Fib_Index is new Replay_Rows (Fib_Index_Row);
       function Run_Fib_Into is new Replay_Rows (Fib_Into_Row);
       function Run_Forward is new Replay_Rows (Forward_Row);
@@ -147,15 +178,15 @@ package body Elementary_Tests is
       --  Given each fixture row, when it is replayed in u128 and in u64
       --  (the type limit), then the value or the error kind and name match.
       Assert (Run_Factorial (Data, "factorial").Rows = 43, "factorial");
-      Assert (Run_Factorial (Data, "factorial", Max).Rows = 43, "factorial u64");
-      Assert (Run_Double (Data, "double_factorial", Max).Rows = 73, "double");
-      Assert (Run_Sub (Data, "subfactorial", Max).Rows = 43, "subfactorial");
-      Assert (Run_Polygonal (Data, "polygonal", Max).Rows = 110, "polygonal");
-      Assert (Run_Pyramidal (Data, "pyramidal", Max).Rows = 110, "pyramidal");
+      Assert (Run_Factorial_64 (Data, "factorial", Max).Rows = 43, "factorial u64");
+      Assert (Run_Double_64 (Data, "double_factorial", Max).Rows = 73, "double");
+      Assert (Run_Sub_64 (Data, "subfactorial", Max).Rows = 43, "subfactorial");
+      Assert (Run_Polygonal_64 (Data, "polygonal", Max).Rows = 110, "polygonal");
+      Assert (Run_Pyramidal_64 (Data, "pyramidal", Max).Rows = 110, "pyramidal");
       Assert (Run_Poly_Index (Data, "polygonal_index").Rows = 141, "poly index");
-      Assert (Run_Fibonacci (Data, "fibonacci", Max).Rows = 203, "fibonacci");
+      Assert (Run_Fibonacci_64 (Data, "fibonacci", Max).Rows = 203, "fibonacci");
       Assert (Run_Fibonacci (Data, "fibonacci").Rows = 203, "fibonacci u128");
-      Assert (Run_Lucas (Data, "lucas", Max).Rows = 203, "lucas");
+      Assert (Run_Lucas_64 (Data, "lucas", Max).Rows = 203, "lucas");
       Assert (Run_Fib_Index (Data, "fibonacci_index").Rows = 43, "fib index");
       Assert (Run_Fib_Into (Data, "fibonacci_into").Rows = 10, "fib into");
       Assert (Run_Forward (Data, "euler_transform").Error_Rows = 2, "euler");
