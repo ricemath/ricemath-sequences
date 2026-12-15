@@ -12,6 +12,9 @@ package body Fixtures is
    begin
       for I in Args'Range loop
          if Args (I) = '[' then
+            if In_List then
+               Bad (Line, "nested list");
+            end if;
             In_List := True;
             Start_Item := I + 1;
          elsif In_List and then Args (I) in ',' | ']' then
@@ -36,6 +39,8 @@ package body Fixtures is
             end if;
             In_List := Args (I) /= ']';
             Start_Item := I + 1;
+         elsif Args (I) = ']' then
+            Bad (Line, "unexpected list end");
          end if;
       end loop;
       if In_List then
