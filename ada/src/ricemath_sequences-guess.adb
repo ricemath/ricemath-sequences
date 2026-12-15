@@ -1,8 +1,15 @@
-with Ricemath_Sequences.Berlekamp_Massey; use Ricemath_Sequences.Berlekamp_Massey;
+with Ricemath_Sequences.Berlekamp_Massey;
+with Ricemath_Sequences.Euler_Transform;
 
 package body Ricemath_Sequences.Guess
   with SPARK_Mode => Off
 is
+
+   use type Ricemath_Sequences.Euler_Transform.I128;
+   function Berlekamp_Massey
+     (Seq : U64_Array; P : U64; Out_C : in out U64_Array; Work : in out U64_Array)
+      return Ricemath_Sequences.Berlekamp_Massey.Length_Result
+   renames Ricemath_Sequences.Berlekamp_Massey.Berlekamp_Massey;
 
    Reason : constant String := "recurrence check product or partial sum does not fit i128";
 
@@ -61,7 +68,7 @@ is
          Coeffs  : U64_Array renames Work (W + N .. W + 2 * N - 1);
          Scratch : U64_Array renames Work (W + 2 * N .. W + 4 * N + 1);
          Saved   : U64_Array renames Work (W + 4 * N + 2 .. W + 5 * N + 1);
-         L1, L2  : Length_Result;
+         L1, L2  : Ricemath_Sequences.Berlekamp_Massey.Length_Result;
          Inverse : U64;
       begin
          Reduce (Seq, P1, Reduced);

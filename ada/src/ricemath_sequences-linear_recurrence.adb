@@ -1,6 +1,10 @@
+with Ricemath_Sequences.Euler_Transform;
+
 package body Ricemath_Sequences.Linear_Recurrence
   with SPARK_Mode => Off
 is
+
+   use type Ricemath_Sequences.Euler_Transform.I128;
 
    Step_Text : constant String := "a product or a partial sum does not fit i128";
 
