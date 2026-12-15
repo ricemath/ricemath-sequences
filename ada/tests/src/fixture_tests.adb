@@ -50,9 +50,12 @@ package body Fixture_Tests is
       pragma Unreferenced (T);
       Data : constant Table := Read ("tests/fixtures/values.tsv");
       Wrong : Boolean := False;
+      Wrong_Name : Boolean := False;
       function Echo (C : Fixture_Case) return Outcome is
       begin
-         if Wrong then
+         if Wrong_Name then
+            return (Ok => False, Failure => Ricemath_Sequences.Invalid ("wrong", ""));
+         elsif Wrong then
             return (Ok => True, Value => Text ("wrong"));
          elsif Field (C, 3) /= "-" then
             return (Ok => False, Failure => Error_From (Field (C, 3)));
@@ -88,6 +91,16 @@ package body Fixture_Tests is
          Rows.Append (C);
          Reject (Rows, Field (C, 1));
          Reject (Rows, "absent function");
+         Rows.Clear;
+         for Error_Case of Data loop
+            if Ada.Strings.Fixed.Index (Field (Error_Case, 3), "InvalidInput:") = 1 then
+               Rows.Append (Error_Case);
+               exit;
+            end if;
+         end loop;
+         Wrong_Name := True;
+         Reject (Rows, Field (Rows.First_Element, 1));
+         Wrong_Name := False;
       end;
       Wrong := True;
       Reject (Data, "fibonacci");
