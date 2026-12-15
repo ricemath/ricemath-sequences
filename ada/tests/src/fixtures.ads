@@ -1,6 +1,7 @@
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 with Ricemath_Sequences;
+with Ricemath_Sequences.Integer_Text;
 --  Exact integer fixtures. There are no floating values or tolerance columns.
 package Fixtures is
    use Ada.Strings.Unbounded;
@@ -20,7 +21,8 @@ package Fixtures is
    function Field (C : Fixture_Case; Index : Positive) return String;
    function Read_Text (Source : String) return Table;
    function Read (Path : String) return Table;
-   function Above_Limit (Output, Limit : String) return Boolean;
+   function Above_Limit (Output, Limit : String) return Boolean
+     renames Ricemath_Sequences.Integer_Text.Above_Limit;
    function Error_From (Token : String) return Ricemath_Sequences.Error;
    type Outcome (Ok : Boolean := False) is record
       case Ok is
