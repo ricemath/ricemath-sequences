@@ -6,6 +6,7 @@ Plan: read AGENTS.md, PLAN.md, gate.sh, and r/ tests. Fix the gate's R/testthat 
 
 Next: open the gate script and the R test output path.
 R tests were FAIL 5 PASS 40: big_omega(360) is 6, Euler starts at p(1), kind is overflow, fibonacci() says missing. Fixture replay already passed. Fixed those expectations. Pointed user pages at r/README.md. check_pages ok. Next: run tools/gate.sh.
+Gate stopped at lint: check_pages.py line 42 was 102 chars (E501). Wrapped the page list. Re-running the gate.
 - 2026-12-17T16:37:07Z launcher: no commit for 61 s; 94 s elapsed. Files changed so far: docs/worker-notes/demand-4ffb533287ef4800b150e6bf7e0f1fbc.md.
 - 2026-12-17T16:38:11Z launcher: no commit for 60 s; 158 s elapsed. Files changed so far: docs/worker-notes/demand-4ffb533287ef4800b150e6bf7e0f1fbc.md.
 - 2026-12-17T16:39:16Z launcher: no commit for 60 s; 222 s elapsed. Files changed so far: docs/worker-notes/demand-4ffb533287ef4800b150e6bf7e0f1fbc.md.

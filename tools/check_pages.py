@@ -39,7 +39,8 @@ BANNED = re.split(r"[|]", BANNED_TEXT)
 REFERENCE = ("functions.md", "under-construction.md")
 PAGES = re.split(
     r"\s",
-    "README.md r/README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md",
+    "README.md r/README.md python/README.md wasm/js/README.md "
+    "go/README.md docs/*.md docs/pages/*.md",
 )
 
 
