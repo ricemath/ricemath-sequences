@@ -13,7 +13,7 @@ program replay
   integer :: envlen
   logical :: header_seen
 
-  call get_environment_variable("RM_FIXTURE", envbuf, envlen, status=ios)
+  call get_command_argument(1, envbuf, envlen, status=ios)
   if (ios == 0 .and. envlen > 0) then
     path = trim(envbuf)
   else
