@@ -7,5 +7,5 @@ is_prime(n)
 \arguments{
 \item{n}{A whole number.}
 }
-\value{`TRUE` or `FALSE`.}
+\value{\code{TRUE} or \code{FALSE}.}
 \description{Test a number for primality.}

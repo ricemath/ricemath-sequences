@@ -8,5 +8,5 @@ polygonal_index(s, x)
 \item{s}{Number of corners, 3 or more.}
 \item{x}{A whole number.}
 }
-\value{The index as a decimal string, or `NULL` when `x` is not an `s`-gonal number.}
+\value{The index as a decimal string, or \code{NULL} when \code{x} is not an \code{s}-gonal number.}
 \description{Index of a polygonal number.}

@@ -7,5 +7,5 @@ guess_linear_recurrence(seq)
 \arguments{
 \item{seq}{Terms, whole numbers.}
 }
-\value{The coefficients as a character vector, or `NULL` when no rule is found.}
+\value{The coefficients as a character vector, or \code{NULL} when no rule is found.}
 \description{Guess a recurrence with whole-number coefficients.}

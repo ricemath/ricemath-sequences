@@ -7,5 +7,5 @@ inverse_euler_transform(b)
 \arguments{
 \item{b}{A vector of whole numbers.}
 }
-\value{A character vector as long as `b`.}
+\value{A character vector as long as \code{b}.}
 \description{Inverse Euler transform.}

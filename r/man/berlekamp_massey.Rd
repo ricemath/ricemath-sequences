@@ -5,7 +5,7 @@
 berlekamp_massey(seq, p)
 }
 \arguments{
-\item{seq}{Terms, each below `p`.}
+\item{seq}{Terms, each below \code{p}.}
 \item{p}{A prime.}
 }
 \value{The coefficients as a character vector (empty when the rule has length 0).}

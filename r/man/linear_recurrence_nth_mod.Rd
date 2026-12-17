@@ -5,8 +5,8 @@
 linear_recurrence_nth_mod(coeffs, init, n, p)
 }
 \arguments{
-\item{coeffs}{Coefficients, each below `p`.}
-\item{init}{The first terms, as many as `coeffs`.}
+\item{coeffs}{Coefficients, each below \code{p}.}
+\item{init}{The first terms, as many as \code{coeffs}.}
 \item{n}{Index, from 0.}
 \item{p}{The modulus, 2 or more.}
 }
