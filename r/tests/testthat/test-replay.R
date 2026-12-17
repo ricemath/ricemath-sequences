@@ -1,5 +1,7 @@
 # Replay of the repository fixture (tests/fixtures/values.tsv) through the C library.
 # Each row calls the low-level entry point with the arguments of the row; no value is typed here.
+# Criterion 1: every header function, called from r/, agrees with the fixture or the C result.
+# Proved by this file, scenario "every fixture row of every function agrees with the C library".
 
 fixture_path <- function() {
   candidates <- c(

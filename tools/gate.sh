@@ -432,6 +432,7 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+# Criterion 3: this step builds r/ and runs testthat. A green gate ends with GATE GREEN.
 step "R: install the package r/ over the C library and run testthat (fixture replay)"
 mkdir -p target/rlib
 RICEMATH_CAPI_LIB="$PWD/target/release/libricemath_sequences_capi.a" R CMD INSTALL --no-docs --library=target/rlib r

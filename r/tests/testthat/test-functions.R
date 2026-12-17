@@ -1,5 +1,8 @@
 # The public functions: results equal the C results for the same input, and bad input gives
 # an error that the caller can catch. The process never stops.
+# Criterion 2: input the C library rejects becomes an R error, and the session goes on.
+# Proved by "input that the C library rejects gives an error that tryCatch can read"
+# and "an answer that does not fit gives an overflow error and the session goes on".
 
 test_that("each function of the header is reachable by its public name", {
   header <- readLines(file.path(test_path(), "..", "..", "..", "capi", "include", "ricemath_sequences.h"),
