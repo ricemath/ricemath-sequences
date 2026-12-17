@@ -8,7 +8,8 @@ import test from "node:test";
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
-  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric", "mh_style",
+  "gofumpt", "goimports", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
+  "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
   "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc",
 ];
@@ -125,8 +126,11 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
     writeFileSync(join(root, "tools/gate.sh"), gate);
     for (const tool of tools) {
       if (tool === missing) continue;
+      if (tool === "aunit") continue;
       let body = "exit 0";
-      if (tool === "rustup") {
+      if (tool === "gprls") {
+        body = missing === "aunit" ? "exit 1" : "exit 0";
+      } else if (tool === "rustup") {
         body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
       } else if (tool === "cargo") {
         const allowVersions = !missing && !rustupFails && !module;
@@ -294,16 +298,15 @@ test("Given a failing cargo, when the package step runs, then it fails", () => {
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test("Given the release workflow, when read, then it publishes only from a tag with the organization token", () => {
-  const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
   assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1, "exactly one secret reference is required");
   const [, jobs] = workflow.split(/^jobs:\n/m);
-  const [check, publish] = jobs.split(/^ {2}publish-crate:\n/m);
+  const [check, remaining] = jobs.split(/^ {2}publish-crate:\n/m);
+  const publish = remaining?.split(/^ {2}\S/m)[0];
   assert.ok(publish, "the job publish-crate must exist");
-  assert.doesNotMatch(check, /secrets\./);
   assert.match(check, /^ {2}check:\n {4}runs-on: ubuntu-24\.04$/m);
   for (const command of ["bash .github/workflows/gate-setup.sh", "nice -n 10 tools/gate.sh",
     "test \"$" + "{GITHUB_REF_NAME}\" = \"v$" + "{v}\"", "cargo publish --dry-run --locked"]) {
@@ -312,10 +315,11 @@ test("Given the release workflow, when read, then it publishes only from a tag w
   assert.match(publish, /^ {4}needs: check$/m);
   assert.match(publish, /^ {4}runs-on: ubuntu-24\.04$/m);
   assert.match(publish, /^ {4}environment: crates-io$/m);
-  assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:$/m);
+  assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
   assert.match(publish, /^ {8}id: exists$/m);
   assert.ok(publish.includes("https://index.crates.io/ri/ce/ricemath-sequences"));
-  assert.match(publish, /run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /^ {6}- run: cargo publish --locked\n {8}if: steps\.exists\.outputs\.found == 'false'\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n(?= {6}- |$)/m,
+    "the organization secret must be in the conditional cargo publish step env");
   const uses = workflow.split("\n").filter((line) => /^\s*(-\s*)?uses:/.test(line));
   assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\d/);
@@ -323,7 +327,24 @@ test("Given the release workflow, when read, then it publishes only from a tag w
   for (const line of ci.split("\n").filter((l) => /uses:|node-version|go-version|cache:/.test(l))) {
     assert.ok(check.includes(line.trim()), `check differs from ci.yml: ${line.trim()}`);
   }
+}
+
+test("Given the release workflow, when read, then it publishes only from a tag with the organization token", () => {
+  checkReleaseWorkflow(readFileSync(new URL("./release.yml", import.meta.url), "utf8"));
 });
+
+for (const location of ["job level", "second step"]) {
+  test(`Given the release token at ${location}, when checked, then the workflow fails`, () => {
+    const workflow = readFileSync(new URL("./release.yml", import.meta.url), "utf8");
+    const token = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+    const withoutToken = workflow.replace(`        env:\n          ${token}\n`, "");
+    assert.notEqual(withoutToken, workflow, "the publish step token must be moved");
+    const misplaced = location === "job level"
+      ? withoutToken.replace("  publish-crate:\n", `  publish-crate:\n    env:\n      ${token}\n`)
+      : `${withoutToken}      - run: echo misplaced\n        env:\n          ${token}\n`;
+    assert.throws(() => checkReleaseWorkflow(misplaced), /organization secret must be in the conditional cargo publish step env/);
+  });
+}
 
 test("the gate fails when a workflow names a retired macOS runner", () => {
   const gateText = gate.match(/step "workflows do not name retired macOS runners"\n([\s\S]*?)\n(?=step ")/);
@@ -362,6 +383,7 @@ npm() { record npm "$@"; }
 python3() { record python3 "$@"; }
 go() { record go "$@"; }
 cargo() { record cargo "$@"; }
+alr() { record alr "$@"; }
 `;
   const root = mkdtempSync(join(tmpdir(), "gate-setup-"));
   try {
@@ -383,6 +405,10 @@ cargo() { record cargo "$@"; }
 
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 const aptTools = {
+  alire: ["alr"],
+  gnat: ["gnat"],
+  gprbuild: ["gprbuild", "gprls"],
+  "libaunit22-dev": ["aunit"],
   binutils: ["nm"],
   "build-essential": ["c++", "cc", "g++", "gcc", "make"],
   "clang-tidy": ["clang-tidy"],
@@ -397,6 +423,11 @@ const aptTools = {
   "octave-dev": ["mkoctfile"],
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
+};
+const alireTools = {
+  gnatformat: ["gnatformat"],
+  gnatcheck: ["gnatcheck"],
+  gnatprove: ["gnatprove"],
 };
 const pipTools = {
   "ruff==0.17.6": ["ruff"],
@@ -437,6 +468,7 @@ function auditSetup(commands, source = gate) {
   }
   assert.ok(commands.some((args) => args.join(" ") === "apt-get update"), "apt-get update");
   requireInstalls(["apt-get", "install", "-y", "--no-install-recommends"], aptTools);
+  requireInstalls(["alr", "-n", "install"], alireTools);
   requireInstalls(["python3", "-m", "pip", "install"], pipTools);
   requireInstalls(["npm", "install", "--prefix", "/tmp/gate-js-tools"], npmTools);
   requireInstalls(["go", "install"], goTools);
@@ -478,7 +510,7 @@ test("Given all gate prerequisites, when setup is audited, then tools, modules, 
 });
 
 const omissions = [
-  ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
+  ...Object.keys(alireTools), ...Object.keys(aptTools), ...Object.keys(pipTools), ...Object.keys(npmTools),
   ...Object.keys(goTools), "thumbv7em-none-eabihf", "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu", "python/pyo3/Cargo.toml",
 ];
