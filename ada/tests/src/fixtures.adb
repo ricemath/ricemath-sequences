@@ -1,0 +1,166 @@
+with Ada.Text_IO;
+package body Fixtures is
+   function Field (C : Fixture_Case; Index : Positive) return String is
+     (To_String (C.Fields (Index)));
+   procedure Bad (Line : Positive; Reason : String) is
+   begin
+      raise Fixture_Error with "fixture line" & Line'Image & ": " & Reason;
+   end Bad;
+   procedure Check_Lists (Args : String; Line : Positive) is
+      Start_Item : Integer := Args'First;
+      In_List : Boolean := False;
+   begin
+      for I in Args'Range loop
+         if Args (I) = '[' then
+            if In_List then Bad (Line, "nested list"); end if;
+            In_List := True;
+            Start_Item := I + 1;
+         elsif In_List and then Args (I) in ',' | ']' then
+            if I > Start_Item or else Args (I) = ',' then
+               declare
+                  N : Long_Long_Long_Integer;
+                  pragma Unreferenced (N);
+               begin
+                  N := Long_Long_Long_Integer'Value (Args (Start_Item .. I - 1));
+                  if (for some Ch of Args (Start_Item .. I - 1) =>
+                        Ch not in '-' | '0' .. '9')
+                  then
+                     Bad (Line, "bad decimal list item");
+                  end if;
+               exception
+                  when Constraint_Error => Bad (Line, "bad i128 list item");
+               end;
+            elsif I > Args'First and then Args (I - 1) = ',' then
+               Bad (Line, "empty list item");
+            end if;
+            In_List := Args (I) /= ']';
+            Start_Item := I + 1;
+         elsif Args (I) = ']' then
+            Bad (Line, "unexpected list end");
+         end if;
+      end loop;
+      if In_List then Bad (Line, "unclosed list"); end if;
+   end Check_Lists;
+   function Read_Text (Source : String) return Table is
+      Result : Table;
+      Start : Integer := Source'First;
+      Line : Positive := 1;
+      Have_Header : Boolean := False;
+      procedure Accept_Line (S : String) is
+         C : Fixture_Case := (Fields => [others => Null_Unbounded_String], Line => Line);
+         First : Integer := S'First;
+         Column : Positive := 1;
+      begin
+         if S'Length > 0 and then S (S'First) = '#' then
+            return;
+         elsif not Have_Header then
+            if S /= Header then Bad (Line, "expected function, args, error, o, x columns"); end if;
+            Have_Header := True;
+            return;
+         end if;
+         for I in S'Range loop
+            if S (I) = ASCII.HT then
+               if Column = 5 then Bad (Line, "too many fields"); end if;
+               C.Fields (Column) := Text (S (First .. I - 1));
+               First := I + 1;
+               Column := Column + 1;
+            end if;
+         end loop;
+         if Column /= 5 then Bad (Line, "expected five fields"); end if;
+         C.Fields (5) := Text (S (First .. S'Last));
+         Check_Lists (Field (C, 2), Line);
+         Result.Append (C);
+      end Accept_Line;
+      procedure Take_Line (Last : Integer) is
+         Finish : Integer := Last;
+      begin
+         if Finish >= Start and then Source (Finish) = ASCII.CR then
+            Finish := Finish - 1;
+         end if;
+         Accept_Line (Source (Start .. Finish));
+      end Take_Line;
+   begin
+      for I in Source'Range loop
+         if Source (I) = ASCII.LF then
+            Take_Line (I - 1);
+            Start := I + 1;
+            Line := Line + 1;
+         end if;
+      end loop;
+      if Start <= Source'Last then
+         Take_Line (Source'Last);
+      end if;
+      if not Have_Header then Bad (Line, "no header"); end if;
+      return Result;
+   end Read_Text;
+   function Read (Path : String) return Table is
+      File : Ada.Text_IO.File_Type;
+      Source : Unbounded_String;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Source, Ada.Text_IO.Get_Line (File) & ASCII.LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Read_Text (To_String (Source));
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
+   end Read;
+   Error_Prefix : constant String := "InvalidInput:";
+   function Error_From (Token : String) return Ricemath_Sequences.Error is
+     (if Token = "Overflow" then Ricemath_Sequences.Overflow_Error ("")
+      elsif Token = "NoValue" then Ricemath_Sequences.No_Value_Error ("")
+      elsif Token'Length > Error_Prefix'Length and then
+        Token (Token'First .. Token'First + Error_Prefix'Length - 1) = Error_Prefix
+      then Ricemath_Sequences.Invalid (Token (Token'First + Error_Prefix'Length .. Token'Last), "")
+      else raise Fixture_Error with "unknown error token " & Token);
+   function Replay_Rows
+     (Data : Table; Name : String; Limit : String := U128_Max) return Report
+   is
+      R : Report;
+      Failures : Unbounded_String;
+      use Ricemath_Sequences;
+      function Matches (Token : String; Got : Outcome) return Boolean is
+         Want : constant Error := Error_From (Token);
+      begin
+         return not Got.Ok and then Want.Kind = Got.Failure.Kind and then
+           (Want.Kind /= Invalid_Input or else
+            Want.Name (1 .. Want.Name_Last) = Got.Failure.Name (1 .. Got.Failure.Name_Last));
+      end Matches;
+   begin
+      for C of Data loop
+         if Field (C, 1) = Name then
+            R.Rows := R.Rows + 1;
+            declare
+               Got : constant Outcome := Evaluate (C);
+               Good : Boolean;
+            begin
+               if Field (C, 3) /= "-" then
+                  R.Error_Rows := R.Error_Rows + 1;
+                  Good := Matches (Field (C, 3), Got);
+               elsif Above_Limit (Field (C, 4), Limit) then
+                  R.Type_Overflow_Rows := R.Type_Overflow_Rows + 1;
+                  Good := Matches ("Overflow", Got);
+               else
+                  Good := Got.Ok and then To_String (Got.Value) = Field (C, 4);
+                  if Got.Ok and then Field (C, 5) /= "-" then
+                     R.X_Rows := R.X_Rows + 1;
+                     Good := Good and then To_String (Got.Value) = Field (C, 5);
+                  end if;
+               end if;
+               if not Good then
+                  Append (Failures, " line" & C.Line'Image);
+               end if;
+            end;
+         end if;
+      end loop;
+      if R.Rows = 0 or else Length (Failures) > 0 then
+         raise Fixture_Error with "failed rows of " & Name & To_String (Failures);
+      end if;
+      return R;
+   end Replay_Rows;
+end Fixtures;
