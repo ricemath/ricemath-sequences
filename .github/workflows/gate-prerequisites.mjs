@@ -11,7 +11,7 @@ const tools = [
   "gofumpt", "goimports", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
   "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
-  "perltidy", "podchecker", "prove", "python3", "ruff", "rustup", "staticcheck", "tsc",
+  "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc",
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
 
