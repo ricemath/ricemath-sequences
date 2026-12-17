@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.alire/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.alire/bin:$HOME/.local/rlang/bin"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
@@ -12,6 +12,14 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
+
+# R and Rscript of $HOME/.local/rlang come first, but only for R itself. That folder also
+# holds a compiler that must not replace the system one in the other steps.
+RLANG_BIN="$HOME/.local/rlang/bin"
+if [[ -x "$RLANG_BIN/Rscript" ]]; then
+  R() { PATH="$RLANG_BIN:$PATH" "$RLANG_BIN/R" "$@"; }
+  Rscript() { PATH="$RLANG_BIN:$PATH" "$RLANG_BIN/Rscript" "$@"; }
+fi
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -34,12 +42,13 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
-  perlcritic perltidy podchecker prove python3 ruff \
+  perlcritic perltidy podchecker prove python3 R Rscript ruff \
   rustup staticcheck tsc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
 require_target wasm32-unknown-unknown
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
@@ -430,6 +439,12 @@ target/capi/example-static > target/capi/example-static.txt
 target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+# Criterion 3: this step builds r/ and runs testthat. A green gate ends with GATE GREEN.
+step "R: install the package r/ over the C library and run testthat (fixture replay)"
+mkdir -p target/rlib
+RICEMATH_CAPI_LIB="$PWD/target/release/libricemath_sequences_capi.a" R CMD INSTALL --no-docs --library=target/rlib r
+R_LIBS="$PWD/target/rlib" Rscript -e 'library(testthat); library(ricemathsequences); test_dir("r/tests/testthat", package = "ricemathsequences", stop_on_failure = TRUE)'
 
 step "COBOL: GnuCOBOL 3 or later is installed"
 cobc_version=$(cobc --version | sed -nE '1s/.* ([0-9]+)\.[0-9]+.*/\1/p')

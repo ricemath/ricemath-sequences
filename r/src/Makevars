@@ -1,0 +1,5 @@
+# The package links the C library of capi/ (build it first: cargo build --release -p ricemath-sequences-capi).
+# Set RICEMATH_CAPI_LIB to the path of libricemath_sequences_capi.a to use another place.
+RICEMATH_CAPI_LIB ?= ../../target/release/libricemath_sequences_capi.a
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = $(RICEMATH_CAPI_LIB) -ldl -lpthread -lm

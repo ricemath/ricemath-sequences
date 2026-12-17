@@ -12,7 +12,7 @@ import sys
 BASE = "https://github.com/ricemath/ricemath-sequences/blob/main/"
 UC = "docs/pages/under-construction.md#"
 LINK_TEXT = """Rust=README.md|Go=go/README.md|Python=python/README.md
-JavaScript and TypeScript=wasm/js/README.md|C=docs/c-api.md|R (under construction)=#r
+JavaScript and TypeScript=wasm/js/README.md|C=docs/c-api.md|R=r/README.md
 Perl=docs/perl.md|Java (under construction)=#java|Ada=docs/ada.md
 Kotlin (under construction)=#kotlin|Fortran (under construction)=#fortran
 MATLAB and Octave=docs/matlab.md|C# and .NET (under construction)=#csharp|Excel=docs/excel.md
@@ -39,8 +39,8 @@ BANNED = re.split(r"[|]", BANNED_TEXT)
 REFERENCE = ("functions.md", "under-construction.md")
 PAGES = re.split(
     r"\s",
-    "README.md python/README.md wasm/js/README.md go/README.md cobol/README.md "
-    "docs/*.md docs/pages/*.md",
+    "README.md r/README.md python/README.md wasm/js/README.md "
+    "go/README.md cobol/README.md docs/*.md docs/pages/*.md",
 )
 
 
