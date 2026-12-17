@@ -34,6 +34,8 @@ MAIN.
     CALL "rm_sequences_error_kind" USING BY VALUE RC RETURNING KIND
     MOVE RC TO SHOW-RC
     MOVE KIND TO SHOW-KIND
+*>  The C library pads the field name with NUL bytes.
+    INSPECT RM-D-FIELD REPLACING ALL LOW-VALUE BY SPACE
     DISPLAY "totient(0) status " FUNCTION TRIM(SHOW-RC)
         " kind " FUNCTION TRIM(SHOW-KIND)
         " field " FUNCTION TRIM(RM-D-FIELD)
