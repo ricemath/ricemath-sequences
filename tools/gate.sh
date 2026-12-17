@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/rlang/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.alire/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.alire/bin:$HOME/.local/rlang/bin"
 if [[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]]; then
   export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 fi
@@ -32,7 +32,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 R Rscript ruff \
   rustup staticcheck tsc; do
@@ -437,6 +437,14 @@ step "R: install the package r/ over the C library and run testthat (fixture rep
 mkdir -p target/rlib
 RICEMATH_CAPI_LIB="$PWD/target/release/libricemath_sequences_capi.a" R CMD INSTALL --no-docs --library=target/rlib r
 R_LIBS="$PWD/target/rlib" Rscript -e 'library(testthat); library(ricemathsequences); test_dir("r/tests/testthat", package = "ricemathsequences", stop_on_failure = TRUE)'
+
+step "COBOL: GnuCOBOL 3 or later is installed"
+cobc_version=$(cobc --version | sed -nE '1s/.* ([0-9]+)\.[0-9]+.*/\1/p')
+[[ "${cobc_version:-0}" -ge 3 ]] || fail "cobc must be GnuCOBOL 3 or later"
+step "COBOL: tests and example over the static library (cobol/)"
+bash cobol/build.sh static
+step "COBOL: tests and example over the shared library (cobol/)"
+bash cobol/build.sh shared
 
 step "Python: ruff check and format of python/ (ruff.toml, all rules)"
 ruff check --config tools/lint/ruff.toml --select ALL python

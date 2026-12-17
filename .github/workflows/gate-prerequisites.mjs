@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
-  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
+  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "g++", "gcc", "go",
   "gofumpt", "goimports", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
   "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
@@ -413,6 +413,7 @@ const aptTools = {
   "build-essential": ["c++", "cc", "g++", "gcc", "make"],
   "clang-tidy": ["clang-tidy"],
   cppcheck: ["cppcheck"],
+  gnucobol: ["cobc"],
   "gcc-mingw-w64-x86-64": ["x86_64-w64-mingw32-gcc"],
   wine: ["wine"],
   wine64: [],
