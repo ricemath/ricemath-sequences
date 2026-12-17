@@ -9,20 +9,32 @@ COPY RMSEQDET.
 01 RESULT-U64              USAGE BINARY-DOUBLE UNSIGNED.
 01 RC                      USAGE BINARY-LONG.
 01 KIND                    USAGE BINARY-LONG.
+01 SHOW-VALUE              PIC Z(19)9.
+01 SHOW-RC                 PIC -(9)9.
+01 SHOW-KIND               PIC -(9)9.
 PROCEDURE DIVISION.
 MAIN.
     MOVE 50 TO N32
     CALL "rm_sequences_fibonacci" USING BY VALUE N32
         BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
-    DISPLAY "fibonacci(50) status " RC " value " RESULT-U64
+    MOVE RC TO SHOW-RC
+    MOVE RESULT-U64 TO SHOW-VALUE
+    DISPLAY "fibonacci(50) status " FUNCTION TRIM(SHOW-RC)
+        " value " FUNCTION TRIM(SHOW-VALUE)
     MOVE 36 TO N64
     CALL "rm_sequences_totient" USING BY VALUE N64
         BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
-    DISPLAY "totient(36) status " RC " value " RESULT-U64
+    MOVE RC TO SHOW-RC
+    MOVE RESULT-U64 TO SHOW-VALUE
+    DISPLAY "totient(36) status " FUNCTION TRIM(SHOW-RC)
+        " value " FUNCTION TRIM(SHOW-VALUE)
     MOVE 0 TO N64
     CALL "rm_sequences_totient" USING BY VALUE N64
         BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
     CALL "rm_sequences_error_kind" USING BY VALUE RC RETURNING KIND
-    DISPLAY "totient(0) status " RC " kind " KIND " field "
-        FUNCTION TRIM(RM-D-FIELD)
+    MOVE RC TO SHOW-RC
+    MOVE KIND TO SHOW-KIND
+    DISPLAY "totient(0) status " FUNCTION TRIM(SHOW-RC)
+        " kind " FUNCTION TRIM(SHOW-KIND)
+        " field " FUNCTION TRIM(RM-D-FIELD)
     STOP RUN.

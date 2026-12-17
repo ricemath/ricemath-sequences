@@ -18,4 +18,12 @@ for prog in tests/test_fixtures tests/test_arrays examples/example; do
 done
 "$out/test_fixtures-$mode" tests/fixtures/values.tsv
 "$out/test_arrays-$mode"
-"$out/example-$mode"
+"$out/example-$mode" > "$out/example-$mode.txt"
+awk '
+  $0 == "<!-- expected output of cobol/examples/example.cob -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > "$out/example-expected.txt"
+test -s "$out/example-expected.txt"
+diff -u "$out/example-expected.txt" "$out/example-$mode.txt"
