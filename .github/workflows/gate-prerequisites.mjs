@@ -421,6 +421,9 @@ const aptTools = {
   perltidy: ["perltidy"],
   octave: ["octave"],
   "octave-dev": ["mkoctfile"],
+  "r-base": ["R", "Rscript"],
+  "r-base-dev": [],
+  "r-cran-testthat": ["testthat"],
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
 };
