@@ -13,6 +13,14 @@ cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
+# R and Rscript of $HOME/.local/rlang come first, but only for R itself. That folder also
+# holds a compiler that must not replace the system one in the other steps.
+RLANG_BIN="$HOME/.local/rlang/bin"
+if [[ -x "$RLANG_BIN/Rscript" ]]; then
+  R() { PATH="$RLANG_BIN:$PATH" "$RLANG_BIN/R" "$@"; }
+  Rscript() { PATH="$RLANG_BIN:$PATH" "$RLANG_BIN/Rscript" "$@"; }
+fi
+
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
