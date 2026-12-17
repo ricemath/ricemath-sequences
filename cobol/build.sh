@@ -14,7 +14,7 @@ case "$mode" in
 esac
 for prog in tests/test_fixtures tests/test_arrays examples/example; do
   name="$out/${prog##*/}-$mode"
-  cobc -x -free -Wall -I cobol/copy "cobol/$prog.cob" "${link[@]}" -o "$name"
+  cobc -x -free -Wall -fstatic-call -I cobol/copy "cobol/$prog.cob" "${link[@]}" -o "$name"
 done
 "$out/test_fixtures-$mode" tests/fixtures/values.tsv
 "$out/test_arrays-$mode"
