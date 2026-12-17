@@ -15,7 +15,7 @@ You need GnuCOBOL 3 or later (the `cobc` program), a C compiler and the Rust too
 1. Build the C library from the source folder: `cargo build --release -p ricemath-sequences-capi`. This makes `target/release/libricemath_sequences_capi.a` (static) and `target/release/libricemath_sequences_capi.so` (shared).
 2. Copy the folder `cobol/copy` next to your program. It has three copybooks: `RMSEQCOD.cpy` (the status kinds), `RMSEQDET.cpy` (the error record) and `RMSEQI128.cpy` (a 128-bit integer as two halves).
 3. Build your program with the static library: `cobc -x -free -I cobol/copy prog.cob target/release/libricemath_sequences_capi.a -ldl -lpthread -lm -o prog`.
-4. Or build it with the shared library: `cobc -x -free -I cobol/copy prog.cob -L target/release -lricemath_sequences_capi -Wl,-rpath,$PWD/target/release -o prog`.
+4. Or build it with the shared library: `cobc -x -free -I cobol/copy prog.cob -L target/release -lricemath_sequences_capi -Q -Wl,-rpath,$PWD/target/release -o prog`.
 
 The script `cobol/build.sh` does both builds for the tests and the example of this folder.
 

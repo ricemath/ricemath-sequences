@@ -9,7 +9,7 @@ mkdir -p "$out"
 command -v cobc >/dev/null 2>&1 || { echo "cobol/build.sh: cobc is not installed" >&2; exit 1; }
 case "$mode" in
   static) link=(target/release/libricemath_sequences_capi.a -ldl -lpthread -lm) ;;
-  shared) link=(-L target/release -lricemath_sequences_capi -Wl,-rpath,"$PWD/target/release") ;;
+  shared) link=(-L target/release -lricemath_sequences_capi -Q "-Wl,-rpath,$PWD/target/release") ;;
   *) echo "usage: cobol/build.sh [static|shared]" >&2; exit 2 ;;
 esac
 for prog in tests/test_fixtures tests/test_arrays examples/example; do
