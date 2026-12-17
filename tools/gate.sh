@@ -32,7 +32,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 ruff \
   rustup staticcheck tsc; do
@@ -430,6 +430,14 @@ target/capi/example-static > target/capi/example-static.txt
 target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
+
+step "COBOL: GnuCOBOL 3 or later is installed"
+cobc_version=$(cobc --version | sed -nE '1s/.* ([0-9]+)\.[0-9]+.*/\1/p')
+[[ "${cobc_version:-0}" -ge 3 ]] || fail "cobc must be GnuCOBOL 3 or later"
+step "COBOL: tests and example over the static library (cobol/)"
+bash cobol/build.sh static
+step "COBOL: tests and example over the shared library (cobol/)"
+bash cobol/build.sh shared
 
 step "Python: ruff check and format of python/ (ruff.toml, all rules)"
 ruff check --config tools/lint/ruff.toml --select ALL python
