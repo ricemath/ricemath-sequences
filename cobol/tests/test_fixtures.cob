@@ -111,11 +111,23 @@ ONE-LINE.
         IF WS-O(1:5) = "false"
             MOVE 0 TO WS-WANT
         END-IF
+*>      A result above the u64 of the C type is an Overflow status in C.
+        IF WS-WANT > WS-MAX64
+            CALL "rm_sequences_error_kind" USING BY VALUE RC
+                RETURNING KIND
+            IF RC NOT = 0 AND KIND = 2
+                ADD 1 TO N-OK
+            ELSE
+                ADD 1 TO N-FAIL
+                DISPLAY "FAIL " FUNCTION TRIM(FIX-LINE) " rc " RC
+            END-IF
+        ELSE
         IF RC = 0 AND WS-GOT = WS-WANT
             ADD 1 TO N-OK
         ELSE
             ADD 1 TO N-FAIL
             DISPLAY "FAIL " FUNCTION TRIM(FIX-LINE) " rc " RC " got " WS-GOT
+        END-IF
         END-IF
     ELSE
         EVALUATE TRUE
