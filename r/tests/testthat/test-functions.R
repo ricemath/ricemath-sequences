@@ -21,7 +21,7 @@ test_that("whole-number results are exact decimal strings", {
   expect_identical(is_prime(91), FALSE)
   expect_identical(mobius(30), -1L)
   expect_identical(omega(360), 3L)
-  expect_identical(big_omega(360), 5L)
+  expect_identical(big_omega(360), 6L)
   expect_identical(next_prime(100), "101")
   expect_identical(primes_into(5), c("2", "3", "5", "7", "11"))
   expect_identical(fibonacci_index(55), 10L)
@@ -37,15 +37,17 @@ test_that("sequence functions agree with each other", {
   expect_identical(linear_recurrence_nth_mod(c(1, 1), c(0, 1), 10, 1000000007), "55")
   expect_identical(inverse_binomial_transform(binomial_transform(c(1, 2, 3, 4))), c("1", "2", "3", "4"))
   expect_identical(inverse_mobius_transform(mobius_transform(c(5, 6, 7, 8))), c("5", "6", "7", "8"))
-  expect_identical(euler_transform(rep(1, 6)), partitions_into(6))
-  expect_identical(inverse_euler_transform(partitions_into(6)), rep("1", 6))
+  # Euler indexing starts at part size 1; partitions_into starts at p(0).
+  parts <- partitions_into(6)
+  expect_identical(euler_transform(rep(1, 5)), parts[-1])
+  expect_identical(inverse_euler_transform(parts[-1]), rep("1", 5))
 })
 
 test_that("an answer that does not fit gives an overflow error and the session goes on", {
   err <- tryCatch(fibonacci(94), error = function(e) e)
   expect_s3_class(err, "ricemath_overflow")
   expect_s3_class(err, "ricemath_error")
-  expect_identical(err$kind, "OVERFLOW")
+  expect_identical(err$kind, "overflow")
   expect_identical(fibonacci(5), "5")
 })
 
@@ -66,6 +68,6 @@ test_that("input that is not a whole number in range is an R error", {
   expect_error(fibonacci(2^32), "whole number")
   expect_error(binomial_transform(list(1, 2)), "whole numbers")
   expect_error(binomial_transform(c("1", "340282366920938463463374607431768211456")), "whole number")
-  expect_error(fibonacci(), "wrong number")
+  expect_error(fibonacci(), "missing")
   expect_identical(binomial_transform(c("-5", "7")), c("-5", "2"))
 })

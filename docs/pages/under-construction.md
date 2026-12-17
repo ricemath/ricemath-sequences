@@ -4,12 +4,6 @@
 
 These languages have no package yet. Each section says what the package will do and which page to use now.
 
-<a id="r"></a>
-
-## R
-
-Under construction. A package for R will calculate exact counting numbers, primes and sequence terms from R code. Use the C page now.
-
 <a id="java"></a>
 
 ## Java

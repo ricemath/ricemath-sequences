@@ -44,7 +44,7 @@ When an input is not allowed, or the answer is too big, the function stops with 
 r <- tryCatch(fibonacci(-1), ricemath_error = function(e) conditionMessage(e))
 ```
 
-An answer that is too big for the number type gives the kind `Overflow`. A wrong input gives another kind, and the message names the input.
+An answer that is too big for the number type gives the kind `overflow`. A wrong input gives another kind, and the message names the input.
 
 ## Functions
 
