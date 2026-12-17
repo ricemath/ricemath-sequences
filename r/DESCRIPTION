@@ -1,0 +1,14 @@
+Package: ricemathsequences
+Type: Package
+Title: Exact Integer Sequences, Primes and Counting Numbers
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre"))
+Description: Exact whole-number answers: Fibonacci, Catalan and Bell numbers, binomial
+    and Stirling numbers, primes, divisor functions, sequence transforms and
+    linear recurrences. Every answer is exact. A result that does not fit the number type is an error.
+License: MIT + file LICENSE
+Encoding: UTF-8
+SystemRequirements: the C library of this repository (capi/), GNU make
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-sequences/tree/main/r
