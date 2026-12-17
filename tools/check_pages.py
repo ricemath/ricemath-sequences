@@ -17,7 +17,7 @@ Perl=docs/perl.md|Java (under construction)=#java|Ada=docs/ada.md
 Kotlin (under construction)=#kotlin|Fortran (under construction)=#fortran
 MATLAB and Octave=docs/matlab.md|C# and .NET (under construction)=#csharp|Excel=docs/excel.md
 PHP (under construction)=#php|Swift (under construction)=#swift
-Visual Basic (under construction)=#vb"""
+Visual Basic (under construction)=#vb|COBOL=cobol/README.md"""
 LINKS = [e.split("=") for e in LINK_TEXT.replace("\n", "|").split("|")]
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{UC + path[1:] if path[0] == '#' else path})" for label, path in LINKS
@@ -39,7 +39,8 @@ BANNED = re.split(r"[|]", BANNED_TEXT)
 REFERENCE = ("functions.md", "under-construction.md")
 PAGES = re.split(
     r"\s",
-    "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md",
+    "README.md python/README.md wasm/js/README.md go/README.md cobol/README.md "
+    "docs/*.md docs/pages/*.md",
 )
 
 
