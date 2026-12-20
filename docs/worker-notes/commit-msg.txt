@@ -1,6 +1,0 @@
-SEQ-RELEASE-STATE-OF-MAIN-IS-ON-THE-BASE: gate expects wheel version 0.1.2
-
-tools/gate.sh line 492 checked the wheel name for 0.1.1. It now checks 0.1.2,
-the release state. No other check changed.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
