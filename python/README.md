@@ -1155,7 +1155,7 @@ The checks compare each result with exact definitions, and they compare some res
 
 Newest first. Only changes that a Python user can see are here. The [full change list](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md) has all the changes.
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - The page of each language gives plain words for each function. This page has a section for each function, with inputs, result, errors and an example.
 

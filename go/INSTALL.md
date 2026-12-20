@@ -11,7 +11,7 @@
 go get ricemath.com/sequences@latest
 ```
 
-To use a fixed version, use `@v<version>`, for example `go get ricemath.com/sequences@v0.1.1`.
+To use a fixed version, use `@v<version>`, for example `go get ricemath.com/sequences@v0.1.2`.
 
 Import the package:
 
