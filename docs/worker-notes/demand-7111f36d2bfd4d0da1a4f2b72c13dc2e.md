@@ -8,3 +8,4 @@ Rust core tests and C API unit tests passed; the full gate continues through bin
 Gate stopped at Go staticcheck because its cache under the home directory is read-only. Rerun the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary directory.
 The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
 The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
+The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
