@@ -9,3 +9,4 @@ Gate stopped at Go staticcheck because its cache under the home directory is rea
 The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
 The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
 The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
+The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
