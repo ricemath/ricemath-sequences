@@ -4,3 +4,4 @@ Check the exact replacements and run the prerequisite tests and declared project
 This worker record is required by the session instructions.
 The exact-pin assertion failed before editing; after replacing 11 pins, all 131 prerequisite tests passed. Gate checks are running; cpan.yml remains outside the named scope. A HEAD comparison of the fixture file differed unexpectedly; inspect repository diff before concluding scope validation.
 Validation against the original base passed: exactly 11 uses-line replacements and identical prerequisite-test blob hash. Earlier text comparison was unreliable; the blob check confirms the file is unchanged. Gate has passed workflow checks and lint and reached Rust tests.
+Rust core tests and C API unit tests passed; the full gate continues through binding replay tests. No workflow inputs or fixture files were edited.
