@@ -1381,7 +1381,7 @@ disp(ricemath.sequences.version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It reads the version text from the loaded C library.

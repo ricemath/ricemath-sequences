@@ -5,7 +5,7 @@ package Ricemath_Sequences
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    --  The same text as the version in Cargo.toml.
 
    Max_Text : constant := 96;

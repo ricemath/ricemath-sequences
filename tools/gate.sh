@@ -489,7 +489,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   shopt -u nullglob
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
   wheel_file="$PWD/${wheels[0]}"
-  [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.1-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
+  [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.2-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run

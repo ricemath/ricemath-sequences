@@ -6,7 +6,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathsequences"
-version = "0.1.1"
+version = "0.1.2"
 description = "Exact answers for Fibonacci numbers, primes, counting numbers and other whole-number sequences."
 keywords = ["integer sequences", "fibonacci", "prime numbers", "combinatorics", "number theory", "partitions", "recurrences", "exact arithmetic"]
 readme = "README.md"

@@ -67,6 +67,7 @@ fn given_readme_when_searched_then_it_has_no_repository_work_text() {
 
 #[test]
 fn given_readme_when_read_then_it_has_release_dates_and_the_footer() {
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("### 0.1.0 (2026-12-08)"));
     assert!(README.contains("https://justanyone.com"));

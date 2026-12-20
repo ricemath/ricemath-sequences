@@ -57,7 +57,7 @@ Import the crate as `ricemath_sequences`:
 use ricemath_sequences::{Error, fibonacci};
 ```
 
-The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, both on 2026-12-08.
+The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, both on 2026-12-08, and 0.1.2 on 2026-12-14.
 
 ### Use another language
 
@@ -1722,6 +1722,11 @@ The sources are named in plain words: J. L. Massey (1969), C. M. Fiduccia (1985)
 ## Release notes
 
 The newest release is first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md) has every entry.
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 (2026-12-08)
 
