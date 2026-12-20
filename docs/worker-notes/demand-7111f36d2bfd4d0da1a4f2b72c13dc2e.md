@@ -17,3 +17,5 @@ The warm-cache gate retry is still running; preserve the scoped workflow changes
 The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
 The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
 The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
+Warm-cache retry passed Go tests and cross builds, then failed at the standalone Go module check because tar rejected the archive stream. Inspect executable resolution to distinguish execution-wrapper interference from repository defects.
+System Git produces a valid archive; the model-worker Git shim is first on PATH and alters the archive stream. Retry the unchanged gate with only its read-only archive call routed to /usr/bin/git and the writable temporary cache retained.
