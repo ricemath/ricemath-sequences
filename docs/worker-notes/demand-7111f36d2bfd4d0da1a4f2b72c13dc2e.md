@@ -22,3 +22,4 @@ System Git produces a valid archive; the model-worker Git shim is first on PATH 
 Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
 Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
 Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
+Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
