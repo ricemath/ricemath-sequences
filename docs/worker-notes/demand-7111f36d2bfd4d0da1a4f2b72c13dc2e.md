@@ -6,3 +6,4 @@ The exact-pin assertion failed before editing; after replacing 11 pins, all 131 
 Validation against the original base passed: exactly 11 uses-line replacements and identical prerequisite-test blob hash. Earlier text comparison was unreliable; the blob check confirms the file is unchanged. Gate has passed workflow checks and lint and reached Rust tests.
 Rust core tests and C API unit tests passed; the full gate continues through binding replay tests. No workflow inputs or fixture files were edited.
 Gate stopped at Go staticcheck because its cache under the home directory is read-only. Rerun the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary directory.
+The gate rerun with a writable temporary cache is still in progress; no repository code changes are needed.
