@@ -21,3 +21,4 @@ Warm-cache retry passed Go tests and cross builds, then failed at the standalone
 System Git produces a valid archive; the model-worker Git shim is first on PATH and alters the archive stream. Retry the unchanged gate with only its read-only archive call routed to /usr/bin/git and the writable temporary cache retained.
 Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
 Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
+Gate retry continues with system Git for the archive stream and the writable temporary cache; repository changes remain scoped to workflow pins and this required record.
