@@ -14,3 +14,4 @@ The gate rerun with a writable temporary cache is still in progress; no reposito
 Writable-cache rerun passed Go lint, then TestDocsReadmeExecutesEveryExample timed out after 15 seconds while executing examples. Retry the unchanged gate once with the now-warm temporary cache to distinguish cold-cache overhead from a persistent environment failure.
 The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
 The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
+The warm-cache gate retry is still running; preserve the scoped workflow changes and await its result.
