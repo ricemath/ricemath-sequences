@@ -60,10 +60,14 @@ def test_python_blocks_run(name: str, tmp_path: Path) -> None:
 def test_wheel_table_lists_every_workflow_build() -> None:
     """Given the wheels workflow, then the table has one row for each matrix entry."""
     workflow = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    builds = re.findall(r"- os: (\S+)\n\s+target: \S+\n\s+manylinux: (\S+)", workflow)
+    builds = re.findall(r"\{ name: (\S+)-(\S+), os: (\S+), ", workflow)
     rows = [line for line in _read("python-wheels.md").splitlines() if line.endswith("| abi3 |")]
     _expect(builds and len(rows) == len(builds), f"builds: {builds}, rows: {rows}")
-    for runner, libc in builds:
-        musl = libc == "musllinux_1_2"
-        found = [r for r in rows if f"`{runner}`" in r and ("musllinux" in r) == musl]
-        _expect(len(found) == 1, f"no single row for {runner} {libc}")
+    for system, cpu, runner in builds:
+        musl = system == "musllinux"
+        found = [
+            r
+            for r in rows
+            if f"`{runner}`" in r and f"| {cpu} |" in r and ("musllinux" in r) == musl
+        ]
+        _expect(len(found) == 1, f"no single row for {system} {cpu} {runner}")
