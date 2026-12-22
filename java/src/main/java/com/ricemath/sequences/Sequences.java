@@ -39,7 +39,11 @@ public final class Sequences {
         }
     }
 
-    /** Returns the version text of the core crate. */
+    /**
+     * Returns the version text of the core crate.
+     *
+     * @return the version text of the core crate
+     */
     public static String version() {
         return Native.version();
     }
