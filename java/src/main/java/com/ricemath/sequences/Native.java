@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** The loader and the call path to the C library. */
+@SuppressWarnings("restricted")
 final class Native {
     static final String PROPERTY = "ricemath.sequences.lib";
     static final String ENVIRONMENT = "RICEMATH_SEQUENCES_LIB";
