@@ -9,7 +9,7 @@ sudo apt-get install -y --no-install-recommends binutils build-essential clang-t
   gcc-mingw-w64-x86-64 wine wine64 \
   alire gnucobol gnat gprbuild libaunit22-dev \
   libperl-critic-perl libtest2-suite-perl perltidy octave octave-dev r-base r-base-dev r-cran-testthat \
-  python3-pip python3-venv
+  python3-pip python3-venv openjdk-25-jdk-headless
 alr -n install gnatformat gnatcheck gnatprove
 export PATH="$PATH:$HOME/.alire/bin"
 # The repository toolchain file selects stable; use the version installed by CI.
