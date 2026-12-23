@@ -2,8 +2,9 @@
 mod common;
 
 use core::hint::black_box;
+use core::time::Duration;
 use ricemath_sequences::{Error, is_prime, next_prime, nth_prime, prev_prime, primes_into};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 fn old_walk() -> impl Iterator<Item = u64> {
     core::iter::once(2).chain((3..=u64::MAX).step_by(2).filter(|&n| is_prime(n)))
@@ -95,7 +96,10 @@ fn best_time(mut run: impl FnMut()) -> Duration {
 #[test]
 #[ignore = "release-only benchmark: run explicitly with --release --ignored --nocapture"]
 fn hundred_thousand_primes_are_fifty_times_faster() {
-    assert!(!cfg!(debug_assertions), "benchmark requires --release");
+    assert!(
+        !black_box(cfg!(debug_assertions)),
+        "benchmark requires --release"
+    );
     common::replay("nth_prime", |c| nth_prime(c.arg(0)));
     let mut expected = vec![0; 100_000];
     let old_fill_time = best_time(|| old_fill(black_box(&mut expected)));
