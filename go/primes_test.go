@@ -4,6 +4,7 @@ package sequences
 import (
 	"errors"
 	"math/big"
+	"math/bits"
 	"slices"
 	"testing"
 )
@@ -147,5 +148,61 @@ func BenchmarkPrimesInto100000(b *testing.B) {
 	out := make([]uint64, 100000)
 	for i := 0; i < b.N; i++ {
 		PrimesInto(out)
+	}
+}
+
+// oldIsPrime is the copy of the primality test before Montgomery (big.Int power).
+func oldIsPrime(n uint64) bool {
+	if n < 2 {
+		return false
+	}
+	for _, p := range smallPrimes {
+		if n == p {
+			return true
+		}
+		if n%p == 0 {
+			return false
+		}
+	}
+	if n < 49*49 {
+		return true
+	}
+	for _, a := range smallPrimes[:12] {
+		s := bits.TrailingZeros64(n - 1)
+		x := oldPowMod(a, (n-1)>>s, n)
+		ok := x == 1 || x == n-1
+		for i := 1; i < s && !ok; i++ {
+			x = mulMod(x, x, n)
+			ok = x == n-1
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func TestOldAndNewIsPrimeAgree(t *testing.T) {
+	for n := uint64(0); n < 20000; n++ {
+		if IsPrime(n) != oldIsPrime(n) {
+			t.Fatalf("is_prime(%d)", n)
+		}
+	}
+	for n := ^uint64(0) - 20000; n != 0; n++ {
+		if IsPrime(n) != oldIsPrime(n) {
+			t.Fatalf("is_prime(%d)", n)
+		}
+	}
+}
+
+func BenchmarkOldPrimeWalk100000(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		n, c := uint64(3), 1
+		for c < 100000 {
+			if oldIsPrime(n) {
+				c++
+			}
+			n += 2
+		}
 	}
 }
