@@ -1,4 +1,34 @@
-# Batch API and SIMD: candidate review
+# Performance measurements
+
+## Prime lists
+
+Measured on 2026-12-23 with Rust release optimization, on x86-64. Each time is
+the minimum of five runs in one process, using `Instant`. Both versions use the
+same compiler and build options. The comparison retains the original scalar
+walk in the test: 2, then each odd integer tested with `is_prime`.
+Output buffers are allocated before timing. `black_box` retains inputs and results;
+exact output equality is checked outside the timed region.
+
+| Operation | Prime count / one-based index | Original walk | Segmented sieve | Speedup |
+|---|---:|---:|---:|---:|
+| `primes_into` | 100,000 | 501.070399 ms | 3.329327 ms | 150.5× |
+| `nth_prime` | 100,000 | 493.893570 ms | 3.384366 ms | 145.9× |
+
+Reproduce the comparison and its 50× minimum speedup assertions:
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --test primes_segmented -- --ignored --nocapture
+```
+
+The sieve keeps 16 KiB of odd-candidate flags and 4 KiB of base-divisor flags on
+the stack, plus counters. It allocates no heap memory and needs no caller scratch
+buffer. Each segment spans 32,768 integers. Base flags cover odd divisors through
+8193; larger divisors use the exact primality test, retaining the full input range.
+The speedup is a measurement for this size and build, not a guarantee for every
+platform or list length. Small calls also pay for initializing the fixed buffers.
+No SIMD, assembly or floating-point arithmetic is used.
+
+## Batch API and SIMD: candidate review
 
 Result: no function qualifies. This crate has no batch API and no SIMD kernel.
 
@@ -17,7 +47,8 @@ to compare. A SIMD kernel would also need `unsafe` code, and the crate keeps `fo
 | `polygonal_index` | Uses an integer square root and a division check. Not a fixed sequence of add and multiply. |
 | `fibonacci`, `lucas`, `binomial`, `catalan`, `bell`, `stirling1`, `stirling2`, `factorial`, `double_factorial`, `subfactorial` | The work grows with the input and uses checked wide integers. No fixed sequence. |
 | `totient`, `mobius`, `divisor_count`, `divisor_sigma`, `omega`, `big_omega` | Factorization by trial division with early stop. |
-| `is_prime`, `next_prime`, `prev_prime`, `nth_prime`, `primes_into` | Search with early stop. |
+| `is_prime`, `next_prime`, `prev_prime` | Exact scalar primality test or search with early stop. |
+| `nth_prime`, `primes_into` | Exact integer segmented sieve; no floating-point lanes. |
 | `binomial_transform`, `mobius_transform` and their inverses | Already slice in, slice out. Each output depends on earlier ones, and checked `i128` sums must keep their order. |
 | `fibonacci_into`, `fibonacci_index` | A running recurrence, and a search. |
 
