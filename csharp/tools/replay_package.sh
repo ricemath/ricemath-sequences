@@ -11,5 +11,5 @@ mkdir -p "$work"
 work="$(cd "$work" && pwd)"
 export NUGET_PACKAGES="$work/cache"
 dotnet build csharp/tests -c Release --nologo -o "$work/tests" \
-  "-p:PackageVersion=$version" "-p:RestoreSources=$pkgdir" "-p:BaseIntermediateOutputPath=$work/obj/"
+  "-p:PackageVersion=$version" "-p:RestoreSources=$pkgdir"
 exec env -u RICEMATH_SEQUENCES_LIB dotnet "$work/tests/RiceMath.Sequences.Tests.dll"
