@@ -35,6 +35,19 @@ internal static unsafe partial class Native
         : RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "libricemath_sequences_capi.dylib"
         : "libricemath_sequences_capi.so";
 
+    /// <summary>The portable runtime id of the package folder, such as linux-x64 or win-arm64.</summary>
+    internal static string PortableRid
+    {
+        get
+        {
+            string os = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "win"
+                : RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "osx"
+                : "linux";
+            string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
+            return os + "-" + arch;
+        }
+    }
+
     private static IntPtr Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Lib)
@@ -47,8 +60,7 @@ internal static unsafe partial class Native
         {
             return h;
         }
-        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes",
-            RuntimeInformation.RuntimeIdentifier, "native", FileName);
+        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", PortableRid, "native", FileName);
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out h))
         {
             return h;
