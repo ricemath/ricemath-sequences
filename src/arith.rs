@@ -801,7 +801,14 @@ mod mutant_tests {
         use std::hint::black_box;
         use std::time::Instant;
         let mut state = 0xbe9c_u64;
-        let inputs: Vec<u64> = (0..200_000).map(|_| lcg(&mut state) | 1 | (1 << 63)).collect();
+        // Primes only: the plain test must run all its rounds for each input.
+        let mut inputs: Vec<u64> = Vec::new();
+        while inputs.len() < 2_000 {
+            let n = lcg(&mut state) | 1 | (1 << 63);
+            if old_is_prime(n) {
+                inputs.push(n);
+            }
+        }
         let mut best_new = f64::MAX;
         let mut best_old = f64::MAX;
         for _ in 0..5 {
