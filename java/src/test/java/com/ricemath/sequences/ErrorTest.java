@@ -67,6 +67,17 @@ public final class ErrorTest {
         Check.isTrue(out.contains("LIBRARY_UNAVAILABLE"), "loader kind: " + out);
         Check.isTrue(out.contains("ricemath.sequences.lib"), "loader names the property: " + out);
         Check.isTrue(out.contains("ricemath_sequences_capi"), "loader names the file: " + out);
-        Check.finish("ErrorTest", 12);
+        pb = new ProcessBuilder(List.of(java, "--enable-native-access=ALL-UNNAMED",
+                "-Dricemath.sequences.platform=plan9-riscv",
+                "-cp", System.getProperty("java.class.path"), "com.ricemath.sequences.ErrorTest",
+                "probe"));
+        pb.environment().remove("RICEMATH_SEQUENCES_LIB");
+        pb.redirectErrorStream(true);
+        p = pb.start();
+        out = new String(p.getInputStream().readAllBytes());
+        p.waitFor();
+        Check.isTrue(out.contains("plan9-riscv"), "loader names the platform: " + out);
+        Check.isTrue(out.contains("ricemath.sequences.lib"), "platform error names the property: " + out);
+        Check.finish("ErrorTest", 14);
     }
 }
