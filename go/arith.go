@@ -34,7 +34,51 @@ func mulMod(a, b, m uint64) uint64 {
 	return r
 }
 
+// mont is the Montgomery form of one odd modulus m > 1, with R = 2^64.
+type mont struct{ m, inv, r2 uint64 }
+
+func newMont(m uint64) mont {
+	inv := m
+	for i := 0; i < 5; i++ {
+		inv *= 2 - m*inv
+	}
+	r1 := (^uint64(0)%m + 1) % m // R mod m
+	hi, lo := bits.Mul64(r1, r1)
+	_, r2 := bits.Div64(hi%m, lo, m)
+	return mont{m: m, inv: inv, r2: r2}
+}
+
+// reduce returns t R^-1 mod m for t = hi*R + lo < m R.
+func (c mont) reduce(hi, lo uint64) uint64 {
+	qmHi, _ := bits.Mul64(lo*c.inv, c.m)
+	if hi >= qmHi {
+		return hi - qmHi
+	}
+	return hi - qmHi + c.m
+}
+
+func (c mont) mul(a, b uint64) uint64 {
+	hi, lo := bits.Mul64(a, b)
+	return c.reduce(hi, lo)
+}
+
+func (c mont) pow(b, e uint64) uint64 {
+	base := c.mul(b%c.m, c.r2)
+	r := c.mul(1, c.r2)
+	for ; e > 0; e >>= 1 {
+		if e&1 == 1 {
+			r = c.mul(r, base)
+		}
+		base = c.mul(base, base)
+	}
+	return r
+}
+
 func powMod(b, e, m uint64) uint64 {
+	if m > 1 && m&1 == 1 {
+		c := newMont(m)
+		return c.reduce(0, c.pow(b, e))
+	}
 	return new(big.Int).Exp(new(big.Int).SetUint64(b), new(big.Int).SetUint64(e), new(big.Int).SetUint64(m)).Uint64()
 }
 
@@ -50,14 +94,17 @@ func checkedMulDiv(a, b, c U128) (U128, bool) {
 }
 func bounded(n *big.Int) (U128, bool) { return fromBig(n), n.Sign() >= 0 && n.BitLen() <= 128 }
 func strongProbablePrime(n, a uint64) bool {
+	c := newMont(n)
+	one := c.mul(1, c.r2)
+	minusOne := n - one
 	s := bits.TrailingZeros64(n - 1)
-	x := powMod(a, (n-1)>>s, n)
-	if x == 1 || x == n-1 {
+	x := c.pow(a, (n-1)>>s)
+	if x == one || x == minusOne {
 		return true
 	}
 	for i := 1; i < s; i++ {
-		x = mulMod(x, x, n)
-		if x == n-1 {
+		x = c.mul(x, x)
+		if x == minusOne {
 			return true
 		}
 	}

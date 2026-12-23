@@ -49,6 +49,18 @@ Reproduce the comparison (it prints both times and the ratio and asserts no time
 nice -n 10 cargo test --offline --locked -j 2 --release --lib bench_is_prime -- --ignored --nocapture
 ```
 
+## Go port: prime lists
+
+The Go port (`go/`) uses the same segmented sieve and Montgomery form as the Rust crate. Results are exact integers and equal the old code on every tested input.
+
+| Operation | Prime count | Original walk | Segmented sieve | Speedup |
+|---|---:|---:|---:|---:|
+| `PrimesInto` | 100,000 | 2915.7 ms | 5.2 ms | 558× |
+
+Method: `go test -run xxx -bench 'PrimesInto100000|OldPrimeWalk' -benchtime 3x` in `go/`, on x86-64. The original walk is a copy of the old code kept in `go/primes_test.go`. The figure is for this size and build, not a guarantee for every platform.
+
+The Ada port (`ada/`) uses the same sieve. A timing for it is not yet recorded here.
+
 ## Batch API and SIMD: candidate review
 
 Result: no function qualifies. This crate has no batch API and no SIMD kernel.

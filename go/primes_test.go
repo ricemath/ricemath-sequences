@@ -3,6 +3,8 @@ package sequences
 
 import (
 	"errors"
+	"math/big"
+	"math/bits"
 	"slices"
 	"testing"
 )
@@ -86,4 +88,121 @@ func TestPrimesIntoWalkStartsWithTwoThenOddPrimes(t *testing.T) {
 		}
 	}
 	require(t, slices.Equal(out, want), "prime walk: %v", out)
+}
+
+// oldPrimeWalk is the copy of the trial walk before the sieve.
+func oldPrimeWalk(count int) []uint64 {
+	out := []uint64{2}
+	for n := uint64(3); len(out) < count; n += 2 {
+		if isPrime(n) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+func TestSievePrimesEqualTrialWalk(t *testing.T) {
+	want := oldPrimeWalk(20000)
+	got := make([]uint64, len(want))
+	PrimesInto(got)
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("prime %d: got %d want %d", i+1, got[i], want[i])
+		}
+	}
+	n, err := NthPrime(20000)
+	require(t, err == nil && n == want[19999], "nth prime")
+}
+
+// oldPowMod is the copy of the big.Int power before Montgomery.
+func oldPowMod(b, e, m uint64) uint64 {
+	return new(big.Int).Exp(new(big.Int).SetUint64(b), new(big.Int).SetUint64(e), new(big.Int).SetUint64(m)).Uint64()
+}
+
+func TestMontgomeryEqualsBigPower(t *testing.T) {
+	x := uint64(88172645463325252)
+	for i := 0; i < 3000; i++ {
+		x ^= x << 13
+		x ^= x >> 7
+		x ^= x << 17
+		m := x | 1
+		if i%3 == 0 {
+			m = x >> uint(i%60)
+		}
+		if m == 0 {
+			continue
+		}
+		b, e := x*0x9E3779B97F4A7C15, x>>3
+		if powMod(b, e, m) != oldPowMod(b, e, m) {
+			t.Fatalf("powMod(%d,%d,%d)", b, e, m)
+		}
+	}
+	for _, m := range []uint64{1, 3, ^uint64(0), ^uint64(0) - 2} {
+		for _, b := range []uint64{0, 1, 2, ^uint64(0)} {
+			require(t, powMod(b, 0, m) == oldPowMod(b, 0, m) && powMod(b, 12345, m) == oldPowMod(b, 12345, m), "edge")
+		}
+	}
+}
+
+func BenchmarkPrimesInto100000(b *testing.B) {
+	out := make([]uint64, 100000)
+	for i := 0; i < b.N; i++ {
+		PrimesInto(out)
+	}
+}
+
+// oldIsPrime is the copy of the primality test before Montgomery (big.Int power).
+func oldIsPrime(n uint64) bool {
+	if n < 2 {
+		return false
+	}
+	for _, p := range smallPrimes {
+		if n == p {
+			return true
+		}
+		if n%p == 0 {
+			return false
+		}
+	}
+	if n < 49*49 {
+		return true
+	}
+	for _, a := range smallPrimes[:12] {
+		s := bits.TrailingZeros64(n - 1)
+		x := oldPowMod(a, (n-1)>>s, n)
+		ok := x == 1 || x == n-1
+		for i := 1; i < s && !ok; i++ {
+			x = mulMod(x, x, n)
+			ok = x == n-1
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func TestOldAndNewIsPrimeAgree(t *testing.T) {
+	for n := uint64(0); n < 20000; n++ {
+		if IsPrime(n) != oldIsPrime(n) {
+			t.Fatalf("is_prime(%d)", n)
+		}
+	}
+	for n := ^uint64(0) - 20000; n != 0; n++ {
+		if IsPrime(n) != oldIsPrime(n) {
+			t.Fatalf("is_prime(%d)", n)
+		}
+	}
+}
+
+func BenchmarkOldPrimeWalk100000(b *testing.B) {
+	for i := 0; i < b.N; i++ {
+		n, c := uint64(3), 1
+		for c < 100000 {
+			if oldIsPrime(n) {
+				c++
+			}
+			n += 2
+		}
+	}
 }

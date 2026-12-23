@@ -37,43 +37,149 @@ is
       end loop;
    end Prev_Prime;
 
-   --  The walk: 2, then the odd numbers 3, 5, 7, ... that are prime.
+   --  The walk: 2, then the odd primes from a segmented sieve of Eratosthenes.
+   --  Each segment holds 16,384 odd candidates; base flags cover odd divisors
+   --  through 8193 and larger divisors use Is_Prime.
+   Segment_Len : constant := 16_384;
+   Base_Len    : constant := 4_096;
+
+   type Flags is array (Natural range <>) of Boolean;
+
+   type Sieve is record
+      Base     : Flags (0 .. Base_Len - 1) := [others => True];
+      Segment  : Flags (0 .. Segment_Len - 1) := [others => False];
+      Low      : U64 := 3;
+      Next_Low : U64 := 3;
+      More     : Boolean := True;
+      Cursor   : Natural := Segment_Len;
+   end record;
+
+   procedure Init (S : in out Sieve) is
+      P : Natural;
+      J : Natural;
+   begin
+      for I in 0 .. Base_Len - 1 loop
+         P := 2 * I + 3;
+         exit when P * P > 2 * Base_Len + 1;
+         if S.Base (I) then
+            J := (P * P - 3) / 2;
+            while J < Base_Len loop
+               S.Base (J) := False;
+               J := J + P;
+            end loop;
+         end if;
+      end loop;
+   end Init;
+
+   procedure Strike (S : in out Sieve; P, High : U64) is
+      Square    : constant U64 := P * P;
+      Remainder : constant U64 := S.Low mod P;
+      Distance  : constant U64 := (if Remainder = 0 then 0 else P - Remainder);
+      First     : U64;
+      Index     : U64;
+   begin
+      if S.Low > U64'Last - Distance then
+         return;
+      end if;
+      First := S.Low + Distance;
+      if First < Square then
+         First := Square;
+      end if;
+      if First mod 2 = 0 then
+         if First > U64'Last - P then
+            return;
+         end if;
+         First := First + P;
+      end if;
+      if First > High then
+         return;
+      end if;
+      Index := (First - S.Low) / 2;
+      while Index < Segment_Len loop
+         S.Segment (Natural (Index)) := False;
+         Index := Index + P;
+      end loop;
+   end Strike;
+
+   function Refill (S : in out Sieve) return Boolean is
+      High   : U64;
+      Length : Natural;
+      P      : U64 := 3;
+   begin
+      if not S.More then
+         return False;
+      end if;
+      S.Low := S.Next_Low;
+      High := (if S.Low > U64'Last - 32_766 then U64'Last else S.Low + 32_766);
+      S.More := High <= U64'Last - 2;
+      S.Next_Low := High + 2;
+      Length := Natural ((High - S.Low) / 2) + 1;
+      for I in S.Segment'Range loop
+         S.Segment (I) := I < Length;
+      end loop;
+      while P <= High / P loop
+         if (if (P - 3) / 2 < Base_Len
+             then S.Base (Natural ((P - 3) / 2))
+             else Is_Prime (P))
+         then
+            Strike (S, P, High);
+         end if;
+         P := P + 2;
+      end loop;
+      S.Cursor := 0;
+      return True;
+   end Refill;
+
+   function Next (S : in out Sieve; Value : out U64) return Boolean is
+      Index : Natural;
+   begin
+      Value := 0;
+      loop
+         if S.Cursor = Segment_Len and then not Refill (S) then
+            return False;
+         end if;
+         Index := S.Cursor;
+         S.Cursor := S.Cursor + 1;
+         if S.Segment (Index) then
+            Value := S.Low + 2 * U64 (Index);
+            return True;
+         end if;
+      end loop;
+   end Next;
+
    --  Next_In_Walk moves Candidate to the next prime; False at the end of u64.
-   function Next_In_Walk (Candidate : in out U64) return Boolean is
+   function Next_In_Walk
+     (S : in out Sieve; Candidate : in out U64) return Boolean is
    begin
       if Candidate = 0 then
          Candidate := 2;
          return True;
       end if;
-      loop
-         if Candidate >= U64'Last - 1 then
-            return False;
-         end if;
-         Candidate := (if Candidate = 2 then 3 else Candidate + 2);
-         if Is_Prime (Candidate) then
-            return True;
-         end if;
-      end loop;
+      return Next (S, Candidate);
    end Next_In_Walk;
 
    procedure Primes_Into (Output : in out U64_Array) is
       Candidate : U64 := 0;
+      S         : Sieve;
    begin
+      Init (S);
       for Slot of Output loop
-         exit when not Next_In_Walk (Candidate);
+         exit when not Next_In_Walk (S, Candidate);
          Slot := Candidate;
       end loop;
    end Primes_Into;
 
    function Nth_Prime (N : U32) return Prime_Result is
       Candidate : U64 := 0;
+      S         : Sieve;
    begin
       if N = 0 then
          return
            (Ok => False, Failure => Invalid ("n", "prime indices start at 1"));
       end if;
+      Init (S);
       for K in 1 .. N loop
-         if not Next_In_Walk (Candidate) then
+         if not Next_In_Walk (S, Candidate) then
             return
               (Ok      => False,
                Failure =>
