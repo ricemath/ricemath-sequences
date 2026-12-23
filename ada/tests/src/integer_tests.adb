@@ -1,5 +1,6 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
+with Ricemath_Sequences.Primes;
 package body Integer_Tests is
    procedure Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -86,5 +87,19 @@ package body Integer_Tests is
       end loop;
       Assert (Gcd (U64'Last, 0) = U64'Last, "gcd boundary");
       Assert (Gcd (U64'Last, U64'Last - 1) = 1, "coprime boundary");
+      --  Given the sieve, when 20,000 primes are listed, then each is the next trial prime.
+      declare
+         Listed : U64_Array (1 .. 20_000);
+         Cand   : U64 := 1;
+      begin
+         Ricemath_Sequences.Primes.Primes_Into (Listed);
+         for Item of Listed loop
+            Cand := Cand + 1;
+            while not Trial_Prime (Cand) loop
+               Cand := Cand + 1;
+            end loop;
+            Assert (Item = Cand, "sieve prime" & Cand'Image);
+         end loop;
+      end;
    end Helpers;
 end Integer_Tests;
