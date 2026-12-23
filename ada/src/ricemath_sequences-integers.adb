@@ -69,8 +69,7 @@ is
 
       --  T * R**-1 mod N for T = Hi * R + Lo < N * R.
       function Reduce (Hi, Lo : U64) return U64 is
-         Qm_Hi : constant U64 :=
-           U64 ((U128 (Lo * Inv) * U128 (N)) / 2**64);
+         Qm_Hi : constant U64 := U64 ((U128 (Lo * Inv) * U128 (N)) / 2**64);
       begin
          if Hi >= Qm_Hi then
             return Hi - Qm_Hi;
