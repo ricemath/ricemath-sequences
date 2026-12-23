@@ -1,8 +1,8 @@
 """Check java/pom.xml (fields Maven Central needs, version of Cargo.toml) and maven.yml."""
 import re
 import sys
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 NS = "{http://maven.apache.org/POM/4.0.0}"
 
