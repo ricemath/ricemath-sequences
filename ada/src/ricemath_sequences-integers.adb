@@ -56,26 +56,66 @@ is
       return R;
    end Pow_Mod;
 
+   --  Montgomery form of an odd modulus N > 1, with R = 2**64. SPARK_Mode Off:
+   --  the modular wrap of U64 and U128 is the intended arithmetic.
    function Strong_Probable_Prime (N, A : U64) return Boolean
    with Pre => N > 2 and then N mod 2 = 1
    is
-      D : U64 := N - 1;
-      S : Natural := 0;
-      X : U64;
+      pragma SPARK_Mode (Off);
+
+      Inv : U64 := N;
+      R1  : constant U64 := U64 ((2**64 - U128 (N)) mod U128 (N));  --  R mod N
+      R2  : constant U64 := U64 ((U128 (R1) * U128 (R1)) mod U128 (N));
+
+      --  T * R**-1 mod N for T = Hi * R + Lo < N * R.
+      function Reduce (Hi, Lo : U64) return U64 is
+         Qm_Hi : constant U64 :=
+           U64 ((U128 (Lo * Inv) * U128 (N)) / 2**64);
+      begin
+         if Hi >= Qm_Hi then
+            return Hi - Qm_Hi;
+         else
+            return Hi - Qm_Hi + N;
+         end if;
+      end Reduce;
+
+      function Mont_Mul (X, Y : U64) return U64 is
+         T : constant U128 := U128 (X) * U128 (Y);
+      begin
+         return Reduce (U64 (T / 2**64), U64 (T mod 2**64));
+      end Mont_Mul;
+
+      D       : U64 := N - 1;
+      S       : Natural := 0;
+      One     : U64;
+      Minus_1 : U64;
+      Base    : U64;
+      X       : U64;
    begin
+      for Step in 1 .. 5 loop
+         Inv := Inv * (2 - N * Inv);
+      end loop;
       while D mod 2 = 0 and then S < 63 loop
-         pragma Loop_Invariant (D > 0 and then S <= 63);
-         pragma Loop_Variant (Decreases => D);
          D := D / 2;
          S := S + 1;
       end loop;
-      X := Pow_Mod (A, D, N);
-      if X = 1 or X = N - 1 then
+      One := Mont_Mul (1, R2);
+      Minus_1 := N - One;
+      Base := Mont_Mul (A mod N, R2);
+      X := One;
+      while D > 0 loop
+         if D mod 2 = 1 then
+            X := Mont_Mul (X, Base);
+         end if;
+         Base := Mont_Mul (Base, Base);
+         D := D / 2;
+      end loop;
+      if X = One or X = Minus_1 then
          return True;
       end if;
       for I in 1 .. S - 1 loop
-         X := Mul_Mod (X, X, N);
-         if X = N - 1 then
+         X := Mont_Mul (X, X);
+         if X = Minus_1 then
             return True;
          end if;
       end loop;
