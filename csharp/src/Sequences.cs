@@ -86,13 +86,13 @@ public static unsafe class Sequences
         return o.ToArray(count);
     }
 
-    private static Int128[] Transform(delegate*<Int128*, nuint, Int128*, nuint, Detail*, int> f, ReadOnlySpan<Int128> a)
+    private static Int128[] Transform(delegate*<Int128*, nuint, Int128*, nuint, Detail*, int> f, ReadOnlySpan<Int128> a, int outLen)
     {
         using var i = new Buf<Int128>(a.Length, a);
-        using var o = new Buf<Int128>(a.Length);
+        using var o = new Buf<Int128>(outLen);
         Detail d = default;
-        Check(f(i.P, (nuint)a.Length, o.P, (nuint)a.Length, &d), &d);
-        return o.ToArray(a.Length);
+        Check(f(i.P, (nuint)a.Length, o.P, (nuint)outLen, &d), &d);
+        return o.ToArray(Math.Min(outLen, a.Length));
     }
 
     private static Int128[] Euler(delegate*<Int128*, nuint, Int128*, nuint, Int128*, nuint, Detail*, int> f, ReadOnlySpan<Int128> a, int outLen, int workLen)
@@ -246,11 +246,15 @@ public static unsafe class Sequences
     }
 
     /// <summary>Term n of the recurrence with the given coefficients and start values.</summary>
-    public static Int128 LinearRecurrenceNth(ReadOnlySpan<Int128> coeffs, ReadOnlySpan<Int128> init, ulong n)
+    public static Int128 LinearRecurrenceNth(ReadOnlySpan<Int128> coeffs, ReadOnlySpan<Int128> init, ulong n) =>
+        LinearRecurrenceNth(coeffs, init, n, 2 * coeffs.Length + 2);
+
+    /// <summary>The same, with a scratch buffer of workLen values.</summary>
+    public static Int128 LinearRecurrenceNth(ReadOnlySpan<Int128> coeffs, ReadOnlySpan<Int128> init, ulong n, int workLen)
     {
         using var c = new Buf<Int128>(coeffs.Length, coeffs);
         using var s = new Buf<Int128>(init.Length, init);
-        using var w = new Buf<Int128>(2 * coeffs.Length + 2);
+        using var w = new Buf<Int128>(workLen);
         using var o = new Buf<Int128>(1);
         Detail d = default;
         Check(Native.LinearRecurrenceNth(c.P, (nuint)coeffs.Length, s.P, (nuint)init.Length, n, w.P, (nuint)w.Length, o.P, &d), &d);
@@ -258,11 +262,15 @@ public static unsafe class Sequences
     }
 
     /// <summary>Term n of the recurrence modulo p.</summary>
-    public static ulong LinearRecurrenceNthMod(ReadOnlySpan<ulong> coeffs, ReadOnlySpan<ulong> init, ulong n, ulong p)
+    public static ulong LinearRecurrenceNthMod(ReadOnlySpan<ulong> coeffs, ReadOnlySpan<ulong> init, ulong n, ulong p) =>
+        LinearRecurrenceNthMod(coeffs, init, n, p, 4 * coeffs.Length + 2);
+
+    /// <summary>The same, with a scratch buffer of workLen values.</summary>
+    public static ulong LinearRecurrenceNthMod(ReadOnlySpan<ulong> coeffs, ReadOnlySpan<ulong> init, ulong n, ulong p, int workLen)
     {
         using var c = new Buf<ulong>(coeffs.Length, coeffs);
         using var s = new Buf<ulong>(init.Length, init);
-        using var w = new Buf<ulong>(4 * coeffs.Length + 2);
+        using var w = new Buf<ulong>(workLen);
         using var o = new Buf<ulong>(1);
         Detail d = default;
         Check(Native.LinearRecurrenceNthMod(c.P, (nuint)coeffs.Length, s.P, (nuint)init.Length, n, p, w.P, (nuint)w.Length, o.P, &d), &d);
@@ -297,16 +305,28 @@ public static unsafe class Sequences
     public static ulong NthPrime(uint n) => U64(&Native.NthPrime, n);
 
     /// <summary>The binomial transform of a.</summary>
-    public static Int128[] BinomialTransform(ReadOnlySpan<Int128> a) => Transform(&Native.BinomialTransform, a);
+    public static Int128[] BinomialTransform(ReadOnlySpan<Int128> a) => BinomialTransform(a, a.Length);
+
+    /// <summary>The same, with an output buffer of outLen values.</summary>
+    public static Int128[] BinomialTransform(ReadOnlySpan<Int128> a, int outLen) => Transform(&Native.BinomialTransform, a, outLen);
 
     /// <summary>The inverse binomial transform of a.</summary>
-    public static Int128[] InverseBinomialTransform(ReadOnlySpan<Int128> a) => Transform(&Native.InverseBinomialTransform, a);
+    public static Int128[] InverseBinomialTransform(ReadOnlySpan<Int128> a) => InverseBinomialTransform(a, a.Length);
+
+    /// <summary>The same, with an output buffer of outLen values.</summary>
+    public static Int128[] InverseBinomialTransform(ReadOnlySpan<Int128> a, int outLen) => Transform(&Native.InverseBinomialTransform, a, outLen);
 
     /// <summary>The Moebius transform of a.</summary>
-    public static Int128[] MobiusTransform(ReadOnlySpan<Int128> a) => Transform(&Native.MobiusTransform, a);
+    public static Int128[] MobiusTransform(ReadOnlySpan<Int128> a) => MobiusTransform(a, a.Length);
+
+    /// <summary>The same, with an output buffer of outLen values.</summary>
+    public static Int128[] MobiusTransform(ReadOnlySpan<Int128> a, int outLen) => Transform(&Native.MobiusTransform, a, outLen);
 
     /// <summary>The inverse Moebius transform of a.</summary>
-    public static Int128[] InverseMobiusTransform(ReadOnlySpan<Int128> a) => Transform(&Native.InverseMobiusTransform, a);
+    public static Int128[] InverseMobiusTransform(ReadOnlySpan<Int128> a) => InverseMobiusTransform(a, a.Length);
+
+    /// <summary>The same, with an output buffer of outLen values.</summary>
+    public static Int128[] InverseMobiusTransform(ReadOnlySpan<Int128> a, int outLen) => Transform(&Native.InverseMobiusTransform, a, outLen);
 
     /// <summary>The name of an error kind.</summary>
     public static string ErrorKindName(ErrorKind kind) =>
