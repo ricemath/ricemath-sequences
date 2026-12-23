@@ -81,11 +81,9 @@ impl Mont {
     /// `t R^-1 mod m` for `t < m R`.
     fn reduce(self, t: u128) -> u64 {
         // q m has the same low 64 bits as t, so t - q m = (hi(t) - hi(q m)) R exactly.
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "the low 64 bits of t are the wanted value"
-        )]
-        let q = (t as u64).wrapping_mul(self.inv);
+        // The low 64 bits of t, exactly (the mask keeps them, so the fallback is never used).
+        let low = u64::try_from(t & u128::from(u64::MAX)).unwrap_or(0);
+        let q = low.wrapping_mul(self.inv);
         let qm_hi = ((u128::from(q) * u128::from(self.m)) >> 64) as u64;
         let t_hi = (t >> 64) as u64;
         if t_hi >= qm_hi {
