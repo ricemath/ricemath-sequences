@@ -1852,3 +1852,20 @@ all doctests ran in 0.71s; merged doctests compilation took 0.69s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sequences	124.284s
+?   	ricemath.com/sequences/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/sequences	0.011s
+?   	ricemath.com/sequences/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/sequences	19.440s
+?   	ricemath.com/sequences/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
