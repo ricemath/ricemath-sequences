@@ -54,7 +54,7 @@ public final class ErrorTest {
 
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         ProcessBuilder pb = new ProcessBuilder(List.of(java, "--enable-native-access=ALL-UNNAMED",
-                "-Dricemath.sequences.lib=/nonexistent/none.so",
+                "-Dricemath.sequences.lib=/nonexistent/none.so", "-Dricemath.sequences.platform=plan9-riscv",
                 "-cp", System.getProperty("java.class.path"), "com.ricemath.sequences.ErrorTest",
                 "probe"));
         Map<String, String> env = pb.environment();
