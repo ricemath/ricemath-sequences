@@ -83,6 +83,10 @@ const REASON: &str = "recurrence check product or partial sum does not fit i128"
 /// assert_eq!(&out[..2], &[1, 1]);
 /// ```
 ///
+/// # How it fits
+///
+/// It combines two runs of the Berlekamp-Massey algorithm with the [Chinese remainder theorem](https://en.wikipedia.org/wiki/Chinese_remainder_theorem) and then checks the rule exactly. It builds on [`berlekamp_massey`](fn@crate::berlekamp_massey); use [`linear_recurrence_nth`](crate::linear_recurrence_nth) to get more terms from the rule.
+///
 /// # See also
 ///
 /// - [`berlekamp_massey`]: infer coefficients over a chosen prime field.

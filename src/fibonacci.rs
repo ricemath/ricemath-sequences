@@ -59,6 +59,10 @@ fn term(a0: u128, a1: u128, n: u32) -> Option<u128> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It computes a term of the [Fibonacci sequence](https://en.wikipedia.org/wiki/Fibonacci_sequence) by repeated checked addition. Call [`fibonacci_into`] for many terms, [`fibonacci_index`] for the reverse question, and [`lucas`] for the same rule with other start values.
+///
 /// # See also
 ///
 /// - [`fibonacci_into`]: fills a slice with the first terms.
@@ -93,6 +97,10 @@ pub fn fibonacci<T: Uint>(n: u32) -> Result<T, Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It computes a term of the [Lucas sequence](https://en.wikipedia.org/wiki/Lucas_sequence) by repeated checked addition. Compare [`fibonacci`], which has start values 0 and 1.
 ///
 /// # See also
 ///
@@ -129,6 +137,10 @@ pub fn lucas<T: Uint>(n: u32) -> Result<T, Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It uses the [Fibonacci rule](https://en.wikipedia.org/wiki/Fibonacci_sequence) along your slice. Call [`fibonacci`] for one term and [`fibonacci_index`] to find the place of a value.
 ///
 /// # See also
 ///
@@ -172,6 +184,10 @@ pub fn fibonacci_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
 /// assert_eq!(fibonacci_index(144), Some(12));
 /// assert_eq!(fibonacci_index(145), None);
 /// ```
+///
+/// # How it fits
+///
+/// It walks up the [Fibonacci numbers](https://en.wikipedia.org/wiki/Fibonacci_sequence) until it reaches or passes `x`. It is the reverse of [`fibonacci`]; [`fibonacci_into`] gives the whole list.
 ///
 /// # See also
 ///

@@ -181,6 +181,10 @@ fn write_over_divisors(
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It applies the [binomial transform](https://en.wikipedia.org/wiki/Binomial_transform) with checked `i128` arithmetic. [`inverse_binomial_transform`] undoes it; the weights are [`binomial`](crate::binomial) values.
+///
 /// # See also
 ///
 /// - [`inverse_binomial_transform`]: the inverse, with alternating signs.
@@ -229,6 +233,10 @@ pub fn binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It reverses the [binomial transform](https://en.wikipedia.org/wiki/Binomial_transform) with alternating signs. Apply it to the output of [`binomial_transform`] to get the first slice back.
+///
 /// # See also
 ///
 /// - [`binomial_transform`]: the forward transform, with no sign changes.
@@ -273,6 +281,10 @@ pub fn inverse_binomial_transform(a: &[i128], out: &mut [i128]) -> Result<(), Er
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It applies the [Möbius inversion](https://en.wikipedia.org/wiki/M%C3%B6bius_inversion_formula) over the divisors of each place. [`inverse_mobius_transform`] undoes it; [`mobius`](crate::mobius) gives the weights.
 ///
 /// # See also
 ///
@@ -321,6 +333,10 @@ pub fn mobius_transform(a: &[i128], out: &mut [i128]) -> Result<(), Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It sums the terms at all divisors of each place, the opposite of the [Möbius transform](https://en.wikipedia.org/wiki/M%C3%B6bius_inversion_formula). Apply [`mobius_transform`] to the result to get the first slice back.
 ///
 /// # See also
 ///

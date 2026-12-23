@@ -73,6 +73,10 @@ use crate::{Error, Uint};
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It counts the [partitions](https://en.wikipedia.org/wiki/Partition_(number_theory)) of each number with an in-place table of exact sums. For distinct parts use [`distinct_partitions_into`]; [`euler_transform`](fn@crate::euler_transform) of a list of ones gives the same numbers.
+///
 /// # See also
 /// - [`distinct_partitions_into`]: counts only partitions into distinct parts.
 /// - [`euler_transform`](crate::euler_transform()): gives `p(1), p(2), ...` from all ones.
@@ -118,6 +122,10 @@ pub fn partitions_into<T: Uint>(out: &mut [T]) -> Result<(), Error> {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It counts the [partitions into distinct parts](https://en.wikipedia.org/wiki/Partition_(number_theory)) with an in-place table of exact sums. The companion [`partitions_into`] allows repeated parts.
 ///
 /// # See also
 /// - [`partitions_into`]: counts all partitions, with repeated parts.

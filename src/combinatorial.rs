@@ -81,6 +81,10 @@ const REASON: &str = "the number does not fit the output type";
 /// assert_eq!(binomial::<u64>(5, 2).unwrap(), 10);
 /// ```
 ///
+/// # How it fits
+///
+/// It computes the [binomial coefficient](https://en.wikipedia.org/wiki/Binomial_coefficient) with exact multiplications and divisions. [`factorial`](crate::factorial) counts orders, [`catalan`] is built from a binomial coefficient, and [`binomial_transform`](crate::binomial_transform) uses these coefficients as weights.
+///
 /// # See also
 ///
 /// [`stirling2`] counts set partitions; [`catalan`] counts a different combinatorial family.
@@ -115,6 +119,10 @@ pub fn binomial<T: Uint>(n: u64, k: u64) -> Result<T, Error> {
 /// assert_eq!(catalan::<u64>(3).unwrap(), 5);
 /// ```
 ///
+/// # How it fits
+///
+/// It computes a [Catalan number](https://en.wikipedia.org/wiki/Catalan_number) from the rule `C(m) = C(m-1) (4m-2) / (m+1)`. See [`binomial`] for the related coefficient, and [`bell`] and [`stirling2`] for other counts of groupings.
+///
 /// # See also
 ///
 /// [`binomial`] computes the coefficient in the Catalan formula; [`bell`] counts set partitions.
@@ -147,6 +155,10 @@ pub fn catalan<T: Uint>(n: u32) -> Result<T, Error> {
 /// use ricemath_sequences::bell;
 /// assert_eq!(bell::<u64>(3).unwrap(), 5);
 /// ```
+///
+/// # How it fits
+///
+/// It builds the Bell triangle to get a [Bell number](https://en.wikipedia.org/wiki/Bell_number). The result is the sum of [`stirling2`] over all `k`. For sums of whole numbers, see [`partitions_into`](crate::partitions_into).
 ///
 /// # See also
 ///
@@ -200,6 +212,10 @@ pub fn bell<T: Uint>(n: u32) -> Result<T, Error> {
 /// assert_eq!(stirling2::<u64>(3, 2).unwrap(), 3);
 /// ```
 ///
+/// # How it fits
+///
+/// It computes a [Stirling number of the second kind](https://en.wikipedia.org/wiki/Stirling_numbers_of_the_second_kind) with a narrow band of exact sums. Summing it over all `k` gives [`bell`]; [`stirling1`] counts cycles instead of groups.
+///
 /// # See also
 ///
 /// [`bell`] sums over subset counts; [`stirling1`] counts permutations by cycles.
@@ -226,6 +242,10 @@ pub fn stirling2<T: Uint>(n: u32, k: u32) -> Result<T, Error> {
 /// use ricemath_sequences::stirling1;
 /// assert_eq!(stirling1::<u64>(3, 2).unwrap(), 3);
 /// ```
+///
+/// # How it fits
+///
+/// It computes an unsigned [Stirling number of the first kind](https://en.wikipedia.org/wiki/Stirling_numbers_of_the_first_kind) with a narrow band of exact sums. Summing it over all `k` gives [`factorial`](crate::factorial); [`stirling2`] counts groups of a set.
 ///
 /// # See also
 ///

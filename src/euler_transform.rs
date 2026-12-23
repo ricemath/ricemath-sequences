@@ -113,6 +113,10 @@ fn at(values: &[i128], n: usize) -> Result<i128, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It applies the [Euler transform](https://en.wikipedia.org/wiki/Euler_transform) with sums over divisors and exact divisions. [`inverse_euler_transform`] undoes it; [`partitions_into`](crate::partitions_into) gives the partition numbers without an input slice.
+///
 /// # See also
 ///
 /// - [`inverse_euler_transform`]: the inverse, from `b` to `a`.
@@ -195,6 +199,10 @@ pub fn euler_transform(a: &[i128], out: &mut [i128], work: &mut [i128]) -> Resul
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It reverses the [Euler transform](https://en.wikipedia.org/wiki/Euler_transform) with exact arithmetic and a Möbius inversion step. Apply it to the output of [`euler_transform`].
 ///
 /// # See also
 ///
