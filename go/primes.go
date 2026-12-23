@@ -44,7 +44,7 @@ type primeSieve struct {
 	low     uint64
 	nextLow uint64
 	more    bool
-	cursor  int
+	cursor  uint64
 }
 
 func newPrimeSieve() *primeSieve {
@@ -77,8 +77,8 @@ func (s *primeSieve) refill() bool {
 	}
 	s.more = high <= ^uint64(0)-2
 	s.nextLow = high + 2
-	length := int((high-s.low)/2) + 1
-	for i := range s.segment {
+	length := (high-s.low)/2 + 1
+	for i := uint64(0); i < sieveSegment; i++ {
 		s.segment[i] = i < length
 	}
 	for p := uint64(3); p <= high/p; p += 2 {
@@ -131,7 +131,7 @@ func (s *primeSieve) next() (uint64, bool) {
 		i := s.cursor
 		s.cursor++
 		if s.segment[i] {
-			return s.low + 2*uint64(i), true
+			return s.low + 2*i, true
 		}
 	}
 }
