@@ -7,7 +7,11 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RootNamespace>RiceMath.Sequences.Tests</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- ReplayPackageVersion set: replay against the NuGet package in the folder RestoreSources names. -->
+  <ItemGroup Condition="'$(ReplayPackageVersion)' == ''">
     <ProjectReference Include="../src/RiceMath.Sequences.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ReplayPackageVersion)' != ''">
+    <PackageReference Include="RiceMath.Sequences" Version="$(ReplayPackageVersion)" />
   </ItemGroup>
 </Project>
