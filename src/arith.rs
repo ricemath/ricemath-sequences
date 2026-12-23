@@ -81,6 +81,10 @@ impl Mont {
     /// `t R^-1 mod m` for `t < m R`.
     fn reduce(self, t: u128) -> u64 {
         // q m has the same low 64 bits as t, so t - q m = (hi(t) - hi(q m)) R exactly.
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "the low 64 bits of t are the wanted value"
+        )]
         let q = (t as u64).wrapping_mul(self.inv);
         let qm_hi = ((u128::from(q) * u128::from(self.m)) >> 64) as u64;
         let t_hi = (t >> 64) as u64;
@@ -734,7 +738,15 @@ mod mutant_tests {
 
     /// Odd moduli of each bit length 2 to 64, with the top bit set, plus the edges near 2^63 and 2^64.
     fn odd_moduli(state: &mut u64) -> Vec<u64> {
-        let mut out = vec![3, 5, 7, (1 << 63) - 1, (1 << 63) + 1, u64::MAX, u64::MAX - 2];
+        let mut out = vec![
+            3,
+            5,
+            7,
+            (1 << 63) - 1,
+            (1 << 63) + 1,
+            u64::MAX,
+            u64::MAX - 2,
+        ];
         for bits in 2..=64_u32 {
             for _ in 0..40 {
                 let mut m = lcg(state) >> (64 - bits);
@@ -757,7 +769,10 @@ mod mutant_tests {
             }
             assert_eq!(pow_mod(0, 0, m), 1);
             assert_eq!(pow_mod(m - 1, 2, m), 1);
-            assert_eq!(pow_mod(u64::MAX, u64::MAX, m), old_pow_mod(u64::MAX, u64::MAX, m));
+            assert_eq!(
+                pow_mod(u64::MAX, u64::MAX, m),
+                old_pow_mod(u64::MAX, u64::MAX, m)
+            );
         }
     }
 
@@ -796,9 +811,9 @@ mod mutant_tests {
     /// Timing of the Montgomery `is_prime` against the plain method on 64-bit odd numbers.
     /// Prints the ratio; it asserts nothing about time. Run with `--ignored --nocapture`.
     #[test]
-    #[ignore]
+    #[ignore = "timing benchmark; run with --ignored --nocapture"]
     fn bench_is_prime_montgomery_against_plain() {
-        use std::hint::black_box;
+        use core::hint::black_box;
         use std::time::Instant;
         let mut state = 0xbe9c_u64;
         // Primes only: the plain test must run all its rounds for each input.
@@ -817,11 +832,14 @@ mod mutant_tests {
             best_new = best_new.min(t.elapsed().as_secs_f64());
             black_box(c);
             let t = Instant::now();
-            let c = inputs.iter().filter(|&&n| old_is_prime(black_box(n))).count();
+            let c = inputs
+                .iter()
+                .filter(|&&n| old_is_prime(black_box(n)))
+                .count();
             best_old = best_old.min(t.elapsed().as_secs_f64());
             black_box(c);
         }
-        let n = inputs.len() as f64;
+        let n = f64::from(u32::try_from(inputs.len()).unwrap_or(u32::MAX));
         println!(
             "is_prime 64-bit odd: plain {:.1} ns, montgomery {:.1} ns, ratio {:.2}x",
             best_old / n * 1e9,
