@@ -1,0 +1,179 @@
+name: Maven
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-sequences-capi
+  LIB_CAPI_FILE: ricemath_sequences_capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_sequences_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_sequences_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_sequences_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_sequences_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_sequences_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library under native/<os>-<arch>
+        run: |
+          mkdir -p "stage/${{ matrix.platform }}"
+          cp "target/$TARGET/release/${{ matrix.file }}" "stage/${{ matrix.platform }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # upload
+        with:
+          name: native-${{ matrix.platform }}
+          path: stage
+          if-no-files-found: error
+
+  jar:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # download
+        with:
+          pattern: native-*
+          path: java/native-staging
+          merge-multiple: true
+      - name: Build the jar, the source jar and the javadoc jar
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          find java/native-staging -type f | sort
+          mvn -B -f java/pom.xml verify
+          ls java/target/*.jar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # upload
+        with:
+          name: jar
+          path: java/target/*.jar
+          if-no-files-found: error
+
+  replay:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # download
+        with:
+          name: jar
+          path: jar
+      - name: Run the Java replay from the jar, with no library property and no path
+        run: |
+          for v in JAVA_HOME_25_X64 JAVA_HOME_25_arm64; do
+            if [ -n "${!v:-}" ]; then JAVA_HOME="${!v}"; fi
+          done
+          export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
+          unset RICEMATH_SEQUENCES_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          main=$(ls jar/ricemath-sequences-*.jar | grep -v -e sources -e javadoc)
+          mkdir -p out
+          javac --release 22 -cp "$main" -d out $(find java/src/test -name '*.java')
+          sep=':'; if [ "$RUNNER_OS" = Windows ]; then sep=';'; fi
+          for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+            java --enable-native-access=ALL-UNNAMED -cp "$main$sep""out" "com.ricemath.sequences.$t"
+          done
+
+  publish:
+    # Only a v* tag publishes. A manual start builds and tests only.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: replay
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Stop when the secrets are not set
+        run: |
+          for n in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!n}" ]; then
+              echo "::error::The secret for $n is not set in the environment maven-central. Nothing is published."
+              exit 1
+            fi
+          done
+      - name: Stop when this version is already on Maven Central
+        id: exists
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          url="https://repo1.maven.org/maven2/com/ricemath/ricemath-sequences/$version/ricemath-sequences-$version.pom"
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+          if [ "$code" = 200 ]; then
+            echo "Version $version is already on Maven Central. Nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # download
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          pattern: native-*
+          path: java/native-staging
+          merge-multiple: true
+      - name: Sign and publish
+        if: steps.exists.outputs.skip != 'true'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          echo "$GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings><servers><server><id>central</id>
+          <username>${env.MAVEN_CENTRAL_USERNAME}</username>
+          <password>${env.MAVEN_CENTRAL_PASSWORD}</password>
+          </server></servers></settings>
+          XML
+          mvn -B -f java/pom.xml -Prelease -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" -Dgpg.pinentry.mode=loopback deploy

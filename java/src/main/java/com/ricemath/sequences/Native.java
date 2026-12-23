@@ -51,6 +51,37 @@ final class Native {
         return "libricemath_sequences_capi.so";
     }
 
+    /** Returns the platform name, os and architecture, for example linux-x86_64. */
+    static String platform() {
+        String forced = System.getProperty("ricemath.sequences.platform");
+        if (forced != null && !forced.isEmpty()) {
+            return forced;
+        }
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String osName = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux";
+        boolean arm = arch.equals("aarch64") || arch.equals("arm64");
+        boolean intel = arch.equals("amd64") || arch.equals("x86_64");
+        return osName + "-" + (arm ? "aarch64" : intel ? "x86_64" : arch);
+    }
+
+    /** Writes the library to a private temporary folder that is removed at the end. */
+    private static Path extract(InputStream in, String name) throws IOException {
+        Path dir = Files.createTempDirectory("ricemath-sequences");
+        Path file = dir.resolve(name);
+        Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                Files.deleteIfExists(file);
+                Files.deleteIfExists(dir);
+            } catch (IOException e) {
+                file.toFile().deleteOnExit();
+                dir.toFile().deleteOnExit();
+            }
+        }));
+        return file;
+    }
+
     private static SymbolLookup find() {
         String name = fileName();
         String path = System.getProperty(PROPERTY);
@@ -65,13 +96,13 @@ final class Native {
                 tried.add(path + " (" + e.getMessage() + ")");
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("/native/" + name)) {
+        String platform = platform();
+        try (InputStream in = Native.class.getResourceAsStream("/native/" + platform + "/" + name)) {
             if (in != null) {
-                Path file = Files.createTempFile("ricemath-sequences", name);
-                file.toFile().deleteOnExit();
-                Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(file, Arena.global());
+                return SymbolLookup.libraryLookup(extract(in, name), Arena.global());
             }
+            tried.add("the jar (no native/" + platform + "/" + name + " for the platform "
+                    + platform + ")");
         } catch (IOException | RuntimeException e) {
             tried.add("the jar (" + e.getMessage() + ")");
         }

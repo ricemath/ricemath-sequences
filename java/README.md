@@ -6,6 +6,24 @@ This library works with whole numbers and with lists of whole numbers. It gives 
 
 The Java package `com.ricemath.sequences` calls the C library of this project. It uses the Foreign Function and Memory API of Java 22 or later. It has no other dependency.
 
+## Maven and Gradle
+
+The jar holds the C library for each platform. You install no library.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-sequences</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-sequences:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the error names the platform and the property `ricemath.sequences.lib`. The loader writes the library to a private temporary folder and removes it at the end.
+
 ## Install
 
 Use Java 22 or later and a build of the C library `ricemath_sequences_capi` for your system.
