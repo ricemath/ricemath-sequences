@@ -1983,3 +1983,6 @@ perl/t/12-uint.t .............. ok
 perl/t/13-arithmetic.t ........ ok
 perl/t/14-berlekamp_massey.t .. ok
 perl/t/15-elementary.t ........ ok
+perl/t/16-guess.t ............. ok
+perl/t/17-partitions.t ........ ok
+perl/t/20-docs.t .............. ok
