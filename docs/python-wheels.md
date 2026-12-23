@@ -8,19 +8,20 @@ Each wheel has the Python tag `cp311` and the ABI tag `abi3`.
 | Operating system | CPU | Wheel platform tag | Build machine | ABI |
 |---|---|---|---|---|
 | Linux with glibc | x86_64 | `manylinux` | `ubuntu-24.04` | abi3 |
+| Linux with glibc | i686 | `manylinux` | `ubuntu-24.04` | abi3 |
 | Linux with musl | x86_64 | `musllinux_1_2` | `ubuntu-24.04` | abi3 |
 | Linux with glibc | aarch64 | `manylinux` | `ubuntu-24.04-arm` | abi3 |
 | Linux with musl | aarch64 | `musllinux_1_2` | `ubuntu-24.04-arm` | abi3 |
 | macOS | x86_64 | `macosx` | `macos-15-intel` | abi3 |
 | macOS | arm64 | `macosx` | `macos-15` | abi3 |
-| Windows | x64 | `win_amd64` | `windows-2022` | abi3 |
+| Windows | x64 | `win_amd64` | `windows-2025` | abi3 |
+| Windows | arm64 | `win_arm64` | `windows-11-arm` | abi3 |
 
-For the glibc wheels, the workflow sets `manylinux: auto`.
-Thus the workflow does not name a minimum glibc version.
-The workflow and `pyproject.toml` do not set a minimum macOS version.
+The Linux wheels build in the `manylinux2014` and `musllinux_1_2` images.
+The macOS wheels set a minimum macOS version: 10.12 for x86_64 and 11.0 for arm64.
 The `musllinux_1_2` wheels are for musl 1.2.
 
-The workflow replays the test fixtures through each wheel, except the musllinux wheels.
+The workflow replays the test fixtures through each wheel.
 
 ## Contents of a wheel
 

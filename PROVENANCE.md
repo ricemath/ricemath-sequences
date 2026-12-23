@@ -39,3 +39,4 @@ equation locator is claimed. The specifications in `spec/` record the same value
 | Miller-Rabin strong probable-prime testing and the deterministic base set for 64-bit integers | `missing` | none |
 | The On-Line Encyclopedia of Integer Sequences (OEIS), CC BY-SA 4.0: A-numbers are references named from memory, unverified; no sequence data, formulas, programs or text were read or copied | `missing` | none |
 | sympy 1.14.0, BSD-3-Clause: check values only; its source was not read | `route X values only` | none |
+| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
