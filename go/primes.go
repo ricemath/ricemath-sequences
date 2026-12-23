@@ -32,16 +32,119 @@ func PrevPrime(n uint64) (uint64, error) {
 	}
 }
 
+const (
+	sieveSegment = 16384 // odd candidates per segment: 32,768 integers
+	sieveBase    = 4096  // base flags cover odd divisors through 8193
+)
+
+// primeSieve lists odd primes by segments, without allocation after creation.
+type primeSieve struct {
+	base    [sieveBase]bool
+	segment [sieveSegment]bool
+	low     uint64
+	nextLow uint64
+	more    bool
+	cursor  int
+}
+
+func newPrimeSieve() *primeSieve {
+	s := &primeSieve{low: 3, nextLow: 3, more: true, cursor: sieveSegment}
+	for i := range s.base {
+		s.base[i] = true
+	}
+	for i := 0; i < sieveBase; i++ {
+		p := 2*i + 3
+		if p*p > 2*sieveBase+1 {
+			break
+		}
+		if s.base[i] {
+			for j := (p*p - 3) / 2; j < sieveBase; j += p {
+				s.base[j] = false
+			}
+		}
+	}
+	return s
+}
+
+func (s *primeSieve) refill() bool {
+	if !s.more {
+		return false
+	}
+	s.low = s.nextLow
+	high := s.low + 32766
+	if high < s.low {
+		high = ^uint64(0)
+	}
+	s.more = high <= ^uint64(0)-2
+	s.nextLow = high + 2
+	length := int((high-s.low)/2) + 1
+	for i := range s.segment {
+		s.segment[i] = i < length
+	}
+	for p := uint64(3); p <= high/p; p += 2 {
+		idx := (p - 3) / 2
+		prime := false
+		if idx < sieveBase {
+			prime = s.base[idx]
+		} else {
+			prime = isPrime(p)
+		}
+		if prime {
+			s.strike(p, high)
+		}
+	}
+	s.cursor = 0
+	return true
+}
+
+func (s *primeSieve) strike(p, high uint64) {
+	first := p * p
+	d := uint64(0)
+	if r := s.low % p; r != 0 {
+		d = p - r
+	}
+	if s.low+d < s.low {
+		return
+	}
+	if s.low+d > first {
+		first = s.low + d
+	}
+	if first%2 == 0 {
+		if first+p < first {
+			return
+		}
+		first += p
+	}
+	if first > high {
+		return
+	}
+	for i := (first - s.low) / 2; i < sieveSegment; i += p {
+		s.segment[i] = false
+	}
+}
+
+func (s *primeSieve) next() (uint64, bool) {
+	for {
+		if s.cursor == sieveSegment && !s.refill() {
+			return 0, false
+		}
+		i := s.cursor
+		s.cursor++
+		if s.segment[i] {
+			return s.low + 2*uint64(i), true
+		}
+	}
+}
+
 // primeWalk visits two, then odd primes, until yield returns false or uint64 ends.
 func primeWalk(yield func(uint64) bool) {
 	if !yield(2) {
 		return
 	}
-	for n := uint64(3); ; n += 2 {
-		if IsPrime(n) && !yield(n) {
-			return
-		}
-		if n == ^uint64(0) {
+	s := newPrimeSieve()
+	for {
+		p, ok := s.next()
+		if !ok || !yield(p) {
 			return
 		}
 	}
