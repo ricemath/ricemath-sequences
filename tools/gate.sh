@@ -675,7 +675,7 @@ mkdir -p "target/nuget-staging/$CS_RID/native"
 cp target/release/libricemath_sequences_capi.so "target/nuget-staging/$CS_RID/native/"
 bash csharp/tools/pack.sh target/nuget-staging target/nuget
 bash csharp/tools/replay_package.sh target/nuget target/nuget-replay
-python3 -I tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
+python3 -I csharp/tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
 if git ls-files csharp | grep -E '(^|/)(obj|bin)/' >/dev/null; then fail "csharp obj/ or bin/ files are tracked"; fi
 
 echo
