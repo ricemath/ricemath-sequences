@@ -61,7 +61,7 @@ use crate::error::{Error, invalid, no_value, overflow};
 ///
 /// # How it fits
 ///
-/// It tests small primes first, then runs a [Miller-Rabin](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test) strong-probable-prime test with fixed bases, which is exact for every `u64`. [`next_prime`], [`prev_prime`], [`primes_into`] and [`nth_prime`] are built on this test.
+/// It tests small primes first, then runs a [Miller-Rabin](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test) strong-probable-prime test with fixed bases, which is exact for every `u64`. [`next_prime`] and [`prev_prime`] use this test to search. [`primes_into`] and [`nth_prime`] use a segmented sieve, with this test for divisors beyond the base flags.
 ///
 /// # See also
 ///
