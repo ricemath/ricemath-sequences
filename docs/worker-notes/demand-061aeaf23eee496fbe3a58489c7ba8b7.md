@@ -8,3 +8,4 @@ Start: run tools/gate.sh to find why it fails (61 node test failures), fix.
 - 2026-12-23T15:27:43Z launcher: no commit for 60 s; 468 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-061aeaf23eee496fbe3a58489c7ba8b7.md.
 - 2026-12-23T15:28:46Z launcher: no commit for 60 s; 531 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-061aeaf23eee496fbe3a58489c7ba8b7.md.
 - 2026-12-23T15:29:48Z launcher: no commit for 60 s; 594 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-061aeaf23eee496fbe3a58489c7ba8b7.md.
+Fixed: added dotnet-sdk-10.0 to gate-setup.sh and gate-prerequisites.mjs; running full gate.
