@@ -385,7 +385,7 @@ Use `fibonacci_into` for a list and `fibonacci` for one term. Use `linear_recurr
 
 **More detail:** A [prime number](https://en.wikipedia.org/wiki/Prime_number) is a whole number above 1 with no divisors except 1 and itself. The function tries a list of small primes first. For larger numbers it runs a strong-probable-prime test, the [Miller-Rabin test](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test), with fixed bases. This combination gives the right answer for every `u64`, so the answer is not a guess. For example, 17 is prime and 1 is not.
 
-**How it fits:** [next_prime](#next_prime) and [prev_prime](#prev_prime) call it in a loop. [primes_into](#primes_into) and [nth_prime](#nth_prime) use it too.
+**How it fits:** [next_prime](#next_prime) and [prev_prime](#prev_prime) call it in a loop. [primes_into](#primes_into) and [nth_prime](#nth_prime) use a segmented sieve to list primes.
 
 ### `next_prime`
 
@@ -423,15 +423,15 @@ Use `fibonacci_into` for a list and `fibonacci` for one term. Use `linear_recurr
 
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
 
-**Inputs:** `out`: a buffer that you give. Its length is the number of primes, not a limit on their size.
+**Inputs:** `out`: a buffer that you give. Its length is a count of primes, not a limit on their size. An empty buffer is accepted.
 
-**Result:** `out[i]` holds the (i+1)-th prime, so `out[0]` is 2.
+**Result:** `out[i]` holds the (i+1)-th prime, so `out[0]` is 2. A buffer of length 4 gives `[2, 3, 5, 7]`.
 
 **It fails when:** It never fails.
 
-**Method:** It walks the primes in order with a prime test.
+**Method:** A segmented sieve crosses out odd multiples in fixed blocks. It uses 16 KiB of segment flags and 4 KiB of base flags on the stack, plus a few counters. No heap allocation or caller scratch buffer is needed.
 
-**More detail:** The function writes 2, 3, 5, 7, 11 and so on into your buffer. It tests the odd numbers one by one with [is_prime](#is_prime). The buffer length is the number of [primes](https://en.wikipedia.org/wiki/Prime_number), not a limit on their size. A buffer of length 4 gives [2, 3, 5, 7]. This function has no error to report.
+**More detail:** The function writes 2, 3, 5, 7, 11 and so on into your buffer. It crosses out multiples of primes in blocks of 16,384 odd numbers. The buffer length is the number of [primes](https://en.wikipedia.org/wiki/Prime_number), not a limit on their size. A buffer of length 4 gives [2, 3, 5, 7]. This function has no error to report.
 
 **How it fits:** For one prime by its place, use [nth_prime](#nth_prime). For the next prime after a given number, use [next_prime](#next_prime).
 
@@ -445,9 +445,9 @@ Use `fibonacci_into` for a list and `fibonacci` for one term. Use `linear_recurr
 
 **It fails when:** `n` is 0 (invalid input), or the prime does not fit `u64`.
 
-**Method:** It walks the primes in order and counts them.
+**Method:** It counts primes with the same segmented sieve as [primes_into](#primes_into). Stack storage is fixed: 16 KiB of segment flags, 4 KiB of base flags, and a few counters. It needs no heap allocation or caller scratch buffer.
 
-**More detail:** The function counts the [primes](https://en.wikipedia.org/wiki/Prime_number) as it walks up the numbers. The 1st prime is 2, and the 4th is 7. About n ln n numbers must be tested, so a very large n takes long. An n of 0 is invalid, because the counting starts at 1.
+**More detail:** The function counts the [primes](https://en.wikipedia.org/wiki/Prime_number) as it walks up the numbers. The 1st prime is 2, and the 4th is 7. It crosses out multiples in fixed blocks; a very large n still needs many blocks. See the [prime-list timings](../benchmarks.md#prime-lists) for a measured example. An n of 0 is invalid, because the counting starts at 1.
 
 **How it fits:** For a table of primes, use [primes_into](#primes_into). To jump from a size to a prime, use [next_prime](#next_prime).
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `primes_into` and `nth_prime` use a segmented sieve with fixed stack storage for faster prime lists. Results and input rules are unchanged.
+
 - The C library (`capi/`) has a documented ABI for all 38 sequence functions and 3 helpers, with a checked static and shared example. Build it from a checkout, as `docs/c-api.md` shows.
 - The pages for each language use plain words for each function. See `docs/pages/functions.md`.
 
