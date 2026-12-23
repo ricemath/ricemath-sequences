@@ -52,8 +52,77 @@ pub(crate) fn mul_mod(a: u64, b: u64, m: u64) -> u64 {
     u64::try_from(r).unwrap_or(0)
 }
 
-/// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`).
-pub(crate) fn pow_mod(b: u64, mut e: u64, m: u64) -> u64 {
+/// Montgomery form of one odd modulus `m > 1`, with `R = 2^64`.
+/// Values in the form are kept below `m`; the form replaces each division by `m` with
+/// a multiplication by `m^-1 mod R` and a shift. Integer results match the plain method.
+#[derive(Clone, Copy)]
+struct Mont {
+    m: u64,
+    /// `m^-1 mod 2^64`.
+    inv: u64,
+    /// `R^2 mod m`.
+    r2: u64,
+}
+
+impl Mont {
+    fn new(m: u64) -> Self {
+        // Newton's step `x <- x (2 - m x)` doubles the correct low bits; `m` is correct to
+        // 3 bits, so five steps give 96 bits.
+        let mut inv = m;
+        for _ in 0..5 {
+            inv = inv.wrapping_mul(2_u64.wrapping_sub(m.wrapping_mul(inv)));
+        }
+        let wide = u128::from(m);
+        let r1 = (u128::from(u64::MAX) % wide + 1) % wide; // R mod m
+        let r2 = u64::try_from(r1 * r1 % wide).unwrap_or(0);
+        Self { m, inv, r2 }
+    }
+
+    /// `t R^-1 mod m` for `t < m R`.
+    fn reduce(self, t: u128) -> u64 {
+        // q m has the same low 64 bits as t, so t - q m = (hi(t) - hi(q m)) R exactly.
+        let q = (t as u64).wrapping_mul(self.inv);
+        let qm_hi = ((u128::from(q) * u128::from(self.m)) >> 64) as u64;
+        let t_hi = (t >> 64) as u64;
+        if t_hi >= qm_hi {
+            t_hi - qm_hi
+        } else {
+            t_hi.wrapping_sub(qm_hi).wrapping_add(self.m)
+        }
+    }
+
+    /// The Montgomery form `x R mod m` of `x < m`.
+    fn to_form(self, x: u64) -> u64 {
+        self.reduce(u128::from(x) * u128::from(self.r2))
+    }
+
+    /// The product of two values in the form.
+    fn mul(self, a: u64, b: u64) -> u64 {
+        self.reduce(u128::from(a) * u128::from(b))
+    }
+}
+
+/// `b^e mod m` for an odd `m > 1`, computed in the Montgomery form.
+fn pow_mod_odd(b: u64, mut e: u64, m: u64) -> u64 {
+    let mont = Mont::new(m);
+    let mut base = mont.to_form(b % m);
+    let mut r = mont.to_form(1);
+    while e > 0 {
+        if e & 1 == 1 {
+            r = mont.mul(r, base);
+        }
+        base = mont.mul(base, base);
+        e >>= 1;
+    }
+    mont.reduce(u128::from(r))
+}
+
+/// `b^e mod m` (`m > 0`; `0^0 = 1 mod m`). An odd `m > 1` uses the Montgomery form.
+pub(crate) fn pow_mod(b: u64, e: u64, m: u64) -> u64 {
+    if m > 1 && m % 2 == 1 {
+        return pow_mod_odd(b, e, m);
+    }
+    let mut e = e;
     let mut base = b % m;
     let mut r = 1 % m;
     while e > 0 {
@@ -600,6 +669,158 @@ mod mutant_tests {
         assert_eq!(pow_mod(0, 0, 7), 1);
         assert_eq!(pow_mod(3, 4, 1000), 81);
         assert_eq!(pow_mod(2, 64, u64::MAX), 1);
+    }
+
+    /// A copy of the plain-method `a b mod m` (the widening product and `%`) before Montgomery.
+    fn old_mul_mod(a: u64, b: u64, m: u64) -> u64 {
+        let r = u128::from(a) * u128::from(b) % u128::from(m);
+        u64::try_from(r).unwrap_or(0)
+    }
+
+    /// A copy of the plain-method `b^e mod m` before Montgomery.
+    fn old_pow_mod(b: u64, mut e: u64, m: u64) -> u64 {
+        let mut base = b % m;
+        let mut r = 1 % m;
+        while e > 0 {
+            if e & 1 == 1 {
+                r = old_mul_mod(r, base, m);
+            }
+            base = old_mul_mod(base, base, m);
+            e >>= 1;
+        }
+        r
+    }
+
+    /// A copy of the plain-method primality test before Montgomery.
+    fn old_is_prime(n: u64) -> bool {
+        if n < 2 {
+            return false;
+        }
+        for p in SMALL_PRIMES {
+            if n == p {
+                return true;
+            }
+            if n % p == 0 {
+                return false;
+            }
+        }
+        if n < 49 * 49 {
+            return true;
+        }
+        let d = (n - 1) >> (n - 1).trailing_zeros();
+        let s = (n - 1).trailing_zeros();
+        SMALL_PRIMES.iter().take(12).all(|&a| {
+            let mut x = old_pow_mod(a, d, n);
+            if x == 1 || x == n - 1 {
+                return true;
+            }
+            for _ in 1..s {
+                x = old_mul_mod(x, x, n);
+                if x == n - 1 {
+                    return true;
+                }
+            }
+            false
+        })
+    }
+
+    /// A deterministic 64-bit generator (no dependency).
+    fn lcg(state: &mut u64) -> u64 {
+        *state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        *state
+    }
+
+    /// Odd moduli of each bit length 2 to 64, with the top bit set, plus the edges near 2^63 and 2^64.
+    fn odd_moduli(state: &mut u64) -> Vec<u64> {
+        let mut out = vec![3, 5, 7, (1 << 63) - 1, (1 << 63) + 1, u64::MAX, u64::MAX - 2];
+        for bits in 2..=64_u32 {
+            for _ in 0..40 {
+                let mut m = lcg(state) >> (64 - bits);
+                m |= 1 << (bits - 1);
+                m |= 1;
+                out.push(m);
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn montgomery_pow_mod_equals_the_plain_method() {
+        let mut state = 0x5eed_u64;
+        for m in odd_moduli(&mut state) {
+            for _ in 0..8 {
+                let b = lcg(&mut state);
+                let e = lcg(&mut state) >> (lcg(&mut state) % 64);
+                assert_eq!(pow_mod(b, e, m), old_pow_mod(b, e, m), "b={b} e={e} m={m}");
+            }
+            assert_eq!(pow_mod(0, 0, m), 1);
+            assert_eq!(pow_mod(m - 1, 2, m), 1);
+            assert_eq!(pow_mod(u64::MAX, u64::MAX, m), old_pow_mod(u64::MAX, u64::MAX, m));
+        }
+    }
+
+    #[test]
+    fn even_and_unit_moduli_keep_the_plain_method() {
+        let mut state = 0xe7e4_u64;
+        for m in [1_u64, 2, 4, 1 << 63, 1 << 40, u64::MAX - 1] {
+            for _ in 0..16 {
+                let b = lcg(&mut state);
+                let e = lcg(&mut state) % 1000;
+                assert_eq!(pow_mod(b, e, m), old_pow_mod(b, e, m), "b={b} e={e} m={m}");
+            }
+        }
+        assert_eq!(pow_mod(5, 0, 1), 0);
+    }
+
+    #[test]
+    fn montgomery_is_prime_equals_the_plain_method() {
+        let mut state = 0x1a2b_u64;
+        for n in 0..20_000_u64 {
+            assert_eq!(is_prime(n), old_is_prime(n), "n={n}");
+            let trial = n >= 2 && (2..n).take_while(|d| d * d <= n).all(|d| n % d != 0);
+            assert_eq!(is_prime(n), trial, "n={n}");
+        }
+        for _ in 0..4_000 {
+            let n = lcg(&mut state) | 1 | (1 << 63);
+            assert_eq!(is_prime(n), old_is_prime(n), "n={n}");
+        }
+        for m in odd_moduli(&mut state) {
+            assert_eq!(is_prime(m), old_is_prime(m), "m={m}");
+        }
+        assert!(is_prime(18_446_744_073_709_551_557));
+        assert!(!is_prime(3_215_031_751));
+    }
+
+    /// Timing of the Montgomery `is_prime` against the plain method on 64-bit odd numbers.
+    /// Prints the ratio; it asserts nothing about time. Run with `--ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn bench_is_prime_montgomery_against_plain() {
+        use std::hint::black_box;
+        use std::time::Instant;
+        let mut state = 0xbe9c_u64;
+        let inputs: Vec<u64> = (0..200_000).map(|_| lcg(&mut state) | 1 | (1 << 63)).collect();
+        let mut best_new = f64::MAX;
+        let mut best_old = f64::MAX;
+        for _ in 0..5 {
+            let t = Instant::now();
+            let c = inputs.iter().filter(|&&n| is_prime(black_box(n))).count();
+            best_new = best_new.min(t.elapsed().as_secs_f64());
+            black_box(c);
+            let t = Instant::now();
+            let c = inputs.iter().filter(|&&n| old_is_prime(black_box(n))).count();
+            best_old = best_old.min(t.elapsed().as_secs_f64());
+            black_box(c);
+        }
+        let n = inputs.len() as f64;
+        println!(
+            "is_prime 64-bit odd: plain {:.1} ns, montgomery {:.1} ns, ratio {:.2}x",
+            best_old / n * 1e9,
+            best_new / n * 1e9,
+            best_old / best_new
+        );
     }
 
     #[test]
