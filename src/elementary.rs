@@ -75,6 +75,10 @@ const REASON: &str = "the term does not fit the output type";
 /// assert_eq!(factorial::<u64>(5).unwrap(), 120);
 /// ```
 ///
+/// # How it fits
+///
+/// It multiplies the numbers up to `n` to get the [factorial](https://en.wikipedia.org/wiki/Factorial). [`binomial`](crate::binomial) divides out the order, [`double_factorial`] skips every second factor, and [`subfactorial`] counts the orders with no fixed place.
+///
 /// # See also
 ///
 /// [`double_factorial`] multiplies every other factor; [`subfactorial`] counts derangements.
@@ -105,6 +109,10 @@ pub fn factorial<T: Uint>(n: u32) -> Result<T, Error> {
 /// assert_eq!(double_factorial::<u64>(6).unwrap(), 48);
 /// ```
 ///
+/// # How it fits
+///
+/// It computes the [double factorial](https://en.wikipedia.org/wiki/Double_factorial) `n!!`. Compare [`factorial`], which uses every factor.
+///
 /// # See also
 ///
 /// [`factorial`] includes every positive factor; [`subfactorial`] counts derangements.
@@ -133,6 +141,10 @@ pub fn double_factorial<T: Uint>(n: u32) -> Result<T, Error> {
 /// use ricemath_sequences::subfactorial;
 /// assert_eq!(subfactorial::<u64>(4).unwrap(), 9);
 /// ```
+///
+/// # How it fits
+///
+/// It counts the [derangements](https://en.wikipedia.org/wiki/Derangement) of `n` things with the rule `!n = n !(n-1) + (-1)^n`. It is a part of [`factorial`]; [`stirling1`](crate::stirling1) counts permutations by their cycles.
 ///
 /// # See also
 ///
@@ -203,6 +215,10 @@ fn triples(n: u128) -> Option<u128> {
 /// assert_eq!(polygonal::<u64>(4, 5).unwrap(), 25);
 /// ```
 ///
+/// # How it fits
+///
+/// It evaluates the closed formula of the [polygonal numbers](https://en.wikipedia.org/wiki/Polygonal_number). [`polygonal_index`] is the reverse, and [`pyramidal`] sums the layers.
+///
 /// # See also
 ///
 /// [`polygonal_index`] tests membership and finds the index; [`pyramidal`] sums polygonal layers.
@@ -235,6 +251,10 @@ pub fn polygonal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// use ricemath_sequences::pyramidal;
 /// assert_eq!(pyramidal::<u64>(4, 3).unwrap(), 14);
 /// ```
+///
+/// # How it fits
+///
+/// It sums the layers of [polygonal numbers](https://en.wikipedia.org/wiki/Polygonal_number) with a closed formula. Each layer is a [`polygonal`] number.
 ///
 /// # See also
 ///
@@ -270,6 +290,10 @@ pub fn pyramidal<T: Uint>(s: u32, n: u64) -> Result<T, Error> {
 /// assert_eq!(polygonal_index(3, 10).unwrap(), Some(4));
 /// assert_eq!(polygonal_index(3, 11).unwrap(), None);
 /// ```
+///
+/// # How it fits
+///
+/// It solves the formula of the [polygonal numbers](https://en.wikipedia.org/wiki/Polygonal_number) for `n` with an exact integer square root. It is the reverse of [`polygonal`]; [`fibonacci_index`](crate::fibonacci_index) does the same for Fibonacci numbers.
 ///
 /// # See also
 ///

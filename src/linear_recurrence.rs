@@ -202,6 +202,10 @@ fn dot_mod(state: &[u64], init: &[u64], p: u64) -> u64 {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It runs a [linear recurrence](https://en.wikipedia.org/wiki/Constant-recursive_sequence) step by step in checked `i128` arithmetic. For a huge index use [`linear_recurrence_nth_mod`]; to find the coefficients use [`guess_linear_recurrence`](crate::guess_linear_recurrence).
+///
 /// # See also
 ///
 /// - [`linear_recurrence_nth_mod`]: the term mod `p`, in about `log n` polynomial steps.
@@ -281,6 +285,10 @@ pub fn linear_recurrence_nth(
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It uses Fiduccia's method with [exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring) on polynomials. [`linear_recurrence_nth`] gives the exact term for a small index; [`berlekamp_massey`](fn@crate::berlekamp_massey) can find the coefficients.
 ///
 /// # See also
 ///

@@ -78,6 +78,10 @@ use crate::error::{check_len, invalid};
 /// assert_eq!(&out[..l], &[1, 1]);
 /// ```
 ///
+/// # How it fits
+///
+/// It runs the [Berlekamp-Massey algorithm](https://en.wikipedia.org/wiki/Berlekamp%E2%80%93Massey_algorithm) over a [finite field](https://en.wikipedia.org/wiki/Finite_field) of prime size. [`guess_linear_recurrence`](crate::guess_linear_recurrence) builds on it, and [`linear_recurrence_nth_mod`](crate::linear_recurrence_nth_mod) can then give far-away terms.
+///
 /// # See also
 ///
 /// [`guess_linear_recurrence`](crate::guess_linear_recurrence) seeks integer coefficients.

@@ -60,6 +60,10 @@ use crate::error::{Error, invalid, no_value, overflow};
 /// assert!(!is_prime(3_215_031_751)); // a strong pseudoprime to small bases
 /// ```
 ///
+/// # How it fits
+///
+/// It tests small primes first, then runs a [Miller-Rabin](https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test) strong-probable-prime test with fixed bases, which is exact for every `u64`. [`next_prime`], [`prev_prime`], [`primes_into`] and [`nth_prime`] are built on this test.
+///
 /// # See also
 ///
 /// - [`next_prime`]: the first prime above a number.
@@ -94,6 +98,10 @@ pub fn is_prime(n: u64) -> bool {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It tests the numbers above `n` one by one for being a [prime](https://en.wikipedia.org/wiki/Prime_number). [`prev_prime`] is the mirror; [`nth_prime`] finds a prime by its place; [`is_prime`] tests `n` itself.
 ///
 /// # See also
 ///
@@ -135,6 +143,10 @@ pub fn next_prime(mut n: u64) -> Result<u64, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It tests the numbers below `n` one by one for being a [prime](https://en.wikipedia.org/wiki/Prime_number). [`next_prime`] is the mirror; [`is_prime`] tests `n` itself.
+///
 /// # See also
 ///
 /// - [`next_prime`]: the smallest prime above `n`.
@@ -173,6 +185,10 @@ fn prime_walk() -> impl Iterator<Item = u64> {
 /// primes_into(&mut out);
 /// assert_eq!(out, [2, 3, 5, 7]);
 /// ```
+///
+/// # How it fits
+///
+/// It lists the [prime numbers](https://en.wikipedia.org/wiki/Prime_number) in order into your slice. [`nth_prime`] gives one prime by its place, and [`next_prime`] gives the next prime after a number.
 ///
 /// # See also
 ///
@@ -214,6 +230,10 @@ pub fn primes_into(out: &mut [u64]) {
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// It counts the [prime numbers](https://en.wikipedia.org/wiki/Prime_number) in order until it reaches the `n`-th. [`primes_into`] gives a table of primes, and [`next_prime`] finds a prime by size.
 ///
 /// # See also
 ///

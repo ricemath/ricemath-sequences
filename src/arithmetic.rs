@@ -77,6 +77,10 @@ fn factors(n: u64) -> Result<Factors, Error> {
 /// assert_eq!(totient(12).unwrap(), 4);
 /// ```
 ///
+/// # How it fits
+///
+/// It computes [Euler's totient](https://en.wikipedia.org/wiki/Euler%27s_totient_function) from the prime factors of `n`. It shares its prime split with [`mobius`], [`divisor_count`] and [`omega`].
+///
 /// # See also
 ///
 /// [`mobius`] gives the square-free parity sign; [`divisor_count`] counts divisors.
@@ -107,6 +111,10 @@ pub fn totient(n: u64) -> Result<u64, Error> {
 /// use ricemath_sequences::mobius;
 /// assert_eq!(mobius(6).unwrap(), 1);
 /// ```
+///
+/// # How it fits
+///
+/// It computes the [Möbius function](https://en.wikipedia.org/wiki/M%C3%B6bius_function) from the prime factors of `n`. [`mobius_transform`](crate::mobius_transform) uses its values on a whole slice; [`omega`] and [`big_omega`] count the prime factors.
 ///
 /// # See also
 ///
@@ -142,6 +150,10 @@ pub fn mobius(n: u64) -> Result<i8, Error> {
 /// assert_eq!(divisor_count(12).unwrap(), 6);
 /// ```
 ///
+/// # How it fits
+///
+/// It counts the [divisors](https://en.wikipedia.org/wiki/Divisor_function) of `n` from the powers in its prime factorization. [`divisor_sigma`] with `k = 0` gives the same value; [`omega`] counts the different primes only.
+///
 /// # See also
 ///
 /// [`divisor_sigma`] sums divisor powers; [`omega`] counts distinct prime factors.
@@ -174,6 +186,10 @@ pub fn divisor_count(n: u64) -> Result<u64, Error> {
 /// use ricemath_sequences::divisor_sigma;
 /// assert_eq!(divisor_sigma::<u64>(1, 12).unwrap(), 28);
 /// ```
+///
+/// # How it fits
+///
+/// It computes the [divisor function](https://en.wikipedia.org/wiki/Divisor_function) `sigma_k(n)` as a product over the prime powers of `n`. [`divisor_count`] is the case `k = 0`; [`inverse_mobius_transform`](crate::inverse_mobius_transform) sums over divisors for every place of a slice.
 ///
 /// # See also
 ///
@@ -212,6 +228,10 @@ pub fn divisor_sigma<T: Uint>(k: u32, n: u64) -> Result<T, Error> {
 /// assert_eq!(omega(12).unwrap(), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// It counts the different primes in the [prime factorization](https://en.wikipedia.org/wiki/Integer_factorization) of `n`; see also the [prime omega functions](https://en.wikipedia.org/wiki/Prime_omega_function). [`big_omega`] counts repeats too, and [`mobius`] is 0 when a prime repeats.
+///
 /// # See also
 ///
 /// [`big_omega`] counts prime factors with multiplicity; [`mobius`] detects square factors.
@@ -240,6 +260,10 @@ pub fn omega(n: u64) -> Result<u32, Error> {
 /// use ricemath_sequences::big_omega;
 /// assert_eq!(big_omega(12).unwrap(), 3);
 /// ```
+///
+/// # How it fits
+///
+/// It counts the prime factors of `n` with repeats; see the [prime omega functions](https://en.wikipedia.org/wiki/Prime_omega_function). [`omega`] counts each prime once, and [`mobius`] uses the parity of this count when no prime repeats.
 ///
 /// # See also
 ///
