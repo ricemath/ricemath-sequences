@@ -129,7 +129,7 @@ jobs:
 
   publish:
     # Only a v* tag publishes. A manual start builds and tests only.
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: replay
     runs-on: ubuntu-24.04
     environment: maven-central

@@ -34,7 +34,10 @@ def check_workflow(path):
         assert not u.startswith("ricemath/"), "uses names a ricemath workflow: " + u
     assert "environment: maven-central" in text
     pub = text.split("publish:", 1)[1]
-    assert "startsWith(github.ref, 'refs/tags/v')" in pub, "publish needs a v tag"
+    assert re.search(
+        r"^    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs/tags/v'\)$",
+        pub, re.MULTILINE,
+    ), "publish needs a push event and a v tag"
     assert "on:" in text and "workflow_dispatch" in text
     assert re.search(r"tags:\s*\['v\*'\]", text), "tag trigger is v* only"
 

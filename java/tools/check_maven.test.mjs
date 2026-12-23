@@ -36,7 +36,7 @@ test('Given manual dispatch on a version tag, when checked, then publication is 
 });
 
 test('Given a mismatched Maven version, when checked, then validation fails', () => {
-  const result = check(pom.replace('<version>0.1.2</version>', '<version>0.0.0</version>'));
+  const result = check(pom.replace(/<version>[^<]+<\/version>/, '<version>0.0.0</version>'));
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /pom version differs/);
 });

@@ -643,6 +643,7 @@ done
 javadoc -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main -name '*.java' | sort)
 
 step "Java: jar with the C library, replay from the jar, pom.xml and maven.yml checks"
+node --test java/tools/check_maven.test.mjs
 python3 -I java/tools/check_maven.py java/pom.xml Cargo.toml .github/workflows/maven.yml
 rm -rf target/jarcheck
 mkdir -p target/jarcheck/classes target/jarcheck/tests "target/jarcheck/native/$(java -XshowSettings:properties -version 2>&1 | awk '/os.name/{o=$NF} /os.arch/{a=$NF} END{o=tolower(o); sub(/^mac.*/,"macos",o); if(o!="macos")o="linux"; if(a=="amd64")a="x86_64"; if(a=="arm64")a="aarch64"; print o "-" a}')"
