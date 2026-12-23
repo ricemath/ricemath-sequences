@@ -40,7 +40,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports java javac javadoc \
+for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet g++ gcc go gofumpt goimports java javac javadoc \
   golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 R Rscript ruff \
   rustup staticcheck tsc; do
@@ -656,6 +656,17 @@ for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
   env -u RICEMATH_SEQUENCES_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
     -cp target/jarcheck/ricemath-sequences.jar:target/jarcheck/tests "com.ricemath.sequences.$jtest"
 done
+
+step "C#: dotnet build with no package source, dotnet format, replay and error tests"
+rm -rf target/csharp
+mkdir -p target/csharp/nosource
+CS_NOSRC="-p:RestoreSources=$PWD/target/csharp/nosource"
+dotnet build csharp/src -c Release --nologo -o target/csharp/lib "$CS_NOSRC"
+dotnet build csharp/tests -c Release --nologo -o target/csharp/tests "$CS_NOSRC"
+dotnet format csharp/src/RiceMath.Sequences.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Sequences.Tests.csproj --verify-no-changes --no-restore
+bash csharp/tools/run_tests.sh
+if git ls-files csharp | grep -E '(^|/)(obj|bin)/' >/dev/null; then fail "csharp obj/ or bin/ files are tracked"; fi
 
 echo
 echo 'GATE GREEN'
