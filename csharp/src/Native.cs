@@ -84,7 +84,7 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_sequences_fibonacci")] internal static partial int Fibonacci(uint n, ulong* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_lucas")] internal static partial int Lucas(uint n, ulong* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_fibonacci_into")] internal static partial int FibonacciInto(ulong* o, nuint outLen, Detail* d);
-    [LibraryImport(Lib, EntryPoint = "rm_sequences_fibonacci_index")] internal static partial int FibonacciIndex(UInt128 x, uint* o, int* found, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_fibonacci_index")] internal static partial int FibonacciIndex(ulong lo, ulong hi, uint* o, int* found, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_guess_linear_recurrence")] internal static partial int GuessLinearRecurrence(Int128* seq, nuint seqLen, Int128* o, nuint outLen, ulong* work, nuint workLen, nuint* written, int* found, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_linear_recurrence_nth")] internal static partial int LinearRecurrenceNth(Int128* coeffs, nuint coeffsLen, Int128* init, nuint initLen, ulong n, Int128* work, nuint workLen, Int128* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_linear_recurrence_nth_mod")] internal static partial int LinearRecurrenceNthMod(ulong* coeffs, nuint coeffsLen, ulong* init, nuint initLen, ulong n, ulong p, ulong* work, nuint workLen, ulong* o, Detail* d);

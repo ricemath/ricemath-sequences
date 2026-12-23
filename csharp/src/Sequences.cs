@@ -221,10 +221,15 @@ public static unsafe class Sequences
     /// <summary>The index of x among the Fibonacci numbers, or null when x is not one.</summary>
     public static uint? FibonacciIndex(UInt128 x)
     {
+        if (OperatingSystem.IsWindows())
+        {
+            throw new PlatformNotSupportedException("FibonacciIndex passes a 128-bit integer by value; the Windows calling convention is not supported");
+        }
         Detail d = default;
         uint o;
         int found;
-        Check(Native.FibonacciIndex(x, &o, &found, &d), &d);
+        // The System V and Arm64 conventions pass a 128-bit integer in two 64-bit registers, low half first.
+        Check(Native.FibonacciIndex((ulong)x, (ulong)(x >> 64), &o, &found, &d), &d);
         return found != 0 ? o : null;
     }
 
