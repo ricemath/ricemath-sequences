@@ -88,15 +88,15 @@ internal static class Replay
             case "euler_transform": return Text(Sequences.EulerTransform(L128(a[0]), I(1), I(2)));
             case "inverse_euler_transform": return Text(Sequences.InverseEulerTransform(L128(a[0]), I(1), I(2)));
             case "berlekamp_massey":
-            {
-                ulong[] r = Sequences.BerlekampMassey(L64(a[0]), U(1), I(2), I(3));
-                return r.Length + ";" + Text(r);
-            }
+                {
+                    ulong[] r = Sequences.BerlekampMassey(L64(a[0]), U(1), I(2), I(3));
+                    return r.Length + ";" + Text(r);
+                }
             case "guess_linear_recurrence":
-            {
-                Int128[]? r = Sequences.GuessLinearRecurrence(L128(a[0]), I(1), I(2));
-                return r is null ? "none" : r.Length + ";" + Text(r);
-            }
+                {
+                    Int128[]? r = Sequences.GuessLinearRecurrence(L128(a[0]), I(1), I(2));
+                    return r is null ? "none" : r.Length + ";" + Text(r);
+                }
             case "linear_recurrence_nth":
                 return Sequences.LinearRecurrenceNth(L128(a[0]), L128(a[1]), U(2), I(3)).ToString();
             case "linear_recurrence_nth_mod":
