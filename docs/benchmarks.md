@@ -2,7 +2,7 @@
 
 ## Prime lists
 
-Measured on 2026-12-23 with Rust release optimization, on x86-64. Each time is
+Measured on 2026-12-23 with rustc 1.100.1 and release optimization, on x86-64. Each time is
 the minimum of five runs in one process, using `Instant`. Both versions use the
 same compiler and build options. The comparison retains the original scalar
 walk in the test: 2, then each odd integer tested with `is_prime`.
