@@ -28,16 +28,15 @@
 //! largest prime below `n`; `Error::NoValue` for `n <= 2`. `nth_prime(1) = 2`; `n = 0` is
 //! `crate::error::invalid("n", ...)`. `primes_into(out)` fills the first `out.len()` primes.
 //!
-//! Method (keep it: the fixture rows and the overflow rules were made for it):
+//! Method (exact results and overflow rules are unchanged):
 //!
 //! ```text
 //! is_prime:    crate::arith::is_prime (deterministic for every u64; seed helper)
 //! next_prime:  test n + 1, n + 2, ... with is_prime (checked increment: past u64::MAX is
 //!              Overflow); prev_prime: test n - 1, n - 2, ... down to 2
-//! primes_into: 2, then the odd numbers 3, 5, 7, ... with is_prime
-//! nth_prime:   the same walk, counting primes; about n ln n numbers are tested (n = 100_000
-//!              tests about 650_000 odd numbers: a few seconds in a debug test build). Prime counting and the n-th prime at large n
-//!              are later work (PLAN.md).
+//! primes_into: segmented sieve of Eratosthenes, 32,768 odd candidates per segment.
+//! nth_prime:   the same sieve, counting primes. Fixed base flags cover divisors through
+//!              8193; larger divisors use is_prime, so the sieve adds no input limit.
 //! ```
 
 use crate::error::{Error, invalid, no_value, overflow};
@@ -163,9 +162,111 @@ pub fn prev_prime(mut n: u64) -> Result<u64, Error> {
     }
 }
 
-/// Walks 2, then the odd candidates, retaining primes.
+// Each segment represents 32,768 odd candidates (65,536 integers).
+const SEGMENT_LEN: usize = 32_768;
+const BASE_LEN: usize = 4096;
+
+/// Odd primes in a fixed segment; base flags cover odd divisors through 8193.
+struct PrimeSieve {
+    base: [bool; BASE_LEN],
+    segment: [bool; SEGMENT_LEN],
+    low: u64,
+    next_low: Option<u64>,
+    cursor: usize,
+}
+
+impl PrimeSieve {
+    fn new() -> Self {
+        let mut base = [true; BASE_LEN];
+        for index in 0..BASE_LEN {
+            let p = 2 * index + 3;
+            if p * p > 2 * BASE_LEN + 1 {
+                break;
+            }
+            if base.get(index) == Some(&true) {
+                for flag in base.iter_mut().skip((p * p - 3) / 2).step_by(p) {
+                    *flag = false;
+                }
+            }
+        }
+        Self {
+            base,
+            segment: [false; SEGMENT_LEN],
+            low: 3,
+            next_low: Some(3),
+            cursor: SEGMENT_LEN,
+        }
+    }
+
+    fn refill(&mut self) -> Option<()> {
+        self.low = self.next_low.take()?;
+        // Clamp only the final segment's endpoint, never a returned prime.
+        let high = self.low.checked_add(65_534).unwrap_or(u64::MAX);
+        self.next_low = high.checked_add(2);
+        let length = usize::try_from((high - self.low) / 2 + 1).ok()?;
+        self.segment.fill(false);
+        for flag in self.segment.iter_mut().take(length) {
+            *flag = true;
+        }
+        let mut p = 3_u64;
+        while p <= high / p {
+            let base_index = usize::try_from((p - 3) / 2).ok()?;
+            let prime = self.base.get(base_index).copied().unwrap_or_else(|| is_prime(p));
+            if prime {
+                self.strike(p, high);
+            }
+            p += 2;
+        }
+        self.cursor = 0;
+        Some(())
+    }
+
+    fn strike(&mut self, p: u64, high: u64) {
+        // p <= high / p, so its square fits. Starting at p² keeps p itself.
+        let square = p * p;
+        let remainder = self.low % p;
+        let distance = if remainder == 0 { 0 } else { p - remainder };
+        let Some(mut first) = self.low.checked_add(distance) else {
+            return;
+        };
+        first = first.max(square);
+        if first % 2 == 0 {
+            let Some(odd) = first.checked_add(p) else {
+                return;
+            };
+            first = odd;
+        }
+        if first > high {
+            return;
+        }
+        if let (Ok(start), Ok(stride)) = (usize::try_from((first - self.low) / 2), usize::try_from(p)) {
+            for flag in self.segment.iter_mut().skip(start).step_by(stride) {
+                *flag = false;
+            }
+        }
+    }
+}
+
+impl Iterator for PrimeSieve {
+    type Item = u64;
+
+    fn next(&mut self) -> Option<u64> {
+        loop {
+            if self.cursor == SEGMENT_LEN {
+                self.refill()?;
+            }
+            let index = self.cursor;
+            self.cursor += 1;
+            if self.segment.get(index) == Some(&true) {
+                return self.low.checked_add(2 * u64::try_from(index).ok()?);
+            }
+        }
+    }
+}
+
+/// Lists 2, then primes from successive odd segments without allocation.
 fn prime_walk() -> impl Iterator<Item = u64> {
-    core::iter::once(2).chain((3..=u64::MAX).step_by(2).filter(|&n| is_prime(n)))
+    core::iter::once(2).chain(PrimeSieve::new())
 }
 
 /// Fills `out` with the first `out.len()` primes (OEIS A000040).
@@ -211,7 +312,7 @@ pub fn primes_into(out: &mut [u64]) {
 ///
 /// Use it for one prime by position; use [`primes_into`] for all of the first primes.
 /// `n >= 1` is the position: `nth_prime(1) = 2`.
-/// It walks the candidates one by one: `n = 100_000` takes a few seconds in a debug build.
+/// It counts primes with a segmented sieve and fixed stack storage.
 /// Common mistakes: starting at `n = 0`; calling it in a loop to list primes.
 ///
 /// # Errors
