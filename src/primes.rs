@@ -34,7 +34,7 @@
 //! is_prime:    crate::arith::is_prime (deterministic for every u64; seed helper)
 //! next_prime:  test n + 1, n + 2, ... with is_prime (checked increment: past u64::MAX is
 //!              Overflow); prev_prime: test n - 1, n - 2, ... down to 2
-//! primes_into: segmented sieve of Eratosthenes, 32,768 odd candidates per segment.
+//! primes_into: segmented sieve of Eratosthenes, 16,384 odd candidates per segment.
 //! nth_prime:   the same sieve, counting primes. Fixed base flags cover divisors through
 //!              8193; larger divisors use is_prime, so the sieve adds no input limit.
 //! ```
@@ -162,8 +162,8 @@ pub fn prev_prime(mut n: u64) -> Result<u64, Error> {
     }
 }
 
-// Each segment represents 32,768 odd candidates (65,536 integers).
-const SEGMENT_LEN: usize = 32_768;
+// Each segment represents 16,384 odd candidates (32,768 integers).
+const SEGMENT_LEN: usize = 16_384;
 const BASE_LEN: usize = 4096;
 
 /// Odd primes in a fixed segment; base flags cover odd divisors through 8193.
@@ -201,7 +201,7 @@ impl PrimeSieve {
     fn refill(&mut self) -> Option<()> {
         self.low = self.next_low.take()?;
         // Clamp only the final segment's endpoint, never a returned prime.
-        let high = self.low.checked_add(65_534).unwrap_or(u64::MAX);
+        let high = self.low.saturating_add(32_766);
         self.next_low = high.checked_add(2);
         let length = usize::try_from((high - self.low) / 2 + 1).ok()?;
         self.segment.fill(false);
@@ -211,7 +211,11 @@ impl PrimeSieve {
         let mut p = 3_u64;
         while p <= high / p {
             let base_index = usize::try_from((p - 3) / 2).ok()?;
-            let prime = self.base.get(base_index).copied().unwrap_or_else(|| is_prime(p));
+            let prime = self
+                .base
+                .get(base_index)
+                .copied()
+                .unwrap_or_else(|| is_prime(p));
             if prime {
                 self.strike(p, high);
             }
@@ -239,7 +243,9 @@ impl PrimeSieve {
         if first > high {
             return;
         }
-        if let (Ok(start), Ok(stride)) = (usize::try_from((first - self.low) / 2), usize::try_from(p)) {
+        if let (Ok(start), Ok(stride)) =
+            (usize::try_from((first - self.low) / 2), usize::try_from(p))
+        {
             for flag in self.segment.iter_mut().skip(start).step_by(stride) {
                 *flag = false;
             }

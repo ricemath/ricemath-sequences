@@ -53,11 +53,14 @@ fn segment_edges_and_prime_squares_match_old_walk() {
     let mut actual = vec![0; expected.len()];
     primes_into(&mut actual);
     assert_eq!(actual, expected);
-    // Odd segments start at 3 and span 65,536 integers.
-    for edge in [65_537, 131_073, 196_609] {
+    // Odd segments start at 3 and span 32,768 integers.
+    for edge in [32_769, 65_537, 98_305, 131_073, 163_841, 196_609] {
         let position = expected.partition_point(|&p| p < edge);
         for offset in [position - 1, position, position + 1] {
-            assert_eq!(nth_prime(u32::try_from(offset + 1).unwrap()), Ok(expected[offset]));
+            assert_eq!(
+                nth_prime(u32::try_from(offset + 1).unwrap()),
+                Ok(expected[offset])
+            );
         }
     }
 }
@@ -79,11 +82,14 @@ fn scalar_endpoints_still_match_the_prime_definition() {
 }
 
 fn best_time(mut run: impl FnMut()) -> Duration {
-    (0..5).map(|_| {
-        let start = Instant::now();
-        run();
-        start.elapsed()
-    }).min().unwrap()
+    (0..5)
+        .map(|_| {
+            let start = Instant::now();
+            run();
+            start.elapsed()
+        })
+        .min()
+        .unwrap()
 }
 
 #[test]
@@ -96,11 +102,27 @@ fn hundred_thousand_primes_are_fifty_times_faster() {
     let mut actual = vec![0; expected.len()];
     let new_fill_time = best_time(|| primes_into(black_box(&mut actual)));
     assert_eq!(actual, expected);
-    let old_nth_time = best_time(|| { black_box(old_nth(black_box(100_000))).unwrap(); });
-    let new_nth_time = best_time(|| { black_box(nth_prime(black_box(100_000))).unwrap(); });
-    assert_eq!(nth_prime(100_000), expected.last().copied().ok_or(Error::NoValue { reason: "empty" }));
+    let old_nth_time = best_time(|| {
+        black_box(old_nth(black_box(100_000))).unwrap();
+    });
+    let new_nth_time = best_time(|| {
+        black_box(nth_prime(black_box(100_000))).unwrap();
+    });
+    assert_eq!(
+        nth_prime(100_000),
+        expected
+            .last()
+            .copied()
+            .ok_or(Error::NoValue { reason: "empty" })
+    );
     println!("primes_into: old={old_fill_time:?}, new={new_fill_time:?}");
     println!("nth_prime: old={old_nth_time:?}, new={new_nth_time:?}");
-    assert!(old_fill_time >= new_fill_time * 50, "primes_into speedup below 50x");
-    assert!(old_nth_time >= new_nth_time * 50, "nth_prime speedup below 50x");
+    assert!(
+        old_fill_time >= new_fill_time * 50,
+        "primes_into speedup below 50x"
+    );
+    assert!(
+        old_nth_time >= new_nth_time * 50,
+        "nth_prime speedup below 50x"
+    );
 }
