@@ -5,38 +5,59 @@ Rules: only a v* tag publishes; every `uses:` is pinned to a full commit id and 
 workflow of another repository; the csproj version equals the Cargo.toml version.
 """
 
+import pathlib
 import re
 import sys
 
 
-def main(cargo: str, workflow: str) -> None:
-    cargo_text = open(cargo, encoding="utf-8").read()
-    version = re.search(r'^version = "([^"]+)"', cargo_text, re.M).group(1)
-    proj = open("csharp/src/RiceMath.Sequences.csproj", encoding="utf-8").read()
-    got = re.search(r"<Version>([^<]+)</Version>", proj).group(1)
+def first_group(pattern: str, text: str, flags: int = 0) -> str:
+    found = re.search(pattern, text, flags)
+    if found is None:
+        sys.exit(f"pattern not found: {pattern}")
+    return found.group(1)
+
+
+def check_versions(cargo: str) -> str:
+    cargo_text = pathlib.Path(cargo).read_text(encoding="utf-8")
+    version = first_group(r'^version = "([^"]+)"', cargo_text, re.MULTILINE)
+    proj = pathlib.Path("csharp/src/RiceMath.Sequences.csproj").read_text(encoding="utf-8")
+    got = first_group(r"<Version>([^<]+)</Version>", proj)
     if got != version:
         sys.exit(f"csproj version {got} differs from Cargo.toml {version}")
-    text = open(workflow, encoding="utf-8").read()
+    return version
+
+
+def check_uses(text: str) -> None:
     for line in text.splitlines():
         m = re.match(r"\s*-?\s*uses:\s*(\S+)", line)
         if not m:
             continue
         ref = m.group(1)
-        if ".github/workflows/" in ref or ref.startswith("./") or ref.startswith("ricemath/"):
+        if ".github/workflows/" in ref or ref.startswith(("./", "ricemath/")):
             sys.exit(f"uses names a workflow of a repository: {line.strip()}")
         if not re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", ref):
             sys.exit(f"action is not pinned to a full commit id: {line.strip()}")
+
+
+def check_publish(text: str) -> None:
     if "tags: ['v*']" not in text:
         sys.exit("the trigger does not name the v* tag")
-    if len(re.findall(r"^\s+tags:", text, re.M)) != 1:
+    if len(re.findall(r"^\s+tags:", text, re.MULTILINE)) != 1:
         sys.exit("more than one tag trigger")
-    publish = text.split("\n  publish:\n", 1)[1]
+    before, publish = text.split("\n  publish:\n", 1)
     if "startsWith(github.ref, 'refs/tags/v')" not in publish.split("steps:", 1)[0]:
         sys.exit("the publish job does not require a v* tag")
     if "environment: nuget" not in publish:
         sys.exit("the publish job does not use the environment nuget")
-    if "nuget push" in text.split("\n  publish:\n", 1)[0]:
+    if "nuget push" in before:
         sys.exit("a job other than publish pushes")
+
+
+def main(cargo: str, workflow: str) -> None:
+    version = check_versions(cargo)
+    text = pathlib.Path(workflow).read_text(encoding="utf-8")
+    check_uses(text)
+    check_publish(text)
     print("nuget.yml ok, version", version)
 
 
