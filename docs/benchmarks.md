@@ -28,6 +28,27 @@ The speedup is a measurement for this size and build, not a guarantee for every
 platform or list length. Small calls also pay for initializing the fixed buffers.
 No SIMD, assembly or floating-point arithmetic is used.
 
+## Montgomery form for odd moduli
+
+`pow_mod` and `is_prime` use the Montgomery form for an odd modulus above 1. An even
+modulus keeps the plain method. Each result is an integer, so the new and the plain code
+give the same bits; the tests compare them on odd moduli of every bit length from 2 to 64
+and on moduli near 2^63 and 2^64.
+
+| Operation | Input | Plain method | Montgomery form | Speedup |
+|---|---|---:|---:|---:|
+| `is_prime` | 2,000 primes near 2^63 | 47.3 µs per call | 7.3 µs per call | 6.5× |
+
+Method: a release build; the time is the minimum of five runs in one process, using
+`Instant`, over the same 2,000 inputs. Each time is divided by 2,000 to give the
+per-call figure. The plain method is a copy of the code before this change, kept in the test.
+
+Reproduce the comparison (it prints both times and the ratio and asserts no time):
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --lib bench_is_prime -- --ignored --nocapture
+```
+
 ## Batch API and SIMD: candidate review
 
 Result: no function qualifies. This crate has no batch API and no SIMD kernel.
