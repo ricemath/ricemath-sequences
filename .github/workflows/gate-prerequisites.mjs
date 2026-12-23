@@ -7,7 +7,7 @@ import test from "node:test";
 
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
-  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "g++", "gcc", "go",
+  "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "dotnet", "g++", "gcc", "go",
   "gofumpt", "goimports", "java", "javac", "javadoc", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
   "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
@@ -428,6 +428,7 @@ const aptTools = {
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
   "openjdk-25-jdk-headless": ["java", "javac", "javadoc"],
+  "dotnet-sdk-10.0": ["dotnet"],
 };
 const alireTools = {
   gnatformat: ["gnatformat"],
