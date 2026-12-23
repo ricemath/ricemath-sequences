@@ -1,6 +1,7 @@
 """Check java/pom.xml (fields Maven Central needs, version of Cargo.toml) and maven.yml."""
 import re
 import sys
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 NS = "{http://maven.apache.org/POM/4.0.0}"
@@ -19,25 +20,23 @@ def check_pom(pom, cargo):
     assert root.find(NS + "developers/" + NS + "developer") is not None, "developer"
     assert root.find(NS + "scm/" + NS + "url") is not None, "scm"
     assert root.find(NS + "dependencies") is None, "no dependency"
-    m = re.search(r'^version\s*=\s*"([^"]+)"', open(cargo).read(), re.M)
+    m = re.search(r'^version\s*=\s*"([^"]+)"', Path(cargo).read_text(), re.MULTILINE)
     assert m and m.group(1) == get("version"), "pom version differs from Cargo.toml"
     return m.group(1)
 
 
 def check_workflow(path):
-    text = open(path).read()
-    uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.M)
+    text = Path(path).read_text()
+    uses = re.findall(r"^\s*-?\s*uses:\s*(\S+)", text, re.MULTILINE)
     assert uses, "no uses line"
     for u in uses:
         assert re.fullmatch(r"[\w.-]+/[\w./-]+@[0-9a-f]{40}", u), "not pinned: " + u
         assert not u.startswith("ricemath/"), "uses names a ricemath workflow: " + u
     assert "environment: maven-central" in text
-    ifs = re.findall(r"^\s*if:.*$", text, re.M)
     pub = text.split("publish:", 1)[1]
     assert "startsWith(github.ref, 'refs/tags/v')" in pub, "publish needs a v tag"
     assert "on:" in text and "workflow_dispatch" in text
     assert re.search(r"tags:\s*\['v\*'\]", text), "tag trigger is v* only"
-    return len(ifs)
 
 
 if __name__ == "__main__":
