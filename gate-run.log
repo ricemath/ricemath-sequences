@@ -1986,3 +1986,53 @@ perl/t/15-elementary.t ........ ok
 perl/t/16-guess.t ............. ok
 perl/t/17-partitions.t ........ ok
 perl/t/20-docs.t .............. ok
+perl/t/21-dist.t .............. ok
+perl/t/22-pod.t ............... ok
+All tests successful.
+Files=10, Tests=7553, 119 wallclock secs ( 1.08 usr  0.11 sys + 117.82 cusr  1.79 csys = 120.80 CPU)
+Result: PASS
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+766 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== R: install the package r/ over the C library and run testthat (fixture replay)
+* installing *source* package ‘ricemathsequences’ ...
+** this is package ‘ricemathsequences’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘x86_64-conda-linux-gnu-cc (conda-forge gcc 15.3.0-8) 15.3.0’
+x86_64-conda-linux-gnu-cc -I"/home/kevin/.local/rlang/lib/R/include" -DNDEBUG -I../../capi/include  -DNDEBUG -D_FORTIFY_SOURCE=2 -O2 -isystem /home/kevin/.local/rlang/include -I/home/kevin/.local/rlang/include -Wl,-rpath-link,/home/kevin/.local/rlang/lib    -fpic  -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -fno-merge-constants -isystem /home/kevin/.local/rlang/include -fdebug-prefix-map=/home/conda/feedstock_root/build_artifacts/r-base-split_1796332145915/work=/usr/local/src/conda/r-base-4.6.2 -fdebug-prefix-map=/home/kevin/.local/rlang=/usr/local/src/conda-prefix  -c ricemath.c -o ricemath.o
+x86_64-conda-linux-gnu-cc -shared -L/home/kevin/.local/rlang/lib/R/lib -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/kevin/.local/rlang/lib -Wl,-rpath-link,/home/kevin/.local/rlang/lib -L/home/kevin/.local/rlang/lib -o ricemathsequences.so ricemath.o /home/kevin/.cache/skybuild-keeper-runs/run-149069-0d39f6695981467d8e363e4ec291efce/demand-8dd894472451499c874c696d09edc635-20261223-044327/work/target/release/libricemath_sequences_capi.a -ldl -lpthread -lm -L/home/kevin/.local/rlang/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-149069-0d39f6695981467d8e363e4ec291efce/demand-8dd894472451499c874c696d09edc635-20261223-044327/work/target/rlib/00LOCK-r/00new/ricemathsequences/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathsequences)
+
+Attaching package: ‘ricemathsequences’
+
+The following object is masked from ‘package:stats’:
+
+    binomial
+
+The following object is masked from ‘package:base’:
+
+    factorial
+
