@@ -8,7 +8,7 @@ import test from "node:test";
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "g++", "gcc", "go",
-  "gofumpt", "goimports", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
+  "gofumpt", "goimports", "java", "javac", "javadoc", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
   "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
   "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc",
@@ -427,6 +427,7 @@ const aptTools = {
   "r-cran-testthat": ["testthat"],
   "python3-pip": ["pip"],
   "python3-venv": ["venv"],
+  "openjdk-25-jdk-headless": ["java", "javac", "javadoc"],
 };
 const alireTools = {
   gnatformat: ["gnatformat"],

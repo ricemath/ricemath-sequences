@@ -40,7 +40,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports java javac javadoc \
   golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 R Rscript ruff \
   rustup staticcheck tsc; do
@@ -357,7 +357,8 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -629,6 +630,17 @@ if true; then
   cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/xll/fixture_results.tsv
   WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_sequences.xll target/xll/fixture_results.tsv tests/fixtures
 fi
+
+step "Java: javac -Xlint:all -Werror, plain tests with the C library, javadoc -Xdoclint:all"
+rm -rf target/java
+mkdir -p target/java/main target/java/test target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/main $(find java/src/main -name '*.java' | sort)
+javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test $(find java/src/test -name '*.java' | sort)
+for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.sequences.lib="$PWD/target/release/libricemath_sequences_capi.so" \
+    -cp target/java/main:target/java/test "com.ricemath.sequences.$jtest"
+done
+javadoc -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main -name '*.java' | sort)
 
 echo
 echo 'GATE GREEN'
