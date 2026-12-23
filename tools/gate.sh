@@ -642,5 +642,19 @@ for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
 done
 javadoc -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main -name '*.java' | sort)
 
+step "Java: jar with the C library, replay from the jar, pom.xml and maven.yml checks"
+python3 -I java/tools/check_maven.py java/pom.xml Cargo.toml .github/workflows/maven.yml
+rm -rf target/jarcheck
+mkdir -p target/jarcheck/classes target/jarcheck/tests "target/jarcheck/native/$(java -XshowSettings:properties -version 2>&1 | awk '/os.name/{o=$NF} /os.arch/{a=$NF} END{o=tolower(o); sub(/^mac.*/,"macos",o); if(o!="macos")o="linux"; if(a=="amd64")a="x86_64"; if(a=="arm64")a="aarch64"; print o "-" a}')"
+JPLAT=$(ls target/jarcheck/native)
+cp target/release/libricemath_sequences_capi.so "target/jarcheck/native/$JPLAT/"
+javac --release 22 -Xlint:all -Werror -d target/jarcheck/classes $(find java/src/main -name '*.java' | sort)
+jar --create --file target/jarcheck/ricemath-sequences.jar -C target/jarcheck/classes . -C target/jarcheck native
+javac --release 22 -Xlint:all -Werror -cp target/jarcheck/ricemath-sequences.jar -d target/jarcheck/tests $(find java/src/test -name '*.java' | sort)
+for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  env -u RICEMATH_SEQUENCES_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp target/jarcheck/ricemath-sequences.jar:target/jarcheck/tests "com.ricemath.sequences.$jtest"
+done
+
 echo
 echo 'GATE GREEN'
