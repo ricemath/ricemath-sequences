@@ -1,0 +1,896 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given real release files, when the release step runs, then empty owner fields pass
+ok 1 - Given real release files, when the release step runs, then empty owner fields pass
+  ---
+  duration_ms: 84.492736
+  type: 'test'
+  ...
+# Subtest: Given filled citation doi, when the release step runs, then it fails
+ok 2 - Given filled citation doi, when the release step runs, then it fails
+  ---
+  duration_ms: 61.716573
+  type: 'test'
+  ...
+# Subtest: Given filled citation orcid, when the release step runs, then it fails
+ok 3 - Given filled citation orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 56.660197
+  type: 'test'
+  ...
+# Subtest: Given filled citation date-released, when the release step runs, then it fails
+ok 4 - Given filled citation date-released, when the release step runs, then it fails
+  ---
+  duration_ms: 51.205301
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo doi, when the release step runs, then it fails
+ok 5 - Given invalid Zenodo doi, when the release step runs, then it fails
+  ---
+  duration_ms: 68.057413
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo publication_date, when the release step runs, then it fails
+ok 6 - Given invalid Zenodo publication_date, when the release step runs, then it fails
+  ---
+  duration_ms: 51.944974
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo orcid, when the release step runs, then it fails
+ok 7 - Given invalid Zenodo orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 63.274927
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo title, when the release step runs, then it fails
+ok 8 - Given invalid Zenodo title, when the release step runs, then it fails
+  ---
+  duration_ms: 68.180228
+  type: 'test'
+  ...
+# Subtest: Given invalid Zenodo license, when the release step runs, then it fails
+ok 9 - Given invalid Zenodo license, when the release step runs, then it fails
+  ---
+  duration_ms: 55.240737
+  type: 'test'
+  ...
+# Subtest: Given explicit empty citation owner fields, when the release step runs, then it passes
+ok 10 - Given explicit empty citation owner fields, when the release step runs, then it passes
+  ---
+  duration_ms: 57.293593
+  type: 'test'
+  ...
+# Subtest: Given malformed JSON, when the release step runs, then it fails
+ok 11 - Given malformed JSON, when the release step runs, then it fails
+  ---
+  duration_ms: 70.211667
+  type: 'test'
+  ...
+# Subtest: Given missing title, when the release step runs, then it fails
+ok 12 - Given missing title, when the release step runs, then it fails
+  ---
+  duration_ms: 60.248343
+  type: 'test'
+  ...
+# Subtest: Given wrong version, when the release step runs, then it fails
+ok 13 - Given wrong version, when the release step runs, then it fails
+  ---
+  duration_ms: 85.039122
+  type: 'test'
+  ...
+# Subtest: Given wrong license, when the release step runs, then it fails
+ok 14 - Given wrong license, when the release step runs, then it fails
+  ---
+  duration_ms: 60.206773
+  type: 'test'
+  ...
+# Subtest: Given second creator orcid, when the release step runs, then it fails
+ok 15 - Given second creator orcid, when the release step runs, then it fails
+  ---
+  duration_ms: 72.518556
+  type: 'test'
+  ...
+# Subtest: Given CI, when its triggers, steps and actions are checked, then both events run the gate with pinned actions
+ok 16 - Given CI, when its triggers, steps and actions are checked, then both events run the gate with pinned actions
+  ---
+  duration_ms: 84.235356
+  type: 'test'
+  ...
+# Subtest: Given no c++, when the gate runs, then it fails before builds
+ok 17 - Given no c++, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.757609
+  type: 'test'
+  ...
+# Subtest: Given no cargo, when the gate runs, then it fails before builds
+ok 18 - Given no cargo, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 11.706145
+  type: 'test'
+  ...
+# Subtest: Given no cc, when the gate runs, then it fails before builds
+ok 19 - Given no cc, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 8.572138
+  type: 'test'
+  ...
+# Subtest: Given no clang-tidy, when the gate runs, then it fails before builds
+ok 20 - Given no clang-tidy, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 7.974263
+  type: 'test'
+  ...
+# Subtest: Given no cobc, when the gate runs, then it fails before builds
+ok 21 - Given no cobc, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 9.903737
+  type: 'test'
+  ...
+# Subtest: Given no cppcheck, when the gate runs, then it fails before builds
+ok 22 - Given no cppcheck, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.622626
+  type: 'test'
+  ...
+# Subtest: Given no dotnet, when the gate runs, then it fails before builds
+ok 23 - Given no dotnet, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 8.142063
+  type: 'test'
+  ...
+# Subtest: Given no g++, when the gate runs, then it fails before builds
+ok 24 - Given no g++, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 9.287857
+  type: 'test'
+  ...
+# Subtest: Given no gcc, when the gate runs, then it fails before builds
+ok 25 - Given no gcc, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.775549
+  type: 'test'
+  ...
+# Subtest: Given no go, when the gate runs, then it fails before builds
+ok 26 - Given no go, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.883089
+  type: 'test'
+  ...
+# Subtest: Given no gofumpt, when the gate runs, then it fails before builds
+ok 27 - Given no gofumpt, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.794589
+  type: 'test'
+  ...
+# Subtest: Given no goimports, when the gate runs, then it fails before builds
+ok 28 - Given no goimports, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 8.46371
+  type: 'test'
+  ...
+# Subtest: Given no java, when the gate runs, then it fails before builds
+ok 29 - Given no java, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.942369
+  type: 'test'
+  ...
+# Subtest: Given no javac, when the gate runs, then it fails before builds
+ok 30 - Given no javac, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.513472
+  type: 'test'
+  ...
+# Subtest: Given no javadoc, when the gate runs, then it fails before builds
+ok 31 - Given no javadoc, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 7.994232
+  type: 'test'
+  ...
+# Subtest: Given no golangci-lint, when the gate runs, then it fails before builds
+ok 32 - Given no golangci-lint, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 8.326211
+  type: 'test'
+  ...
+# Subtest: Given no gnat, when the gate runs, then it fails before builds
+ok 33 - Given no gnat, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 8.057109
+  type: 'test'
+  ...
+# Subtest: Given no gprbuild, when the gate runs, then it fails before builds
+ok 34 - Given no gprbuild, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 9.001911
+  type: 'test'
+  ...
+# Subtest: Given no gprls, when the gate runs, then it fails before builds
+ok 35 - Given no gprls, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 9.079082
+  type: 'test'
+  ...
+# Subtest: Given no aunit, when the gate runs, then it fails before builds
+ok 36 - Given no aunit, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.017673
+  type: 'test'
+  ...
+# Subtest: Given no gnatformat, when the gate runs, then it fails before builds
+ok 37 - Given no gnatformat, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 11.735538
+  type: 'test'
+  ...
+# Subtest: Given no gnatcheck, when the gate runs, then it fails before builds
+ok 38 - Given no gnatcheck, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.798946
+  type: 'test'
+  ...
+# Subtest: Given no gnatprove, when the gate runs, then it fails before builds
+ok 39 - Given no gnatprove, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 10.090463
+  type: 'test'
+  ...
+# Subtest: Given no mh_lint, when the gate runs, then it fails before builds
+ok 40 - Given no mh_lint, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 17.762139
+  type: 'test'
+  ...
+# Subtest: Given no mh_metric, when the gate runs, then it fails before builds
+ok 41 - Given no mh_metric, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 14.485271
+  type: 'test'
+  ...
+# Subtest: Given no mh_style, when the gate runs, then it fails before builds
+ok 42 - Given no mh_style, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.006273
+  type: 'test'
+  ...
+# Subtest: Given no mkoctfile, when the gate runs, then it fails before builds
+ok 43 - Given no mkoctfile, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 15.203575
+  type: 'test'
+  ...
+# Subtest: Given no nm, when the gate runs, then it fails before builds
+ok 44 - Given no nm, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 12.346838
+  type: 'test'
+  ...
+# Subtest: Given no node, when the gate runs, then it fails before builds
+ok 45 - Given no node, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.051819
+  type: 'test'
+  ...
+# Subtest: Given no octave, when the gate runs, then it fails before builds
+ok 46 - Given no octave, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 16.411462
+  type: 'test'
+  ...
+# Subtest: Given no perl, when the gate runs, then it fails before builds
+ok 47 - Given no perl, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 14.181717
+  type: 'test'
+  ...
+# Subtest: Given no perlcritic, when the gate runs, then it fails before builds
+ok 48 - Given no perlcritic, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.899423
+  type: 'test'
+  ...
+# Subtest: Given no perltidy, when the gate runs, then it fails before builds
+ok 49 - Given no perltidy, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 16.313743
+  type: 'test'
+  ...
+# Subtest: Given no podchecker, when the gate runs, then it fails before builds
+ok 50 - Given no podchecker, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 12.794554
+  type: 'test'
+  ...
+# Subtest: Given no prove, when the gate runs, then it fails before builds
+ok 51 - Given no prove, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 16.960091
+  type: 'test'
+  ...
+# Subtest: Given no python3, when the gate runs, then it fails before builds
+ok 52 - Given no python3, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 14.896821
+  type: 'test'
+  ...
+# Subtest: Given no R, when the gate runs, then it fails before builds
+ok 53 - Given no R, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.332161
+  type: 'test'
+  ...
+# Subtest: Given no Rscript, when the gate runs, then it fails before builds
+ok 54 - Given no Rscript, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.651202
+  type: 'test'
+  ...
+# Subtest: Given no ruff, when the gate runs, then it fails before builds
+ok 55 - Given no ruff, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 21.597774
+  type: 'test'
+  ...
+# Subtest: Given no rustup, when the gate runs, then it fails before builds
+ok 56 - Given no rustup, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 19.465296
+  type: 'test'
+  ...
+# Subtest: Given no staticcheck, when the gate runs, then it fails before builds
+ok 57 - Given no staticcheck, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 20.081368
+  type: 'test'
+  ...
+# Subtest: Given no tsc, when the gate runs, then it fails before builds
+ok 58 - Given no tsc, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 13.167108
+  type: 'test'
+  ...
+# Subtest: Given no thumbv7em-none-eabihf, when the gate runs, then it fails before builds
+ok 59 - Given no thumbv7em-none-eabihf, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 19.601687
+  type: 'test'
+  ...
+# Subtest: Given no wasm32-unknown-unknown, when the gate runs, then it fails before builds
+ok 60 - Given no wasm32-unknown-unknown, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 21.170801
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when the gate runs, then it reports target discovery failure
+ok 61 - Given failing rustup, when the gate runs, then it reports target discovery failure
+  ---
+  duration_ms: 18.712625
+  type: 'test'
+  ...
+# Subtest: Given missing perl module, when the gate runs, then it fails before builds
+ok 62 - Given missing perl module, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 21.733253
+  type: 'test'
+  ...
+# Subtest: Given missing python module, when the gate runs, then it fails before builds
+ok 63 - Given missing python module, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 27.49501
+  type: 'test'
+  ...
+# Subtest: Given missing fmt, when the gate runs, then it fails before builds
+ok 64 - Given missing fmt, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 26.842345
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when the gate runs, then it fails before builds
+ok 65 - Given missing clippy, when the gate runs, then it fails before builds
+  ---
+  duration_ms: 36.150754
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@v4, when the gate runs, then workflow validation fails
+ok 66 - Given invalid action actions/checkout@v4, when the gate runs, then workflow validation fails
+  ---
+  duration_ms: 34.592011
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when the gate runs, then workflow validation fails
+ok 67 - Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when the gate runs, then workflow validation fails
+  ---
+  duration_ms: 33.492474
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when the gate runs, then workflow validation fails
+ok 68 - Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4, when the gate runs, then workflow validation fails
+  ---
+  duration_ms: 37.76817
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when the gate runs, then workflow validation fails
+ok 69 - Given invalid action actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4, when the gate runs, then workflow validation fails
+  ---
+  duration_ms: 37.239844
+  type: 'test'
+  ...
+# Subtest: Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when the gate runs, then workflow validation fails
+ok 70 - Given invalid action actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, when the gate runs, then workflow validation fails
+  ---
+  duration_ms: 43.566503
+  type: 'test'
+  ...
+# Subtest: Given no workflows, when the gate runs, then workflow validation passes
+ok 71 - Given no workflows, when the gate runs, then workflow validation passes
+  ---
+  duration_ms: 80.70753
+  type: 'test'
+  ...
+# Subtest: Given a pinned action, when the gate runs, then workflow validation passes
+ok 72 - Given a pinned action, when the gate runs, then workflow validation passes
+  ---
+  duration_ms: 70.365902
+  type: 'test'
+  ...
+# Subtest: Given a pinned action, when the gate runs, then workflow validation passes
+ok 73 - Given a pinned action, when the gate runs, then workflow validation passes
+  ---
+  duration_ms: 74.988464
+  type: 'test'
+  ...
+# Subtest: Given the gate source, when skip paths are checked, then only repository file guards remain
+ok 74 - Given the gate source, when skip paths are checked, then only repository file guards remain
+  ---
+  duration_ms: 1.382685
+  type: 'test'
+  ...
+# Subtest: Given no pytest config, when the gate runs Python tests, then the binding source is importable
+ok 75 - Given no pytest config, when the gate runs Python tests, then the binding source is importable
+  ---
+  duration_ms: 650.317485
+  type: 'test'
+  ...
+# Subtest: Given the package list of this repository, when the package step runs, then it passes
+ok 76 - Given the package list of this repository, when the package step runs, then it passes
+  ---
+  duration_ms: 221.846856
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the package step runs, then it fails and names the path
+ok 77 - Given an extra path tools/gate.sh, when the package step runs, then it fails and names the path
+  ---
+  duration_ms: 185.188927
+  type: 'test'
+  ...
+# Subtest: Given no LICENSE-MIT, when the package step runs, then it fails
+ok 78 - Given no LICENSE-MIT, when the package step runs, then it fails
+  ---
+  duration_ms: 186.682641
+  type: 'test'
+  ...
+# Subtest: Given a failing cargo, when the package step runs, then it fails
+ok 79 - Given a failing cargo, when the package step runs, then it fails
+  ---
+  duration_ms: 94.195913
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when read, then it publishes only from a tag with trusted publishing
+ok 80 - Given the release workflow, when read, then it publishes only from a tag with trusted publishing
+  ---
+  duration_ms: 2.682404
+  type: 'test'
+  ...
+# Subtest: Given the release workflow with a stored token at job level, when checked, then the workflow fails
+ok 81 - Given the release workflow with a stored token at job level, when checked, then the workflow fails
+  ---
+  duration_ms: 2.132966
+  type: 'test'
+  ...
+# Subtest: Given the release workflow with a stored token in the publish step, when checked, then the workflow fails
+ok 82 - Given the release workflow with a stored token in the publish step, when checked, then the workflow fails
+  ---
+  duration_ms: 0.460877
+  type: 'test'
+  ...
+# Subtest: Given the release workflow with id-token moved to the check job, when checked, then the workflow fails
+ok 83 - Given the release workflow with id-token moved to the check job, when checked, then the workflow fails
+  ---
+  duration_ms: 0.590835
+  type: 'test'
+  ...
+# Subtest: Given the release workflow with the environment removed, when checked, then the workflow fails
+ok 84 - Given the release workflow with the environment removed, when checked, then the workflow fails
+  ---
+  duration_ms: 0.483966
+  type: 'test'
+  ...
+# Subtest: the gate fails when a workflow names a retired macOS runner
+ok 85 - the gate fails when a workflow names a retired macOS runner
+  ---
+  duration_ms: 35.86079
+  type: 'test'
+  ...
+# Subtest: Given all gate prerequisites, when setup is audited, then tools, modules, targets and lockfiles are covered
+ok 86 - Given all gate prerequisites, when setup is audited, then tools, modules, targets and lockfiles are covered
+  ---
+  duration_ms: 10.488466
+  type: 'test'
+  ...
+# Subtest: Given setup without gnatformat, when audited, then it fails and names the missing prerequisite
+ok 87 - Given setup without gnatformat, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.809372
+  type: 'test'
+  ...
+# Subtest: Given setup without gnatcheck, when audited, then it fails and names the missing prerequisite
+ok 88 - Given setup without gnatcheck, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.943453
+  type: 'test'
+  ...
+# Subtest: Given setup without gnatprove, when audited, then it fails and names the missing prerequisite
+ok 89 - Given setup without gnatprove, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.81736
+  type: 'test'
+  ...
+# Subtest: Given setup without alire, when audited, then it fails and names the missing prerequisite
+ok 90 - Given setup without alire, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.588765
+  type: 'test'
+  ...
+# Subtest: Given setup without gnat, when audited, then it fails and names the missing prerequisite
+ok 91 - Given setup without gnat, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.781213
+  type: 'test'
+  ...
+# Subtest: Given setup without gprbuild, when audited, then it fails and names the missing prerequisite
+ok 92 - Given setup without gprbuild, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.622867
+  type: 'test'
+  ...
+# Subtest: Given setup without libaunit22-dev, when audited, then it fails and names the missing prerequisite
+ok 93 - Given setup without libaunit22-dev, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.460389
+  type: 'test'
+  ...
+# Subtest: Given setup without binutils, when audited, then it fails and names the missing prerequisite
+ok 94 - Given setup without binutils, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.355037
+  type: 'test'
+  ...
+# Subtest: Given setup without build-essential, when audited, then it fails and names the missing prerequisite
+ok 95 - Given setup without build-essential, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.802092
+  type: 'test'
+  ...
+# Subtest: Given setup without clang-tidy, when audited, then it fails and names the missing prerequisite
+ok 96 - Given setup without clang-tidy, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.841977
+  type: 'test'
+  ...
+# Subtest: Given setup without cppcheck, when audited, then it fails and names the missing prerequisite
+ok 97 - Given setup without cppcheck, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.214781
+  type: 'test'
+  ...
+# Subtest: Given setup without gnucobol, when audited, then it fails and names the missing prerequisite
+ok 98 - Given setup without gnucobol, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.984861
+  type: 'test'
+  ...
+# Subtest: Given setup without gcc-mingw-w64-x86-64, when audited, then it fails and names the missing prerequisite
+ok 99 - Given setup without gcc-mingw-w64-x86-64, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.533921
+  type: 'test'
+  ...
+# Subtest: Given setup without wine, when audited, then it fails and names the missing prerequisite
+ok 100 - Given setup without wine, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.288312
+  type: 'test'
+  ...
+# Subtest: Given setup without wine64, when audited, then it fails and names the missing prerequisite
+ok 101 - Given setup without wine64, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.2634
+  type: 'test'
+  ...
+# Subtest: Given setup without libperl-critic-perl, when audited, then it fails and names the missing prerequisite
+ok 102 - Given setup without libperl-critic-perl, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.136899
+  type: 'test'
+  ...
+# Subtest: Given setup without libtest2-suite-perl, when audited, then it fails and names the missing prerequisite
+ok 103 - Given setup without libtest2-suite-perl, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.105573
+  type: 'test'
+  ...
+# Subtest: Given setup without perltidy, when audited, then it fails and names the missing prerequisite
+ok 104 - Given setup without perltidy, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.56168
+  type: 'test'
+  ...
+# Subtest: Given setup without octave, when audited, then it fails and names the missing prerequisite
+ok 105 - Given setup without octave, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.665144
+  type: 'test'
+  ...
+# Subtest: Given setup without octave-dev, when audited, then it fails and names the missing prerequisite
+ok 106 - Given setup without octave-dev, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.858635
+  type: 'test'
+  ...
+# Subtest: Given setup without r-base, when audited, then it fails and names the missing prerequisite
+ok 107 - Given setup without r-base, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.915419
+  type: 'test'
+  ...
+# Subtest: Given setup without r-base-dev, when audited, then it fails and names the missing prerequisite
+ok 108 - Given setup without r-base-dev, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 12.351211
+  type: 'test'
+  ...
+# Subtest: Given setup without r-cran-testthat, when audited, then it fails and names the missing prerequisite
+ok 109 - Given setup without r-cran-testthat, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.380209
+  type: 'test'
+  ...
+# Subtest: Given setup without python3-pip, when audited, then it fails and names the missing prerequisite
+ok 110 - Given setup without python3-pip, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.971354
+  type: 'test'
+  ...
+# Subtest: Given setup without python3-venv, when audited, then it fails and names the missing prerequisite
+ok 111 - Given setup without python3-venv, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.48878
+  type: 'test'
+  ...
+# Subtest: Given setup without openjdk-25-jdk-headless, when audited, then it fails and names the missing prerequisite
+ok 112 - Given setup without openjdk-25-jdk-headless, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.985982
+  type: 'test'
+  ...
+# Subtest: Given setup without dotnet-sdk-10.0, when audited, then it fails and names the missing prerequisite
+ok 113 - Given setup without dotnet-sdk-10.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.853919
+  type: 'test'
+  ...
+# Subtest: Given setup without ruff==0.17.6, when audited, then it fails and names the missing prerequisite
+ok 114 - Given setup without ruff==0.17.6, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.522698
+  type: 'test'
+  ...
+# Subtest: Given setup without pytest==9.2.0, when audited, then it fails and names the missing prerequisite
+ok 115 - Given setup without pytest==9.2.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 10.308723
+  type: 'test'
+  ...
+# Subtest: Given setup without miss_hit==0.9.44, when audited, then it fails and names the missing prerequisite
+ok 116 - Given setup without miss_hit==0.9.44, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.12701
+  type: 'test'
+  ...
+# Subtest: Given setup without maturin==1.16.0, when audited, then it fails and names the missing prerequisite
+ok 117 - Given setup without maturin==1.16.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.085155
+  type: 'test'
+  ...
+# Subtest: Given setup without setuptools==78.1.1, when audited, then it fails and names the missing prerequisite
+ok 118 - Given setup without setuptools==78.1.1, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.767442
+  type: 'test'
+  ...
+# Subtest: Given setup without wheel==0.46.3, when audited, then it fails and names the missing prerequisite
+ok 119 - Given setup without wheel==0.46.3, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 10.740244
+  type: 'test'
+  ...
+# Subtest: Given setup without typescript@5.9.3, when audited, then it fails and names the missing prerequisite
+ok 120 - Given setup without typescript@5.9.3, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.030047
+  type: 'test'
+  ...
+# Subtest: Given setup without eslint@9.39.5, when audited, then it fails and names the missing prerequisite
+ok 121 - Given setup without eslint@9.39.5, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 5.211659
+  type: 'test'
+  ...
+# Subtest: Given setup without prettier@3.10.1, when audited, then it fails and names the missing prerequisite
+ok 122 - Given setup without prettier@3.10.1, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.744098
+  type: 'test'
+  ...
+# Subtest: Given setup without typescript-eslint@8.74.0, when audited, then it fails and names the missing prerequisite
+ok 123 - Given setup without typescript-eslint@8.74.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.446518
+  type: 'test'
+  ...
+# Subtest: Given setup without @types/node@22.20.7, when audited, then it fails and names the missing prerequisite
+ok 124 - Given setup without @types/node@22.20.7, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.800685
+  type: 'test'
+  ...
+# Subtest: Given setup without mvdan.cc/gofumpt@v0.8.0, when audited, then it fails and names the missing prerequisite
+ok 125 - Given setup without mvdan.cc/gofumpt@v0.8.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 10.173943
+  type: 'test'
+  ...
+# Subtest: Given setup without golang.org/x/tools/cmd/goimports@v0.31.0, when audited, then it fails and names the missing prerequisite
+ok 126 - Given setup without golang.org/x/tools/cmd/goimports@v0.31.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 6.431251
+  type: 'test'
+  ...
+# Subtest: Given setup without honnef.co/go/tools/cmd/staticcheck@v0.8.2, when audited, then it fails and names the missing prerequisite
+ok 127 - Given setup without honnef.co/go/tools/cmd/staticcheck@v0.8.2, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 9.197766
+  type: 'test'
+  ...
+# Subtest: Given setup without github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0, when audited, then it fails and names the missing prerequisite
+ok 128 - Given setup without github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 7.001281
+  type: 'test'
+  ...
+# Subtest: Given setup without thumbv7em-none-eabihf, when audited, then it fails and names the missing prerequisite
+ok 129 - Given setup without thumbv7em-none-eabihf, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.292003
+  type: 'test'
+  ...
+# Subtest: Given setup without wasm32-unknown-unknown, when audited, then it fails and names the missing prerequisite
+ok 130 - Given setup without wasm32-unknown-unknown, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 9.303273
+  type: 'test'
+  ...
+# Subtest: Given setup without x86_64-pc-windows-gnu, when audited, then it fails and names the missing prerequisite
+ok 131 - Given setup without x86_64-pc-windows-gnu, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 9.603595
+  type: 'test'
+  ...
+# Subtest: Given setup without python/pyo3/Cargo.toml, when audited, then it fails and names the missing prerequisite
+ok 132 - Given setup without python/pyo3/Cargo.toml, when audited, then it fails and names the missing prerequisite
+  ---
+  duration_ms: 8.069266
+  type: 'test'
+  ...
+# Subtest: Given a new gate tool, when setup has no provider, then the audit names it
+ok 133 - Given a new gate tool, when setup has no provider, then the audit names it
+  ---
+  duration_ms: 6.429438
+  type: 'test'
+  ...
+# Subtest: Given a new Python module, when setup has no provider, then the audit names it
+ok 134 - Given a new Python module, when setup has no provider, then the audit names it
+  ---
+  duration_ms: 5.84306
+  type: 'test'
+  ...
+# Subtest: Given a new Rust target, when setup has no install, then the audit names it
+ok 135 - Given a new Rust target, when setup has no install, then the audit names it
+  ---
+  duration_ms: 7.966376
+  type: 'test'
+  ...
+# Subtest: Given a new Cargo manifest, when setup has no locked fetch, then the audit names it
+ok 136 - Given a new Cargo manifest, when setup has no locked fetch, then the audit names it
+  ---
+  duration_ms: 7.654724
+  type: 'test'
+  ...
+# Subtest: Given no fetch for Cargo.toml, when setup is audited, then it names the manifest
+ok 137 - Given no fetch for Cargo.toml, when setup is audited, then it names the manifest
+  ---
+  duration_ms: 9.302957
+  type: 'test'
+  ...
+# Subtest: Given no fetch for capi/Cargo.toml, when setup is audited, then it names the manifest
+ok 138 - Given no fetch for capi/Cargo.toml, when setup is audited, then it names the manifest
+  ---
+  duration_ms: 10.14259
+  type: 'test'
+  ...
+# Subtest: Given CI's Rust version, when setup runs, then targets and fetches use that version
+ok 139 - Given CI's Rust version, when setup runs, then targets and fetches use that version
+  ---
+  duration_ms: 7.156543
+  type: 'test'
+  ...
+1..139
+# tests 139
+# suites 0
+# pass 139
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4229.836242
+
+== workflow actions are pinned by full commit hash
+
+== workflows do not name retired macOS runners
+
+== wheels workflow: py-v tag publish job
+wheels workflow: triggers, publish job, id-token scope and pins are correct
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python version equals the crate version
+
+== crates.io package: file list and size
+crates.io package: 49 files, archive 453872 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 3 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 11 specs, 38 functions, 38 implemented, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test: 12 cases, 0 failed
+check_pages: ok
+
+== GitHub workflow action pins: no old publish pin, every uses sha is 40 hex (standard-library check)
+check_action_pins: self-test ok, 4 cases
+action pins: ok, 53 uses lines
+
+== npm workflow: publish only from tag npm-v* in environment npm; a manual run is a dry run (standard-library check)
+check_npm_workflow: self-test ok
+npm workflow: ok
+
+== public function rustdoc sections (standard-library check)
+check_fn_docs: all public functions have the required rustdoc sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== lint standard v1
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: self-test ok (3 planted faults found)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/capi/examples/example.c.
+1756 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/capi/tests/smoke.c.
