@@ -105,6 +105,22 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** The terms 0, 1, 1, 2, 3, 5, 1 with P = 7 give L = 2 and the coefficients 1, 1.
 
+### Big_Omega
+
+**In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Big_Omega (N)`
+
+**Parameters:** `N : U64`, from 1. `Big_Omega (1)` is 0.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Count_Result`.
+
+**It fails when:** `Invalid_Input` named n when N = 0.
+
+**Example:** `Big_Omega (12)` gives 3.
+
 ### Binomial
 
 **In plain words:** Tells you how many ways exist to pick k things from n things when the order does not matter. Use it for teams, cards and lottery odds.
@@ -168,6 +184,38 @@ Each section gives the call, the types, the limits, the result, the errors and a
 **It fails when:** `Overflow` when a term does not fit the type.
 
 **Example:** An `Output` of 6 places gets 1, 1, 1, 2, 2, 3.
+
+### Divisor_Count
+
+**In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Divisor_Count (N)`
+
+**Parameters:** `N : U64`, from 1.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Count_Result`.
+
+**It fails when:** `Invalid_Input` named n when N = 0.
+
+**Example:** `Divisor_Count (12)` gives 6.
+
+### Divisor_Sigma
+
+**In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Divisor_Sigma (K, N)`
+
+**Parameters:** `K : U32`, the exponent. `N : U64`, from 1.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Count_Result`.
+
+**It fails when:** `Invalid_Input` named n when N = 0. `Overflow` when the sum does not fit `U128`.
+
+**Example:** `Divisor_Sigma (1, 12)` gives 28.
 
 ### Double_Factorial
 
@@ -441,6 +489,22 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** `Nth_Prime (10)` gives 29.
 
+### Omega
+
+**In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Omega (N)`
+
+**Parameters:** `N : U64`, from 1. `Omega (1)` is 0.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Count_Result`.
+
+**It fails when:** `Invalid_Input` named n when N = 0.
+
+**Example:** `Omega (12)` gives 2.
+
 ### Partitions_Into
 
 **In plain words:** Fills a list with the number of ways to write each whole number as a sum of smaller whole numbers. The order does not matter. Use it to see how fast these counts grow.
@@ -585,9 +649,25 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** `Subfactorial (5)` gives 44.
 
-Not in this language: big_omega, divisor_count, divisor_sigma, mobius, omega, totient
+### Totient
 
-The functions above are not in the Ada package yet. Use the Rust library or another language page for them.
+**In plain words:** Tells you how many numbers from 1 to n share no factor with n. Use it in number theory and in some codes.
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Totient (N)`
+
+**Parameters:** `N : U64`, from 1.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Count_Result`.
+
+**It fails when:** `Invalid_Input` named n when N = 0.
+
+**Example:** `Totient (12)` gives 4.
+
+Not in this language: mobius
+
+The Ada package has no `Mobius` function: the sign of the Moebius function is not offered as a public call yet. The `Mobius_Transform` functions are there. Use the Rust library or another language page for `mobius`.
 
 ## Example
 
