@@ -2225,13 +2225,34 @@ A `v*` or `c-v*` tag starts the build.
 Each archive is named `ricemath-sequences-capi-<version>-<target>.tar.gz`.
 On Windows, the archive is `ricemath-sequences-capi-<version>-<target>.zip`.
 
-The supported targets are:
+The archives are, with the normal one first for each target:
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Archive | Target | Processor level |
+| --- | --- | --- |
+| `ricemath-sequences-capi-<version>-x86_64-unknown-linux-gnu` (recommended) | `x86_64-unknown-linux-gnu` | baseline |
+| `ricemath-sequences-capi-<version>-aarch64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` | baseline |
+| `ricemath-sequences-capi-<version>-x86_64-apple-darwin` | `x86_64-apple-darwin` | baseline |
+| `ricemath-sequences-capi-<version>-aarch64-apple-darwin` | `aarch64-apple-darwin` | baseline |
+| `ricemath-sequences-capi-<version>-x86_64-pc-windows-msvc` | `x86_64-pc-windows-msvc` | baseline |
+| `ricemath-sequences-capi-<version>-aarch64-pc-windows-msvc` | `aarch64-pc-windows-msvc` | baseline |
+| `ricemath-sequences-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` |
+| `ricemath-sequences-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` |
+| `ricemath-sequences-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` |
+| `ricemath-sequences-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` |
+
+Use the normal (baseline) archive unless you know that your processor has a higher level.
+The results are the same bit for bit in every archive: the level builds do not use fused multiply-add.
+A level archive is replayed against the baseline results before release.
+If a release machine has no `x86-64-v4` processor, that archive is built and not run, and the release text says so.
+
+To see the level of a Linux processor, run:
+
+```
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end shows lines such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive.
 
 Each archive holds `include/ricemath_sequences.h`, the shared and static libraries in `lib/`, and the license files.
 

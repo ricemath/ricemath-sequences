@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C release has archives for Windows on ARM64 and for the `x86-64-v3` and `x86-64-v4` levels on Linux and Windows; the normal archives stay baseline.
 - Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `mobius` is not in Ada yet.
 
 - `is_prime` uses Montgomery form for odd numbers, about 6 times faster on 64-bit primes. Results are unchanged.
