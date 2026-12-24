@@ -2178,3 +2178,73 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Built wheel for abi3 Python ≥ 3.11 to target/wheels/pyrmathsequences-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+........                                                                 [100%]
+============================== slowest durations ===============================
+0.11s call     ::test_replay_pyo3_equal_bits
+0.11s call     ::test_fixture_rows_replay
+0.04s call     ::test_comparison_detects_changed_bits_status_and_field
+0.03s call     ::test_every_function_covered
+
+(20 durations < 0.005s hidden.  Use -vv to show these durations.)
+8 passed in 3.75s
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-sequences v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work)
+   Compiling ricemath-sequences-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/capi)
+   Compiling ricemath-sequences-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/wasm)
+    Finished `release` profile [optimized] target(s) in 3.32s
+types check: 3 value exports, 39 Functions members
+wasm replay: 2698 fixture rows with equal bits
+wasm fresh replay: 272 fresh rows, 38 names, 8 statuses, 10 u64 limits, arguments above 2^53: {"U":50,"H":4,"I":0} fresh and 8 computed
+TAP version 13
+# Subtest: Given the C page, when compared with the header, then every declaration and function section exists
+ok 1 - Given the C page, when compared with the header, then every declaration and function section exists
+  ---
+  duration_ms: 13.116152
+  type: 'test'
+  ...
+# Subtest: Given every C example, when compiled and run, then its output equals the following block
+ok 2 - Given every C example, when compiled and run, then its output equals the following block
+  ---
+  duration_ms: 518.554898
+  type: 'test'
+  ...
+# Subtest: Given the JavaScript page, when read, then all functions have the required user sections
+ok 3 - Given the JavaScript page, when read, then all functions have the required user sections
+  ---
+  duration_ms: 2.571095
+  type: 'test'
+  ...
+# Subtest: Given a broken page, when checked, then missing sections and relative links fail
+ok 4 - Given a broken page, when checked, then missing sections and relative links fail
+  ---
+  duration_ms: 16.055486
+  type: 'test'
+  ...
+# Subtest: Given every JavaScript example, when run, then its output equals the following block
+ok 5 - Given every JavaScript example, when run, then its output equals the following block
+  ---
+  duration_ms: 2931.371654
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3617.101702
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
