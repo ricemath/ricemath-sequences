@@ -2004,3 +2004,12 @@ perl/t/13-arithmetic.t source OK
 perl/t/14-berlekamp_massey.t source OK
 perl/t/15-elementary.t source OK
 perl/t/16-guess.t source OK
+perl/t/17-partitions.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: standalone CPAN tarball smoke check (metadata, unpack, make test)
