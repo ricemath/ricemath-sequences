@@ -2451,3 +2451,11 @@ ok 25 - Given a changed cell output, when replayed, then the page check rejects 
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/excel-xll/tests/harness.c.
+158764 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/excel-xll/tests/docs.c.
+239644 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/xll/wine'
