@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `mobius` is not in Ada yet.
+
 - `is_prime` uses Montgomery form for odd numbers, about 6 times faster on 64-bit primes. Results are unchanged.
 
 - `primes_into` and `nth_prime` use a segmented sieve with fixed stack storage for faster prime lists. Results and input rules are unchanged.
