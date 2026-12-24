@@ -54,6 +54,22 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "no tracked scratch or build files (git ls-files; the file list of a copy without git)"
+scratch_bad=0
+while IFS= read -r path; do
+  case "$path" in
+    *.orig | *.tmp | *.o | *.so | *.a | *.dll | *.exe | *.class | *.pyc | .grok-write-* | */.grok-write-*) bad=1 ;;
+    .scratch*/* | */.scratch*/* | perl/blib/* | perl/pm_to_blib | perl/MYMETA.* | python/build/*) bad=1 ;;
+    obj/* | */obj/*) bad=1 ;;
+    *) bad=0 ;;
+  esac
+  if ((bad)); then
+    printf 'gate: scratch or build file tracked: %s\n' "$path" >&2
+    scratch_bad=1
+  fi
+done < <(if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git ls-files; else find . -path ./target -prune -o -path ./.git -prune -o -type f -print | sed 's|^\./||'; fi)
+if ((scratch_bad)); then fail "remove these files from git and keep them out (see .gitignore)"; fi
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
