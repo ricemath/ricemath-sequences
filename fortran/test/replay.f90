@@ -268,6 +268,32 @@ contains
     end if
   end function
 
+  !> True when one item of a list text such as [1,2,3] is above the largest u64.
+  logical function list_above_u64(text) result(r)
+    character(len=*), intent(in) :: text
+    integer :: i, start
+    r = .false.
+    start = 1
+    do i = 1, len(text) + 1
+      if (i > len(text)) then
+        if (above_u64(strip_brackets(text(start:i - 1)))) r = .true.
+      else if (text(i:i) == ",") then
+        if (above_u64(strip_brackets(text(start:i - 1)))) r = .true.
+        start = i + 1
+      end if
+    end do
+  end function
+
+  function strip_brackets(text) result(r)
+    character(len=*), intent(in) :: text
+    character(len=:), allocatable :: r
+    integer :: i
+    r = ""
+    do i = 1, len(text)
+      if (text(i:i) /= "[" .and. text(i:i) /= "]") r = r//text(i:i)
+    end do
+  end function
+
   integer function expected_kind(err, o, u64_out)
     character(len=*), intent(in) :: err, o
     logical, intent(in) :: u64_out
@@ -429,7 +455,7 @@ contains
       case default
         call rm_primes_into(u1, status, d)
       end select
-      if (status_ok(fname, a, err, o, .false., status, d, bad)) call same(fname, a, list_u64(u1, n), o, bad)
+      if (status_ok(fname, a, err, o, list_above_u64(o), status, d, bad)) call same(fname, a, list_u64(u1, n), o, bad)
     case ("binomial_transform", "inverse_binomial_transform", "mobius_transform", "inverse_mobius_transform")
       s1 = parse_list(field(a, 1))
       n = int(parse_i128(field(a, 2)))
@@ -480,7 +506,7 @@ contains
       call rm_guess_linear_recurrence(s1, s2, u3, written, found, status, d)
       if (status_ok(fname, a, err, o, .false., status, d, bad)) then
         if (found == 0) then
-          call same(fname, a, "-", o, bad)
+          call same(fname, a, "none", o, bad)
         else
           call same(fname, a, itext(int(written, ik))//";"//list_i128(s2, int(written)), o, bad)
         end if
