@@ -63,7 +63,7 @@ The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, bo
 
 - Python: PyPI `pyrmathsequences`, release 0.1.1 (2026-12-11). See [the Python page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md).
 - JavaScript and TypeScript: npm `@ricemath/sequences`, release 0.1.1 (2026-12-12). See [the JavaScript page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/wasm.md).
-- Go: not released yet, so `go get` does not work yet. Build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/go.md) shows.
+- Go: install with `go get ricemath.com/sequences@v0.1.2`, or build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/go.md) shows.
 - Ada: install with `alr with ricemath_sequences` or build it from a checkout, as [the Ada page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/ada.md) shows.
 - Perl: install with `cpanm Math::RiceMath::Sequences`, or build it from this checkout. See [the Perl page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/perl.md).
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sequences/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) and [Excel (XLL)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
