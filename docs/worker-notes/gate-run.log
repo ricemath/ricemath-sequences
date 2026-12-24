@@ -2084,3 +2084,57 @@ The following object is masked from ‘package:base’:
 == COBOL: tests and example over the static library (cobol/)
 <command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
 <command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+cobol fixtures: ok 002347 failed 000000 not callable 000398
+cobol arrays: ok 0086 failed 0000
+
+== COBOL: tests and example over the shared library (cobol/)
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+cobol fixtures: ok 002347 failed 000000 not callable 000398
+cobol arrays: ok 0086 failed 0000
+
+== Python: ruff check and format of python/ (ruff.toml, all rules)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+All checks passed!
+22 files already formatted
+
+== Python: pyo3 module pyrmathsequences._native_pyo3 (python/pyo3): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-sequences v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmathsequences-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.11s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-sequences v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work)
+   Compiling pyo3-macros v0.30.1
