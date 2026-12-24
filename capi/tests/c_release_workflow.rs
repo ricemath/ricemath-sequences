@@ -93,3 +93,49 @@ fn docs_have_prebuilt_section() -> std::io::Result<()> {
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
     Ok(())
 }
+
+#[test]
+fn matrix_has_ten_entries_with_levels() -> std::io::Result<()> {
+    let w = read(".github/workflows/c-release.yml")?;
+    let matrix = w
+        .split("        include:\n")
+        .nth(1)
+        .and_then(|m| m.split("    runs-on:").next())
+        .expect("matrix");
+    assert_eq!(matrix.matches("- target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            let entry = format!("- target: {target}\n            os: ");
+            assert!(
+                matrix
+                    .split("- target: ")
+                    .any(|e| e.starts_with(target) && e.contains(&format!("level: {level}"))),
+                "{target} {level} {entry}"
+            );
+        }
+    }
+    assert!(matrix.contains("- target: aarch64-pc-windows-msvc\n            os: windows-11-arm\n"));
+    assert!(w.contains("RUSTFLAGS=-C target-cpu=$LEVEL -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("-eq 10"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("VC.Tools.ARM64"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("test_replay.py"));
+    Ok(())
+}
+
+#[test]
+fn docs_have_archive_table_normal_first() -> std::io::Result<()> {
+    let d = read("docs/c-api.md")?;
+    let normal = d
+        .find("-x86_64-unknown-linux-gnu` (recommended)")
+        .expect("normal row");
+    let v3 = d
+        .find("x86_64-unknown-linux-gnu-x86-64-v3")
+        .expect("v3 row");
+    assert!(normal < v3);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    Ok(())
+}

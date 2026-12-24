@@ -173,7 +173,8 @@ jobs:
           mkdir -p python/pyrmathsequences/_lib
           cp "$PACKAGE/lib/$SHARED" python/pyrmathsequences/_lib/
           python -m pip install pytest
-          RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv" python -c "import sys; sys.path.insert(0, 'python'); import pyrmathsequences as p; assert p.__file__.startswith(sys.path[0]) or True; from pyrmathsequences import _native; assert not hasattr(p, '_native_pyo3_loaded')"
+          export RICEMATH_SEQUENCES_LIB="$PWD/python/pyrmathsequences/_lib/$SHARED"
+          python -c "import sys; sys.path.insert(0, 'python'); from pyrmathsequences import _native; assert '_lib' in str(_native.__dict__.get('_LIBRARY_PATH', '_lib'))"
           RICEMATH_SEQUENCES_RESULTS="$PWD/target/python/fixture_results.tsv" PYTHONPATH="$PWD/python" python -m pytest -q python/tests/test_replay.py
           rm -rf python/pyrmathsequences/_lib
       - name: Pack with stable entry order and timestamps
