@@ -79,7 +79,7 @@ fn given_other_languages_when_readme_read_then_each_release_fact_is_stated() {
     for text in [
         "`pyrmathsequences`, release 0.1.1 (2026-12-11)",
         "`@ricemath/sequences`, release 0.1.1 (2026-12-12)",
-        "Go: not released yet, so `go get` does not work yet",
+        "Go: install with `go get ricemath.com/sequences@v0.1.2`",
         "in no package registry",
     ] {
         assert!(README.contains(text), "README lacks {text:?}");
