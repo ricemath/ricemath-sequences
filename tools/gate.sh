@@ -471,6 +471,13 @@ bash cobol/build.sh static
 step "COBOL: tests and example over the shared library (cobol/)"
 bash cobol/build.sh shared
 
+step "Fortran: gfortran and fpm are installed"
+export PATH="$HOME/.local/rlang/bin:$PATH"
+command -v gfortran >/dev/null || fail "gfortran is missing"
+command -v fpm >/dev/null || fail "fpm is missing"
+step "Fortran: build, replay test and example over the shared library (fortran/)"
+bash fortran/check.sh
+
 step "Python: ruff check and format of python/ (ruff.toml, all rules)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
