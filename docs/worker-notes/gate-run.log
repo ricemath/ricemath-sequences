@@ -2533,3 +2533,26 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:05.98
+replayed 2698 rows, 0 beyond the C argument types
+csharp tests passed
+
+== C#: dotnet pack for this platform, replay from the local package folder, version check
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.Sequences -> /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/csharp/src/bin/Release/net10.0/RiceMath.Sequences.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/nuget/RiceMath.Sequences.0.1.2.nupkg'.
+package ok: target/nuget/RiceMath.Sequences.0.1.2.nupkg
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/csharp/tests/RiceMath.Sequences.Tests.csproj (in 476 ms).
+  RiceMath.Sequences.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/nuget-replay/tests/RiceMath.Sequences.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.98
+replayed 2698 rows, 0 beyond the C argument types
+csharp tests passed
+nuget.yml ok, version 0.1.2
+
+GATE GREEN
