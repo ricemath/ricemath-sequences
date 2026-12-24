@@ -2013,3 +2013,12 @@ perl/t/lib/Fixture.pm source OK
 == Perl: perltidy -st shows no change
 
 == Perl: standalone CPAN tarball smoke check (metadata, unpack, make test)
+perl/t/21-dist.t .. ok
+All tests successful.
+Files=1, Tests=29, 51 wallclock secs ( 0.05 usr  0.01 sys + 51.05 cusr  1.39 csys = 52.50 CPU)
+Result: PASS
+
+== Perl: tests under prove
+perl/t/00-dist.t .............. ok
+perl/t/12-uint.t .............. ok
+perl/t/13-arithmetic.t ........ ok
