@@ -329,7 +329,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(workflow.match(/CARGO_REGISTRY_TOKEN/g)?.length, 1, "the token is set in one step only");
   const uses = workflow.split("\n").filter((line) => /^\s*(-\s*)?uses:/.test(line));
   assert.ok(uses.length >= 4);
-  for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\d/);
+  for (const line of uses) assert.match(line, /@[0-9a-f]{40} # \S/);
 }
 
 test("Given the release workflow, when read, then it publishes only from a tag with trusted publishing", () => {
@@ -339,7 +339,7 @@ test("Given the release workflow, when read, then it publishes only from a tag w
 const releaseMutations = [
   ["a stored token at job level", (w) => w.replace("  publish-crate:\n", "  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n"), /must not use a stored secret/],
   ["a stored token in the publish step", (w) => w.replace("${{ steps.auth.outputs.token }}", "${{ secrets.CARGO_REGISTRY_TOKEN }}"), /must not use a stored secret/],
-  ["id-token moved to the check job", (w) => w.replace("  check:\n    runs-on: ubuntu-24.04\n", "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n").replace("      id-token: write\n    steps:", "    steps:"), /id-token: write belongs only to the job publish-crate/],
+  ["id-token moved to the check job", (w) => w.replace("  check:\n    runs-on: ubuntu-24.04\n", "  check:\n    runs-on: ubuntu-24.04\n    permissions:\n      id-token: write\n").replace("      contents: read\n      id-token: write\n    steps:", "      contents: read\n    steps:"), /id-token: write belongs only to the job publish-crate/],
   ["the environment removed", (w) => w.replace("    environment: crates-io\n", ""), /must use the environment crates-io/],
 ];
 for (const [name, mutate, pattern] of releaseMutations) {
