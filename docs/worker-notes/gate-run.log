@@ -2459,3 +2459,77 @@ ok 25 - Given a changed cell output, when replayed, then the page check rejects 
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/xll/wine'
+replay: 2698 R lines, 2348 replayed, 0 not registered, 167 slice rows skipped, 183 too large for a double, 0 differences
+docs: 0 differences
+harness: 38 rows registered, 0 failures
+
+== Java: javac -Xlint:all -Werror, plain tests with the C library, javadoc -Xdoclint:all
+CoverageTest: ok, 41 checks
+replayed 2698 rows, 0 beyond the C argument types
+ReplayTest: ok, 2698 checks
+ErrorTest: ok, 14 checks
+ThreadTest: ok, 1200 checks
+
+== Java: jar with the C library, replay from the jar, pom.xml and maven.yml checks
+TAP version 13
+# Subtest: Given the Maven files, when checked, then the package metadata and tag-only publication pass
+ok 1 - Given the Maven files, when checked, then the package metadata and tag-only publication pass
+  ---
+  duration_ms: 71.221685
+  type: 'test'
+  ...
+# Subtest: Given manual dispatch on a version tag, when checked, then publication is rejected
+ok 2 - Given manual dispatch on a version tag, when checked, then publication is rejected
+  ---
+  duration_ms: 211.532829
+  type: 'test'
+  ...
+# Subtest: Given a mismatched Maven version, when checked, then validation fails
+ok 3 - Given a mismatched Maven version, when checked, then validation fails
+  ---
+  duration_ms: 245.305275
+  type: 'test'
+  ...
+# Subtest: Given an unpinned action, when checked, then validation fails
+ok 4 - Given an unpinned action, when checked, then validation fails
+  ---
+  duration_ms: 187.2982
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 860.05587
+maven check ok, version 0.1.2
+CoverageTest: ok, 41 checks
+replayed 2698 rows, 0 beyond the C argument types
+ReplayTest: ok, 2698 checks
+ErrorTest: ok, 14 checks
+ThreadTest: ok, 1200 checks
+
+== C#: dotnet build with no package source, dotnet format, replay and error tests
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/csharp/src/RiceMath.Sequences.csproj (in 164 ms).
+  RiceMath.Sequences -> /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/csharp/lib/RiceMath.Sequences.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.00
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/csharp/tests/RiceMath.Sequences.Tests.csproj (in 248 ms).
+  1 of 2 projects are up-to-date for restore.
+  RiceMath.Sequences -> /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/csharp/tests/RiceMath.Sequences.dll
+  RiceMath.Sequences.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156541-eb43275918fe4368867bddc44e65c001/demand-ae210365646b41f183e857d4dcc732c1-20261223-235437/work/target/csharp/tests/RiceMath.Sequences.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:05.98
