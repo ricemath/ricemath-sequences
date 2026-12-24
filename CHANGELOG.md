@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests and example. The binding is fixed: `rm_error_kind_name` and `rm_version` no longer stop on a second call. `fibonacci_index` stays out of COBOL (a 128-bit value by value), as `cobol/README.md` says.
+
 - `is_prime` uses Montgomery form for odd numbers, about 6 times faster on 64-bit primes. Results are unchanged.
 
 - `primes_into` and `nth_prime` use a segmented sieve with fixed stack storage for faster prime lists. Results and input rules are unchanged.
