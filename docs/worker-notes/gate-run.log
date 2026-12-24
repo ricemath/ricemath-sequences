@@ -1910,3 +1910,9 @@ ok  	ricemath.com/sequences	6.889s
 == Ada: build with warnings as errors (ada/)
 
 == Ada: gnatformat --check
+
+== Ada: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+ info: cannot unroll loop (too many loop iterations) [info-unrolling-inlining]
+--> ricemath_sequences-integer_text.adb:19:47
