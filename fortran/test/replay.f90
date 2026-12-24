@@ -11,13 +11,19 @@ program replay
   character(len=:), allocatable :: path, line, fn, args, err, expected
   character(len=1024) :: envbuf
   integer :: envlen
+  integer(c_int32_t) :: kind_code
   logical :: header_seen
 
   call get_command_argument(1, envbuf, envlen, status=ios)
   if (ios == 0 .and. envlen > 0) then
     path = trim(envbuf)
   else
-    path = default_path
+    call get_environment_variable("RICEMATH_FIXTURES", envbuf, envlen, status=ios)
+    if (ios == 0 .and. envlen > 0) then
+      path = trim(envbuf)//"/values.tsv"
+    else
+      path = default_path
+    end if
   end if
   open (newunit=unit, file=path, status="old", action="read", iostat=ios)
   if (ios /= 0) then
@@ -567,7 +573,8 @@ contains
       print '(a)', "FAIL totient(0) detail text"
     end if
     call rm_factorial(100_c_int32_t, r64, status, d)
-    if (status == RM_OK .or. rm_error_kind(status) /= RM_OVERFLOW) then
+    kind_code = rm_error_kind(status)
+    if (status == RM_OK .or. kind_code /= RM_OVERFLOW) then
       bad = bad + 1
       print '(a)', "FAIL factorial(100) must overflow"
     end if
