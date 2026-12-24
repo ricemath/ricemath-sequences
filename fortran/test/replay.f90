@@ -300,7 +300,7 @@ contains
     integer :: c
     expected_kind = 0
     if (err == "-") then
-      if (u64_out .and. above_u64(o)) expected_kind = 2
+      if (u64_out .and. list_above_u64(o)) expected_kind = 2
       return
     end if
     c = index(err, ":")
@@ -593,7 +593,7 @@ contains
       print '(a)', "FAIL totient(0) without detail"
     end if
     call rm_totient(0_c_int64_t, r64, status, d)
-    if (rm_error_kind_name(status) /= "InvalidInput" .or. rm_detail_field(d) /= "n" &
+    if (rm_error_kind_name(status) /= "invalid_input" .or. rm_detail_field(d) /= "n" &
         .or. len(rm_detail_reason(d)) == 0) then
       bad = bad + 1
       print '(a)', "FAIL totient(0) detail text"
