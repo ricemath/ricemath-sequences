@@ -1582,7 +1582,7 @@ cancellation, even when the final mathematical result would fit.
 ### Unreleased
 
 The language pages now give plain words for each function.
-The checkout supplies module version 0.1.2. It has no CPAN release.
+Version 0.1.2 is on CPAN: install it with `cpanm Math::RiceMath::Sequences`. The checkout also supplies module version 0.1.2.
 See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
 
 ## Help

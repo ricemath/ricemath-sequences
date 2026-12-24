@@ -20,8 +20,8 @@ The module path is `ricemath.com/sequences`, and the
 package name is `sequences`. Use Go 1.24 or newer. The package uses only the
 standard library and has no third-party module dependencies.
 
-The Go module has no release as of 2026-12-13. `go get` does not work yet.
-Build from a complete checkout:
+Install the released module (v0.1.2) with `go get ricemath.com/sequences@v0.1.2`.
+To build from a complete checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sequences

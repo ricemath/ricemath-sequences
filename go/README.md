@@ -13,7 +13,7 @@ Students, teachers, programmers and puzzle fans use it. Anyone who needs exact c
 ## Install
 
 Use Go 1.24 or later. This pure Go package needs no C compiler and no other module.
-Go has no registry release as of 2026-12-13. `go get` does not work yet.
+Install the released module (v0.1.2) with `go get ricemath.com/sequences@v0.1.2`, or build from a checkout.
 Build from a complete checkout:
 
 ```sh
@@ -1581,7 +1581,7 @@ cancellation, even when the final mathematical result would fit.
 ### Unreleased
 
 The language pages now give plain words for each function.
-The Go module has no release as of 2026-12-13.
+The Go module v0.1.2 is on proxy.golang.org: `go get ricemath.com/sequences@v0.1.2`.
 See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
 
 ## Help
