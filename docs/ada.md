@@ -107,7 +107,7 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 ### Big_Omega
 
-**In plain words:** Tells you how many prime factors n has when a repeated prime counts each time. Use it when the powers matter.
+**In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
 
 **Ada call:** `Ricemath_Sequences.Arithmetic.Big_Omega (N)`
 
@@ -187,7 +187,7 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 ### Divisor_Count
 
-**In plain words:** Tells you how many positive numbers divide n. Use it to compare how many factors numbers have.
+**In plain words:** Tells you how many numbers divide n with no remainder. Use it to find numbers with many divisors.
 
 **Ada call:** `Ricemath_Sequences.Arithmetic.Divisor_Count (N)`
 
@@ -203,7 +203,7 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 ### Divisor_Sigma
 
-**In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the sum of the divisors, and with k = 0 it is their count.
+**In plain words:** Tells you the sum of the k-th powers of all divisors of n. With k = 1 it is the plain sum of the divisors. Use it to find perfect numbers.
 
 **Ada call:** `Ricemath_Sequences.Arithmetic.Divisor_Sigma (K, N)`
 
@@ -491,7 +491,7 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 ### Omega
 
-**In plain words:** Tells you how many different primes divide n. Use it to tell if a number has few or many prime parts.
+**In plain words:** Tells you how many different primes divide n. Use it to see how composite a number is.
 
 **Ada call:** `Ricemath_Sequences.Arithmetic.Omega (N)`
 
