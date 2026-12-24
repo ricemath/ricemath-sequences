@@ -13,3 +13,13 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 docs/gatelog.txt
+# Scratch and build output: never tracked (tools/check_tracked_scratch.sh refuses them).
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
