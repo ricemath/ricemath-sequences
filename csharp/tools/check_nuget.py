@@ -11,6 +11,7 @@ import sys
 
 
 def first_group(pattern: str, text: str, flags: int = 0) -> str:
+    """Return group 1 of the first match, or exit when there is none."""
     found = re.search(pattern, text, flags)
     if found is None:
         sys.exit(f"pattern not found: {pattern}")
@@ -18,6 +19,7 @@ def first_group(pattern: str, text: str, flags: int = 0) -> str:
 
 
 def check_versions(cargo: str) -> str:
+    """Return the Cargo.toml version after checking the csproj version equals it."""
     cargo_text = pathlib.Path(cargo).read_text(encoding="utf-8")
     version = first_group(r'^version = "([^"]+)"', cargo_text, re.MULTILINE)
     proj = pathlib.Path("csharp/src/RiceMath.Sequences.csproj").read_text(encoding="utf-8")
@@ -28,6 +30,7 @@ def check_versions(cargo: str) -> str:
 
 
 def check_uses(text: str) -> None:
+    """Exit when a uses line names a workflow or is not pinned to a commit id."""
     for line in text.splitlines():
         m = re.match(r"\s*-?\s*uses:\s*(\S+)", line)
         if not m:
@@ -40,6 +43,7 @@ def check_uses(text: str) -> None:
 
 
 def check_publish(text: str) -> None:
+    """Exit when the publish rules of the workflow are broken."""
     if "tags: ['v*']" not in text:
         sys.exit("the trigger does not name the v* tag")
     if len(re.findall(r"^\s+tags:", text, re.MULTILINE)) != 1:
@@ -54,6 +58,7 @@ def check_publish(text: str) -> None:
 
 
 def main(cargo: str, workflow: str) -> None:
+    """Run every check and print the version."""
     version = check_versions(cargo)
     text = pathlib.Path(workflow).read_text(encoding="utf-8")
     check_uses(text)
