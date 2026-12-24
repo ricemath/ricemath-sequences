@@ -100,9 +100,9 @@ is
    end Factor;
 
    function Totient (N : U64) return Count_Result is
-      F : Factor_List;
+      F     : Factor_List;
       Count : Natural;
-      R : U128 := 1;
+      R     : U128 := 1;
    begin
       if N = 0 then
          return Fail_Bad_N;
@@ -118,9 +118,9 @@ is
    end Totient;
 
    function Divisor_Count (N : U64) return Count_Result is
-      F : Factor_List;
+      F     : Factor_List;
       Count : Natural;
-      R : U128 := 1;
+      R     : U128 := 1;
    begin
       if N = 0 then
          return Fail_Bad_N;
@@ -133,9 +133,9 @@ is
    end Divisor_Count;
 
    function Divisor_Sigma (K : U32; N : U64) return Count_Result is
-      F : Factor_List;
-      Count : Natural;
-      R : U128 := 1;
+      F                : Factor_List;
+      Count            : Natural;
+      R                : U128 := 1;
       Power, Term, Sum : U128;
    begin
       if N = 0 then
@@ -177,7 +177,7 @@ is
    end Divisor_Sigma;
 
    function Omega (N : U64) return Count_Result is
-      F : Factor_List;
+      F     : Factor_List;
       Count : Natural;
    begin
       if N = 0 then
@@ -188,9 +188,9 @@ is
    end Omega;
 
    function Big_Omega (N : U64) return Count_Result is
-      F : Factor_List;
+      F     : Factor_List;
       Count : Natural;
-      R : U128 := 0;
+      R     : U128 := 0;
    begin
       if N = 0 then
          return Fail_Bad_N;

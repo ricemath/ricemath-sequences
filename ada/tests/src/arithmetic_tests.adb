@@ -76,7 +76,7 @@ package body Arithmetic_Tests is
               and then Big_Omega (12).Value = 3, "n = 12");
       --  Given a large semiprime (two 31-bit primes) and the u64 maximum, factoring ends.
       Assert (Omega (2_147_483_647 * 2_147_483_629).Value = 2, "large semiprime");
-      Assert (Big_Omega (U64'Last).Value = 4, "u64 maximum");
+      Assert (Big_Omega (U64'Last).Value = 7, "u64 maximum");
       --  Given a power too large for u128, then Overflow comes back.
       Assert (not Divisor_Sigma (200, 2).Ok
               and then Divisor_Sigma (200, 2).Failure.Kind = Overflow, "sigma overflow");

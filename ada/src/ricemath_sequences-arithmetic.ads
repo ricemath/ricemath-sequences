@@ -6,7 +6,9 @@ with Ricemath_Sequences.Integers;      use Ricemath_Sequences.Integers;
 with Ricemath_Sequences.Combinatorial; use Ricemath_Sequences.Combinatorial;
 
 package Ricemath_Sequences.Arithmetic
-  with SPARK_Mode => Off  --  Pollard rho walk with checked 128-bit sums; not proved.
+  with
+    SPARK_Mode =>
+      Off  --  Pollard rho walk with checked 128-bit sums; not proved.
 is
 
    function Totient (N : U64) return Count_Result;
