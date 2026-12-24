@@ -1889,3 +1889,16 @@ all doctests ran in 0.75s; merged doctests compilation took 0.68s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/sequences	45.743s
+?   	ricemath.com/sequences/internal/fixture	[no test files]
+goos: linux
+goarch: amd64
+pkg: ricemath.com/sequences
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkPrimesInto100000-88      	       1	   4627715 ns/op
+BenchmarkOldPrimeWalk100000-88    	       1	2987200903 ns/op
+PASS
+ok  	ricemath.com/sequences	3.004s
+?   	ricemath.com/sequences/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
