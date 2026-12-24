@@ -13,6 +13,7 @@ with Sequence_Tests;
 with Recurrence_Tests;
 with Elementary_Tests;
 with Number_Tests;
+with Arithmetic_Tests;
 with Docs_Tests;
 
 --  One unit holds the suite and the main program, to keep the file count low.
@@ -120,6 +121,8 @@ procedure Test_Main is
       Register_Routine (T, Recurrence_Tests.Unit_Ports'Access, "Ports of the recurrence unit tests");
       Register_Routine (T, Number_Tests.Replay'Access, "Partitions, primes and transform replay");
       Register_Routine (T, Number_Tests.Unit_Ports'Access, "Ports of the partitions, primes and transform unit tests");
+      Register_Routine (T, Arithmetic_Tests.Replay'Access, "Arithmetic replay");
+      Register_Routine (T, Arithmetic_Tests.Unit_Checks'Access, "Arithmetic unit checks");
       Register_Routine (T, Elementary_Tests.Replay'Access, "Elementary, Euler and Fibonacci replay");
       Register_Routine (T, Elementary_Tests.Unit_Ports'Access, "Ports of the elementary unit tests");
       Register_Routine (T, Docs_Tests.Functions_Documented'Access, "Each function is in docs/ada.md");
