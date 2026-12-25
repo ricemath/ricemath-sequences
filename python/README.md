@@ -27,6 +27,12 @@ There are wheel builds for these platforms:
 - macOS, x86_64 and arm64
 - Windows, x64
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | wheels | on PyPI |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | free-threaded wheels | built for each release that ends in .0.0; not on PyPI yet |
+
 A wheel has no runtime dependency. Add this line to your program:
 
 ```python

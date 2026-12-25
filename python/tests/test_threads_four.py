@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-import subprocess
+import asyncio
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -38,10 +39,17 @@ def test_import_keeps_the_gil_state() -> None:
         "after = check() if check else None\n"
         "assert before is None or before is not False or after is False, (before, after)\n"
     )
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    _expect(result.returncode == 0, result.stderr)
+
+    async def run() -> tuple[int | None, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            code,
+            env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+            stderr=asyncio.subprocess.PIPE,
+        )
+        _, stderr = await process.communicate()
+        return process.returncode, stderr
+
+    status, stderr = asyncio.run(run())
+    _expect(status == 0, stderr.decode())

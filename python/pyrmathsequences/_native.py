@@ -120,11 +120,12 @@ def _module_file() -> Path | None:
     return Path(spec.origin)
 
 
-def load() -> ctypes.CDLL:
-    """Load the C library and declare every function.
+def find() -> Path:
+    """Return the file of the C library.
 
     Returns:
-        The loaded library.
+        The first file found: the environment variable, ``_lib/``, the target folder, the
+        file of the pyo3 module.
 
     Raises:
         LibraryNotFoundError: The library is at none of the searched places.
@@ -150,9 +151,21 @@ def load() -> ctypes.CDLL:
             f"pyo3 module file {module}"
         )
         raise LibraryNotFoundError(message)
+    return path
+
+
+def load() -> ctypes.CDLL:
+    """Load the C library and declare every function.
+
+    Returns:
+        The loaded library.
+
+    Raises:
+        LibraryNotFoundError: The library is at none of the searched places.
+
+    """
+    path = find()
     lib = ctypes.CDLL(str(path))
-    global LOADED_FROM  # noqa: PLW0603
-    LOADED_FROM = path
     for name, kinds in PROTOTYPES.items():
         function = getattr(lib, f"rm_sequences_{name}")
         types = [t for kind in kinds for t in _ARGUMENT_TYPES[kind.partition(":")[0]]]
@@ -165,5 +178,5 @@ def load() -> ctypes.CDLL:
     return lib
 
 
-LOADED_FROM: Path | None = None
+LOADED_FROM = find()
 LIB = load()

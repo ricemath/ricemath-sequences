@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python: the wheels workflow builds a source package and wheels for free-threaded Python 3.14t (artifacts `extra-*`, not published); the ctypes layer loads the C functions from the pyo3 module file when no C library exists.
 - Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. Not in the other languages yet.
 
 - Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests and example. The binding is fixed: `rm_error_kind_name` and `rm_version` no longer stop on a second call. `fibonacci_index` stays out of COBOL (a 128-bit value by value), as `cobol/README.md` says.
