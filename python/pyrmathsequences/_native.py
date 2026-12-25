@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -108,6 +109,51 @@ def _library_name() -> str:
     return f"lib{stem}.so"
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or spec.origin is None:
+        return None
+    return Path(spec.origin)
+
+
+def find() -> Path:
+    """Return the file of the C library.
+
+    Returns:
+        The first file found: the environment variable, ``_lib/``, the target folder, the
+        file of the pyo3 module.
+
+    Raises:
+        LibraryNotFoundError: The library is at none of the searched places.
+
+    """
+    bundled = Path(__file__).resolve().parent / "_lib" / _library_name()
+    default = ROOT / "target" / "release" / _library_name()
+    given = os.environ.get(ENV)
+    module = _module_file()
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    elif default.is_file():
+        path = default
+    elif module is not None:
+        path = module
+    else:
+        path = default
+    if not path.is_file():
+        message = (
+            f"C library not found: {ENV}={given!r}; wheel {bundled}; default {default}; "
+            f"pyo3 module file {module}"
+        )
+        raise LibraryNotFoundError(message)
+    return path
+
+
 def load() -> ctypes.CDLL:
     """Load the C library and declare every function.
 
@@ -118,18 +164,7 @@ def load() -> ctypes.CDLL:
         LibraryNotFoundError: The library is at none of the searched places.
 
     """
-    bundled = Path(__file__).resolve().parent / "_lib" / _library_name()
-    default = ROOT / "target" / "release" / _library_name()
-    given = os.environ.get(ENV)
-    if given:
-        path = Path(given)
-    elif bundled.is_file():
-        path = bundled
-    else:
-        path = default
-    if not path.is_file():
-        message = f"library not found: {ENV}={given!r}; wheel {bundled}; default {default}"
-        raise LibraryNotFoundError(message)
+    path = find()
     lib = ctypes.CDLL(str(path))
     for name, kinds in PROTOTYPES.items():
         function = getattr(lib, f"rm_sequences_{name}")

@@ -122,7 +122,16 @@ for job in jobs:
 if 'publish' not in blocks:
     fail('job publish is missing')
 publish = blocks['publish']
-build_jobs = [name for name in blocks if name != 'publish']
+
+def extra_only(block):
+    names = re.findall(r'^\s+name: (.+)$', block.split('upload-artifact@', 1)[-1], re.MULTILINE) if 'upload-artifact@' in block else []
+    return bool(names) and all(x.startswith('extra-') for x in names)
+
+
+build_jobs = [name for name, block in blocks.items() if name != 'publish' and not extra_only(block)]
+for need in ('sdist', 'freethreaded'):
+    if need not in blocks or not extra_only(blocks[need]):
+        fail(f'job {need} must exist and upload only artifacts named extra-')
 needs = re.search(r'^    needs: (.+)$', publish, re.MULTILINE)
 if not needs or not set(x.strip() for x in needs.group(1).strip('[]').split(',')) >= set(build_jobs):
     fail('publish must need the build jobs')
@@ -533,6 +542,39 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
+
+step "Python: keep.rs matches the C header"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature checks with the normal Python"
+cargo check --offline --locked $J --no-default-features --features free-threaded \
+  --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+
+step "Python: source package contents, install without a C library, replay"
+rm -rf target/sdist-out
+bash tools/python/sdist_build.sh target/sdist-out
+python3 -I - target/sdist-out <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob('*.tar.gz'))
+if len(archives) != 1:
+    sys.exit(f'source package: expected one archive, found {len(archives)}')
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split('/', 1)[1] for m in tar.getmembers() if '/' in m.name]
+bad = [n for n in names if n.endswith(('.so', '.dylib', '.dll', '.a', '.lib', '.pyd'))]
+if bad:
+    sys.exit(f'source package holds built files: {bad}')
+need = ['Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'capi/Cargo.toml', 'capi/src/lib.rs',
+        'python/pyo3/Cargo.toml', 'python/pyo3/Cargo.lock', 'python/pyo3/src/lib.rs',
+        'python/pyo3/src/keep.rs', 'LICENSE-MIT', 'LICENSE-APACHE']
+missing = [n for n in need if n not in names]
+if missing:
+    sys.exit(f'source package misses: {missing}')
+print('source package: Rust sources, lock files and licence files are in; no built library')
+PY
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-sequences-wasm

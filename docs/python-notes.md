@@ -121,6 +121,10 @@ It converts the arguments and results while it holds the GIL.
 The ctypes layer also releases the GIL during the C call.
 Do not change an input sequence while a call copies it.
 
+The source package holds the Rust sources and a Cargo lock file, and no built C library; the pyo3 module keeps the C functions, and the ctypes layer loads them from the module file when it finds no other library.
+The free-threaded wheels use the build feature `free-threaded` (without `abi3`), because PyO3 does not support the free-threaded build below 3.14 and abi3 wheels cannot be used on it.
+The module declares `gil_used = false` in that build, and the workflow job `freethreaded` tests it with four threads.
+
 ## The backend in use
 
 An installed wheel uses the compiled pyo3 module.
