@@ -581,9 +581,9 @@ export!("Prime factors of n >= 1 in ascending order: primes and exponents get `w
     let out_p = unsafe { core::slice::from_raw_parts_mut(primes, out_len) };
     // SAFETY: as above.
     let out_e = unsafe { core::slice::from_raw_parts_mut(exponents, out_len) };
-    for (i, &(p, e)) in pairs.iter().take(count).enumerate() {
-        out_p[i] = p;
-        out_e[i] = e;
+    for ((&(p, e), op), oe) in pairs.iter().take(count).zip(out_p.iter_mut()).zip(out_e.iter_mut()) {
+        *op = p;
+        *oe = e;
     }
     // SAFETY: run checked written for null; the caller promises writable output storage.
     unsafe { put(written, Ok(count)) }
@@ -598,9 +598,9 @@ export!("Prime factors of a u128 n >= 1 within `max_steps` rho steps; `rest` is 
     let out_p = unsafe { core::slice::from_raw_parts_mut(primes, out_len) };
     // SAFETY: as above.
     let out_e = unsafe { core::slice::from_raw_parts_mut(exponents, out_len) };
-    for (i, &(p, e)) in pairs.iter().take(r.count).enumerate() {
-        out_p[i] = p;
-        out_e[i] = e;
+    for ((&(p, e), op), oe) in pairs.iter().take(r.count).zip(out_p.iter_mut()).zip(out_e.iter_mut()) {
+        *op = p;
+        *oe = e;
     }
     // SAFETY: run checked rest for null; the caller promises writable output storage.
     unsafe { rest.write(r.rest) };
