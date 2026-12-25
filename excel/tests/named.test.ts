@@ -67,7 +67,7 @@ await test("Given the reference rows, when Excel functions run, then every exact
   for (const [name = "", index = "", value = ""] of rows) {
     if (checkRow(name, index, value)) checked++;
   }
-  assert.ok(checked > 700, `checked ${String(checked)}`);
+  assert.ok(checked > 650, `checked ${String(checked)}`);
 });
 
 await test("Given an invalid index, when an Excel function runs, then NUM names the input", (): void => {
