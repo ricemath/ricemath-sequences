@@ -704,7 +704,7 @@ rm -rf target/java
 mkdir -p target/java/main target/java/test target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/main $(find java/src/main -name '*.java' | sort)
 javac --release 22 -Xlint:all -Werror -cp target/java/main -d target/java/test $(find java/src/test -name '*.java' | sort)
-for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for jtest in CoverageTest ReplayTest NamedTest ErrorTest ThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.sequences.lib="$PWD/target/release/libricemath_sequences_capi.so" \
     -cp target/java/main:target/java/test "com.ricemath.sequences.$jtest"
 done
@@ -720,7 +720,7 @@ cp target/release/libricemath_sequences_capi.so "target/jarcheck/native/$JPLAT/"
 javac --release 22 -Xlint:all -Werror -d target/jarcheck/classes $(find java/src/main -name '*.java' | sort)
 jar --create --file target/jarcheck/ricemath-sequences.jar -C target/jarcheck/classes . -C target/jarcheck native
 javac --release 22 -Xlint:all -Werror -cp target/jarcheck/ricemath-sequences.jar -d target/jarcheck/tests $(find java/src/test -name '*.java' | sort)
-for jtest in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for jtest in CoverageTest ReplayTest NamedTest ErrorTest ThreadTest; do
   env -u RICEMATH_SEQUENCES_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
     -cp target/jarcheck/ricemath-sequences.jar:target/jarcheck/tests "com.ricemath.sequences.$jtest"
 done
