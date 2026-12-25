@@ -1,0 +1,43 @@
+# Named numbers and the prime count (Rust)
+
+These functions are new in the Rust crate. They are public in `ricemath_sequences::combinatorial`
+and `ricemath_sequences::primes`. They are not re-exported at the crate root: a root re-export
+would add them to every language page, and those pages are the work of the next tasks.
+
+## Signatures
+
+```rust
+// ricemath_sequences::combinatorial
+pub fn motzkin<T: Uint>(n: u32) -> Result<T, Error>
+pub fn schroeder_large<T: Uint>(n: u32) -> Result<T, Error>
+pub fn schroeder_small<T: Uint>(n: u32) -> Result<T, Error>
+pub fn zigzag_work_len(n: u32) -> usize                       // 2 (n + 1) entries
+pub fn zigzag<T: Uint>(n: u32, work: &mut [u128]) -> Result<T, Error>
+pub fn bernoulli(n: u32, work: &mut [u128]) -> Result<(i128, u128), Error>  // (numerator, denominator)
+pub fn genocchi(n: u32, work: &mut [u128]) -> Result<i128, Error>
+
+// ricemath_sequences::primes
+pub fn prime_count_work_len(x: u64) -> usize                  // 2 (floor(sqrt(x)) + 1) entries
+pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error>
+```
+
+`T` is `u64` or `u128`. A result that does not fit is `Error::Overflow`. A `work` slice that is too
+short is `Error::InvalidInput` named `work`. No function allocates.
+
+## Measured range and accuracy
+
+`tests/named_numbers.rs` compares every index from 0 to 129 with an exact reference and checks that
+an index whose value does not fit gives `Error::Overflow`. The reference file is
+`tests/generated/named_numbers.tsv`, made by `tools/oracle/gen_named_numbers.py` with exact integers
+and fractions (it shares no code with the crate). For `zigzag` the largest index is 24 in `u64` and
+38 in `u128`. `bernoulli` and `genocchi` work to n = 38 (even n; odd n are trivial). `prime_count`
+agrees with the reference at 20 points up to 10^10, with `is_prime` for x up to 10^6, and
+`prime_count(nth_prime(n)) = n`. Every result is exact: there is no tolerance.
+
+## Left out, with the reason
+
+- Float, `_u` (uncertainty), `_propagate` and `_f32` versions: the crate is integer-only (PLAN.md,
+  C9). These functions return exact integers, so a first-order uncertainty rule does not apply.
+- `bernoulli` and `genocchi` above n = 38: the whole-number link needs `n * zigzag(n-1)` in `u128`.
+  A wide-integer version is later work.
+- Crate-root re-exports, `capi/` and the language folders: the next tasks add them.
