@@ -1008,6 +1008,8 @@ Not in this language: `prime_count`, `prime_count_work_len`.
 
 Every error is a `SequencesException`. Read `Kind` for the `ErrorKind`: `InvalidInput`, `Overflow`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. `Reason` and `Field` give the detail.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 ### Unreleased

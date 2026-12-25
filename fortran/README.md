@@ -626,6 +626,8 @@ Call: `call rm_subfactorial(n,out,status,detail)`
 
 Call: `call rm_totient(n,out,status,detail)`
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 ### Unreleased

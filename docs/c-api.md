@@ -2883,6 +2883,8 @@ Then run this command in the same folder:
 sha256sum -c SHA256SUMS.txt
 ```
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 - **Unreleased C library:** All 38 sequence functions and 3 error/version helpers.

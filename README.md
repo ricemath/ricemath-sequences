@@ -1662,6 +1662,191 @@ Ok((Some(2), [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]))
 
 **Method:** It runs Berlekamp-Massey for two primes, lifts the result, and checks it exactly.
 
+### `is_prime_u128`
+
+**In plain words:** Tells you if a number up to 128 bits is prime. Use it for numbers above 64 bits.
+
+**Call:**
+
+```rust,ignore
+pub fn is_prime_u128(n: u128) -> PrimeTest
+```
+
+**Inputs:**
+
+- `n`: type `u128`; unit none (count); Number to test. Limits: any `u128`.
+
+**Result:** `PrimeTest`. Unit: none (dimensionless). `Composite` and `Prime` are exact. `ProbablePrime` means that the number passed the Baillie-PSW test; no composite that passes is known, but there is no proof.
+
+**Errors:**
+
+- None. This function never fails.
+
+**Example:**
+
+```rust
+use ricemath_sequences::is_prime_u128;
+is_prime_u128((1_u128 << 127) - 1)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+ProbablePrime
+```
+
+**Method:** Below 2^64 it uses the exact test of the crate. Above, it divides by small primes, then runs a strong test to base 2, a square check and a strong Lucas test with the parameters of Selfridge (the Baillie-PSW test).
+
+### `factor`
+
+**In plain words:** Gives the prime factors of a number with their exponents. Use it to see what a number is made of.
+
+**Call:**
+
+```rust,ignore
+pub fn factor(n: u64, out: &mut [(u64, u32)]) -> Result<usize, Error>
+```
+
+**Inputs:**
+
+- `n`: type `u64`; unit none (count); Number to split. Limits: 1 to `u64::MAX`.
+- `out`: type `&mut [(u64, u32)]`; unit none; Receives the pairs (prime, exponent). Limits: 15 entries are always enough.
+
+**Result:** `Result<usize, Error>`. Unit: none (count). The number of pairs written, in rising prime order; 1 gives 0.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0, or `out` is shorter than the number of primes. To fix it: Pass `n` of 1 or more and `out` of 15 entries.
+
+**Example:**
+
+```rust
+use ricemath_sequences::factor;
+let mut out = [(0_u64, 0_u32); 15];
+let k = factor(360, &mut out).unwrap();
+out[..k].to_vec()
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+[(2, 3), (3, 2), (5, 1)]
+```
+
+**Method:** It divides by small primes, then uses the rho method of Pollard with the cycle search of Brent and a prime test on each part. The start values are fixed.
+
+### `factor_u128`
+
+**In plain words:** Splits a number up to 128 bits into primes within a step limit. Use it for large numbers when a part may stay unsplit.
+
+**Call:**
+
+```rust,ignore
+pub fn factor_u128(n: u128, max_steps: u64, out: &mut [(u128, u32)]) -> Result<Factored, Error>
+```
+
+**Inputs:**
+
+- `n`: type `u128`; unit none (count); Number to split. Limits: 1 to `u128::MAX`.
+- `max_steps`: type `u64`; unit none (count); Limit of the steps of the rho method. Limits: any `u64`.
+- `out`: type `&mut [(u128, u32)]`; unit none; Receives the pairs (prime, exponent). Limits: 26 entries are always enough.
+
+**Result:** `Result<Factored, Error>`. Unit: none. The count of pairs written and the part `rest` that is not split (1 when complete). Factors above 2^64 are probable primes.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0, or `out` is too short. To fix it: Pass `n` of 1 or more and `out` of 26 entries.
+
+**Example:**
+
+```rust
+use ricemath_sequences::factor_u128;
+let mut out = [(0_u128, 0_u32); 26];
+let r = factor_u128(1_u128 << 100, 1000, &mut out).unwrap();
+(r.count, r.rest, out[0])
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+(1, 1, (2, 100))
+```
+
+**Method:** It divides by small primes, tests each part with the Baillie-PSW test and splits the rest with the rho method of Pollard in the form of Brent, up to the step limit.
+
+### `radical`
+
+**In plain words:** Gives the product of the different primes of a number. Use it in the abc conjecture and in number theory.
+
+**Call:**
+
+```rust,ignore
+pub fn radical(n: u64) -> Result<u64, Error>
+```
+
+**Inputs:**
+
+- `n`: type `u64`; unit none (count); The number n. Limits: 1 to `u64::MAX`.
+
+**Result:** `Result<u64, Error>`. Unit: none (dimensionless). The product of the different primes of n.
+
+**Errors:**
+
+- `InvalidInput`: `n` is 0. To fix it: Pass `n` of 1 or more.
+
+**Example:**
+
+```rust
+use ricemath_sequences::radical;
+radical(360)
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(30)
+```
+
+**Method:** It factors n and multiplies the different primes.
+
+### `abc_quality`
+
+**In plain words:** Rates a triple a + b = c by how small its radical is. Use it to find good abc triples.
+
+**Call:**
+
+```rust,ignore
+pub fn abc_quality(a: u64, b: u64, c: u64) -> Result<f64, Error>
+```
+
+**Inputs:**
+
+- `a`: type `u64`; unit none (count); First part. Limits: 1 or more, coprime to b.
+- `b`: type `u64`; unit none (count); Second part. Limits: 1 or more.
+- `c`: type `u64`; unit none (count); The sum. Limits: must equal a + b.
+
+**Result:** `Result<f64, Error>`. Unit: none (dimensionless). ln c / (ln rad a + ln rad b + ln rad c), within a few ulp.
+
+**Errors:**
+
+- `InvalidInput`: `a` or `b` is 0, `a` and `b` share a factor, or `a + b` is not `c`. To fix it: Pass a coprime pair and their sum.
+- `Overflow`: `a + b` does not fit in `u64`. To fix it: Pass smaller values.
+
+**Example:**
+
+```rust
+use ricemath_sequences::abc_quality;
+abc_quality(2, 59_049 * 109, 23_u64.pow(5)).map(|q| (q * 1e6).round())
+```
+
+Printed result (the `Debug` form of the value):
+
+```text
+Ok(1629912.0)
+```
+
+**Method:** It takes the logarithms of the exact radicals and divides ln c by their sum.
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`. Use `..` when you match a variant. Include a fallback arm when you match the enum.

@@ -1576,6 +1576,8 @@ The tests also check identities, inverse pairs, membership and boundary errors.
 Products and partial sums have range checks. An intermediate step can overflow before
 cancellation, even when the final mathematical result would fit.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 ### Unreleased
