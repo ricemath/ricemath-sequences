@@ -170,8 +170,11 @@ func TestAbcQuality(t *testing.T) {
 		a, b, c uint64
 		err     error
 	}{
-		{0, 1, 1, ErrInvalidInput}, {1, 0, 1, ErrInvalidInput}, {2, 4, 6, ErrInvalidInput},
-		{1, 2, 4, ErrInvalidInput}, {^uint64(0), 2, 1, ErrOverflow},
+		{0, 1, 1, ErrInvalidInput},
+		{1, 0, 1, ErrInvalidInput},
+		{2, 4, 6, ErrInvalidInput},
+		{1, 2, 4, ErrInvalidInput},
+		{^uint64(0), 2, 1, ErrOverflow},
 	} {
 		if _, err := AbcQuality(c.a, c.b, c.c); !errors.Is(err, c.err) {
 			t.Errorf("AbcQuality(%d,%d,%d) error = %v, want %v", c.a, c.b, c.c, err, c.err)
