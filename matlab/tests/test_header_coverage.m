@@ -10,7 +10,7 @@ function test_header_coverage(header, folder)
     % Exceptions: name -> reason (documented in docs/matlab.md).
     helper = 'fixed C error helper; MATLAB reports kind names in each error';
     exceptions = struct('error_kind', helper, 'error_kind_name', helper, ...
-                        'prime_count', 'work memory grows with sqrt(x) and the gateway needs it');
+                        'prime_count', 'caller work buffer: the gateway has no form for it');
     pattern = ['(?m)^\s*(?:int32_t|void|uint32_t|size_t|const char \*)\s*\*?' ...
                '\s*rm_sequences_(\w+)\s*\('];
     tokens = regexp(header, pattern, 'tokens');
