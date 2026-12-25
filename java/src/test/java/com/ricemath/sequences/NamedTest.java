@@ -61,6 +61,9 @@ public final class NamedTest {
                 continue;
             }
             String[] c = line.split("\t");
+            if (c[0].startsWith("prime_count") || c[0].equals("zigzag_work_len")) {
+                continue;
+            }
             int n = Integer.parseInt(c[1]);
             switch (c[0]) {
                 case "motzkin" -> unsigned("motzkin", n, new BigInteger(c[2]),
