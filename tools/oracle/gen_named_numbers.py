@@ -101,7 +101,9 @@ def main() -> None:
         ("zigzag", zigzag(N)),
     ):
         rows += [(name, n, str(v)) for n, v in enumerate(seq)]
-    rows += [("schroeder_small", n, str(1 if n == 0 else v // 2)) for n, v in enumerate(schroeder(N))]
+    rows += [
+        ("schroeder_small", n, str(1 if n == 0 else v // 2)) for n, v in enumerate(schroeder(N))
+    ]
     bern = bernoulli(N)
     rows += [("bernoulli", n, f"{v.numerator}/{v.denominator}") for n, v in enumerate(bern)]
     for n, v in enumerate(bern):
