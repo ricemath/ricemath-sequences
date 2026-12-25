@@ -1,1 +1,2 @@
 - Plan: change the gnatcheck step in tools/gate.sh to delete old gnatcheck.out, print its finding lines (file:line:col) on failure, or print gnatcheck output and the searched path if none. Copy the repair pattern from the aerobasic/conv steps. Then a checksum and CHANGELOG line.
+- Edited gnatcheck step (rm old out, print findings or looked-for path). Syntax ok. gnatcheck not installed here: proof run and stub test not possible. Checksum file naming gate.sh not found in repo. Committing.
