@@ -147,9 +147,9 @@ public static unsafe class Sequences
     {
         using var w = new Buf<UInt128>(ZigzagWorkLen(n));
         Detail d = default;
-        UInt128 o;
-        Check(Native.ZigzagU128(n, w.P, (nuint)w.Length, &o, &d), &d);
-        return o;
+        using var o = new Buf<UInt128>(1);
+        Check(Native.ZigzagU128(n, w.P, (nuint)w.Length, o.P, &d), &d);
+        return o.ToArray(1)[0];
     }
 
     /// <summary>The Bernoulli number B(n) as a numerator and a denominator.</summary>
@@ -157,10 +157,10 @@ public static unsafe class Sequences
     {
         using var w = new Buf<UInt128>(ZigzagWorkLen(n));
         Detail d = default;
-        Int128 num;
-        UInt128 den;
-        Check(Native.Bernoulli(n, w.P, (nuint)w.Length, &num, &den, &d), &d);
-        return (num, den);
+        using var num = new Buf<Int128>(1);
+        using var den = new Buf<UInt128>(1);
+        Check(Native.Bernoulli(n, w.P, (nuint)w.Length, num.P, den.P, &d), &d);
+        return (num.ToArray(1)[0], den.ToArray(1)[0]);
     }
 
     /// <summary>The Genocchi number G(n).</summary>
@@ -168,17 +168,17 @@ public static unsafe class Sequences
     {
         using var w = new Buf<UInt128>(ZigzagWorkLen(n));
         Detail d = default;
-        Int128 o;
-        Check(Native.Genocchi(n, w.P, (nuint)w.Length, &o, &d), &d);
-        return o;
+        using var o = new Buf<Int128>(1);
+        Check(Native.Genocchi(n, w.P, (nuint)w.Length, o.P, &d), &d);
+        return o.ToArray(1)[0];
     }
 
     private static UInt128 U128(delegate*<uint, UInt128*, Detail*, int> f, uint n)
     {
         Detail d = default;
-        UInt128 o;
-        Check(f(n, &o, &d), &d);
-        return o;
+        using var o = new Buf<UInt128>(1);
+        Check(f(n, o.P, &d), &d);
+        return o.ToArray(1)[0];
     }
 
     /// <summary>The Euler totient of n (n at least 1).</summary>
