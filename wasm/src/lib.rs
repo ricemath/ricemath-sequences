@@ -103,7 +103,7 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > LIMIT { return Err(Fault::BadCall("list too long")); }
     let mut r = Reader(args);
     let params: &[&[&str]] = match function {
-        0 | 1 | 2 | 4 | 5 | 7 | 8 | 12 | 13 | 14 | 20 | 21 | 30 | 31 | 32 | 33 => &[&["n"],&["out"]],
+        0 | 1 | 2 | 4 | 5 | 7 | 8 | 12 | 13 | 14 | 20 | 21 | 30 | 31 | 32 | 33 | 38..=43 | 46 => &[&["n"],&["out"]],
         3 => &[&["k"],&["n"],&["out"]],
         6 | 9 | 10 => &[&["n"],&["k"],&["out"]],
         11 => &[&["seq"],&["seq_len"],&["p"],&["out"],&["out_len"],&["work"],&["work_len"],&["written"]],
@@ -117,7 +117,6 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         25 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["work"],&["work_len"],&["out"]],
         26 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["p"],&["work"],&["work_len"],&["out"]],
         34..=37 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
-        38..=43 | 46 => &[&["n"],&["out"]],
         44 | 45 | 48 => &[&["n"],&["work"],&["work_len"],&["out"]],
         47 => &[&["n"],&["work"],&["work_len"],&["numerator"],&["denominator"]],
         49 => &[&["x"],&["out"]],
