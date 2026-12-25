@@ -40,7 +40,8 @@ REFERENCE = ("functions.md", "under-construction.md")
 PAGES = re.split(
     r"\s",
     "README.md r/README.md python/README.md wasm/js/README.md "
-    "go/README.md csharp/README.md cobol/README.md fortran/README.md java/README.md docs/*.md docs/pages/*.md",
+    "go/README.md csharp/README.md cobol/README.md fortran/README.md java/README.md "
+    "docs/*.md docs/pages/*.md",
 )
 
 
