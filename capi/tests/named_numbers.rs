@@ -90,6 +90,7 @@ fn zigzag_matches_reference() {
         // SAFETY: as above.
         let c128 =
             unsafe { rm_sequences_zigzag_u128(n, w.as_mut_ptr(), len, &raw mut b, &raw mut d) };
+        match v.parse::<u64>() {
             Ok(x) => assert_eq!((c64, a), (RM_SEQUENCES_OK, x), "zigzag {n}"),
             Err(_) => assert_eq!(c64 & 255, RM_SEQUENCES_OVERFLOW, "zigzag {n}"),
         }
