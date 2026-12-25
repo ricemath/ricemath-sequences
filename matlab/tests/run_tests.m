@@ -10,5 +10,10 @@ function failures = run_tests()
         if total == 0
             failures = failures + 1;
         end
+        if passed < total
+            % Name the failing file in the log and rerun it verbosely to show the messages.
+            fprintf('FAILED TEST FILE: %s (%d passed of %d)\n', files(index).name, passed, total);
+            test(fullfile(files(index).folder, files(index).name), 'verbose');
+        end
     end
 end
