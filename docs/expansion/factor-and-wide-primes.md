@@ -47,4 +47,4 @@ The Meissel-Lehmer formula and the Selfridge parameters are used as the task tex
 - A fixture file and a spec with oracle rows (`tools/oracle/`): the tests compare with exact
   independent integer code in the test file and with the check values of the task text. A
   generator for the pseudoprimes and a `spec/factor.yaml` are later work.
-- Other languages and `capi/`: later tasks.
+- Languages: the C library (`capi/`, page `docs/c-api.md`) has all five functions now, in double only (no `float` form exists in Rust): `rm_sequences_is_prime_u128` (0 composite, 1 prime, 2 probable prime), `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`. C#, Java, Python, Perl, MATLAB/Octave, R, Fortran, COBOL and the XLL do not have them yet: later tasks.
