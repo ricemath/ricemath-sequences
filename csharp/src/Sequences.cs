@@ -105,6 +105,82 @@ public static unsafe class Sequences
         return o.ToArray(Math.Min(outLen, a.Length));
     }
 
+    /// <summary>The Motzkin number M(n) in 64 bits.</summary>
+    public static ulong Motzkin(uint n) => U64(&Native.Motzkin, n);
+
+    /// <summary>The Motzkin number M(n) in 128 bits.</summary>
+    public static UInt128 MotzkinU128(uint n) => U128(&Native.MotzkinU128, n);
+
+    /// <summary>The large Schroeder number of index n in 64 bits.</summary>
+    public static ulong SchroederLarge(uint n) => U64(&Native.SchroederLarge, n);
+
+    /// <summary>The large Schroeder number of index n in 128 bits.</summary>
+    public static UInt128 SchroederLargeU128(uint n) => U128(&Native.SchroederLargeU128, n);
+
+    /// <summary>The small Schroeder number of index n in 64 bits.</summary>
+    public static ulong SchroederSmall(uint n) => U64(&Native.SchroederSmall, n);
+
+    /// <summary>The small Schroeder number of index n in 128 bits.</summary>
+    public static UInt128 SchroederSmallU128(uint n) => U128(&Native.SchroederSmallU128, n);
+
+    /// <summary>The number of work entries that Zigzag needs for n.</summary>
+    public static int ZigzagWorkLen(uint n)
+    {
+        Detail d = default;
+        nuint o;
+        Check(Native.ZigzagWorkLen(n, &o, &d), &d);
+        return checked((int)o);
+    }
+
+    /// <summary>The zigzag (up/down) number of n in 64 bits.</summary>
+    public static ulong Zigzag(uint n)
+    {
+        using var w = new Buf<UInt128>(ZigzagWorkLen(n));
+        Detail d = default;
+        ulong o;
+        Check(Native.Zigzag(n, w.P, (nuint)w.Length, &o, &d), &d);
+        return o;
+    }
+
+    /// <summary>The zigzag (up/down) number of n in 128 bits.</summary>
+    public static UInt128 ZigzagU128(uint n)
+    {
+        using var w = new Buf<UInt128>(ZigzagWorkLen(n));
+        Detail d = default;
+        UInt128 o;
+        Check(Native.ZigzagU128(n, w.P, (nuint)w.Length, &o, &d), &d);
+        return o;
+    }
+
+    /// <summary>The Bernoulli number B(n) as a numerator and a denominator.</summary>
+    public static (Int128 Numerator, UInt128 Denominator) Bernoulli(uint n)
+    {
+        using var w = new Buf<UInt128>(ZigzagWorkLen(n));
+        Detail d = default;
+        Int128 num;
+        UInt128 den;
+        Check(Native.Bernoulli(n, w.P, (nuint)w.Length, &num, &den, &d), &d);
+        return (num, den);
+    }
+
+    /// <summary>The Genocchi number G(n).</summary>
+    public static Int128 Genocchi(uint n)
+    {
+        using var w = new Buf<UInt128>(ZigzagWorkLen(n));
+        Detail d = default;
+        Int128 o;
+        Check(Native.Genocchi(n, w.P, (nuint)w.Length, &o, &d), &d);
+        return o;
+    }
+
+    private static UInt128 U128(delegate*<uint, UInt128*, Detail*, int> f, uint n)
+    {
+        Detail d = default;
+        UInt128 o;
+        Check(f(n, &o, &d), &d);
+        return o;
+    }
+
     /// <summary>The Euler totient of n (n at least 1).</summary>
     public static ulong Totient(ulong n) => U64(&Native.Totient, n);
 

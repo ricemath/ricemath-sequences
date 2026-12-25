@@ -30,6 +30,10 @@ The gate packs the package for this platform into `target/nuget/` and runs the r
 
 rm_sequences_error_kind is not wrapped. placeholder
 
+## Named numbers
+
+`Sequences` has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers: `Motzkin`, `SchroederLarge`, `SchroederSmall`, `Zigzag` (each with a `U128` form that returns a `UInt128`, except `Zigzag` which has `ZigzagU128`), `ZigzagWorkLen`, `Bernoulli` and `Genocchi`. The methods make the work buffer for you. `Bernoulli` returns a tuple of a numerator (`Int128`) and a denominator (`UInt128`). A result that does not fit throws `SequencesException` with the kind `Overflow`.
+
 ## Functions not offered yet
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `rm_sequences_motzkin`, `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small`, `rm_sequences_schroeder_small_u128`, `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+The C library has the prime count. This package does not wrap it yet, because it needs a caller work buffer. Use the C library for it: `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.

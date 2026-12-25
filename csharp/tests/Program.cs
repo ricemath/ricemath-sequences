@@ -40,17 +40,6 @@ internal static class Program
     private static readonly string[] Exceptions =
     [
         "error_kind",
-        "motzkin",
-        "motzkin_u128",
-        "schroeder_large",
-        "schroeder_large_u128",
-        "schroeder_small",
-        "schroeder_small_u128",
-        "zigzag",
-        "zigzag_u128",
-        "zigzag_work_len",
-        "bernoulli",
-        "genocchi",
         "prime_count",
         "prime_count_work_len",
     ];
@@ -99,6 +88,12 @@ internal static class Program
         e = Assert(() => Sequences.Factorial(1000));
         Check.Equal(ErrorKind.Overflow, e.Kind, "factorial(1000) kind");
         Check.IsTrue(Sequences.IsPrime(97), "97 is prime");
+        e = Assert(() => Sequences.ZigzagU128(1000));
+        Check.Equal(ErrorKind.Overflow, e.Kind, "zigzag(1000) kind");
+        e = Assert(() => Sequences.Bernoulli(1000));
+        Check.IsTrue(e.Kind == ErrorKind.Overflow || e.Kind == ErrorKind.InvalidInput, "bernoulli(1000) kind");
+        e = Assert(() => Sequences.MotzkinU128(100000));
+        Check.Equal(ErrorKind.Overflow, e.Kind, "motzkin(100000) kind");
     }
 
     private static SequencesException Assert(Action a)
@@ -146,6 +141,7 @@ internal static class Program
         Threads();
         Check.Equal(sizeof(char), 2, "sanity");
         Check.IsTrue(Sequences.Version().Length > 0, "version");
+        NamedReplay.Run(Path.Combine(root, "tests", "generated", "named_numbers.tsv"));
         Replay.Run(args.Length > 0 ? args[0] : Path.Combine(root, "tests", "fixtures", "values.tsv"));
         if (Check.Failures > 0)
         {
