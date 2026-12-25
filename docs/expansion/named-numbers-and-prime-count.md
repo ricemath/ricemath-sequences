@@ -61,4 +61,12 @@ agrees with the reference at 20 points up to 10^10, with `is_prime` for x up to 
   `{ numerator, denominator }`). Tests: `wasm/tests/named.mjs`. Page: `docs/wasm.md`.
 - Excel add-in (`excel/`): see `docs/excel.md` for the functions and the reason for any left out.
   Tests: `excel/tests/named.test.ts`.
-- C#, Java, Python, Perl, R, Fortran, COBOL and the Excel XLL: not yet.
+- R (`r/R/sequences.R`, C layer `r/src/ricemath.c`): `motzkin`, `schroeder_large`, `schroeder_small`,
+  `zigzag` (argument `wide`), `bernoulli` (text `numerator/denominator`) and `genocchi`. Tests:
+  `r/tests/testthat/test-named-numbers.R`.
+- Perl (`Math::RiceMath::Sequences::NamedNumbers`): the same six, as a native port. Tests:
+  `perl/t/18-named_numbers.t`, `perl/t/23-coverage.t`. Page: `docs/perl.md`.
+- Java (`Sequences`): the same six, each with a `U128` form, and `zigzagWorkLen`; `bernoulli` gives a
+  `Fraction`. Tests: `java/src/test/java/com/ricemath/sequences/NamedTest.java`.
+- `prime_count` is not in R, Perl or Java yet: the work buffer grows with sqrt(x).
+- C#, Python, Fortran, COBOL and the Excel XLL: not yet.

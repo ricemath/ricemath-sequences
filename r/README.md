@@ -62,6 +62,12 @@ Each function is called by the name below.
 
 **Call:** `berlekamp_massey(seq, p)`
 
+### `bernoulli`
+
+**In plain words:** Tells you the n-th Bernoulli number as a fraction, for example `-3617/510`. Use it in sums of powers.
+
+**Call:** `bernoulli(n)`
+
 ### `big_omega`
 
 **In plain words:** Tells you how many prime factors n has when you count repeats. For 12 the answer is 3 (2, 2 and 3).
@@ -140,6 +146,12 @@ Each function is called by the name below.
 
 **Call:** `fibonacci_into(count)`
 
+### `genocchi`
+
+**In plain words:** Tells you the n-th Genocchi number. It is a whole number that can be negative.
+
+**Call:** `genocchi(n)`
+
 ### `guess_linear_recurrence`
 
 **In plain words:** Guesses a rule with whole-number coefficients that makes a list of whole numbers. Use it to find the rule behind a list.
@@ -200,6 +212,12 @@ Each function is called by the name below.
 
 **Call:** `mobius_transform(a)`
 
+### `motzkin`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the ways to draw non-crossing chords between n points on a circle. Set `wide = FALSE` to check the result in 64 bits.
+
+**Call:** `motzkin(n, wide = TRUE)`
+
 ### `next_prime`
 
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
@@ -254,6 +272,18 @@ Each function is called by the name below.
 
 **Call:** `pyramidal(s, n)`
 
+### `schroeder_large`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts lattice paths with diagonal steps. Set `wide = FALSE` to check the result in 64 bits.
+
+**Call:** `schroeder_large(n, wide = TRUE)`
+
+### `schroeder_small`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large one for n above 0. Set `wide = FALSE` to check the result in 64 bits.
+
+**Call:** `schroeder_small(n, wide = TRUE)`
+
 ### `stirling1`
 
 **In plain words:** Tells you how many ways exist to seat n people at k round tables. Only the order around each table counts. Use it for such cycle counts.
@@ -300,3 +330,9 @@ The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `zigzag`
+
+**In plain words:** Tells you the n-th zigzag (Euler up/down) number. It counts the alternating permutations of n items. Set `wide = FALSE` to check the result in 64 bits.
+
+**Call:** `zigzag(n, wide = TRUE)`
