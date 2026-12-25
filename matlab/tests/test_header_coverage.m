@@ -1,0 +1,31 @@
+function test_header_coverage(header, folder)
+    % TEST_HEADER_COVERAGE Check that every C sequence function has a MATLAB function.
+    % Usage: test_header_coverage(); reads the C header and the generated folder.
+    % Each exception names its reason; a missing function fails and is named.
+    % Copyright (c) 2026 Kevin J. Rice
+    if nargin == 0
+        header = fileread('capi/include/ricemath_sequences.h');
+        folder = 'matlab/generated/+ricemath/+sequences';
+    end
+    % Exceptions: name -> reason (documented in docs/matlab.md).
+    exceptions = struct( ...
+        'error_kind', 'fixed C error helper; MATLAB reports kind names in each error', ...
+        'error_kind_name', 'fixed C error helper; MATLAB reports kind names in each error', ...
+        'prime_count', 'work memory grows with sqrt(x) and the gateway does not size it yet');
+    tokens = regexp(header, '(?m)^\s*(?:int32_t|void|uint32_t|size_t|const char \*)\s*\*?\s*rm_sequences_(\w+)\s*\(', 'tokens');
+    names = unique(cellfun(@(t) t{1}, tokens, 'UniformOutput', false));
+    assert(numel(names) > 0, 'No C functions found in the header');
+    missing = {};
+    for index = 1:numel(names)
+        name = names{index};
+        if isfield(exceptions, name)
+            continue
+        end
+        if ~exist(fullfile(folder, [name '.m']), 'file')
+            missing{end + 1} = name; %#ok<AGROW>
+        end
+    end
+    if ~isempty(missing)
+        error('ricemath:test:missing', 'MATLAB lacks C functions: %s', strjoin(missing, ', '));
+    end
+end
