@@ -12,12 +12,13 @@ case "$mode" in
   shared) link=(-L target/release -lricemath_sequences_capi -Q "-Wl,-rpath,$PWD/target/release") ;;
   *) echo "usage: cobol/build.sh [static|shared]" >&2; exit 2 ;;
 esac
-for prog in tests/test_fixtures tests/test_arrays examples/example; do
+for prog in tests/test_fixtures tests/test_arrays tests/test_named examples/example; do
   name="$out/${prog##*/}-$mode"
   cobc -x -free -Wall -fstatic-call -I cobol/copy "cobol/$prog.cob" "${link[@]}" -o "$name"
 done
 "$out/test_fixtures-$mode" tests/fixtures/values.tsv
 "$out/test_arrays-$mode"
+"$out/test_named-$mode" tests/generated/named_numbers.tsv
 "$out/example-$mode" > "$out/example-$mode.txt"
 awk '
   $0 == "<!-- expected output of cobol/examples/example.cob -->" { marker = 1; next }

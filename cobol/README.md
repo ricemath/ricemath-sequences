@@ -640,6 +640,17 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+## Named numbers
+
+The C functions below are called directly. No wrapper is written. Copy `RMSEQU128.cpy` under a table entry for a work table of unsigned 128-bit entries (two 64-bit halves, low half first). `RMSEQI128.cpy` is the form for a signed 128-bit result. The test program `cobol/tests/test_named.cob` replays `tests/generated/named_numbers.tsv` and gives one bad input for each kind of call.
+
+- `rm_sequences_motzkin`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_small`: `CALL ... USING BY VALUE n BY REFERENCE out-u64 BY REFERENCE RM-DETAIL`. The `_u128` forms (`rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small_u128`) take a 128-bit result in two halves.
+- `rm_sequences_zigzag_work_len`: gives the number of entries of the work table for `n` (2 times n+1).
+- `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_genocchi`: give `n`, the work table, the length of the work table (BY VALUE, 64 bits) and the result.
+- `rm_sequences_bernoulli`: as `rm_sequences_genocchi`, with a numerator (signed, two halves) and a denominator (unsigned, two halves).
+
+A result that does not fit gives the status kind 2 (`RM-OVERFLOW`). A work table that is too short gives kind 1 (`RM-INVALID-INPUT`).
+
 ## Functions not offered yet
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `rm_sequences_motzkin`, `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small`, `rm_sequences_schroeder_small_u128`, `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+The C library has the prime count: `rm_sequences_prime_count` and `rm_sequences_prime_count_work_len`. A program can call them in the same way, with a work table of unsigned 64-bit entries. This page has no test program for them.
