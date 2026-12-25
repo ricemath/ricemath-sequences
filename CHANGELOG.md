@@ -2,13 +2,14 @@
 
 ## Unreleased
 
+- Ada has `Mobius`. R, Perl and Java have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (exact results, replayed against `tests/generated/named_numbers.tsv`); each language has a test that reads the C header and names a missing function.
 - Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. The C library has all of them (`rm_sequences_motzkin`, `_u128` forms, `rm_sequences_bernoulli` and more), and MATLAB and Octave have the ones without a work buffer. The other languages follow.
 - Python: the wheels workflow builds a source package and wheels for free-threaded Python 3.14t (artifacts `extra-*`, not published); the ctypes layer loads the C functions from the pyo3 module file when no C library exists.
 
 - Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests and example. The binding is fixed: `rm_error_kind_name` and `rm_version` no longer stop on a second call. `fibonacci_index` stays out of COBOL (a 128-bit value by value), as `cobol/README.md` says.
 
 - The C release has archives for Windows on ARM64 and for the `x86-64-v3` and `x86-64-v4` levels on Linux and Windows; the normal archives stay baseline.
-- Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `mobius` is not in Ada yet.
+- Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `Mobius` is in Ada too.
 
 - `is_prime` uses Montgomery form for odd numbers, about 6 times faster on 64-bit primes. Results are unchanged.
 
