@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). The C library has all five (`rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`, with its page `docs/c-api.md`); the other languages follow.
+- Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). The C library has all five (`rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`, with its page `docs/c-api.md`); Python (ctypes and pyo3) has all five, and MATLAB and Octave have `is_prime_u128`, `radical` and `abc_quality`; the other languages follow.
 - MATLAB and Octave have `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi`; the gateway makes their work memory from `n`. `prime_count` stays out of MATLAB and Octave, with its reason in `docs/matlab.md`. A MATLAB test reads the C header and names any C function that has no MATLAB function and no listed reason.
 - C# and Fortran have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (Fortran also `prime_count`); Excel XLL has `MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL`; COBOL has a test program and a copybook for the named numbers and a coverage check. Each folder replays `tests/generated/named_numbers.tsv`.
 - Ada has `Mobius`. R, Perl and Java have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (exact results, replayed against `tests/generated/named_numbers.tsv`); each language has a test that reads the C header and names a missing function.
