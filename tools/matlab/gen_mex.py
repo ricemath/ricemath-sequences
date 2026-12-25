@@ -225,7 +225,10 @@ def write_exact(kind: str, value: str) -> str:
 WORK_SCALAR_OUTPUT = {
     "zigzag": "    % Output: double column with one value.\n",
     "zigzag_u128": "    % Output: double column with one value.\n",
-    "bernoulli": "    % Output: double column [numerator; denominator], reduced, denominator positive.\n",
+    "bernoulli": (
+        "    % Output: double column [numerator; denominator], "
+        "reduced, denominator positive.\n"
+    ),
     "genocchi": "    % Output: double column with one value.\n",
 }
 
@@ -245,7 +248,7 @@ def work_scalar_binding(name: str, params: list[list[str]]) -> list[str]:
     code = [f"static mxArray *vector_{name}(const mxArray **values, CallError *error)", "{"]
     code.extend(
         [
-            "    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, \"n\");",
+            '    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, "n");',
             "    size_t work_len = 0;",
             "    RmSequencesErrorDetail detail = {0};",
             "    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);",
