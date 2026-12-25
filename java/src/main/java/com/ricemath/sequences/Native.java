@@ -216,6 +216,12 @@ final class Native {
         return BigInteger.valueOf(hi).multiply(TWO64).add(unsigned);
     }
 
+    /** Reads an unsigned 128-bit integer. */
+    static BigInteger getU128(MemorySegment seg, long offset) {
+        BigInteger v = get128(seg, offset);
+        return v.signum() < 0 ? v.add(TWO64.shiftLeft(64)) : v;
+    }
+
     static MemorySegment array128(Arena arena, BigInteger[] values, String field) {
         MemorySegment seg = arena.allocate(Math.max(16L, 16L * values.length), 16);
         for (int i = 0; i < values.length; i++) {

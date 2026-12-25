@@ -61,7 +61,7 @@ test_that("the 64-bit form overflows where the 128-bit form fits", {
 test_that("bad input to the named numbers gives an error that tryCatch can read", {
   expect_error(bernoulli(64), class = "ricemath_overflow")
   expect_error(genocchi(-1), "whole number")
-  expect_error(zigzag(500000), "too large")
+  expect_error(zigzag(500000), class = "ricemath_overflow")
   err <- tryCatch(motzkin(200), error = function(e) e)
   expect_s3_class(err, "ricemath_error")
   expect_identical(motzkin(3), "4")

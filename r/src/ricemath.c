@@ -187,10 +187,10 @@ typedef int32_t (*F_bern)(uint32_t, u128 *, size_t, i128 *, u128 *, Detail *);
 typedef int32_t (*F_geno)(uint32_t, u128 *, size_t, i128 *, Detail *);
 
 /* The work buffer of the named numbers: 2 (n + 1) u128 entries, as the C library says. */
-#define MAX_NAMED_INDEX 100000
+/* The C library answers Overflow for an index above 200 before it reads the work buffer. */
+#define MAX_NAMED_INDEX 200
 static u128 *named_work(uint32_t n, size_t *len) {
-  if (n > MAX_NAMED_INDEX) Rf_error("the index is too large (at most %d)", MAX_NAMED_INDEX);
-  *len = 2 * ((size_t)n + 1);
+  *len = 2 * ((size_t)(n > MAX_NAMED_INDEX ? MAX_NAMED_INDEX : n) + 1);
   return buf(*len, sizeof(u128));
 }
 

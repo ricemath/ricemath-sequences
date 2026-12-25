@@ -288,6 +288,159 @@ public final class Sequences {
     }
 
     /**
+     * Returns the Motzkin number, checked in 64 bits. The argument and the result are unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result, unsigned
+     * @throws SequencesException when the result does not fit 64 bits
+     */
+    public static long motzkin(int n) {
+        return u64("rm_sequences_motzkin", "I", n);
+    }
+
+    /**
+     * Returns the Motzkin number, checked in 128 bits. The argument is unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static BigInteger motzkinU128(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            return Native.getU128(run(a, "rm_sequences_motzkin_u128", "I", n), 0);
+        }
+    }
+
+    /**
+     * Returns the large Schroeder number, checked in 64 bits. The argument and the result are unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result, unsigned
+     * @throws SequencesException when the result does not fit 64 bits
+     */
+    public static long schroederLarge(int n) {
+        return u64("rm_sequences_schroeder_large", "I", n);
+    }
+
+    /**
+     * Returns the large Schroeder number, checked in 128 bits. The argument is unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static BigInteger schroederLargeU128(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            return Native.getU128(run(a, "rm_sequences_schroeder_large_u128", "I", n), 0);
+        }
+    }
+
+    /**
+     * Returns the small Schroeder number, checked in 64 bits. The argument and the result are unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result, unsigned
+     * @throws SequencesException when the result does not fit 64 bits
+     */
+    public static long schroederSmall(int n) {
+        return u64("rm_sequences_schroeder_small", "I", n);
+    }
+
+    /**
+     * Returns the small Schroeder number, checked in 128 bits. The argument is unsigned.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static BigInteger schroederSmallU128(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            return Native.getU128(run(a, "rm_sequences_schroeder_small_u128", "I", n), 0);
+        }
+    }
+
+    private static final long NAMED_LAST = 200L;
+
+    private static long workLen(int n) {
+        return 2L * (Math.min(Integer.toUnsignedLong(n), NAMED_LAST) + 1L);
+    }
+
+    /**
+     * Returns the number of 128-bit work entries that zigzag needs for index n.
+     *
+     * @param n the unsigned index, from 0
+     * @return 2 (n + 1)
+     */
+    public static long zigzagWorkLen(int n) {
+        return 2L * (Integer.toUnsignedLong(n) + 1L);
+    }
+
+    /**
+     * Returns the zigzag (Euler up/down) number, checked in 64 bits. The result is unsigned.
+     * The method allocates the work buffer itself. An index above 200 always overflows.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result, unsigned
+     * @throws SequencesException when the result does not fit 64 bits
+     */
+    public static long zigzag(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            long len = workLen(n);
+            MemorySegment work = Native.buffer128(a, len);
+            return run(a, "rm_sequences_zigzag", "IPJ", n, work, len).get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Returns the zigzag (Euler up/down) number, checked in 128 bits.
+     * The method allocates the work buffer itself. An index above 200 always overflows.
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static BigInteger zigzagU128(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            long len = workLen(n);
+            MemorySegment work = Native.buffer128(a, len);
+            return Native.getU128(run(a, "rm_sequences_zigzag_u128", "IPJ", n, work, len), 0);
+        }
+    }
+
+    /**
+     * Returns the Bernoulli number as a fraction in lowest terms. B(1) is -1/2.
+     *
+     * @param n the unsigned index, from 0
+     * @return the numerator and the denominator
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static Fraction bernoulli(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            long len = workLen(n);
+            MemorySegment work = Native.buffer128(a, len);
+            MemorySegment num = a.allocate(16, 16);
+            MemorySegment den = a.allocate(16, 16);
+            Native.call(a, "rm_sequences_bernoulli", "IPJPP", n, work, len, num, den);
+            return new Fraction(Native.get128(num, 0), Native.getU128(den, 0));
+        }
+    }
+
+    /**
+     * Returns the Genocchi number, checked in 128 bits (signed).
+     *
+     * @param n the unsigned index, from 0
+     * @return the exact result
+     * @throws SequencesException when the result does not fit 128 bits
+     */
+    public static BigInteger genocchi(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            long len = workLen(n);
+            MemorySegment work = Native.buffer128(a, len);
+            return Native.get128(run(a, "rm_sequences_genocchi", "IPJ", n, work, len), 0);
+        }
+    }
+
+    /**
      * Tells if n is prime.
      *
      * @param n the unsigned argument
