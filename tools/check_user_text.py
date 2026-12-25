@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the text that a user reads for words of the work on the library.
 
 Fails, with file and line, on:
@@ -72,8 +71,8 @@ def markdown_files():
     files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
     files += sorted(ROOT.glob("*/README.md"))
     files += sorted((ROOT / "docs").glob("*.md"))
-    for sub in ("docs/pages", "docs/guide", "docs/validation"):
-        files += sorted((ROOT / sub).rglob("*.md"))
+    files += [f for sub in ("docs/pages", "docs/guide", "docs/validation")
+              for f in sorted((ROOT / sub).rglob("*.md"))]
     skip = {ROOT / p for p in WORK_NOTES}
     return [f for f in files if f.is_file() and f not in skip]
 

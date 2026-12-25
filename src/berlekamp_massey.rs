@@ -2,7 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! The specification is in spec/berlekamp_massey.yaml and the tests are in tests/berlekamp_massey.rs.
+//! The specification is in `spec/berlekamp_massey.yaml` and the tests are in `tests/berlekamp_massey.rs`.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none.
 //!
