@@ -1846,7 +1846,7 @@ console.log(m.f64.primeCount(100n, 22));
 25n
 ```
 
-**Method:** It counts the primes with the Lucy_Hedgehog sieve over the values floor(x / i).
+**Method:** It counts the primes exactly in the caller work memory, with no allocation.
 
 ## Errors
 
