@@ -3,8 +3,31 @@ package body Ricemath_Sequences.Factorization
 is
 
    Small_Primes : constant array (1 .. 25) of U128 :=
-     [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67,
-      71, 73, 79, 83, 89, 97];
+     [2,
+      3,
+      5,
+      7,
+      11,
+      13,
+      17,
+      19,
+      23,
+      29,
+      31,
+      37,
+      41,
+      43,
+      47,
+      53,
+      59,
+      61,
+      67,
+      71,
+      73,
+      79,
+      83,
+      89,
+      97];
 
    Two_64 : constant U128 := 2**64;
 
@@ -28,9 +51,7 @@ is
       Acc : U128 := 0;
    begin
       if A < Two_64 and then B < Two_64 and then M <= Two_64 - 1 then
-         return
-           U128
-             (Integers.Mul_Mod (U64 (A), U64 (B), U64 (M)));
+         return U128 (Integers.Mul_Mod (U64 (A), U64 (B), U64 (M)));
       end if;
       for Bit in reverse 0 .. 127 loop
          Acc := Add_Mod (Acc, Acc, M);
@@ -73,8 +94,8 @@ is
    end Gcd_128;
 
    function Isqrt_128 (N : U128) return U128 is
-      Lo : U128 := 0;
-      Hi : U128 := Two_64 - 1;
+      Lo  : U128 := 0;
+      Hi  : U128 := Two_64 - 1;
       Mid : U128;
    begin
       while Lo < Hi loop
@@ -101,9 +122,9 @@ is
 
    --  The Jacobi symbol (A / N) for odd N.
    function Jacobi (A : Integer; N : U128) return Integer is
-      T : Integer := 1;
-      M : U128 := N;
-      X : U128 := U128 (abs (Long_Long_Integer (A))) mod N;
+      T    : Integer := 1;
+      M    : U128 := N;
+      X    : U128 := U128 (abs (Long_Long_Integer (A))) mod N;
       Swap : U128;
    begin
       if A < 0 and then M mod 4 = 3 then
@@ -152,8 +173,8 @@ is
 
    --  The strong Lucas test with the parameters of Selfridge; N odd, not a square.
    function Strong_Lucas (N : U128) return Boolean is
-      D  : Integer := 5;
-      J  : Integer;
+      D : Integer := 5;
+      J : Integer;
    begin
       loop
          J := Jacobi (D, N);
@@ -165,15 +186,15 @@ is
          D := (if D > 0 then -(D + 2) else -D + 2);
       end loop;
       declare
-         Dm : constant U128 := Signed_Mod (D, N);
-         Qm : constant U128 := Signed_Mod ((1 - D) / 4, N);
-         K  : constant U128 := N + 1;
-         S  : constant Natural := Trailing_Zeros (K);
-         E  : constant U128 := K / 2**S;
-         U  : U128 := 1;
-         V  : U128 := 1;
-         Qk : U128 := Qm;
-         Top : Natural := 0;
+         Dm     : constant U128 := Signed_Mod (D, N);
+         Qm     : constant U128 := Signed_Mod ((1 - D) / 4, N);
+         K      : constant U128 := N + 1;
+         S      : constant Natural := Trailing_Zeros (K);
+         E      : constant U128 := K / 2**S;
+         U      : U128 := 1;
+         V      : U128 := 1;
+         Qk     : U128 := Qm;
+         Top    : Natural := 0;
          NU, NV : U128;
       begin
          while E / 2**(Top + 1) > 0 loop
@@ -209,8 +230,7 @@ is
       R : U128;
    begin
       if N < Two_64 then
-         return
-           (if Integers.Is_Prime (U64 (N)) then Prime else Composite);
+         return (if Integers.Is_Prime (U64 (N)) then Prime else Composite);
       end if;
       for P of Small_Primes loop
          if N mod P = 0 then
@@ -264,14 +284,13 @@ is
 
    --  A divisor of the odd composite N by the cycle search of Brent;
    --  Found is False when Steps ran out.
-   function Rho
-     (N : U128; Steps : in out U64; Found : out Boolean) return U128
+   function Rho (N : U128; Steps : in out U64; Found : out Boolean) return U128
    is
-      C : U128 := 1;
+      C              : U128 := 1;
       Y, X, Ys, Q, G : U128;
-      R : U128;
-      K : U128;
-      M : U128;
+      R              : U128;
+      K              : U128;
+      M              : U128;
 
       function F (V : U128) return U128
       is (Add_Mod (Mul_Mod (V, V, N), C mod N, N));
@@ -400,7 +419,8 @@ is
       First : constant Integer := Output'First;
    begin
       if N = 0 then
-         return (Ok => False, Failure => Invalid ("n", "n must be at least 1"));
+         return
+           (Ok => False, Failure => Invalid ("n", "n must be at least 1"));
       end if;
       Split (U128 (N), U64'Last, Output'Length, List, Len, Rest, Ok);
       if not Ok then
@@ -414,9 +434,8 @@ is
    end Factor;
 
    function Factor_U128
-     (N         : U128;
-      Max_Steps : U64;
-      Output    : in out Prime_Power_128_Array) return Factor_128_Result
+     (N : U128; Max_Steps : U64; Output : in out Prime_Power_128_Array)
+      return Factor_128_Result
    is
       List  : Work_List;
       Len   : Natural;
@@ -425,7 +444,8 @@ is
       First : constant Integer := Output'First;
    begin
       if N = 0 then
-         return (Ok => False, Failure => Invalid ("n", "n must be at least 1"));
+         return
+           (Ok => False, Failure => Invalid ("n", "n must be at least 1"));
       end if;
       Split (N, Max_Steps, Output'Length, List, Len, Rest, Ok);
       if not Ok then
@@ -453,12 +473,12 @@ is
 
    --  The natural logarithm of x >= 1 (series of the atanh form).
    function Ln_U64 (X : U64) return Long_Float is
-      Hi   : constant U64 := X / 2**32;
-      Lo   : constant U64 := X mod 2**32;
-      Xf   : constant Long_Float :=
+      Hi                    : constant U64 := X / 2**32;
+      Lo                    : constant U64 := X mod 2**32;
+      Xf                    : constant Long_Float :=
         Long_Float (Hi) * 4_294_967_296.0 + Long_Float (Lo);
-      E    : Integer := Long_Float'Exponent (Xf) - 1;
-      M    : Long_Float := Long_Float'Fraction (Xf) * 2.0;
+      E                     : Integer := Long_Float'Exponent (Xf) - 1;
+      M                     : Long_Float := Long_Float'Fraction (Xf) * 2.0;
       S, S2, Term, Total, K : Long_Float;
    begin
       if M > 1.414_213_562_373_095_048_80 then
@@ -475,8 +495,7 @@ is
          Term := Term * S2;
          K := K + 2.0;
       end loop;
-      return
-        Long_Float (E) * 0.693_147_180_559_945_309_42 + 2.0 * Total;
+      return Long_Float (E) * 0.693_147_180_559_945_309_42 + 2.0 * Total;
    end Ln_U64;
 
    function Abc_Quality (A, B, C : U64) return Long_Float_Results.Result is

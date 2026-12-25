@@ -15,16 +15,14 @@ is
       Exponent : Natural := 0;
    end record;
 
-   type Prime_Power_64_Array is
-     array (Positive range <>) of Prime_Power_64;
+   type Prime_Power_64_Array is array (Positive range <>) of Prime_Power_64;
 
    type Prime_Power_128 is record
       Prime    : U128 := 0;
       Exponent : Natural := 0;
    end record;
 
-   type Prime_Power_128_Array is
-     array (Positive range <>) of Prime_Power_128;
+   type Prime_Power_128_Array is array (Positive range <>) of Prime_Power_128;
 
    type Factor_Result (Ok : Boolean := False) is record
       case Ok is
@@ -70,9 +68,8 @@ is
    --  Errors: Invalid_Input "n" for N = 0; Invalid_Input "out" when Output is short.
 
    function Factor_U128
-     (N         : U128;
-      Max_Steps : U64;
-      Output    : in out Prime_Power_128_Array) return Factor_128_Result;
+     (N : U128; Max_Steps : U64; Output : in out Prime_Power_128_Array)
+      return Factor_128_Result;
    --  Formula: the prime factors found within Max_Steps steps of the rho method;
    --  26 entries are always enough. Dimensionless.
    --  Errors: Invalid_Input "n" for N = 0; Invalid_Input "out" when Output is short.
