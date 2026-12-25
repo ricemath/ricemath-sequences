@@ -137,7 +137,7 @@ fn given_function_sections_when_read_then_each_has_the_required_details() {
         );
         count += 1;
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 43);
     common::replay("fibonacci", |case| {
         ricemath_sequences::fibonacci::<u64>(case.arg(0))
     });
