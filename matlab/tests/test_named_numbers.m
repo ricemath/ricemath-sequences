@@ -1,11 +1,13 @@
 function test_named_numbers()
-    % TEST_NAMED_NUMBERS Replay zigzag_u128, bernoulli and genocchi against the shared reference rows.
+    % TEST_NAMED_NUMBERS Replay zigzag_u128, bernoulli and genocchi against the shared
+    % reference rows.
     % Usage: test('test_named_numbers'); no inputs or outputs.
     % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
-%! % Given the reference rows of zigzag, bernoulli and genocchi, the MATLAB functions give the same values.
+%! % Given the reference rows of zigzag, bernoulli and genocchi,
+%! % the MATLAB functions give the same values.
 %! text = fileread('tests/generated/named_numbers.tsv');
 %! lines = strsplit(strtrim(text), "\n");
 %! checked = struct('zigzag', 0, 'bernoulli', 0, 'genocchi', 0);
@@ -35,7 +37,8 @@ end
 %!         assert(isempty(got));
 %!         continue
 %!     end
-%!     % The double result is exact up to flintmax; beyond it both sides round to the nearest double.
+%!     % The double result is exact up to flintmax; beyond it both sides round to
+%!     % the nearest double.
 %!     assert(got(:), expected(:));
 %!     checked.(name) = checked.(name) + 1;
 %! end
@@ -62,7 +65,8 @@ end
 %! assert(got, 50521);
 
 %!test
-%! % Given a negative index, each new function rejects it before the C call: the gateway throws "outside C range".
+%! % Given a negative index, each new function rejects it before the C call.
+%! % The gateway throws an error whose message contains "outside C range".
 %! names = {'zigzag_u128', 'bernoulli', 'genocchi'};
 %! for index = 1:numel(names)
 %!     try
