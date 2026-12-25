@@ -158,6 +158,11 @@ A `-` in the OEIS column means that the module documentation names no A-number. 
 - [`prev_prime`](#prev_prime): returns Largest prime strictly below n, `u64`; inputs Upper bound n, `u64`. OEIS A000040.
 - [`primes_into`](#primes_into): returns First primes in `out: &mut [u64]`; inputs Output length, a prime count. OEIS A000040.
 - [`nth_prime`](#nth_prime): returns nth prime, `u64`; inputs One-based index n, `u32`. OEIS A000040.
+- [`is_prime_u128`](#is_prime_u128): tests a number to 128 bits, `PrimeTest`; inputs Number to test, `u128`.
+- [`factor`](#factor): prime factors with exponents, count; inputs Number n, `u64`, and an output slice.
+- [`factor_u128`](#factor_u128): prime factors within a step limit, `Factored`; inputs Number n, `u128`, step limit, output slice.
+- [`radical`](#radical): product of the different primes, `u64`; inputs Number n, `u64`.
+- [`abc_quality`](#abc_quality): quality of a + b = c, `f64`; inputs a, b, c, `u64`.
 - [`totient`](#totient): returns Euler totient phi(n), `u64`; inputs Positive integer n, `u64`. OEIS A000010.
 - [`mobius`](#mobius): returns Moebius value mu(n), `i8`; inputs Positive integer n, `u64`. OEIS A008683.
 - [`divisor_count`](#divisor_count): returns Number of positive divisors, `u64`; inputs Positive integer n, `u64`. OEIS A000005.
