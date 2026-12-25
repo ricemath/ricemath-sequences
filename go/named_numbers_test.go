@@ -107,7 +107,7 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 			}
 			continue
 		}
-		if num.Cmp(maxNum) <= 0 && num.Cmp(minNum) >= 0 && den.Cmp(maxDen) <= 0 && r.n < 64 {
+		if num.Cmp(maxNum) <= 0 && num.Cmp(minNum) >= 0 && den.Cmp(maxDen) <= 0 && (r.n < 64 || r.n%2 == 1) {
 			if err != nil || signedBig(got.Numerator).Cmp(num) != 0 || bigOf(got.Denominator).Cmp(den) != 0 {
 				t.Fatalf("B_%d = %v, %v; want %s", r.n, got, err, r.v)
 			}
@@ -132,7 +132,7 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 			}
 			continue
 		}
-		if want.Cmp(maxNum) <= 0 && want.Cmp(minNum) >= 0 && r.n < 64 {
+		if want.Cmp(maxNum) <= 0 && want.Cmp(minNum) >= 0 && (r.n < 64 || r.n%2 == 1) {
 			if err != nil || signedBig(got).Cmp(want) != 0 {
 				t.Fatalf("G_%d = %v, %v; want %s", r.n, got, err, r.v)
 			}

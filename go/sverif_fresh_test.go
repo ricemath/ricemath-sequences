@@ -118,6 +118,15 @@ func TestTypedErrorsMatchExactlyOneSentinel(t *testing.T) {
 	}
 }
 
+// namedPorts holds the functions of docs/expansion/named-numbers-and-prime-count.md. The Rust
+// crate does not re-export them at its root, so the root-name checks leave them out;
+// named_numbers_test.go tests them.
+var namedPorts = map[string]bool{
+	"motzkin": true, "schroeder_large": true, "schroeder_small": true, "zigzag": true,
+	"zigzag_work_len": true, "bernoulli": true, "genocchi": true, "prime_count": true,
+	"prime_count_work_len": true,
+}
+
 // snake converts an exported Go name to the Rust snake-case name.
 func snake(name string) string {
 	var b strings.Builder
@@ -149,7 +158,9 @@ func TestExportedFunctionsAreTheRustNames(t *testing.T) {
 		require(t, err == nil, "parse %s: %v", name, err)
 		for _, d := range file.Decls {
 			if f, ok := d.(*ast.FuncDecl); ok && f.Recv == nil && f.Name.IsExported() {
-				exported = append(exported, snake(f.Name.Name))
+				if !namedPorts[snake(f.Name.Name)] {
+					exported = append(exported, snake(f.Name.Name))
+				}
 			}
 		}
 	}
@@ -358,6 +369,9 @@ func TestGoArgumentOrderEqualsRust(t *testing.T) {
 				for _, n := range field.Names {
 					names = append(names, n.Name)
 				}
+			}
+			if namedPorts[snake(f.Name.Name)] {
+				continue
 			}
 			want, found := rust[snake(f.Name.Name)]
 			require(t, found && slices.Equal(names, want), "%s: Go %v, Rust %v", f.Name.Name, names, want)
