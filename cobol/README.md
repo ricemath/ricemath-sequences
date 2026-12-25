@@ -654,3 +654,8 @@ A result that does not fit gives the status kind 2 (`RM-OVERFLOW`). A work table
 ## Functions not offered yet
 
 The C library has the prime count: `rm_sequences_prime_count` and `rm_sequences_prime_count_work_len`. A program can call them in the same way, with a work table of unsigned 64-bit entries. This page has no test program for them.
+
+## Functions with no COBOL call
+
+- `rm_sequences_fibonacci_index` takes a 128-bit integer by value. A COBOL `CALL` cannot pass that: use the C library.
+- `rm_sequences_error_kind_name` returns a pointer to a C text. Read the kind with `rm_sequences_error_kind` instead.
