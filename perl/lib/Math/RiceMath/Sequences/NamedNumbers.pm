@@ -11,10 +11,10 @@ our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 
 my $NAMED_MAX = 200;    # above this index the result needs more than 128 bits
-my $REASON    = 'the number does not fit the output type';
-my $U128      = Math::RiceMath::Sequences::Uint->u128;
-my $U64       = Math::RiceMath::Sequences::Uint->u64;
-my $LIMIT     = Math::BigInt->bone->blsft(129);    # large Schroeder / 2 still fits below 2**128
+my $REASON = 'the number does not fit the output type';
+my $U128   = Math::RiceMath::Sequences::Uint->u128;
+my $U64    = Math::RiceMath::Sequences::Uint->u64;
+my $LIMIT  = Math::BigInt->bone->blsft(129);           # large Schroeder / 2 still fits below 2**128
 
 sub _overflow { return Math::RiceMath::Sequences::Error::Overflow->throw( reason => $REASON ) }
 
@@ -116,7 +116,7 @@ sub bernoulli {
     return '1/1'  if $n == 0;
     return '-1/2' if $n == 1;
     return '0/1'  if $n % 2 == 1;
-    _overflow() if $n >= 64;
+    _overflow()   if $n >= 64;
     my $num = $U128->fit( _zigzag( $n - 1 )->bmul($n), $REASON );
     my $p   = Math::BigInt->bone->blsft($n);
     my $den = $p->copy->bmul( $p->copy->bsub(1) );
@@ -124,7 +124,7 @@ sub bernoulli {
     $num = scalar $num->copy->bdiv($g);
     $den = scalar $den->copy->bdiv($g);
     _overflow() if $num->bcmp( Math::BigInt->bone->blsft(127) ) >= 0;
-    $num->bneg if ( $n / 2 ) % 2 == 0;
+    $num->bneg  if ( $n / 2 ) % 2 == 0;
     return $num->bstr . q{/} . $den->bstr;
 }
 
@@ -137,7 +137,7 @@ sub genocchi {
     my $num = $U128->fit( _zigzag( $n - 1 )->bmul($n), $REASON );
     my $mag = $n - 1 >= 128 ? Math::BigInt->bzero : $num->copy->brsft( $n - 1 );
     _overflow() if $mag->bcmp( Math::BigInt->bone->blsft(127) ) >= 0;
-    $mag->bneg if ( $n / 2 ) % 2 == 1;
+    $mag->bneg  if ( $n / 2 ) % 2 == 1;
     return $mag->bstr;
 }
 
