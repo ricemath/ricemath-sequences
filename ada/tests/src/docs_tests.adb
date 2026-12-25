@@ -74,7 +74,7 @@ package body Docs_Tests is
       "Inverse_Mobius_Transform Euler_Transform Inverse_Euler_Transform " &
       "Berlekamp_Massey Guess_Linear_Recurrence Linear_Recurrence_Nth " &
       "Linear_Recurrence_Nth_Mod Totient Divisor_Count Divisor_Sigma Omega " &
-      "Big_Omega Mobius ";
+      "Big_Omega Mobius Is_Prime_U128 Factor Factor_U128 Radical Abc_Quality ";
    --  The public functions of the Ada package, separated by spaces.
 
    function Split (Text : String) return Vector is
