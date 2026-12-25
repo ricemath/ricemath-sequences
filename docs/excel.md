@@ -129,6 +129,7 @@ Click a name to read its section.
 |---|---|
 | [`=SEQUENCES.BELL`](#bell) | `bell` |
 | [`=SEQUENCES.BERLEKAMP_MASSEY`](#berlekamp_massey) | `berlekamp_massey` |
+| [`=SEQUENCES.BERNOULLI`](#bernoulli) | `bernoulli` |
 | [`=SEQUENCES.BIG_OMEGA`](#big_omega) | `big_omega` |
 | [`=SEQUENCES.BINOMIAL`](#binomial) | `binomial` |
 | [`=SEQUENCES.BINOMIAL_TRANSFORM`](#binomial_transform) | `binomial_transform` |
@@ -142,6 +143,7 @@ Click a name to read its section.
 | [`=SEQUENCES.FIBONACCI`](#fibonacci) | `fibonacci` |
 | [`=SEQUENCES.FIBONACCI_INDEX`](#fibonacci_index) | `fibonacci_index` |
 | [`=SEQUENCES.FIBONACCI_INTO`](#fibonacci_into) | `fibonacci_into` |
+| [`=SEQUENCES.GENOCCHI`](#genocchi) | `genocchi` |
 | [`=SEQUENCES.GUESS_LINEAR_RECURRENCE`](#guess_linear_recurrence) | `guess_linear_recurrence` |
 | [`=SEQUENCES.INVERSE_BINOMIAL_TRANSFORM`](#inverse_binomial_transform) | `inverse_binomial_transform` |
 | [`=SEQUENCES.INVERSE_EULER_TRANSFORM`](#inverse_euler_transform) | `inverse_euler_transform` |
@@ -152,6 +154,8 @@ Click a name to read its section.
 | [`=SEQUENCES.LUCAS`](#lucas) | `lucas` |
 | [`=SEQUENCES.MOBIUS`](#mobius) | `mobius` |
 | [`=SEQUENCES.MOBIUS_TRANSFORM`](#mobius_transform) | `mobius_transform` |
+| [`=SEQUENCES.MOTZKIN`](#motzkin) | `motzkin` |
+| [`=SEQUENCES.MOTZKIN_U128`](#motzkin_u128) | `motzkin_u128` |
 | [`=SEQUENCES.NEXT_PRIME`](#next_prime) | `next_prime` |
 | [`=SEQUENCES.NTH_PRIME`](#nth_prime) | `nth_prime` |
 | [`=SEQUENCES.OMEGA`](#omega) | `omega` |
@@ -160,11 +164,20 @@ Click a name to read its section.
 | [`=SEQUENCES.POLYGONAL_INDEX`](#polygonal_index) | `polygonal_index` |
 | [`=SEQUENCES.PREV_PRIME`](#prev_prime) | `prev_prime` |
 | [`=SEQUENCES.PRIMES_INTO`](#primes_into) | `primes_into` |
+| [`=SEQUENCES.PRIME_COUNT`](#prime_count) | `prime_count` |
+| [`=SEQUENCES.PRIME_COUNT_WORK_LEN`](#prime_count_work_len) | `prime_count_work_len` |
 | [`=SEQUENCES.PYRAMIDAL`](#pyramidal) | `pyramidal` |
+| [`=SEQUENCES.SCHROEDER_LARGE`](#schroeder_large) | `schroeder_large` |
+| [`=SEQUENCES.SCHROEDER_LARGE_U128`](#schroeder_large_u128) | `schroeder_large_u128` |
+| [`=SEQUENCES.SCHROEDER_SMALL`](#schroeder_small) | `schroeder_small` |
+| [`=SEQUENCES.SCHROEDER_SMALL_U128`](#schroeder_small_u128) | `schroeder_small_u128` |
 | [`=SEQUENCES.STIRLING1`](#stirling1) | `stirling1` |
 | [`=SEQUENCES.STIRLING2`](#stirling2) | `stirling2` |
 | [`=SEQUENCES.SUBFACTORIAL`](#subfactorial) | `subfactorial` |
 | [`=SEQUENCES.TOTIENT`](#totient) | `totient` |
+| [`=SEQUENCES.ZIGZAG`](#zigzag) | `zigzag` |
+| [`=SEQUENCES.ZIGZAG_U128`](#zigzag_u128) | `zigzag_u128` |
+| [`=SEQUENCES.ZIGZAG_WORK_LEN`](#zigzag_work_len) | `zigzag_work_len` |
 
 ### `bell`
 
@@ -1343,6 +1356,381 @@ Printed result (one line for each cell, top to bottom):
 
 - **Method:** It splits n into prime factors and applies the product formula.
 
+### `motzkin`
+
+**In plain words:** Tells you how many Motzkin paths of length n there are: paths with steps up, level and down that stay at or above the start and end there. The sequence starts 1, 1, 2, 4, 9, 21. The u64 result fits up to n = 45.
+
+- **Call:** `=SEQUENCES.MOTZKIN(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.MOTZKIN(9)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+835
+```
+
+- **Method:** It sums C(n, 2k) times the Catalan number of k, with checked integer steps.
+
+### `motzkin_u128`
+
+**In plain words:** Same as MOTZKIN, but the result may use up to 128 bits. The u128 result fits up to n = 86.
+
+- **Call:** `=SEQUENCES.MOTZKIN_U128(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.MOTZKIN_U128(60)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+128453535912993825479057919
+```
+
+- **Method:** It sums C(n, 2k) times the Catalan number of k, with checked integer steps.
+
+### `schroeder_large`
+
+**In plain words:** Tells you the large Schroeder number: lattice paths from (0,0) to (n,n) with east, north and diagonal steps that stay on or below the diagonal. The sequence starts 1, 2, 6, 22, 90. The u64 result fits up to n = 28.
+
+- **Call:** `=SEQUENCES.SCHROEDER_LARGE(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.SCHROEDER_LARGE(3)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+22
+```
+
+- **Method:** It sums C(n + k, 2k) times the Catalan number of k, with checked integer steps.
+
+### `schroeder_large_u128`
+
+**In plain words:** Same as SCHROEDER_LARGE, but the result may use up to 128 bits. The u128 result fits up to n = 53.
+
+- **Call:** `=SEQUENCES.SCHROEDER_LARGE_U128(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.SCHROEDER_LARGE_U128(40)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+13033522069997514889215092274
+```
+
+- **Method:** It sums C(n + k, 2k) times the Catalan number of k, with checked integer steps.
+
+### `schroeder_small`
+
+**In plain words:** Tells you the small Schroeder number: half of the large one for n at least 1, and 1 for n = 0. The sequence starts 1, 1, 3, 11, 45. The u64 result fits up to n = 28.
+
+- **Call:** `=SEQUENCES.SCHROEDER_SMALL(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.SCHROEDER_SMALL(3)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+11
+```
+
+- **Method:** It halves the exact sum of the large Schroeder number.
+
+### `schroeder_small_u128`
+
+**In plain words:** Same as SCHROEDER_SMALL, but the result may use up to 128 bits. The u128 result fits up to n = 54.
+
+- **Call:** `=SEQUENCES.SCHROEDER_SMALL_U128(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.SCHROEDER_SMALL_U128(40)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+6516761034998757444607546137
+```
+
+- **Method:** It halves the exact sum of the large Schroeder number.
+
+### `zigzag`
+
+**In plain words:** Tells you the Euler zigzag number: the count of alternating permutations. The sequence starts 1, 1, 1, 2, 5, 16, 61. The u64 result fits up to n = 24.
+
+- **Call:** `=SEQUENCES.ZIGZAG(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.ZIGZAG(5)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+16
+```
+
+- **Method:** It builds the Seidel triangle row by row. The add-in sizes the work memory for you.
+
+### `zigzag_u128`
+
+**In plain words:** Same as ZIGZAG, but the result may use up to 128 bits. The u128 result fits up to n = 38.
+
+- **Call:** `=SEQUENCES.ZIGZAG_U128(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.ZIGZAG_U128(30)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+441543893249023104553682821
+```
+
+- **Method:** It builds the Seidel triangle row by row. The add-in sizes the work memory for you.
+
+### `zigzag_work_len`
+
+**In plain words:** Tells you how many work entries a zigzag call for index n needs: 2 (n + 1). The other functions use it for you. It exists so that every function of the wasm module has an Excel name.
+
+- **Call:** `=SEQUENCES.ZIGZAG_WORK_LEN(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+- **Example:**
+
+```text
+=SEQUENCES.ZIGZAG_WORK_LEN(5)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+12
+```
+
+- **Method:** It returns 2 (n + 1).
+
+### `bernoulli`
+
+**In plain words:** Tells you the Bernoulli number B(n) as a reduced fraction. B(1) is -1/2. Odd n of 3 or more give 0/1. The i128 result fits up to n = 38.
+
+- **Call:** `=SEQUENCES.BERNOULLI(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** Two numbers in one row: the numerator, then the denominator (both exact digit text above 2^53). The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.BERNOULLI(16)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+-3617	510
+```
+
+- **Method:** For even n it divides n times the zigzag number of n - 1 by 2^n (2^n - 1) and reduces the fraction with a gcd.
+
+### `genocchi`
+
+**In plain words:** Tells you the Genocchi number G(n) = 2 (1 - 2^n) B(n). G(0) is 0 and G(1) is 1. The i128 result fits up to n = 38.
+
+- **Call:** `=SEQUENCES.GENOCCHI(n)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | cell or number | none (dimensionless) | the index | Integer index, 0 through 4294967295. |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller n.
+- **Example:**
+
+```text
+=SEQUENCES.GENOCCHI(8)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+17
+```
+
+- **Method:** For even n it divides n times the zigzag number of n - 1 by 2^(n - 1), an exact division.
+
+### `prime_count_work_len`
+
+**In plain words:** Tells you how many work entries PRIME_COUNT needs for x: 2 (floor(sqrt(x)) + 1). PRIME_COUNT uses it for you.
+
+- **Call:** `=SEQUENCES.PRIME_COUNT_WORK_LEN(x)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | cell or number | none (dimensionless) | the upper bound | Integer value, 0 through 70000000000000 (the work memory has at most 16777216 entries). |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+- **Example:**
+
+```text
+=SEQUENCES.PRIME_COUNT_WORK_LEN(100)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+22
+```
+
+- **Method:** It returns 2 (floor(sqrt(x)) + 1).
+
+### `prime_count`
+
+**In plain words:** Tells you how many primes are at most x.
+
+- **Call:** `=SEQUENCES.PRIME_COUNT(x)` in a cell.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | cell or number | none (dimensionless) | the upper bound | Integer value, 0 through 70000000000000 (the work memory has at most 16777216 entries). |
+
+- **Result:** One number, or exact digit text for a magnitude above 2^53. The unit is none (dimensionless).
+- **Errors:**
+  - `#NUM!`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `#VALUE!`: a result or checked intermediate value does not fit the output type. Use a smaller x.
+- **Example:**
+
+```text
+=SEQUENCES.PRIME_COUNT(100)
+```
+
+Printed result (one line for each cell, top to bottom):
+
+```text
+25
+```
+
+- **Method:** It counts with Lucy's sieve over the values floor(x / i), in work memory that the add-in sizes for you.
+
 ## Errors
 
 | Condition | Excel cell |
@@ -1454,6 +1842,19 @@ chain; it is a separate binding, not a requirement for this add-in.
 | `SEQUENCES.PREV_PRIME` | `n`: Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048. | `primes::prev_prime` |
 | `SEQUENCES.PRIMES_INTO` | `out`: Integer prime count, 0 through 16777216. | `primes::primes_into` |
 | `SEQUENCES.NTH_PRIME` | `n`: Integer index, 1 through u32::MAX (4294967295). | `primes::nth_prime` |
+| `SEQUENCES.MOTZKIN` | `n`: Integer index, 0 through 4294967295. | `combinatorial::motzkin` |
+| `SEQUENCES.MOTZKIN_U128` | `n`: Integer index, 0 through 4294967295. | `combinatorial::motzkin` |
+| `SEQUENCES.SCHROEDER_LARGE` | `n`: Integer index, 0 through 4294967295. | `combinatorial::schroeder_large` |
+| `SEQUENCES.SCHROEDER_LARGE_U128` | `n`: Integer index, 0 through 4294967295. | `combinatorial::schroeder_large` |
+| `SEQUENCES.SCHROEDER_SMALL` | `n`: Integer index, 0 through 4294967295. | `combinatorial::schroeder_small` |
+| `SEQUENCES.SCHROEDER_SMALL_U128` | `n`: Integer index, 0 through 4294967295. | `combinatorial::schroeder_small` |
+| `SEQUENCES.ZIGZAG` | `n`: Integer index, 0 through 4294967295. | `combinatorial::zigzag` |
+| `SEQUENCES.ZIGZAG_U128` | `n`: Integer index, 0 through 4294967295. | `combinatorial::zigzag` |
+| `SEQUENCES.ZIGZAG_WORK_LEN` | `n`: Integer index, 0 through 4294967295. | `combinatorial::zigzag_work_len` |
+| `SEQUENCES.BERNOULLI` | `n`: Integer index, 0 through 4294967295. | `combinatorial::bernoulli` |
+| `SEQUENCES.GENOCCHI` | `n`: Integer index, 0 through 4294967295. | `combinatorial::genocchi` |
+| `SEQUENCES.PRIME_COUNT_WORK_LEN` | `x`: Integer value, 0 through 70000000000000 (the work memory has at most 16777216 entries). | `primes::prime_count_work_len` |
+| `SEQUENCES.PRIME_COUNT` | `x`: Integer value, 0 through 70000000000000 (the work memory has at most 16777216 entries). | `primes::prime_count` |
 | `SEQUENCES.BINOMIAL_TRANSFORM` | `a`: Integer range in i128, row by row, at most 128 terms.; `out`: Integer output length, at least the input length, at most 16777216. | `transform::binomial_transform` |
 | `SEQUENCES.INVERSE_BINOMIAL_TRANSFORM` | `a`: Integer range in i128, row by row, at most 128 terms.; `out`: Integer output length, at least the input length, at most 16777216. | `transform::inverse_binomial_transform` |
 | `SEQUENCES.MOBIUS_TRANSFORM` | `a`: Integer range in i128, row by row, indexed from one.; `out`: Integer output length, at least the input length, at most 16777216. | `transform::mobius_transform` |
