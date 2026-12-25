@@ -3,7 +3,7 @@
 
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
 
-package Ricemath_Sequences.Factor
+package Ricemath_Sequences.Factorization
   with SPARK_Mode => Off  --  128-bit modular steps and a rho walk; not proved.
 is
 
@@ -87,4 +87,4 @@ is
    --  not fit u64; Invalid_Input "c" when C /= A + B; Invalid_Input "b" when
    --  gcd (A, B) > 1.
 
-end Ricemath_Sequences.Factor;
+end Ricemath_Sequences.Factorization;

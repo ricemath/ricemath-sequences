@@ -15,6 +15,7 @@ with Recurrence_Tests;
 with Elementary_Tests;
 with Number_Tests;
 with Arithmetic_Tests;
+with Factor_Tests;
 with Docs_Tests;
 
 --  One unit holds the suite and the main program, to keep the file count low.

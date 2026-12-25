@@ -1,7 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Sequences; use Ricemath_Sequences;
 with Ricemath_Sequences.Integers; use Ricemath_Sequences.Integers;
-with Ricemath_Sequences.Factor; use Ricemath_Sequences.Factor;
+with Ricemath_Sequences.Factorization; use Ricemath_Sequences.Factorization;
 --  The integer results are exact; the abc quality uses the tolerance of the Rust test.
 package body Factor_Tests is
 

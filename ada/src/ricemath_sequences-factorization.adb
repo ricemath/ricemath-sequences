@@ -1,4 +1,4 @@
-package body Ricemath_Sequences.Factor
+package body Ricemath_Sequences.Factorization
   with SPARK_Mode => Off  --  Same reason as the spec.
 is
 
@@ -513,4 +513,4 @@ is
            / (Ln_U64 (Ra.Value) + Ln_U64 (Rb.Value) + Ln_U64 (Rc.Value)));
    end Abc_Quality;
 
-end Ricemath_Sequences.Factor;
+end Ricemath_Sequences.Factorization;
