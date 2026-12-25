@@ -9,3 +9,4 @@ xll: adding motzkin/schroeder_large/schroeder_small N32_U64 UDFs; then cobol min
 - 2026-12-25T14:53:49Z launcher: no commit for 61 s; 515 s elapsed. Files changed so far: csharp/README.md, csharp/src/Native.cs, csharp/src/Sequences.cs, csharp/tests/NamedReplay.cs, csharp/tests/Program.cs, docs/excel-xll.md, docs/worker-notes/demand-adc8cbfeb3a84364ad7e739f9a431dbb.md, excel-xll/src/udf_list.h, excel-xll/tests/harness.c, fortran/README.md, fortran/fpm.toml, fortran/src/ricemath_sequences.f90.
 xll done green under wine (41 rows); commit; next cobol, then functions.md + CHANGELOG
 cobol done; remaining functions.md + CHANGELOG
+all done, docs committed
