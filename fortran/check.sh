@@ -1,13 +1,21 @@
 #!/usr/bin/env bash
-# Builds and tests the Fortran binding against the static C library (capi/).
+# Builds and tests the Fortran binding against the shared C library (capi/).
 # Run after: cargo build --release -p ricemath-sequences-capi
+# A missing tool or library is an error, never a skip.
+# -Wno-c-binding-type: gfortran does not know that a 16-byte integer (u128/i128) is C interoperable.
+# -Wl,--no-as-needed: fpm puts the link flags before its objects, so the library must stay linked.
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$PATH"
 root="$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)"
-lib="$root/target/release/libricemath_sequences_capi.a"
-[[ -f "$lib" ]] || { echo "fortran: $lib is missing" >&2; exit 1; }
+command -v fpm >/dev/null || { echo "fortran: fpm is missing" >&2; exit 1; }
+command -v gfortran >/dev/null || { echo "fortran: gfortran is missing" >&2; exit 1; }
+[[ -f "$root/target/release/libricemath_sequences_capi.so" ]] || { echo "fortran: libricemath_sequences_capi.so is missing" >&2; exit 1; }
+export LIBRARY_PATH="$root/target/release" LD_LIBRARY_PATH="$root/target/release"
+export RICEMATH_FIXTURES="$root/tests/fixtures"
 cd "$root/fortran"
-link="$lib -ldl -lpthread -lm"
-fpm build --flag "-Wall -Wextra -Werror -std=gnu" --link-flag "$link"
-fpm test --flag "-Wall -Wextra -Werror -std=gnu" --link-flag "$link"
-fpm run --example example --flag "-Wall -Wextra -Werror -std=gnu" --link-flag "$link" | tee "$root/target/fortran-example.txt"
+flags="-Wall -Wextra -Werror -Wno-c-binding-type -std=gnu"
+link="-Wl,--no-as-needed -lricemath_sequences_capi"
+fpm build --profile release --flag "$flags" --link-flag "$link"
+fpm test --profile release --flag "$flags" --link-flag "$link"
+mkdir -p "$root/target"
+fpm run --example example --profile release --flag "$flags" --link-flag "$link" | tee "$root/target/fortran-example.txt"

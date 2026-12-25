@@ -11,13 +11,19 @@ program replay
   character(len=:), allocatable :: path, line, fn, args, err, expected
   character(len=1024) :: envbuf
   integer :: envlen
+  integer(c_int32_t) :: kind_code
   logical :: header_seen
 
   call get_command_argument(1, envbuf, envlen, status=ios)
   if (ios == 0 .and. envlen > 0) then
     path = trim(envbuf)
   else
-    path = default_path
+    call get_environment_variable("RICEMATH_FIXTURES", envbuf, envlen, status=ios)
+    if (ios == 0 .and. envlen > 0) then
+      path = trim(envbuf)//"/values.tsv"
+    else
+      path = default_path
+    end if
   end if
   open (newunit=unit, file=path, status="old", action="read", iostat=ios)
   if (ios /= 0) then
@@ -262,13 +268,39 @@ contains
     end if
   end function
 
+  !> True when one item of a list text such as [1,2,3] is above the largest u64.
+  logical function list_above_u64(text) result(r)
+    character(len=*), intent(in) :: text
+    integer :: i, start
+    r = .false.
+    start = 1
+    do i = 1, len(text) + 1
+      if (i > len(text)) then
+        if (above_u64(strip_brackets(text(start:i - 1)))) r = .true.
+      else if (text(i:i) == ",") then
+        if (above_u64(strip_brackets(text(start:i - 1)))) r = .true.
+        start = i + 1
+      end if
+    end do
+  end function
+
+  function strip_brackets(text) result(r)
+    character(len=*), intent(in) :: text
+    character(len=:), allocatable :: r
+    integer :: i
+    r = ""
+    do i = 1, len(text)
+      if (text(i:i) /= "[" .and. text(i:i) /= "]") r = r//text(i:i)
+    end do
+  end function
+
   integer function expected_kind(err, o, u64_out)
     character(len=*), intent(in) :: err, o
     logical, intent(in) :: u64_out
     integer :: c
     expected_kind = 0
     if (err == "-") then
-      if (u64_out .and. above_u64(o)) expected_kind = 2
+      if (u64_out .and. list_above_u64(o)) expected_kind = 2
       return
     end if
     c = index(err, ":")
@@ -423,7 +455,7 @@ contains
       case default
         call rm_primes_into(u1, status, d)
       end select
-      if (status_ok(fname, a, err, o, .false., status, d, bad)) call same(fname, a, list_u64(u1, n), o, bad)
+      if (status_ok(fname, a, err, o, list_above_u64(o), status, d, bad)) call same(fname, a, list_u64(u1, n), o, bad)
     case ("binomial_transform", "inverse_binomial_transform", "mobius_transform", "inverse_mobius_transform")
       s1 = parse_list(field(a, 1))
       n = int(parse_i128(field(a, 2)))
@@ -474,7 +506,7 @@ contains
       call rm_guess_linear_recurrence(s1, s2, u3, written, found, status, d)
       if (status_ok(fname, a, err, o, .false., status, d, bad)) then
         if (found == 0) then
-          call same(fname, a, "-", o, bad)
+          call same(fname, a, "none", o, bad)
         else
           call same(fname, a, itext(int(written, ik))//";"//list_i128(s2, int(written)), o, bad)
         end if
@@ -561,13 +593,14 @@ contains
       print '(a)', "FAIL totient(0) without detail"
     end if
     call rm_totient(0_c_int64_t, r64, status, d)
-    if (rm_error_kind_name(status) /= "InvalidInput" .or. rm_detail_field(d) /= "n" &
+    if (rm_error_kind_name(status) /= "invalid_input" .or. rm_detail_field(d) /= "n" &
         .or. len(rm_detail_reason(d)) == 0) then
       bad = bad + 1
       print '(a)', "FAIL totient(0) detail text"
     end if
     call rm_factorial(100_c_int32_t, r64, status, d)
-    if (status == RM_OK .or. rm_error_kind(status) /= RM_OVERFLOW) then
+    kind_code = rm_error_kind(status)
+    if (status == RM_OK .or. kind_code /= RM_OVERFLOW) then
       bad = bad + 1
       print '(a)', "FAIL factorial(100) must overflow"
     end if

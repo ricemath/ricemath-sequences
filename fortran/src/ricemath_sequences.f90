@@ -347,8 +347,10 @@ contains
     character(len=:), allocatable :: text
     character(kind=c_char), pointer :: chars(:)
     integer :: i, n
-    text = ""
-    if (.not. c_associated(p)) return
+    if (.not. c_associated(p)) then
+      text = ""
+      return
+    end if
     call c_f_pointer(p, chars, [4096])
     n = 0
     do i = 1, 4096

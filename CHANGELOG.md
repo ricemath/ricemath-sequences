@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests and example. The binding is fixed: `rm_error_kind_name` and `rm_version` no longer stop on a second call. `fibonacci_index` stays out of COBOL (a 128-bit value by value), as `cobol/README.md` says.
+
 - The C release has archives for Windows on ARM64 and for the `x86-64-v3` and `x86-64-v4` levels on Linux and Windows; the normal archives stay baseline.
 - Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `mobius` is not in Ada yet.
 
