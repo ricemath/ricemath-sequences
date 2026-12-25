@@ -33,6 +33,10 @@ internal static class NamedReplay
                 continue;
             }
             string[] c = line.Split('\t');
+            if (c[0].StartsWith("prime_count"))
+            {
+                continue;
+            }
             uint n = uint.Parse(c[1]);
             string what = c[0] + "(" + n + ")";
             rows++;
