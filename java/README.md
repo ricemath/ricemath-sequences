@@ -564,6 +564,138 @@ Not in this language: `error_kind` and `error_kind_name`. They turn a status cod
 
 **It fails when:** `p` is less than 2, `coeffs` is empty or has a value of `p` or more, `init` has another length or a value of `p` or more, or `work` is too short.
 
+### `motzkin`
+
+**Java:** `long motzkin(int n)`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the ways to draw non-crossing chords between n points on a circle. Use it to count such structures.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The Motzkin number, as an unsigned 64-bit number.
+
+**It fails when:** The exact answer does not fit the output type. Use the `U128` form for a wider result.
+
+### `motzkinU128`
+
+**Java:** `BigInteger motzkinU128(int n)`
+
+**In plain words:** Tells you the n-th Motzkin number, checked in 128 bits.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The Motzkin number, as a `BigInteger`.
+
+**It fails when:** The exact answer does not fit the output type.
+
+### `schroederLarge`
+
+**Java:** `long schroederLarge(int n)`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts lattice paths with diagonal steps that stay on one side of the diagonal. Use it to count such structures.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The large Schroeder number, as an unsigned 64-bit number.
+
+**It fails when:** The exact answer does not fit the output type. Use the `U128` form for a wider result.
+
+### `schroederLargeU128`
+
+**Java:** `BigInteger schroederLargeU128(int n)`
+
+**In plain words:** Tells you the n-th large Schroeder number, checked in 128 bits.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The large Schroeder number, as a `BigInteger`.
+
+**It fails when:** The exact answer does not fit the output type.
+
+### `schroederSmall`
+
+**Java:** `long schroederSmall(int n)`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large one for n above 0. Use it to count such structures.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The small Schroeder number, as an unsigned 64-bit number.
+
+**It fails when:** The exact answer does not fit the output type. Use the `U128` form for a wider result.
+
+### `schroederSmallU128`
+
+**Java:** `BigInteger schroederSmallU128(int n)`
+
+**In plain words:** Tells you the n-th small Schroeder number, checked in 128 bits.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The small Schroeder number, as a `BigInteger`.
+
+**It fails when:** The exact answer does not fit the output type.
+
+### `zigzag`
+
+**Java:** `long zigzag(int n)`
+
+**In plain words:** Tells you the n-th zigzag (Euler up/down) number. It counts the alternating permutations of n items. The method makes its own work buffer.
+
+**Inputs:** `n`: the index, a whole number from 0. An index above 200 always overflows.
+
+**Result:** The zigzag number, as an unsigned 64-bit number.
+
+**It fails when:** The exact answer does not fit the output type. Use `zigzagU128` for a wider result.
+
+### `zigzagU128`
+
+**Java:** `BigInteger zigzagU128(int n)`
+
+**In plain words:** Tells you the n-th zigzag number, checked in 128 bits.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The zigzag number, as a `BigInteger`.
+
+**It fails when:** The exact answer does not fit the output type.
+
+### `zigzagWorkLen`
+
+**Java:** `long zigzagWorkLen(int n)`
+
+**In plain words:** Tells you how many 128-bit work entries the C library needs for index n. The Java methods make their own buffer, so you need this only to compare with the C library.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** 2 (n + 1).
+
+**It fails when:** It does not fail.
+
+### `bernoulli`
+
+**Java:** `Fraction bernoulli(int n)`
+
+**In plain words:** Tells you the n-th Bernoulli number as a fraction in lowest terms. B(1) is -1/2.
+
+**Inputs:** `n`: the index, a whole number from 0. Values of 64 or more always overflow.
+
+**Result:** A `Fraction` with a `numerator` and a `denominator`.
+
+**It fails when:** The exact answer does not fit the output type.
+
+### `genocchi`
+
+**Java:** `BigInteger genocchi(int n)`
+
+**In plain words:** Tells you the n-th Genocchi number. It is a whole number that can be negative.
+
+**Inputs:** `n`: the index, a whole number from 0.
+
+**Result:** The Genocchi number, checked in 128 bits.
+
+**It fails when:** The exact answer does not fit the output type.
+
 ## Release notes
 
 Version 0.1.2: the first Java package. It has one method for each function of the C library, except the two named above.
@@ -572,7 +704,7 @@ More: [the Java directory on GitHub](https://github.com/ricemath/ricemath-sequen
 
 ## Functions not offered yet
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `motzkin`, `motzkin_u128`, `schroeder_large`, `schroeder_large_u128`, `schroeder_small`, `schroeder_small_u128`, `zigzag`, `zigzag_u128`, `zigzag_work_len`, `bernoulli`, `genocchi`, `prime_count`, `prime_count_work_len`.
+The C library has the prime count: `prime_count` and `prime_count_work_len`. This package does not wrap them. The work buffer of `prime_count` grows with the square root of x, up to 2^33 entries, and no safe size limit for a Java method was chosen. Use the C library for them.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

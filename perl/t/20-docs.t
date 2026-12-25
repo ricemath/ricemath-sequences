@@ -45,7 +45,7 @@ is( \@headings,
 
 # Given all page examples, when Perl executes them, then each shown output agrees.
 my @blocks = $doc =~ /^```perl\n(.*?)^```\n\n```text\n(.*?)^```/gxms;
-is( scalar @blocks, 80, '40 executable examples with output' );
+is( scalar @blocks, 92, '46 executable examples with output' );
 my @code_blocks = $doc =~ /^```perl$/gxms;
 is( scalar @code_blocks, scalar @blocks / 2, 'every code block has checked output' );
 is( $blocks[0],

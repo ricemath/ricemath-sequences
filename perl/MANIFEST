@@ -23,10 +23,12 @@ t/15-elementary.t
 lib/Math/RiceMath/Sequences/Guess.pm
 lib/Math/RiceMath/Sequences/LinearRecurrence.pm
 t/16-guess.t
+lib/Math/RiceMath/Sequences/NamedNumbers.pm
 lib/Math/RiceMath/Sequences/Partitions.pm
 lib/Math/RiceMath/Sequences/Primes.pm
 lib/Math/RiceMath/Sequences/Transform.pm
 t/17-partitions.t
+t/18-named_numbers.t
 examples/example.pl
 t/20-docs.t
 t/21-dist.t
@@ -35,3 +37,4 @@ LICENSE
 README.md
 t/fixtures/values.tsv
 t/22-pod.t
+t/23-coverage.t

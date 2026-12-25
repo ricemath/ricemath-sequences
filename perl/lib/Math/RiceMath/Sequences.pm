@@ -11,7 +11,8 @@ our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index
     guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod
     partitions_into distinct_partitions_into is_prime next_prime prev_prime primes_into nth_prime
-    binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
+    binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform
+    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -27,6 +28,8 @@ use Math::RiceMath::Sequences::Fibonacci        qw(fibonacci lucas fibonacci_int
 use Math::RiceMath::Sequences::Guess            qw(guess_linear_recurrence);
 use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_recurrence_nth_mod);
 
+use Math::RiceMath::Sequences::NamedNumbers
+    qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
 use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime);
 use Math::RiceMath::Sequences::Transform
@@ -224,6 +227,102 @@ range.
     print Math::RiceMath::Sequences::bell(5), "\n";
 
 Output: C<< 52 >>.
+
+=head2 motzkin
+
+Tells you the n-th Motzkin number.
+
+B<Call:> C<< Math::RiceMath::Sequences::motzkin($n, $bits) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. C<bits> is optional: 64 or 128 (default 128).
+
+B<Result:> decimal string (u128, or u64 when C<bits> is 64): the exact unsigned term. This is the Motzkin number M(n).
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::motzkin(10), "\n";
+
+Output: C<< 2188 >>.
+
+=head2 schroeder_large
+
+Tells you the n-th large Schroeder number.
+
+B<Call:> C<< Math::RiceMath::Sequences::schroeder_large($n, $bits) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. C<bits> is optional: 64 or 128 (default 128).
+
+B<Result:> decimal string (u128, or u64 when C<bits> is 64): the exact unsigned term. This is the large Schroeder number.
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::schroeder_large(4), "\n";
+
+Output: C<< 90 >>.
+
+=head2 schroeder_small
+
+Tells you the n-th small Schroeder number.
+
+B<Call:> C<< Math::RiceMath::Sequences::schroeder_small($n, $bits) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. C<bits> is optional: 64 or 128 (default 128).
+
+B<Result:> decimal string (u128, or u64 when C<bits> is 64): the exact unsigned term. This is the small Schroeder number.
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::schroeder_small(4), "\n";
+
+Output: C<< 45 >>.
+
+=head2 zigzag
+
+Tells you the n-th zigzag (Euler up/down) number.
+
+B<Call:> C<< Math::RiceMath::Sequences::zigzag($n, $bits) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1. C<bits> is optional: 64 or 128 (default 128).
+
+B<Result:> decimal string (u128, or u64 when C<bits> is 64): the exact unsigned term. This is the zigzag number.
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::zigzag(9), "\n";
+
+Output: C<< 7936 >>.
+
+=head2 bernoulli
+
+Tells you the n-th Bernoulli number as a fraction.
+
+B<Call:> C<< Math::RiceMath::Sequences::bernoulli($n) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1.
+
+B<Result:> text: the exact fraction C<numerator/denominator>. This is the Bernoulli number B(n).
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::bernoulli(16), "\n";
+
+Output: C<< -3617/510 >>.
+
+=head2 genocchi
+
+Tells you the n-th Genocchi number.
+
+B<Call:> C<< Math::RiceMath::Sequences::genocchi($n) >>.
+
+B<Inputs:> C<n> is a u32 index, from 0 to 2^32 - 1.
+
+B<Result:> decimal string (i128): the exact signed term. This is the Genocchi number G(n).
+
+B<Errors:> C<< Error::InvalidInput >>: C<n> or C<bits> is not in its stated range. C<< Error::Overflow >>: The result does not fit the output type.
+
+    print Math::RiceMath::Sequences::genocchi(10), "\n";
+
+Output: C<< -155 >>.
 
 =head2 stirling2
 

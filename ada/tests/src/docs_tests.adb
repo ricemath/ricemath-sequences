@@ -1,4 +1,6 @@
+with Ada.Characters.Handling;
 with Ada.Containers.Indefinite_Vectors;
+with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Strings.Maps;
 with Ada.Text_IO;
@@ -72,7 +74,7 @@ package body Docs_Tests is
       "Inverse_Mobius_Transform Euler_Transform Inverse_Euler_Transform " &
       "Berlekamp_Massey Guess_Linear_Recurrence Linear_Recurrence_Nth " &
       "Linear_Recurrence_Nth_Mod Totient Divisor_Count Divisor_Sigma Omega " &
-      "Big_Omega ";
+      "Big_Omega Mobius ";
    --  The public functions of the Ada package, separated by spaces.
 
    function Split (Text : String) return Vector is
@@ -126,6 +128,77 @@ package body Docs_Tests is
          end;
       end loop;
    end Functions_Documented;
+
+   --  The C header lists each function. Each one needs an Ada function in ada/src, or an
+   --  entry here with its reason.
+   Header : constant String := "capi/include/ricemath_sequences.h";
+
+   function Is_Exception (Name : String) return Boolean
+   is (Name in "error_kind" | "error_kind_name"   --  Ada gives an Error record, not a code.
+       | "motzkin_u128" | "schroeder_large_u128"   --  Count_Result is u128 already.
+       | "schroeder_small_u128" | "zigzag_u128");
+
+   --  The Ada name of a C name: words in Title_Case, joined by underscores.
+   function Ada_Name (Name : String) return String is
+      Result : String := Name;
+      Upper  : Boolean := True;
+   begin
+      for I in Result'Range loop
+         if Result (I) = '_' then
+            Upper := True;
+         elsif Upper then
+            Result (I) := Ada.Characters.Handling.To_Upper (Result (I));
+            Upper := False;
+         end if;
+      end loop;
+      return Result;
+   end Ada_Name;
+
+   function Declared (Name : String) return Boolean is
+      Search : Ada.Directories.Search_Type;
+      Item   : Ada.Directories.Directory_Entry_Type;
+      Found  : Boolean := False;
+   begin
+      Ada.Directories.Start_Search (Search, "ada/src", "*.ads");
+      while not Found and then Ada.Directories.More_Entries (Search) loop
+         Ada.Directories.Get_Next_Entry (Search, Item);
+         for Line of Read (Ada.Directories.Full_Name (Item)) loop
+            for Kind of Split ("function procedure ") loop
+               Found := Found or else Starts (Line, "   " & Kind & " " & Name & " ")
+                 or else Line = "   " & Kind & " " & Name;
+            end loop;
+         end loop;
+      end loop;
+      Ada.Directories.End_Search (Search);
+      return Found;
+   end Declared;
+
+   procedure Header_Covered (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Marker : constant String := "rm_sequences_";
+      Count  : Natural := 0;
+   begin
+      for Line of Read (Header) loop
+         declare
+            Start : constant Natural := Ada.Strings.Fixed.Index (Line, Marker);
+            Stop  : constant Natural := Ada.Strings.Fixed.Index (Line, "(");
+         begin
+            if Starts (Line, "int32_t ") and then Start > 0 and then Stop > Start then
+               declare
+                  Name : constant String := Line (Start + Marker'Length .. Stop - 1);
+               begin
+                  Count := Count + 1;
+                  if not Is_Exception (Name) then
+                     Assert (Declared (Ada_Name (Name)),
+                             "The C function " & Name & " has no Ada function "
+                             & Ada_Name (Name));
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Count >= 40, "The header lists" & Count'Image & " functions");
+   end Header_Covered;
 
    Output : Vector;
 

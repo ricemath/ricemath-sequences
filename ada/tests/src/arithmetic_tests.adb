@@ -21,6 +21,13 @@ package body Arithmetic_Tests is
 
    function Totient_Row (C : Fixture_Case) return Outcome
    is (To_Outcome (Totient (N_Of (C))));
+   function Mobius_Row (C : Fixture_Case) return Outcome is
+      R : constant Mobius_Result := Mobius (N_Of (C));
+   begin
+      return
+        (if R.Ok then (Ok => True, Value => To_Unbounded_String (Ada.Strings.Fixed.Trim (R.Value'Image, Ada.Strings.Both)))
+         else (Ok => False, Failure => R.Failure));
+   end Mobius_Row;
    function Count_Row (C : Fixture_Case) return Outcome
    is (To_Outcome (Divisor_Count (N_Of (C))));
    function Omega_Row (C : Fixture_Case) return Outcome
@@ -42,6 +49,7 @@ package body Arithmetic_Tests is
       pragma Unreferenced (T);
       Data : constant Table := Read ("tests/fixtures/values.tsv");
       function Run_Totient is new Replay_Rows (Totient_Row);
+      function Run_Mobius is new Replay_Rows (Mobius_Row);
       function Run_Count is new Replay_Rows (Count_Row);
       function Run_Sigma is new Replay_Rows (Sigma_Row);
       function Run_Omega is new Replay_Rows (Omega_Row);
@@ -50,6 +58,8 @@ package body Arithmetic_Tests is
       --  Given each fixture row, when it is replayed, then the value or the error matches.
       Assert (Run_Totient (Data, "totient").Rows > 0, "totient rows");
       Assert (Run_Totient (Data, "totient").Error_Rows = 1, "totient errors");
+      Assert (Run_Mobius (Data, "mobius").Rows > 0, "mobius rows");
+      Assert (Run_Mobius (Data, "mobius").Error_Rows = 1, "mobius errors");
       Assert (Run_Count (Data, "divisor_count").Rows > 0, "divisor_count rows");
       Assert (Run_Sigma (Data, "divisor_sigma").Error_Rows >= 2, "divisor_sigma errors");
       Assert (Run_Omega (Data, "omega").Rows > 0, "omega rows");
@@ -66,6 +76,9 @@ package body Arithmetic_Tests is
          Assert (not R.Ok and then R.Failure.Kind = Invalid_Input
                  and then R.Failure.Name (1 .. R.Failure.Name_Last) = "n", "n = 0");
       end loop;
+      Assert (not Mobius (0).Ok and then Mobius (0).Failure.Kind = Invalid_Input, "mobius n = 0");
+      Assert (Mobius (1).Value = 1 and then Mobius (6).Value = 1 and then Mobius (2).Value = -1
+              and then Mobius (12).Value = 0, "mobius small");
       --  Given N = 1, then the empty factorization applies.
       Assert (Totient (1).Value = 1 and then Divisor_Count (1).Value = 1
               and then Divisor_Sigma (5, 1).Value = 1 and then Omega (1).Value = 0

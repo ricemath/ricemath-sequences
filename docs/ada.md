@@ -441,6 +441,22 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** `Lucas (10)` gives 123.
 
+### Mobius
+
+**In plain words:** Tells you 0 if a square divides n. Otherwise it tells you 1 or -1, by the parity of the number of prime factors. Use it to sieve and to invert sums over divisors.
+
+**Ada call:** `Ricemath_Sequences.Arithmetic.Mobius (N)`
+
+**Parameters:** `N : U64`, from 1.
+
+**Units:** none. The value is -1, 0 or 1.
+
+**Result:** `Mobius_Result`. Its `Value` is an `Integer` in the range -1 to 1.
+
+**It fails when:** `Invalid_Input` named n when N = 0.
+
+**Example:** `Mobius (30)` gives -1.
+
 ### Mobius_Transform
 
 **In plain words:** Turns a list into a new list by a signed sum over the divisors of each place. Use it to undo a sum over divisors.
@@ -664,10 +680,6 @@ Each section gives the call, the types, the limits, the result, the errors and a
 **It fails when:** `Invalid_Input` named n when N = 0.
 
 **Example:** `Totient (12)` gives 4.
-
-Not in this language: mobius
-
-The Ada package has no `Mobius` function: the sign of the Moebius function is not offered as a public call yet. The `Mobius_Transform` functions are there. Use the Rust library or another language page for `mobius`.
 
 ### Named numbers and the prime count
 
