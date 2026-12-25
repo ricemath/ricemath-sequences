@@ -33,3 +33,4 @@ my @missing = grep { !$have{$_} && !exists $except{$_} } @names;
 is( \@missing, [], 'every function of the C header is in the Perl module' );
 ok( @names > 40, 'the header was read' );
 done_testing;
+1;

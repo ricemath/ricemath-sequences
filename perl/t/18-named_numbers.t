@@ -8,8 +8,7 @@ use FindBin    ();
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
 use Fixture qw(read_rows error_matches);
 use Math::BigInt;
-use Math::RiceMath::Sequences
-    qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
+use Math::RiceMath::Sequences qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 
 # The reference file is read in place; no value is typed in this test.
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir,
@@ -38,7 +37,8 @@ for my $row ( @{$rows} ) {
     my $want = $row->{value};
     my $got  = eval { $code->($n) };
     my $err  = $@;
-    my $fits = $row->{function} eq 'bernoulli'
+    my $fits
+        = $row->{function} eq 'bernoulli'
         ? !grep { !_fits($_) } split m{/}xms, $want
         : _fits($want);
     my $limited = $row->{function} =~ /\A(?:bernoulli|genocchi)\z/xms && $n > 38;
@@ -58,10 +58,11 @@ ok( error_matches( 'Overflow', dies { zigzag( 25, 64 ) } ), 'zigzag 25 above u64
 is( bernoulli(16), '-3617/510', 'B(16)' );
 
 # Given invalid input, when a function runs, then the caller gets the Perl exceptions.
-ok( error_matches( 'InvalidInput:n',    dies { motzkin('x') } ),       'bad index' );
-ok( error_matches( 'InvalidInput:n',    dies { genocchi(-1) } ),       'negative index' );
-ok( error_matches( 'InvalidInput:bits', dies { motzkin( 3, 32 ) } ),   'bad width' );
-ok( error_matches( 'Overflow',          dies { bernoulli(64) } ),      'bernoulli overflow' );
-ok( error_matches( 'Overflow',          dies { motzkin(201) } ),       'motzkin above the limit' );
+ok( error_matches( 'InvalidInput:n',    dies { motzkin('x') } ),     'bad index' );
+ok( error_matches( 'InvalidInput:n',    dies { genocchi(-1) } ),     'negative index' );
+ok( error_matches( 'InvalidInput:bits', dies { motzkin( 3, 32 ) } ), 'bad width' );
+ok( error_matches( 'Overflow',          dies { bernoulli(64) } ),    'bernoulli overflow' );
+ok( error_matches( 'Overflow',          dies { motzkin(201) } ),     'motzkin above the limit' );
 
 done_testing;
+1;
