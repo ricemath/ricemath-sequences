@@ -35,7 +35,7 @@ function test_docs(document)
     end
     assert(all(diff(positions) > 0), 'User sections are out of order');
     sections = regexp(document, '\n### `([a-z_0-9]+)`\n([\s\S]*?)(?=\n### |\n## )', 'tokens');
-    assert(numel(sections) == 47, 'Expected all functions and version helper');
+    assert(numel(sections) == 51, 'Expected all functions and version helper');
     fields = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'};
     for index = 1:numel(sections)
         for field = 1:numel(fields)
