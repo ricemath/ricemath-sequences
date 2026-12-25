@@ -117,13 +117,12 @@ def self_test() -> list[str]:
         ("tools/cobol.md", "The name RM-ADD-OK is a COBOL name."),
         ("README.md", "The plan is in PLAN.md."),
     ]
-    failures: list[str] = []
-    for rel, text in bad:
-        if not findings_for_line(text):
-            failures.append(f"expected failure for {rel}: {text}")
-    for rel, text in good:
-        if findings_for_line(text):
-            failures.append(f"expected pass for {rel}: {text}")
+    failures: list[str] = [
+        f"expected failure for {rel}: {text}" for rel, text in bad if not findings_for_line(text)
+    ]
+    failures += [
+        f"expected pass for {rel}: {text}" for rel, text in good if findings_for_line(text)
+    ]
     # a spec row key must not be scanned
     row_key = ["row: SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS"]
     if user_lines("spec/x.yaml", row_key, SPEC_CITATION):
