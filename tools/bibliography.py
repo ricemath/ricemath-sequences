@@ -3,7 +3,8 @@
 `python3 -I tools/bibliography.py --check` checks the register; `--write` writes the files that
 follow from it (docs/bibliography/works.bib and docs/pages/bibliography.md). Read
 docs/bibliography/README.md for the form of the register. Options: `--root DIR` (default: the
-repository) and `--modules a,b` (default: the modules of the register) let a test use a small sample.
+repository) and `--modules a,b` (default: the modules of the register) let a test use a
+small sample.
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ def complete(name: str, funcs: dict, works: dict, root: pathlib.Path, seen: tupl
         return False
     kind = entry.get("kind")
     if kind == "same-as":
-        return complete(entry.get("of", ""), funcs, works, root, seen + (name,))
+        return complete(entry.get("of", ""), funcs, works, root, (*seen, name))
     if kind in OWN:
         return headings(root, entry.get("method", ""))
     for ref in entry.get("refs", []):
@@ -155,17 +156,20 @@ def render_page(root: pathlib.Path, works: dict, funcs: dict) -> str:
         cut = text.rfind("---\n**[justanyone.com]")
         foot = ("\n" + text[cut:]) if cut >= 0 else ""
     state = work_reads(funcs)
-    intro = ("Each work below is named by the register of this library. The read state says what the "
-             "authors did: a publication can be named in the register and still be unread. A function "
+    intro = ("Each work below is named by the register of this library. The read state says what "
+             "the authors did: a publication can be named in the register and still be unread. "
+             "A function "
              "with no read source stays on the list of open gaps until a source is read or a full "
              "derivation is written.\n")
     out = [head + "# Sources of the functions\n", intro]
     for key in sorted(works):
         w = works[key]
         place = ", ".join(str(w[k]) for k in ("container", "volume", "pages") if k in w)
-        used = sorted(n for n, e in funcs.items() if any(r.get("work") == key for r in e.get("refs", [])))
+        used = sorted(n for n, e in funcs.items()
+                      if any(r.get("work") == key for r in e.get("refs", [])))
         out.extend((f"## {key}\n",
-                    f"{', '.join(w.get('authors', []))} ({w.get('year', '')}), {w.get('title', '')}. {place}."))
+                    (f"{', '.join(w.get('authors', []))} ({w.get('year', '')}), "
+                     f"{w.get('title', '')}. {place}.")))
         if w.get("doi"):
             out.append(f"\nDOI: {w['doi']}")
         out.extend((f"\nPublication data checked: {w.get('checked', 'no')}.",
@@ -203,16 +207,18 @@ def ref_faults(name: str, ref: dict, works: dict) -> list[str]:
     return errors
 
 
-def gap_faults(public: dict, funcs: dict, gaps: dict, first: dict, works: dict,
+def gap_faults(public: dict, funcs: dict, lists: tuple[dict, dict], works: dict,
                root: pathlib.Path) -> list[str]:
     """Return the faults of the gap list and of the completeness of each entry."""
+    gaps, first = lists
     errors = []
     for name in sorted(funcs):
         done = complete(name, funcs, works, root)
         if done and name in gaps:
             errors.append(f"{name}: complete, so remove it from docs/missing-citations.txt")
         if not done and name not in gaps:
-            errors.append(f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt")
+            errors.append(f"{name}: not complete; add `{name}<TAB>reason` "
+                          f"to docs/missing-citations.txt")
     for name in sorted(gaps):
         if name not in first:
             errors.append(f"{name}: in the gap list but not in docs/bibliography/first-gaps.txt "
@@ -229,18 +235,20 @@ def check(root: pathlib.Path, modules: list[str]) -> list[str]:
     gaps = names_file(root / "docs" / "missing-citations.txt")
     first = names_file(root / "docs" / "bibliography" / "first-gaps.txt")
     public = public_functions(root, modules)
-    errors = [f"{name}: no entry; add [\"{name}\"] to docs/bibliography/functions.toml (src/{module}.rs)"
+    errors = [f'{name}: no entry; add ["{name}"] to docs/bibliography/functions.toml '
+              f"(src/{module}.rs)"
               for name, module in sorted(public.items()) if name not in funcs and name not in gaps]
     for name, entry in sorted(funcs.items()):
         if name.split("::")[-1] not in ("*", *public):
             errors.append(f"{name}: no such function in src/")
         errors += entry_faults(name, entry, works, funcs, root)
-    errors += gap_faults(public, funcs, gaps, first, works, root)
+    errors += gap_faults(public, funcs, (gaps, first), works, root)
     errors += spec_faults(root, modules, works, funcs)
     for rel, text in written(root, works, funcs).items():
         path = root / rel
         if not path.exists() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{rel}: differs from what --write gives; run tools/bibliography.py --write")
+            errors.append(f"{rel}: differs from what --write gives; "
+                          f"run tools/bibliography.py --write")
     return errors
 
 
@@ -266,7 +274,8 @@ def main(argv: list[str]) -> int:
             print("usage: bibliography.py [--root DIR] [--modules a,b] --check|--write")
             return 2
     if mode == "--write":
-        for rel, text in written(root, load(root, "works.toml"), load(root, "functions.toml")).items():
+        files = written(root, load(root, "works.toml"), load(root, "functions.toml"))
+        for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text, encoding="utf-8")
         return 0
