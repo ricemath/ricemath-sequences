@@ -39,4 +39,12 @@ is
    --  Formula: the one-based N-th prime, Nth_Prime (1) = 2. Dimensionless.
    --  Errors: Invalid_Input "n" for N = 0; Overflow if the walk exhausts u64.
 
+   function Prime_Count_Work_Len (X : U64) return U64;
+   --  Entries (not bytes) of work that Prime_Count needs: 2 (floor (sqrt (X)) + 1).
+
+   function Prime_Count (X : U64; Work : in out U64_Array) return Prime_Result;
+   --  Formula: the number of primes up to X, by Lucy's sieve. Work is overwritten.
+   --  Dimensionless. Errors: Invalid_Input "work" when Work is shorter than
+   --  Prime_Count_Work_Len (X). The count is in Value.
+
 end Ricemath_Sequences.Primes;

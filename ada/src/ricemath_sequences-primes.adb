@@ -189,4 +189,65 @@ is
       return (Ok => True, Value => Candidate);
    end Nth_Prime;
 
+   function Prime_Count_Work_Len (X : U64) return U64
+   is (2 * (Isqrt (X) + 1));
+
+   function Prime_Count (X : U64; Work : in out U64_Array) return Prime_Result
+   is
+      R     : U64;
+      Width : Positive;
+   begin
+      if X < 2 then
+         return (Ok => True, Value => 0);
+      end if;
+      R := Isqrt (X);
+      Width := Positive (R) + 1;
+      if Work'Length < 2 * Width then
+         return
+           (Ok      => False,
+            Failure =>
+              Invalid ("work", "work needs Prime_Count_Work_Len (x) entries"));
+      end if;
+      declare
+         --  Lo (V) = Work (Base + V) = S (V); Hi (I) = Work (Base + Width + I) = S (X / I).
+         Base : constant Integer := Work'First;
+         Lo   : constant Integer := Base;
+         Hi   : constant Integer := Base + Width;
+      begin
+         for V in 0 .. R loop
+            Work (Lo + Integer (V)) := (if V = 0 then 0 else V - 1);
+         end loop;
+         Work (Hi) := 0;
+         for I in 1 .. R loop
+            Work (Hi + Integer (I)) := X / I - 1;
+         end loop;
+         for P in 2 .. R loop
+            declare
+               Sp : constant U64 := Work (Lo + Integer (P) - 1);
+            begin
+               if Work (Lo + Integer (P)) /= Sp then
+                  for I in 1 .. U64'Min (R, X / (P * P)) loop
+                     declare
+                        Ip    : constant U64 := I * P;
+                        Below : constant U64 :=
+                          (if Ip <= R
+                           then Work (Hi + Integer (Ip))
+                           else Work (Lo + Integer (X / Ip)));
+                     begin
+                        Work (Hi + Integer (I)) :=
+                          Work (Hi + Integer (I)) - (Below - Sp);
+                     end;
+                  end loop;
+                  for V in reverse P * P .. R loop
+                     Work (Lo + Integer (V)) :=
+                       Work (Lo + Integer (V))
+                       - (Work (Lo + Integer (V / P)) - Sp);
+                  end loop;
+               end if;
+            end;
+         end loop;
+         return (Ok => True, Value => Work (Hi + 1));
+      end;
+   end Prime_Count;
+
 end Ricemath_Sequences.Primes;
