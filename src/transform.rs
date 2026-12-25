@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `BINOMIAL-AND-MOBIUS-TRANSFORMS` writes this module and its test file `tests/transform.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/transform.yaml and the tests are in tests/transform.rs.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none (transforms of sequences; the OEIS names them in its transform list).
 //!

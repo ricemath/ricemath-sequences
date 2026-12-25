@@ -13,10 +13,10 @@ oeis: [A000720]
 formula: "S(v) = v - 1 for all v = floor(x / i); for each prime p with p^2 <= x, from the largest v down to p^2: S(v) = S(v) - (S(floor(v / p)) - S(p - 1)); pi(x) = S(x)"
 range_note: "x: u64 (tested to 10^10); work shorter than prime_count_work_len(x) is InvalidInput work; x < 2 needs no work"
 citations:
-  - source: "The equations of the task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS; no other source text was read"
+  - source: "The equations of the text that asked for this function; no other source text was read"
     locator: "missing"
     read: via
-    via: "task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS"
+    via: "the text that asked for this function; the source was not read"
 validation:
   - route: O
     what: "exact pi(x) from a sieve to 10^8 and an independent count at 10^9 and 10^10 (tools/oracle/gen_named_numbers.py)"

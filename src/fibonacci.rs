@@ -2,7 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented in the seed. This module is the model of every function row: the
+//! This module is the model of every function row: the
 //! input rules, the overflow rule, the docs and the tests (`tests/fibonacci.rs`).
 //!
 //! `F(0) = 0`, `F(1) = 1`, `F(n) = F(n - 1) + F(n - 2)`; `L(0) = 2`, `L(1) = 1`, same
