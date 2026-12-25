@@ -418,6 +418,14 @@ static void check_exports(const char *dir, const char *const *procs, size_t rows
     for (size_t i = 0; i < rows; i++) {
       found |= strcmp(procs[i], proc) == 0;
     }
+    /* Named on docs/excel-xll.md: a wide result or a caller work buffer has no UDF form. */
+    static const char *const not_offered[] = {
+        "motzkin", "motzkin_u128", "schroeder_large", "schroeder_large_u128",
+        "schroeder_small", "schroeder_small_u128", "zigzag", "zigzag_u128",
+        "zigzag_work_len", "bernoulli", "genocchi", "prime_count", "prime_count_work_len"};
+    for (size_t i = 0; i < sizeof not_offered / sizeof not_offered[0]; i++) {
+      found |= strcmp(proc + 4, not_offered[i]) == 0;
+    }
     char message[TEXT_CAP + 32U];
     (void)snprintf(message, sizeof message, "export without a UDF row: %s", proc + 4);
     check(found, message);
