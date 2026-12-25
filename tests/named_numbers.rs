@@ -179,7 +179,7 @@ fn alternating(n: usize, cur: &mut Vec<usize>, used: &mut Vec<bool>) -> u64 {
         if used[v] {
             continue;
         }
-        if cur.len() >= 1 {
+        if !cur.is_empty() {
             let prev = cur[cur.len() - 1];
             let up = cur.len() % 2 == 1;
             if (up && v < prev) || (!up && v > prev) {
@@ -267,9 +267,16 @@ fn prime_count_short_work_is_invalid() {
 fn work_lengths_match_oracle() {
     let t = table();
     for (n, v) in t.get("zigzag_work_len").unwrap() {
-        assert_eq!(zigzag_work_len(u32::try_from(*n).unwrap()), v.parse::<usize>().unwrap());
+        assert_eq!(
+            zigzag_work_len(u32::try_from(*n).unwrap()),
+            v.parse::<usize>().unwrap()
+        );
     }
     for (x, v) in t.get("prime_count_work_len").unwrap() {
-        assert_eq!(prime_count_work_len(*x), v.parse::<usize>().unwrap(), "x = {x}");
+        assert_eq!(
+            prime_count_work_len(*x),
+            v.parse::<usize>().unwrap(),
+            "x = {x}"
+        );
     }
 }

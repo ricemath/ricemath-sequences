@@ -359,55 +359,6 @@ pub fn nth_prime(n: u32) -> Result<u64, Error> {
     Err(overflow("the requested prime does not fit u64"))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{PrimeSieve, prime_walk};
-
-    #[test]
-    fn walk_starts_with_two_then_odd_primes() {
-        let mut walk = prime_walk();
-        for p in [2, 3, 5, 7, 11, 13] {
-            assert_eq!(walk.next(), Some(p));
-        }
-    }
-
-    #[test]
-    fn divisors_beyond_base_flags_remove_their_squares() {
-        let p = super::next_prime(8193).unwrap();
-        let mut sieve = PrimeSieve::new();
-        sieve.next_low = Some(p * p - 100);
-        assert_eq!(sieve.refill(), Some(()));
-        for (index, &flag) in sieve.segment.iter().enumerate() {
-            let candidate = sieve.low + 2 * u64::try_from(index).unwrap();
-            assert_eq!(flag, super::is_prime(candidate), "candidate {candidate}");
-        }
-    }
-
-    #[test]
-    fn striking_near_u64_max_does_not_wrap() {
-        let mut sieve = PrimeSieve::new();
-        sieve.low = u64::MAX - 32_766;
-        for p in [3, 5, 7, u64::from(u32::MAX) - 4] {
-            sieve.segment.fill(true);
-            sieve.strike(p, u64::MAX);
-            for (index, &flag) in sieve.segment.iter().enumerate() {
-                let candidate = sieve.low + 2 * u64::try_from(index).unwrap();
-                assert_eq!(
-                    flag,
-                    candidate % p != 0,
-                    "candidate {candidate}, divisor {p}"
-                );
-            }
-        }
-        // Exhaust the final segment without attempting to advance past u64::MAX.
-        sieve.segment.fill(false);
-        sieve.cursor = 0;
-        sieve.next_low = None;
-        assert_eq!(sieve.next(), None);
-        assert_eq!(sieve.next(), None);
-    }
-}
-
 /// The number of `u64` entries that [`prime_count`] needs for `x`: `2 (floor(sqrt(x)) + 1)`.
 ///
 /// # Usage
@@ -506,4 +457,53 @@ pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error> {
     hi.get(1)
         .copied()
         .ok_or_else(|| invalid("work", "work is too short"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PrimeSieve, prime_walk};
+
+    #[test]
+    fn walk_starts_with_two_then_odd_primes() {
+        let mut walk = prime_walk();
+        for p in [2, 3, 5, 7, 11, 13] {
+            assert_eq!(walk.next(), Some(p));
+        }
+    }
+
+    #[test]
+    fn divisors_beyond_base_flags_remove_their_squares() {
+        let p = super::next_prime(8193).unwrap();
+        let mut sieve = PrimeSieve::new();
+        sieve.next_low = Some(p * p - 100);
+        assert_eq!(sieve.refill(), Some(()));
+        for (index, &flag) in sieve.segment.iter().enumerate() {
+            let candidate = sieve.low + 2 * u64::try_from(index).unwrap();
+            assert_eq!(flag, super::is_prime(candidate), "candidate {candidate}");
+        }
+    }
+
+    #[test]
+    fn striking_near_u64_max_does_not_wrap() {
+        let mut sieve = PrimeSieve::new();
+        sieve.low = u64::MAX - 32_766;
+        for p in [3, 5, 7, u64::from(u32::MAX) - 4] {
+            sieve.segment.fill(true);
+            sieve.strike(p, u64::MAX);
+            for (index, &flag) in sieve.segment.iter().enumerate() {
+                let candidate = sieve.low + 2 * u64::try_from(index).unwrap();
+                assert_eq!(
+                    flag,
+                    candidate % p != 0,
+                    "candidate {candidate}, divisor {p}"
+                );
+            }
+        }
+        // Exhaust the final segment without attempting to advance past u64::MAX.
+        sieve.segment.fill(false);
+        sieve.cursor = 0;
+        sieve.next_low = None;
+        assert_eq!(sieve.next(), None);
+        assert_eq!(sieve.next(), None);
+    }
 }

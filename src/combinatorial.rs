@@ -295,23 +295,6 @@ fn stirling_band(n: u32, k: u32, first: bool) -> Result<u128, Error> {
     Ok(result)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn band_checks_domain_before_special_cases() {
-        assert!(matches!(
-            stirling_band(65_536, 0, false),
-            Err(Error::InvalidInput { name: "n", .. })
-        ));
-        assert_eq!(stirling_band(65_535, 65_535, true), Ok(1));
-        assert_eq!(stirling_band(65_535, 1, false), Ok(1));
-        assert!(stirling_band(37, 2, true).is_err());
-        assert!(stirling_band(130, 2, false).is_err());
-    }
-}
-
 /// Largest index that the named-number functions try; above it the result needs more than 128 bits.
 const NAMED_MAX: u32 = 200;
 
@@ -617,4 +600,21 @@ pub fn genocchi(n: u32, work: &mut [u128]) -> Result<i128, Error> {
     let mag = if shift >= 128 { 0 } else { num >> shift };
     let signed = i128::try_from(mag).map_err(|_| overflow(REASON))?;
     Ok(if (n / 2) % 2 == 1 { -signed } else { signed })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn band_checks_domain_before_special_cases() {
+        assert!(matches!(
+            stirling_band(65_536, 0, false),
+            Err(Error::InvalidInput { name: "n", .. })
+        ));
+        assert_eq!(stirling_band(65_535, 65_535, true), Ok(1));
+        assert_eq!(stirling_band(65_535, 1, false), Ok(1));
+        assert!(stirling_band(37, 2, true).is_err());
+        assert!(stirling_band(130, 2, false).is_err());
+    }
 }
