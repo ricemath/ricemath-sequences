@@ -245,7 +245,7 @@ def work_scalar_binding(name: str, params: list[list[str]]) -> list[str]:
     code = [f"static mxArray *vector_{name}(const mxArray **values, CallError *error)", "{"]
     code.extend(
         [
-            f"    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, \"n\");",
+            "    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, \"n\");",
             "    size_t work_len = 0;",
             "    RmSequencesErrorDetail detail = {0};",
             "    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);",
@@ -272,8 +272,7 @@ def work_scalar_binding(name: str, params: list[list[str]]) -> list[str]:
     for index, (_, arg) in enumerate(outs):
         code.append(f"    mxGetPr(result)[{index}] = (double) {arg};")
     code.extend(["    return result;", "}", ""])
-    code.append(f"static mxArray *exact_{name}(Reader *reader, CallError *error)")
-    code.append("{")
+    code.extend((f"static mxArray *exact_{name}(Reader *reader, CallError *error)", "{"))
     code.extend(
         [
             f"    const uint32_t n = {read_exact('uint32_t')};",
