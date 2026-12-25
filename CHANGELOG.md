@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- MATLAB and Octave have `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi`; the gateway makes their work memory from `n`. `prime_count` stays out of MATLAB and Octave, with its reason in `docs/matlab.md`.
+- MATLAB and Octave have `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi`; the gateway makes their work memory from `n`. `prime_count` stays out of MATLAB and Octave, with its reason in `docs/matlab.md`. A MATLAB test reads the C header and names any C function that has no MATLAB function and no listed reason.
 - C# and Fortran have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (Fortran also `prime_count`); Excel XLL has `MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL`; COBOL has a test program and a copybook for the named numbers and a coverage check. Each folder replays `tests/generated/named_numbers.tsv`.
 - Ada has `Mobius`. R, Perl and Java have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (exact results, replayed against `tests/generated/named_numbers.tsv`); each language has a test that reads the C header and names a missing function.
 - Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. The C library has all of them (`rm_sequences_motzkin`, `_u128` forms, `rm_sequences_bernoulli` and more), and MATLAB and Octave have the ones without a work buffer. The other languages follow.
