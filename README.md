@@ -1690,7 +1690,7 @@ pub fn is_prime_u128(n: u128) -> PrimeTest
 **Example:**
 
 ```rust
-use ricemath_sequences::is_prime_u128;
+use ricemath_sequences::factor::is_prime_u128;
 is_prime_u128((1_u128 << 127) - 1)
 ```
 
@@ -1726,7 +1726,7 @@ pub fn factor(n: u64, out: &mut [(u64, u32)]) -> Result<usize, Error>
 **Example:**
 
 ```rust
-use ricemath_sequences::factor;
+use ricemath_sequences::factor::factor;
 let mut out = [(0_u64, 0_u32); 15];
 let k = factor(360, &mut out).unwrap();
 out[..k].to_vec()
@@ -1765,7 +1765,7 @@ pub fn factor_u128(n: u128, max_steps: u64, out: &mut [(u128, u32)]) -> Result<F
 **Example:**
 
 ```rust
-use ricemath_sequences::factor_u128;
+use ricemath_sequences::factor::factor_u128;
 let mut out = [(0_u128, 0_u32); 26];
 let r = factor_u128(1_u128 << 100, 1000, &mut out).unwrap();
 (r.count, r.rest, out[0])
@@ -1802,7 +1802,7 @@ pub fn radical(n: u64) -> Result<u64, Error>
 **Example:**
 
 ```rust
-use ricemath_sequences::radical;
+use ricemath_sequences::factor::radical;
 radical(360)
 ```
 
@@ -1840,7 +1840,7 @@ pub fn abc_quality(a: u64, b: u64, c: u64) -> Result<f64, Error>
 **Example:**
 
 ```rust
-use ricemath_sequences::abc_quality;
+use ricemath_sequences::factor::abc_quality;
 abc_quality(2, 59_049 * 109, 23_u64.pow(5)).map(|q| (q * 1e6).round())
 ```
 
