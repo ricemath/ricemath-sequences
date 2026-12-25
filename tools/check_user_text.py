@@ -22,6 +22,7 @@ Standard library only.
 import pathlib
 import re
 import sys
+from collections.abc import Iterator
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -47,9 +48,10 @@ def findings_for_line(text: str) -> list[str]:
     return [kind for pattern, kind in checks if pattern.search(text)]
 
 
-def user_lines(rel: str, lines: list[str], wanted: re.Pattern[str] | None) -> list[str]:
-    """Return the lines of one file that are user text, as `file:line: kind: text`."""
-    problems: list[str] = []
+def checked_lines(
+    rel: str, lines: list[str], wanted: re.Pattern[str] | None
+) -> Iterator[tuple[int, str]]:
+    """Yield (line number, line) for each line of one file that is user text."""
     in_fence = False
     for number, line in enumerate(lines, start=1):
         if rel.endswith(".md"):
@@ -58,11 +60,17 @@ def user_lines(rel: str, lines: list[str], wanted: re.Pattern[str] | None) -> li
                 continue
             if in_fence:
                 continue
-        if wanted is not None and not wanted.match(line):
-            continue
-        for kind in findings_for_line(line):
-            problems.append(f"{rel}:{number}: {kind}: {line.strip()}")
-    return problems
+        if wanted is None or wanted.match(line):
+            yield number, line
+
+
+def user_lines(rel: str, lines: list[str], wanted: re.Pattern[str] | None) -> list[str]:
+    """Return the findings of one file, as `file:line: kind: text`."""
+    return [
+        f"{rel}:{number}: {kind}: {line.strip()}"
+        for number, line in checked_lines(rel, lines, wanted)
+        for kind in findings_for_line(line)
+    ]
 
 
 def markdown_files() -> list[pathlib.Path]:
@@ -83,17 +91,17 @@ def read_lines(path: pathlib.Path) -> list[str]:
 
 def scan_repo() -> list[str]:
     """Return every finding in the checked user text of the repository."""
-    problems: list[str] = []
-    for path in markdown_files():
-        rel = path.relative_to(ROOT).as_posix()
-        problems += user_lines(rel, read_lines(path), None)
-    for path in sorted((ROOT / "spec").glob("*.yaml")):
-        rel = path.relative_to(ROOT).as_posix()
-        problems += user_lines(rel, read_lines(path), SPEC_CITATION)
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        rel = path.relative_to(ROOT).as_posix()
-        problems += user_lines(rel, read_lines(path), DOC_COMMENT)
-    return problems
+    groups = [
+        (markdown_files(), None),
+        (sorted((ROOT / "spec").glob("*.yaml")), SPEC_CITATION),
+        (sorted((ROOT / "src").rglob("*.rs")), DOC_COMMENT),
+    ]
+    return [
+        problem
+        for paths, wanted in groups
+        for path in paths
+        for problem in user_lines(path.relative_to(ROOT).as_posix(), read_lines(path), wanted)
+    ]
 
 
 def self_test() -> list[str]:
