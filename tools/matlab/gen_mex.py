@@ -10,9 +10,10 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 # Exports whose caller supplies a wide work buffer: the gateway has no form for it, and the MATLAB
 # page names each one with the reason.
-WORK_BUFFER_EXPORTS = frozenset(
-    {"zigzag", "zigzag_u128", "bernoulli", "genocchi", "prime_count"}
-)
+WORK_BUFFER_EXPORTS = frozenset({"prime_count"})
+# Exports with one scalar input and a caller work buffer. The gateway sizes the work buffer
+# with the matching *_work_len export, so the MATLAB caller passes only n.
+WORK_SCALAR_EXPORTS = frozenset({"zigzag", "zigzag_u128", "bernoulli", "genocchi"})
 BITS = {"uint32_t": 32, "uint64_t": 64, "rm_sequences_u128": 128}
 
 
@@ -221,6 +222,92 @@ def write_exact(kind: str, value: str) -> str:
     return f"write_number(&writer, (double) {value});"
 
 
+WORK_SCALAR_OUTPUT = {
+    "zigzag": "    % Output: double column with one value.\n",
+    "zigzag_u128": "    % Output: double column with one value.\n",
+    "bernoulli": "    % Output: double column [numerator; denominator], reduced, denominator positive.\n",
+    "genocchi": "    % Output: double column with one value.\n",
+}
+
+
+def work_scalar_binding(name: str, params: list[list[str]]) -> list[str]:
+    """Render the vector and exact forms of an export that takes n and makes its own work."""
+    outs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind and arg == "out"]
+    if name == "bernoulli":
+        outs = [("rm_sequences_i128", "numerator"), ("rm_sequences_u128", "denominator")]
+    pointers = [f"&{arg}" for _, arg in outs]
+    width = sum(2 if "128" in kind else 1 for kind, _ in outs)
+    count = len(outs)
+    decls = [f"    {kind} {arg} = 0;" for kind, arg in outs]
+    call = (
+        f"rm_sequences_{name}(n, work, work_len, {', '.join(pointers)}, &detail)"
+    )
+    code = [f"static mxArray *vector_{name}(const mxArray **values, CallError *error)", "{"]
+    code.extend(
+        [
+            f"    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, \"n\");",
+            "    size_t work_len = 0;",
+            "    RmSequencesErrorDetail detail = {0};",
+            "    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);",
+            "    error->detail = detail;",
+            "    if (error->status != 0) {",
+            "        return mxCreateDoubleMatrix(0, 0, mxREAL);",
+            "    }",
+            "    rm_sequences_u128 *work = storage(work_len, sizeof(*work));",
+        ]
+    )
+    code.extend(decls)
+    code.extend(
+        [
+            "    detail = (RmSequencesErrorDetail) {0};",
+            f"    error->status = {call};",
+            "    error->detail = detail;",
+            "    mxFree(work);",
+            "    if (error->status != 0) {",
+            "        return mxCreateDoubleMatrix(0, 0, mxREAL);",
+            "    }",
+            f"    mxArray *result = mxCreateDoubleMatrix({count}, 1, mxREAL);",
+        ]
+    )
+    for index, (_, arg) in enumerate(outs):
+        code.append(f"    mxGetPr(result)[{index}] = (double) {arg};")
+    code.extend(["    return result;", "}", ""])
+    code.append(f"static mxArray *exact_{name}(Reader *reader, CallError *error)")
+    code.append("{")
+    code.extend(
+        [
+            f"    const uint32_t n = {read_exact('uint32_t')};",
+            "    reader_end(reader);",
+            "    size_t work_len = 0;",
+            "    RmSequencesErrorDetail detail = {0};",
+            "    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);",
+            "    error->detail = detail;",
+            "    if (error->status != 0) {",
+            "        return mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);",
+            "    }",
+            "    rm_sequences_u128 *work = storage(work_len, sizeof(*work));",
+        ]
+    )
+    code.extend(decls)
+    code.extend(
+        [
+            "    detail = (RmSequencesErrorDetail) {0};",
+            f"    error->status = {call};",
+            "    error->detail = detail;",
+            "    mxFree(work);",
+            "    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);",
+            "    if (error->status == 0) {",
+            "        mxDestroyArray(result);",
+            f"        result = mxCreateNumericMatrix({width}, 1, mxUINT64_CLASS, mxREAL);",
+            "        Writer writer = {mxGetData(result), 0};",
+        ]
+    )
+    for kind, arg in outs:
+        code.append(f"        {write_exact(kind, arg)}")
+    code.extend(["    }", "    return result;", "}"])
+    return code
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Render all sequence functions from the header."""
     header = (ROOT / "capi/include/ricemath_sequences.h").read_text()
@@ -234,6 +321,26 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             skipped.append(name)
             continue
         params = [part.strip().rsplit(" ", 1) for part in signature.split(",")][:-1]
+        if name in WORK_SCALAR_EXPORTS:
+            code.extend(work_scalar_binding(name, params))
+            entries.append(
+                f'    {{"{name}", 1, 0, NULL, vector_{name}, exact_{name}}},'
+            )
+            names.append(name)
+            files[f"+ricemath/+sequences/{name}.m"] = (
+                f"function [result, err] = {name}(varargin)\n    % {name.upper()} {help_text}\n"
+                f"    % Usage: result = ricemath.sequences.{name}(n);\n"
+                "    % Inputs: n, a whole number from 0 up; the work memory is made here.\n"
+                f"{WORK_SCALAR_OUTPUT[name]}"
+                "    % Double conversion rounds integers beyond flintmax.\n"
+                "    % A single struct with uint64 slots uses the exact numbered ABI form.\n"
+                "    % Two outputs return an empty result and C error detail on failure.\n"
+                "    % Errors: ricemath:sequences:<C kind name>, with C detail text.\n"
+                f"    % {COPYRIGHT}\n"
+                f"    [result, err] = ricemath_sequences_call(nargout, '{name}', "
+                "varargin{:});\nend\n"
+            )
+            continue
         if any("const" in kind or arg.endswith("_len") for kind, arg in params):
             inputs, body = buffer_binding(name, params)
             code.extend(exact_binding(name, params))

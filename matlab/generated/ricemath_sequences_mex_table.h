@@ -1429,6 +1429,106 @@ static int32_t call_schroeder_small_u128(const double *a, double *z, RmSequences
     z[0] = (double) out;
     return status;
 }
+static mxArray *vector_zigzag(const mxArray **values, CallError *error)
+{
+    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, "n");
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    uint64_t out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_zigzag(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateDoubleMatrix(1, 1, mxREAL);
+    mxGetPr(result)[0] = (double) out;
+    return result;
+}
+
+static mxArray *exact_zigzag(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    reader_end(reader);
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    uint64_t out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_zigzag(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static mxArray *vector_zigzag_u128(const mxArray **values, CallError *error)
+{
+    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, "n");
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_u128 out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_zigzag_u128(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateDoubleMatrix(1, 1, mxREAL);
+    mxGetPr(result)[0] = (double) out;
+    return result;
+}
+
+static mxArray *exact_zigzag_u128(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    reader_end(reader);
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_u128 out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_zigzag_u128(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix(2, 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) out);
+    }
+    return result;
+}
 static mxArray *exact_zigzag_work_len(Reader *reader, CallError *error)
 {
     const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
@@ -1451,6 +1551,110 @@ static int32_t call_zigzag_work_len(const double *a, double *z, RmSequencesError
     const int32_t status = rm_sequences_zigzag_work_len(n, &out, detail);
     z[0] = (double) out;
     return status;
+}
+static mxArray *vector_bernoulli(const mxArray **values, CallError *error)
+{
+    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, "n");
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_i128 numerator = 0;
+    rm_sequences_u128 denominator = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_bernoulli(n, work, work_len, &numerator, &denominator, &detail);
+    error->detail = detail;
+    mxFree(work);
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateDoubleMatrix(2, 1, mxREAL);
+    mxGetPr(result)[0] = (double) numerator;
+    mxGetPr(result)[1] = (double) denominator;
+    return result;
+}
+
+static mxArray *exact_bernoulli(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    reader_end(reader);
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_i128 numerator = 0;
+    rm_sequences_u128 denominator = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_bernoulli(n, work, work_len, &numerator, &denominator, &detail);
+    error->detail = detail;
+    mxFree(work);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix(4, 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) numerator);
+        write_wide(&writer, (rm_sequences_u128) denominator);
+    }
+    return result;
+}
+static mxArray *vector_genocchi(const mxArray **values, CallError *error)
+{
+    const uint32_t n = (uint32_t) integer_value(scalar_value(values[0]), 32, 0, "n");
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_i128 out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_genocchi(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    if (error->status != 0) {
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *result = mxCreateDoubleMatrix(1, 1, mxREAL);
+    mxGetPr(result)[0] = (double) out;
+    return result;
+}
+
+static mxArray *exact_genocchi(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    reader_end(reader);
+    size_t work_len = 0;
+    RmSequencesErrorDetail detail = {0};
+    error->status = rm_sequences_zigzag_work_len(n, &work_len, &detail);
+    error->detail = detail;
+    if (error->status != 0) {
+        return mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    }
+    rm_sequences_u128 *work = storage(work_len, sizeof(*work));
+    rm_sequences_i128 out = 0;
+    detail = (RmSequencesErrorDetail) {0};
+    error->status = rm_sequences_genocchi(n, work, work_len, &out, &detail);
+    error->detail = detail;
+    mxFree(work);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix(2, 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) out);
+    }
+    return result;
 }
 static mxArray *exact_prime_count_work_len(Reader *reader, CallError *error)
 {
@@ -1520,6 +1724,10 @@ static const Binding bindings[] = {
     {"schroeder_large_u128", 1, 1, call_schroeder_large_u128, NULL, exact_schroeder_large_u128},
     {"schroeder_small", 1, 1, call_schroeder_small, NULL, exact_schroeder_small},
     {"schroeder_small_u128", 1, 1, call_schroeder_small_u128, NULL, exact_schroeder_small_u128},
+    {"zigzag", 1, 0, NULL, vector_zigzag, exact_zigzag},
+    {"zigzag_u128", 1, 0, NULL, vector_zigzag_u128, exact_zigzag_u128},
     {"zigzag_work_len", 1, 1, call_zigzag_work_len, NULL, exact_zigzag_work_len},
+    {"bernoulli", 1, 0, NULL, vector_bernoulli, exact_bernoulli},
+    {"genocchi", 1, 0, NULL, vector_genocchi, exact_genocchi},
     {"prime_count_work_len", 1, 1, call_prime_count_work_len, NULL, exact_prime_count_work_len},
 };
