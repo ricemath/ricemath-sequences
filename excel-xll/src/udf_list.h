@@ -21,6 +21,12 @@ X(catalan, CATALAN, N32_U64, "QB$", "n",
   "Catalan number of index n. Result: integer count.")
 X(bell, BELL, N32_U64, "QB$", "n",
   "Bell number of index n: set partitions of n items. Result: integer count.")
+X(motzkin, MOTZKIN, N32_U64, "QB$", "n",
+  "Motzkin number of index n: paths and chord diagrams counted by M(n). Result: integer count.")
+X(schroeder_large, SCHROEDER_LARGE, N32_U64, "QB$", "n",
+  "Large Schroeder number of index n: lattice paths with diagonal steps. Result: integer count.")
+X(schroeder_small, SCHROEDER_SMALL, N32_U64, "QB$", "n",
+  "Small Schroeder number of index n: half of the large Schroeder number. Result: integer count.")
 X(stirling2, STIRLING2, KK_U64, "QBB$", "n,k",
   "Stirling number of the second kind: partitions of n items into k blocks. Result: integer count.")
 X(stirling1, STIRLING1, KK_U64, "QBB$", "n,k",

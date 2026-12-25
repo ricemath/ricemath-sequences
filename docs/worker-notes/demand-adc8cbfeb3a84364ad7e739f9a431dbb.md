@@ -4,3 +4,5 @@ csharp: added Native/Sequences methods, NamedReplay.cs, Program.cs exceptions tr
 - 2026-12-25T14:50:06Z launcher: no commit for 60 s; 292 s elapsed. Files changed so far: csharp/README.md, csharp/src/Native.cs, csharp/src/Sequences.cs, csharp/tests/NamedReplay.cs, csharp/tests/Program.cs, docs/worker-notes/demand-adc8cbfeb3a84364ad7e739f9a431dbb.md.
 csharp done+passing; commit; next fortran
 fortran: wrappers+named.f90+coverage.f90 written, next run check.sh
+fortran committed green; next excel-xll
+xll: adding motzkin/schroeder_large/schroeder_small N32_U64 UDFs; then cobol minimal
