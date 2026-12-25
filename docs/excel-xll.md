@@ -37,6 +37,9 @@ The enum numbers of the C status values are 0 `RM_SEQUENCES_OK`, 1 `RM_SEQUENCES
 | `SEQUENCES.BINOMIAL` | n, k | `rm_sequences_binomial` | integer count |
 | `SEQUENCES.CATALAN` | n | `rm_sequences_catalan` | integer count |
 | `SEQUENCES.BELL` | n | `rm_sequences_bell` | integer count |
+| `SEQUENCES.MOTZKIN` | n | `rm_sequences_motzkin` | integer count |
+| `SEQUENCES.SCHROEDER_LARGE` | n | `rm_sequences_schroeder_large` | integer count |
+| `SEQUENCES.SCHROEDER_SMALL` | n | `rm_sequences_schroeder_small` | integer count |
 | `SEQUENCES.STIRLING2` | n, k | `rm_sequences_stirling2` | integer count |
 | `SEQUENCES.STIRLING1` | n, k | `rm_sequences_stirling1` | integer count |
 | `SEQUENCES.FACTORIAL` | n | `rm_sequences_factorial` | integer |
@@ -152,6 +155,6 @@ The harness prints these lines with 12 significant digits. The check compares th
 =SEQUENCES.TOTIENT(-1) -> #NUM!
 ```
 
-## Functions not offered yet
+## Functions not offered
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This add-in has no UDF for them: a wide result or a caller work buffer has no cell form. Use the C library for them. The functions are: `rm_sequences_motzkin`, `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small`, `rm_sequences_schroeder_small_u128`, `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+`MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL` give the 64-bit forms. An index whose number does not fit 64 bits gives `#NUM!`. These functions have no UDF, for the reason given: `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small_u128` and `rm_sequences_zigzag_u128` give a wide result that a cell cannot hold; `rm_sequences_zigzag`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count` and `rm_sequences_prime_count_work_len` need a caller work buffer or give a fraction. Use the C library for them.
