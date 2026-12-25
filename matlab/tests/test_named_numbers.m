@@ -62,12 +62,15 @@ end
 %! assert(got, 50521);
 
 %!test
-%! % Given a negative index, each new function returns invalid_input with an empty result.
+%! % Given a negative index, each new function rejects it before the C call: the gateway throws "outside C range".
 %! names = {'zigzag_u128', 'bernoulli', 'genocchi'};
 %! for index = 1:numel(names)
-%!     [got, fault] = feval(['ricemath.sequences.' names{index}], -1);
-%!     assert(isempty(got));
-%!     assert(fault.kind_name, 'invalid_input');
+%!     try
+%!         feval(['ricemath.sequences.' names{index}], -1);
+%!         error('test:no_error', 'expected an error');
+%!     catch err
+%!         assert(~isempty(strfind(err.message, 'C range')));
+%!     end
 %! end
 
 %!test
