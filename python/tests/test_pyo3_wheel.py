@@ -77,8 +77,10 @@ def test_pyproject_and_wheel_contents() -> None:
     _expect(maturin["bindings"] == "pyo3", maturin)
     _expect(maturin["module-name"] == NAME, maturin)
     crate = tomllib.loads((ROOT / "python" / maturin["manifest-path"]).read_text(encoding="utf-8"))
-    features = crate["dependencies"]["pyo3"]["features"]
-    _expect(any(feature.startswith("abi3") for feature in features), features)
+    features = crate["features"]
+    _expect(features["abi3"] == ["pyo3/abi3-py311"], features)
+    _expect(features["default"] == ["abi3"], features)
+    _expect("free-threaded" in features, features)
     wheel = _wheel()
     _expect(
         re.fullmatch(r"pyrmathsequences-0\.1\.2-cp311-abi3-[A-Za-z0-9_.]+\.whl", wheel.name),
