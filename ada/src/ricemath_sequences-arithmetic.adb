@@ -99,6 +99,24 @@ is
       end loop;
    end Factor;
 
+   function Mobius (N : U64) return Mobius_Result is
+      F     : Factor_List;
+      Count : Natural;
+      R     : Integer range -1 .. 1 := 1;
+   begin
+      if N = 0 then
+         return (Ok => False, Failure => Bad_N);
+      end if;
+      Factor (N, F, Count);
+      for I in 1 .. Count loop
+         if F (I).E > 1 then
+            return (Ok => True, Value => 0);
+         end if;
+         R := -R;
+      end loop;
+      return (Ok => True, Value => R);
+   end Mobius;
+
    function Totient (N : U64) return Count_Result is
       F     : Factor_List;
       Count : Natural;
