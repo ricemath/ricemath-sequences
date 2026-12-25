@@ -16,6 +16,7 @@ archive="${archives[0]}"
 [ -f "$results" ] || { echo "results file missing: $results" >&2; exit 1; }
 
 work="$(mktemp -d "${TMPDIR:-/tmp}/sdist-check.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
 unset RICEMATH_SEQUENCES_LIB PYTHONPATH
 python3 -m venv --system-site-packages "$work/venv"
 venv_bin="$work/venv/bin"
