@@ -46,8 +46,12 @@ with tempfile.TemporaryDirectory() as directory:
     (number.parse().unwrap(), faults.to_owned())
 }
 
+#[cfg(unix)]
 #[test]
 fn given_conditional_expect_when_counted_then_each_lint_needs_a_baseline_entry() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = concat!(
         "#[",
         "cfg_attr(test, expect(dead_code, clippy::unwrap_used, reason = \"test\"))]\nfn sample() {}\n"
@@ -62,8 +66,12 @@ fn given_conditional_expect_when_counted_then_each_lint_needs_a_baseline_entry()
     assert_eq!(count(source), (2, String::new()));
 }
 
+#[cfg(unix)]
 #[test]
 fn given_forbidden_attributes_when_counted_then_faults_name_the_file() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for source in [
         concat!("#[", "allow(dead_code)]\n"),
         concat!("#[", "cfg_attr(test, allow(dead_code))]\n"),
@@ -77,13 +85,16 @@ fn given_forbidden_attributes_when_counted_then_faults_name_the_file() {
 
 #[test]
 fn given_repository_when_lint_self_test_runs_then_clean_and_mutated_copies_are_checked() {
-    let output = Command::new("python3")
-        .args(["-I", "tools/lint/check_lints.py", "--self-test"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .output()
-        .unwrap();
-    assert!(output.status.success(), "{output:?}");
+    // The Rust part runs first, so it still runs where python3 is missing.
     common::replay("fibonacci", |case| {
         ricemath_sequences::fibonacci::<u128>(case.arg(0))
     });
+    if tool_present("python3", "--version") {
+        let output = Command::new("python3")
+            .args(["-I", "tools/lint/check_lints.py", "--self-test"])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+    }
 }
