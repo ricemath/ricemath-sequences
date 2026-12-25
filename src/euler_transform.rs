@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `EULER-TRANSFORM` writes this module and its test file `tests/euler_transform.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/euler_transform.yaml and the tests are in tests/euler_transform.rs.
 //! The functions use only caller-provided storage.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none (a transform; `a_k = 1` for all `k` gives the partition numbers A000041).

@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `PARTITION-NUMBERS` writes this module and its test file `tests/partitions.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/partitions.yaml and the tests are in tests/partitions.rs.
 //! The functions below fill caller-owned buffers without allocation.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A000041 (partition numbers), A000009 (partitions into distinct parts).

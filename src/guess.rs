@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `GUESS-LINEAR-RECURRENCE` writes this module and its test file `tests/guess.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/guess.yaml and the tests are in tests/guess.rs.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): none.
 //!
@@ -32,7 +31,7 @@
 //!
 //! ```text
 //! 1. P1 = 2^61 - 1, P2 = 2^31 - 1 (both prime). Reduce seq mod P1 (rem_euclid) into work,
-//!    run crate::berlekamp_massey::berlekamp_massey (the row SEQ-BERLEKAMP-MASSEY) with the
+//!    run crate::berlekamp_massey::berlekamp_massey with the
 //!    rest of work; L1 and coefficients r1. If 2 L1 > seq.len(): None.
 //! 2. The same mod P2: L2, r2 (keep r1 in work). L2 != L1: None.
 //! 3. CRT lift of each coefficient: x = r1 + P1 * (((r2 - r1) mod P2) * inv(P1 mod P2) mod P2),

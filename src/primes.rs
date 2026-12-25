@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `PRIMES` writes this module and its test file `tests/primes.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/primes.yaml and the tests are in tests/primes.rs.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A000040 (the prime numbers).
 //!

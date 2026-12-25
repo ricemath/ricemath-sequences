@@ -2,8 +2,7 @@
 //!
 //! Floating-point accuracy (D45): not applicable; exact integer arithmetic.
 //!
-//! Status: implemented. Row `MULTIPLICATIVE-FUNCTIONS` writes this module and its test file `tests/arithmetic.rs`,
-//! and sets `status: implemented` in the spec file named below.
+//! The specification is in spec/arithmetic.yaml and the tests are in tests/arithmetic.rs.
 //!
 //! OEIS references (A-numbers only; no OEIS data is used): A000010 (totient), A008683 (Moebius), A000005 (number of divisors), A000203 (sum of divisors, k = 1), A001221 (omega), A001222 (big omega).
 //!
