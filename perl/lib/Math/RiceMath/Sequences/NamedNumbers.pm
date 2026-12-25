@@ -14,6 +14,7 @@ my $NAMED_MAX = 200;    # above this index the result needs more than 128 bits
 my $REASON    = 'the number does not fit the output type';
 my $U128      = Math::RiceMath::Sequences::Uint->u128;
 my $U64       = Math::RiceMath::Sequences::Uint->u64;
+my $LIMIT     = Math::BigInt->bone->blsft(129);    # large Schroeder / 2 still fits below 2**128
 
 sub _overflow { return Math::RiceMath::Sequences::Error::Overflow->throw( reason => $REASON ) }
 
@@ -54,6 +55,7 @@ sub _sum {
     my $cat = Math::BigInt->bone;
     for my $k ( 0 .. $last ) {
         $sum->badd( _binomial( $plus_k ? $n + $k : $n, 2 * $k )->bmul($cat) );
+        _overflow() if $sum->bcmp($LIMIT) > 0;    # the sum only grows: stop early
         $cat->bmul( 4 * $k + 2 )->bdiv( $k + 2 );
     }
     return $sum;
@@ -119,7 +121,8 @@ sub bernoulli {
     my $p   = Math::BigInt->bone->blsft($n);
     my $den = $p->copy->bmul( $p->copy->bsub(1) );
     my $g   = Math::BigInt::bgcd( $num, $den );
-    ( $num, $den ) = ( $num->copy->bdiv($g), $den->copy->bdiv($g) );
+    $num = scalar $num->copy->bdiv($g);
+    $den = scalar $den->copy->bdiv($g);
     _overflow() if $num->bcmp( Math::BigInt->bone->blsft(127) ) >= 0;
     $num->bneg if ( $n / 2 ) % 2 == 0;
     return $num->bstr . q{/} . $den->bstr;
