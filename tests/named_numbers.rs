@@ -52,8 +52,14 @@ fn check_uint(name: &str, f: &dyn Fn(u32, bool) -> (Result<u64, Error>, Result<u
             Err(_) => assert!(matches!(b, Err(Error::Overflow { .. })), "{name} u128 {n}"),
         }
     }
-    assert!(last64 > 15 && last128 > last64, "{name}: {last64} {last128}");
-    assert!(usize::try_from(last128).unwrap() + 1 < rows.len(), "table too short for {name}");
+    assert!(
+        last64 > 15 && last128 > last64,
+        "{name}: {last64} {last128}"
+    );
+    assert!(
+        usize::try_from(last128).unwrap() + 1 < rows.len(),
+        "table too short for {name}"
+    );
 }
 
 #[test]
@@ -64,8 +70,12 @@ fn motzkin_matches_oracle_and_overflows() {
 
 #[test]
 fn schroeder_matches_oracle_and_overflows() {
-    check_uint("schroeder_large", &|n, _| (schroeder_large::<u64>(n), schroeder_large::<u128>(n)));
-    check_uint("schroeder_small", &|n, _| (schroeder_small::<u64>(n), schroeder_small::<u128>(n)));
+    check_uint("schroeder_large", &|n, _| {
+        (schroeder_large::<u64>(n), schroeder_large::<u128>(n))
+    });
+    check_uint("schroeder_small", &|n, _| {
+        (schroeder_small::<u64>(n), schroeder_small::<u128>(n))
+    });
     assert_eq!(schroeder_small::<u64>(0).unwrap(), 1);
 }
 
@@ -83,9 +93,18 @@ fn zigzag_matches_oracle_and_overflows() {
 fn zigzag_short_work_is_invalid() {
     let mut w = [0u128; 11];
     assert_eq!(zigzag_work_len(5), 12);
-    assert!(matches!(zigzag::<u64>(5, &mut w), Err(Error::InvalidInput { name: "work", .. })));
-    assert!(matches!(bernoulli(10, &mut w[..3]), Err(Error::InvalidInput { name: "work", .. })));
-    assert!(matches!(genocchi(10, &mut w[..3]), Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        zigzag::<u64>(5, &mut w),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+    assert!(matches!(
+        bernoulli(10, &mut w[..3]),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
+    assert!(matches!(
+        genocchi(10, &mut w[..3]),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
 }
 
 #[test]
@@ -98,7 +117,11 @@ fn bernoulli_and_genocchi_match_oracle() {
         let (a, b) = v.split_once('/').unwrap();
         match bernoulli(n, &mut w) {
             Ok(got) => {
-                assert_eq!(got, (a.parse::<i128>().unwrap(), b.parse::<u128>().unwrap()), "B_{n}");
+                assert_eq!(
+                    got,
+                    (a.parse::<i128>().unwrap(), b.parse::<u128>().unwrap()),
+                    "B_{n}"
+                );
                 ok_b = n;
             }
             Err(e) => assert!(matches!(e, Error::Overflow { .. }), "B_{n}"),
@@ -176,9 +199,17 @@ fn alternating(n: usize, cur: &mut Vec<usize>, used: &mut Vec<bool>) -> u64 {
 fn brute_force_counts_agree_to_n_8() {
     let mut w = [0u128; 40];
     for n in 0..=8u32 {
-        assert_eq!(motzkin::<u64>(n).unwrap(), motzkin_paths(n, 0), "motzkin {n}");
+        assert_eq!(
+            motzkin::<u64>(n).unwrap(),
+            motzkin_paths(n, 0),
+            "motzkin {n}"
+        );
         let m = i32::try_from(n).unwrap();
-        assert_eq!(schroeder_large::<u64>(n).unwrap(), schroeder_paths(m, 0, 0), "schroeder {n}");
+        assert_eq!(
+            schroeder_large::<u64>(n).unwrap(),
+            schroeder_paths(m, 0, 0),
+            "schroeder {n}"
+        );
         let nn = usize::try_from(n).unwrap();
         let alt = alternating(nn, &mut Vec::new(), &mut vec![false; nn]);
         let alt = if n >= 2 { alt } else { 1 };
@@ -225,6 +256,9 @@ fn prime_count_matches_oracle_to_1e10() {
 fn prime_count_short_work_is_invalid() {
     let mut w = [0u64; 21];
     assert_eq!(prime_count_work_len(100), 22);
-    assert!(matches!(prime_count(100, &mut w), Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        prime_count(100, &mut w),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
     assert_eq!(prime_count(1, &mut []), Ok(0));
 }

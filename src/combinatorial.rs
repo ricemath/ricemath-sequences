@@ -318,7 +318,11 @@ const NAMED_MAX: u32 = 200;
 /// The sum of `binomial(top(k), 2 k) C_k` over `k = 0..=last`, in `u128` with checked operations.
 fn catalan_binomial_sum(n: u32, plus_k: bool, last: u32) -> Result<u128, Error> {
     let (sum, carry) = catalan_binomial_sum_wide(n, plus_k, last)?;
-    if carry { Err(overflow(REASON)) } else { Ok(sum) }
+    if carry {
+        Err(overflow(REASON))
+    } else {
+        Ok(sum)
+    }
 }
 
 /// Same sum with a 129th bit: `(low 128 bits, carry)`.
@@ -326,7 +330,11 @@ fn catalan_binomial_sum_wide(n: u32, plus_k: bool, last: u32) -> Result<(u128, b
     let mut sum: u128 = 0;
     let mut carries = 0u32;
     for k in 0..=last {
-        let top = if plus_k { u64::from(n) + u64::from(k) } else { u64::from(n) };
+        let top = if plus_k {
+            u64::from(n) + u64::from(k)
+        } else {
+            u64::from(n)
+        };
         let b = binomial::<u128>(top, 2 * u64::from(k))?;
         let c = catalan::<u128>(k)?;
         let term = b.checked_mul(c).ok_or(overflow(REASON))?;

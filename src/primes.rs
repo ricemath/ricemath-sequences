@@ -464,7 +464,10 @@ pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error> {
     let r = x.isqrt();
     let width = usize::try_from(r).map_err(|_| invalid("x", "x is too large for work"))? + 1;
     if work.len() < 2 * width {
-        return Err(invalid("work", "work needs prime_count_work_len(x) entries"));
+        return Err(invalid(
+            "work",
+            "work needs prime_count_work_len(x) entries",
+        ));
     }
     let (lo, hi) = work.split_at_mut(width);
     // lo[v] = S(v) for v <= r; hi[i] = S(floor(x / i)) for i <= r.
@@ -500,5 +503,7 @@ pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error> {
             }
         }
     }
-    hi.get(1).copied().ok_or_else(|| invalid("work", "work is too short"))
+    hi.get(1)
+        .copied()
+        .ok_or_else(|| invalid("work", "work is too short"))
 }
