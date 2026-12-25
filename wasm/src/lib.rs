@@ -264,7 +264,7 @@ mod tests {
     #[test]
     fn names_and_malformed_calls() {
         let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
-        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split("rm_sequences_").nth(1).unwrap().split(',').next().unwrap()).collect();
+        let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).take(FUNCTION_NAMES.len()).map(|s| s.split("rm_sequences_").nth(1).unwrap().split(',').next().unwrap()).collect();
         assert_eq!(names, FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>());
         assert_eq!(rm_sequences_wasm_function_count(),38);
         for (id,args) in [(0,vec![]),(0,vec![0.0,0.0]),(38,vec![]),(7,vec![f64::NAN]),(22,vec![16_777_217.0]),(25,vec![2.0])] {

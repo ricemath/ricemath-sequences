@@ -465,6 +465,34 @@ export!("Prime at the one-based index n.", rm_sequences_nth_prime, (n: u32, out:
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::nth_prime(n)) }
 });
+export!("Binomial transform of a; writes `a_len` values to `out`.", rm_sequences_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::binomial_transform(a, out)
+});
+export!("Inverse binomial transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::inverse_binomial_transform(a, out)
+});
+export!("Mobius transform of a; writes `a_len` values to `out`.", rm_sequences_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::mobius_transform(a, out)
+});
+export!("Inverse mobius transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
+    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
+    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
+    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
+    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
+    ricemath_sequences::inverse_mobius_transform(a, out)
+});
 export!("Motzkin number, checked in u64.", rm_sequences_motzkin, (n: u32, out: u64_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::combinatorial::motzkin::<u64>(n)) }
@@ -530,34 +558,6 @@ export!("Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entri
     let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::primes::prime_count(x, work)) }
-});
-export!("Binomial transform of a; writes `a_len` values to `out`.", rm_sequences_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
-    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
-    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
-    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
-    ricemath_sequences::binomial_transform(a, out)
-});
-export!("Inverse binomial transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_binomial_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
-    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
-    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
-    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
-    ricemath_sequences::inverse_binomial_transform(a, out)
-});
-export!("Mobius transform of a; writes `a_len` values to `out`.", rm_sequences_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
-    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
-    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
-    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
-    ricemath_sequences::mobius_transform(a, out)
-});
-export!("Inverse mobius transform of a; writes `a_len` values to `out`.", rm_sequences_inverse_mobius_transform, (a: i128_in, a_len: usize, out: i128_buf, out_len: usize), {
-    // SAFETY: run checked a; the caller supplies a valid input slice of a_len entries.
-    let a = unsafe { core::slice::from_raw_parts(a, a_len) };
-    // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
-    let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
-    ricemath_sequences::inverse_mobius_transform(a, out)
 });
 #[cfg(test)]
 mod tests {

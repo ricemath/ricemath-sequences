@@ -98,6 +98,14 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 int32_t rm_sequences_prev_prime(uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Prime at the one-based index n. */
 int32_t rm_sequences_nth_prime(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Binomial transform of a; writes `a_len` values to `out`. */
+int32_t rm_sequences_binomial_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
+/* Inverse binomial transform of a; writes `a_len` values to `out`. */
+int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
+/* Mobius transform of a; writes `a_len` values to `out`. */
+int32_t rm_sequences_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
+/* Inverse mobius transform of a; writes `a_len` values to `out`. */
+int32_t rm_sequences_inverse_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
 /* Motzkin number, checked in u64. */
 int32_t rm_sequences_motzkin(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Motzkin number, checked in u128. */
@@ -124,14 +132,6 @@ int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_
 int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);
 /* Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries. */
 int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
-/* Binomial transform of a; writes `a_len` values to `out`. */
-int32_t rm_sequences_binomial_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
-/* Inverse binomial transform of a; writes `a_len` values to `out`. */
-int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
-/* Mobius transform of a; writes `a_len` values to `out`. */
-int32_t rm_sequences_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
-/* Inverse mobius transform of a; writes `a_len` values to `out`. */
-int32_t rm_sequences_inverse_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
 /* Extracts the error kind from an encoded return code. */
 int32_t rm_sequences_error_kind(int32_t code);
 /* Returns a static zero-terminated name for an error kind. */
