@@ -1,0 +1,1 @@
+- Plan: change the gnatcheck step in tools/gate.sh to delete old gnatcheck.out, print its finding lines (file:line:col) on failure, or print gnatcheck output and the searched path if none. Copy the repair pattern from the aerobasic/conv steps. Then a checksum and CHANGELOG line.
