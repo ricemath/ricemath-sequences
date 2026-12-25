@@ -62,7 +62,10 @@ fn u64_max_factors() {
 fn factor_edges_and_errors() {
     let mut out = [(0_u64, 0_u32); 15];
     assert_eq!(factor(1, &mut out), Ok(0));
-    assert!(matches!(factor(0, &mut out), Err(Error::InvalidInput { name: "n", .. })));
+    assert!(matches!(
+        factor(0, &mut out),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
     assert!(matches!(
         factor(6, &mut [(0, 0); 1]),
         Err(Error::InvalidInput { name: "out", .. })
@@ -70,7 +73,9 @@ fn factor_edges_and_errors() {
     assert_eq!(factor(97, &mut out), Ok(1));
     assert_eq!(out.first(), Some(&(97, 1)));
     // product of the first 15 primes has 15 different primes
-    let primorial: u64 = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47].iter().product();
+    let primorial: u64 = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
+        .iter()
+        .product();
     assert_eq!(factor(primorial, &mut out), Ok(15));
 }
 
@@ -173,14 +178,23 @@ fn factor_u128_complete_and_limited() {
     // a step limit of 0 leaves a composite with no small factor unsplit
     let m = 4_294_967_311_u128 * 4_294_967_357;
     let r = factor_u128(m * 3, 0, &mut out).unwrap();
-    assert_eq!((r.count, r.rest), (1, if m > u128::from(u64::MAX) { m } else { 1 }));
+    assert_eq!(
+        (r.count, r.rest),
+        (1, if m > u128::from(u64::MAX) { m } else { 1 })
+    );
     assert_eq!(r.rest * 3, m * 3);
-    assert!(matches!(factor_u128(0, 10, &mut out), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        factor_u128(0, 10, &mut out),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(matches!(
         factor_u128(30, 10, &mut [(0, 0); 2]),
         Err(Error::InvalidInput { name: "out", .. })
     ));
-    assert_eq!(factor_u128(1, 10, &mut out), Ok(Factored { count: 0, rest: 1 }));
+    assert_eq!(
+        factor_u128(1, 10, &mut out),
+        Ok(Factored { count: 0, rest: 1 })
+    );
 }
 
 #[test]
@@ -189,19 +203,37 @@ fn radical_values() {
     assert_eq!(radical(360), Ok(30));
     assert_eq!(radical(u64::MAX), Ok(u64::MAX));
     assert_eq!(radical(1 << 63), Ok(2));
-    assert!(matches!(radical(0), Err(Error::InvalidInput { name: "n", .. })));
+    assert!(matches!(
+        radical(0),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
 }
 
 #[test]
 fn abc_quality_values_and_errors() {
     let q = abc_quality(2, 3_u64.pow(10) * 109, 23_u64.pow(5)).unwrap();
-    assert!((q - 1.62991168413).abs() < 1e-10, "q = {q}");
+    assert!((q - 1.629_911_684_13).abs() < 1e-10, "q = {q}");
     assert!((abc_quality(1, 1, 2).unwrap() - 1.0).abs() < 1e-15);
-    assert!(matches!(abc_quality(0, 1, 1), Err(Error::InvalidInput { name: "a", .. })));
-    assert!(matches!(abc_quality(1, 0, 1), Err(Error::InvalidInput { name: "b", .. })));
-    assert!(matches!(abc_quality(2, 4, 6), Err(Error::InvalidInput { name: "b", .. })));
-    assert!(matches!(abc_quality(1, 2, 4), Err(Error::InvalidInput { name: "c", .. })));
-    assert!(matches!(abc_quality(u64::MAX, 2, 1), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        abc_quality(0, 1, 1),
+        Err(Error::InvalidInput { name: "a", .. })
+    ));
+    assert!(matches!(
+        abc_quality(1, 0, 1),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert!(matches!(
+        abc_quality(2, 4, 6),
+        Err(Error::InvalidInput { name: "b", .. })
+    ));
+    assert!(matches!(
+        abc_quality(1, 2, 4),
+        Err(Error::InvalidInput { name: "c", .. })
+    ));
+    assert!(matches!(
+        abc_quality(u64::MAX, 2, 1),
+        Err(Error::Overflow { .. })
+    ));
 }
 
 #[test]

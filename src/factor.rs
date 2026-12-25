@@ -47,7 +47,11 @@ const SMALL: [u64; 25] = [
 fn add_mod(a: u128, b: u128, m: u128) -> u128 {
     // a, b < m
     let (s, carry) = a.overflowing_add(b);
-    if carry || s >= m { s.wrapping_sub(m) } else { s }
+    if carry || s >= m {
+        s.wrapping_sub(m)
+    } else {
+        s
+    }
 }
 
 fn sub_mod(a: u128, b: u128, m: u128) -> u128 {
@@ -86,7 +90,11 @@ fn pow_mod(mut b: u128, mut e: u128, m: u128) -> u128 {
 
 fn half_mod(x: u128, n: u128) -> u128 {
     // n odd, x < n
-    if x & 1 == 0 { x >> 1 } else { (x >> 1) + (n >> 1) + 1 }
+    if x & 1 == 0 {
+        x >> 1
+    } else {
+        (x >> 1) + (n >> 1) + 1
+    }
 }
 
 /// The Jacobi symbol `(a / n)` for odd `n`.
@@ -157,7 +165,7 @@ fn strong_lucas(n: u128) -> bool {
     let s = k.trailing_zeros();
     let e = k >> s;
     let (mut u, mut v, mut qk) = (1_u128, 1_u128, qm);
-    let mut bit = 127 - e.leading_zeros();
+    let mut bit = e.ilog2();
     while bit > 0 {
         bit -= 1;
         u = mul_mod(u, v, n);
@@ -313,7 +321,7 @@ fn rho(n: u128, steps: &mut u64) -> Option<u128> {
                     }
                     *steps -= 1;
                     y = f(y);
-                    q = mul_mod(q, if x > y { x - y } else { y - x }, n);
+                    q = mul_mod(q, x.abs_diff(y), n);
                 }
                 g = arith::gcd(q, n);
                 k += 64;
@@ -327,7 +335,7 @@ fn rho(n: u128, steps: &mut u64) -> Option<u128> {
                 }
                 *steps -= 1;
                 ys = f(ys);
-                g = arith::gcd(if x > ys { x - ys } else { ys - x }, n);
+                g = arith::gcd(x.abs_diff(ys), n);
                 if g > 1 {
                     break;
                 }
@@ -366,11 +374,7 @@ fn rho(n: u128, steps: &mut u64) -> Option<u128> {
 /// # See also
 ///
 /// [`factor`] for a `u64`.
-pub fn factor_u128(
-    n: u128,
-    max_steps: u64,
-    out: &mut [(u128, u32)],
-) -> Result<Factored, Error> {
+pub fn factor_u128(n: u128, max_steps: u64, out: &mut [(u128, u32)]) -> Result<Factored, Error> {
     if n == 0 {
         return Err(invalid("n", "n must be at least 1"));
     }
@@ -410,7 +414,11 @@ pub fn factor_u128(
             continue;
         }
         let r = arith::isqrt(m);
-        let d = if r * r == m { Some(r) } else { rho(m, &mut steps) };
+        let d = if r * r == m {
+            Some(r)
+        } else {
+            rho(m, &mut steps)
+        };
         match d {
             Some(d) => {
                 for part in [d, m / d] {
@@ -491,7 +499,7 @@ fn ln_u64(x: u64) -> f64 {
 /// ```
 /// use ricemath_sequences::factor::abc_quality;
 /// let q = abc_quality(2, 59_049 * 109, 23_u64.pow(5)).unwrap();
-/// assert!((q - 1.62991168413).abs() < 1e-10);
+/// assert!((q - 1.629_911_684_13).abs() < 1e-10);
 /// ```
 ///
 /// # See also
