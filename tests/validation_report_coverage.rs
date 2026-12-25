@@ -6,7 +6,28 @@ use std::collections::BTreeSet;
 /// Documented functions with no reference rows, each with a reason. A name here that is also in
 /// the report is an error. A function with an error larger than its tolerance goes here with the
 /// words "open fault" and the numbers.
-const NOT_IN_REPORT: &[(&str, &str)] = &[];
+const NOT_IN_REPORT: &[(&str, &str)] = &[
+    (
+        "is_prime_u128",
+        "no generated reference rows yet; tests/factor.rs checks it against exact integer code and the task check values",
+    ),
+    (
+        "factor",
+        "no generated reference rows yet; tests/factor.rs checks it against exact integer code and the task check values",
+    ),
+    (
+        "factor_u128",
+        "no generated reference rows yet; tests/factor.rs checks it against exact integer code and the task check values",
+    ),
+    (
+        "radical",
+        "no generated reference rows yet; tests/factor.rs checks it against exact integer code and the task check values",
+    ),
+    (
+        "abc_quality",
+        "no generated reference rows yet; tests/factor.rs checks it against exact integer code and the task check values",
+    ),
+];
 
 fn documented() -> BTreeSet<String> {
     let text = include_str!("../docs/pages/functions.md");
