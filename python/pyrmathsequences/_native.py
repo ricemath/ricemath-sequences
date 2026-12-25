@@ -175,11 +175,23 @@ def load() -> ctypes.CDLL:
         function.argtypes = [*types, _POINTER]
         function.restype = ctypes.c_int32
     lib.rm_sequences_factor.argtypes = [
-        ctypes.c_uint64, _POINTER, _POINTER, _LENGTH, _POINTER, _POINTER,
+        ctypes.c_uint64,
+        _POINTER,
+        _POINTER,
+        _LENGTH,
+        _POINTER,
+        _POINTER,
     ]
     lib.rm_sequences_factor.restype = ctypes.c_int32
     lib.rm_sequences_factor_u128.argtypes = [
-        U128, ctypes.c_uint64, _POINTER, _POINTER, _LENGTH, _POINTER, _POINTER, _POINTER,
+        U128,
+        ctypes.c_uint64,
+        _POINTER,
+        _POINTER,
+        _LENGTH,
+        _POINTER,
+        _POINTER,
+        _POINTER,
     ]
     lib.rm_sequences_factor_u128.restype = ctypes.c_int32
     for name, (argtypes, restype) in FIXED.items():
