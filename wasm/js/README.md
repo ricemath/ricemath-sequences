@@ -91,7 +91,7 @@ console.log(m.f64.totient(36n).toString());
 - **Buffer:** a list that you give to the function. The function writes its answer into it.
 
 
-All 38 sequence functions are members of `m.f64`.
+All 51 sequence functions are members of `m.f64`.
 The `f64` name does not mean floating-point results.
 `out` and `work` are element counts. The wrapper creates the buffers.
 
@@ -1456,7 +1456,7 @@ These comparisons use equality. They are not a speed measurement or a proof for 
 
 - **Current documentation:** Each function has a plain-language guide.
 - **0.1.1 (2026-12-12):** First npm release of `@ricemath/sequences`.
-  It includes the WebAssembly module, all 38 functions and TypeScript declarations.
+  It includes the WebAssembly module, all 51 functions and TypeScript declarations.
 
 [Full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
 

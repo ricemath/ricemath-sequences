@@ -68,6 +68,23 @@ error check order, and checked intermediate steps.
 | `next_prime` | `NextPrime` | next prime |
 | `prev_prime` | `PrevPrime` | previous prime |
 | `primes_into` | `PrimesInto` | first primes |
+| `motzkin` | `Motzkin` | Motzkin number |
+| `schroeder_large` | `SchroederLarge` | large Schröder number |
+| `schroeder_small` | `SchroederSmall` | small Schröder number |
+| `zigzag_work_len` | `ZigzagWorkLen` | entries of `work` for the next three functions |
+| `zigzag` | `Zigzag` | Euler zigzag number |
+| `bernoulli` | `Bernoulli` | Bernoulli number as a `Fraction` (numerator `I128`, denominator `U128`) |
+| `genocchi` | `Genocchi` | Genocchi number as `I128` |
+| `prime_count_work_len` | `PrimeCountWorkLen` | entries of `work` for `PrimeCount` |
+| `prime_count` | `PrimeCount` | number of primes up to x |
+
+The named numbers and the prime count are exact whole numbers with no unit. `Motzkin`,
+`SchroederLarge`, `SchroederSmall` and `Zigzag` are generic over `U64` and `U128` (as `Fibonacci`).
+`work` is caller memory: a slice of `U128` (`uint64` for `PrimeCount`) of the size that the
+`...WorkLen` function gives. A result that does not fit gives `ErrOverflow`; a short `work` gives an
+invalid-input error named `work`. `Bernoulli` and `Genocchi` work to n = 38. Example:
+`Motzkin[sequences.U64](5)` gives 21. The tests `go/named_numbers_test.go` compare every index
+with `tests/generated/named_numbers.tsv` and test one invalid input.
 | `nth_prime` | `NthPrime` | n-th prime |
 | `totient` | `Totient` | Euler's totient |
 | `mobius` | `Mobius` | Moebius function |
