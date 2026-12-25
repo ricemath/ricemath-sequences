@@ -130,6 +130,7 @@ procedure Test_Main is
       Register_Routine (T, Elementary_Tests.Unit_Ports'Access, "Ports of the elementary unit tests");
       Register_Routine (T, Docs_Tests.Functions_Documented'Access, "Each function is in docs/ada.md");
       Register_Routine (T, Docs_Tests.Example_Equals_Document'Access, "Example equals docs/ada.md");
+      Register_Routine (T, Docs_Tests.Header_Covered'Access, "Each function of the C header is in Ada");
       Register_Routine (T, Docs_Tests.Alire_Fields'Access, "Alire fields");
       Register_Routine (T, Fixture_Tests.Reader'Access, "Fixture reader");
       Register_Routine (T, Fixture_Tests.Replay'Access, "Exact fixture replay");
