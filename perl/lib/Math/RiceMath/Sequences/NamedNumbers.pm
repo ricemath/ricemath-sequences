@@ -50,10 +50,10 @@ sub _binomial {
 
 # sum over k of binomial(top, 2k) * Catalan(k), exact.
 sub _sum {
-    my ( $n, $plus_k, $last ) = @_;
+    my ( $n, $plus_k, $top_k ) = @_;
     my $sum = Math::BigInt->bzero;
     my $cat = Math::BigInt->bone;
-    for my $k ( 0 .. $last ) {
+    for my $k ( 0 .. $top_k ) {
         $sum->badd( _binomial( $plus_k ? $n + $k : $n, 2 * $k )->bmul($cat) );
         _overflow() if $sum->bcmp($LIMIT) > 0;    # the sum only grows: stop early
         $cat->bmul( 4 * $k + 2 )->bdiv( $k + 2 );
