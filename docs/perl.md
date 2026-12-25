@@ -1527,6 +1527,196 @@ print Math::RiceMath::Sequences::linear_recurrence_nth_mod( [ 1, 1 ], [ 0, 1 ], 
 
 **Method:** It uses Fiduccia's method: it raises x to the power n in modular polynomial arithmetic.
 
+### `motzkin`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the ways to draw non-crossing chords between n points on a circle. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::motzkin($n, $bits)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+| `bits` | `integer` | none | optional width of the result, 64 or 128 (default 128) | 64 or 128 |
+
+**Result:** decimal string (u128, or u64 with `bits` 64): the exact number. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Use the default width of 128 bits, or a smaller index.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::motzkin(10), "\n";
+```
+
+```text
+2188
+```
+
+**Method:** It adds the products of binomial coefficients and Catalan numbers, with exact integers.
+
+### `schroeder_large`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts lattice paths with diagonal steps that stay on one side of the diagonal. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::schroeder_large($n, $bits)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+| `bits` | `integer` | none | optional width of the result, 64 or 128 (default 128) | 64 or 128 |
+
+**Result:** decimal string (u128, or u64 with `bits` 64): the exact number. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Use the default width of 128 bits, or a smaller index.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::schroeder_large(4), "\n";
+```
+
+```text
+90
+```
+
+**Method:** It adds the products of binomial coefficients and Catalan numbers, with exact integers.
+
+### `schroeder_small`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large one for n above 0. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::schroeder_small($n, $bits)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+| `bits` | `integer` | none | optional width of the result, 64 or 128 (default 128) | 64 or 128 |
+
+**Result:** decimal string (u128, or u64 with `bits` 64): the exact number. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Use the default width of 128 bits, or a smaller index.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::schroeder_small(4), "\n";
+```
+
+```text
+45
+```
+
+**Method:** It halves the exact large Schroeder number.
+
+### `zigzag`
+
+**In plain words:** Tells you the n-th zigzag (Euler up/down) number. It counts the alternating permutations of n items. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::zigzag($n, $bits)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+| `bits` | `integer` | none | optional width of the result, 64 or 128 (default 128) | 64 or 128 |
+
+**Result:** decimal string (u128, or u64 with `bits` 64): the exact number. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Use the default width of 128 bits, or a smaller index.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::zigzag(9), "\n";
+```
+
+```text
+7936
+```
+
+**Method:** It builds the Seidel triangle row by row. Each partial sum must fit in 128 bits.
+
+### `bernoulli`
+
+**In plain words:** Tells you the n-th Bernoulli number as a fraction, text `numerator/denominator`. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::bernoulli($n)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+
+**Result:** text `numerator/denominator`: the exact fraction. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Bernoulli and Genocchi numbers are exact up to n = 38 and for odd n.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::bernoulli(16), "\n";
+```
+
+```text
+-3617/510
+```
+
+**Method:** It takes the zigzag number of n - 1, multiplies it by n, divides by 2^n (2^n - 1) and reduces the fraction.
+
+### `genocchi`
+
+**In plain words:** Tells you the n-th Genocchi number. It is a whole number that can be negative. Use it to count such structures.
+
+**Call:** `Math::RiceMath::Sequences::genocchi($n)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32 integer` | none | index of the number | 0 to 2^32 - 1 |
+
+**Result:** decimal string (i128): the exact signed number. Unit: none.
+
+**Errors:**
+
+- `Math::RiceMath::Sequences::Error::InvalidInput`: `n` or `bits` is outside its range. Use an exact integer in range.
+- `Math::RiceMath::Sequences::Error::Overflow`: the exact result does not fit the output type. Bernoulli and Genocchi numbers are exact up to n = 38 and for odd n.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::genocchi(10), "\n";
+```
+
+```text
+-155
+```
+
+**Method:** It takes the zigzag number of n - 1, multiplies it by n and shifts it right by n - 1 bits.
+
 ## Errors
 
 Calls throw objects derived from `Math::RiceMath::Sequences::Error`:
