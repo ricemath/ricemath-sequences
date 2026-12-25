@@ -54,7 +54,10 @@ def bernoulli(n: int) -> list[Fraction]:
     """Return B(0..n) from the recurrence sum of binomial(m+1, k) B(k) = 0."""
     b = [Fraction(1)]
     for m in range(1, n + 1):
-        b.append(-sum(comb(m + 1, k) * b[k] for k in range(m)) / (m + 1))
+        acc = Fraction(0)
+        for k in range(m):
+            acc += comb(m + 1, k) * b[k]
+        b.append(-acc / (m + 1))
     return b
 
 

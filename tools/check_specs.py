@@ -41,7 +41,7 @@ def generated_functions(fixture: str) -> set[str] | None:
     return {ln.split("\t")[0] for ln in rows[1:]}
 
 
-def check_fixture_rows(fn: str, fixture: str, values_fns: set[str], where: str) -> list[str]:
+def check_fixture_rows(fn: str, fixture: str, values_fns: set[str], where: object) -> list[str]:
     """Return the faults of the fixture of one function of a spec."""
     own = generated_functions(fixture)
     if own is None and fixture != "values.tsv":
