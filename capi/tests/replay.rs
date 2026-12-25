@@ -673,7 +673,12 @@ const FACTOR_NAMES: [&str; 5] = [
 ];
 /// The named numbers and the prime count: public in the core modules, not at the crate root, with
 /// a `_u128` export next to the four unsigned ones.
-const MODULE_NAMES: [&str; 13] = [
+const MODULE_NAMES: [&str; 18] = [
+    "abc_quality",
+    "factor",
+    "factor_u128",
+    "is_prime_u128",
+    "radical",
     "motzkin",
     "motzkin_u128",
     "schroeder_large",
@@ -688,14 +693,14 @@ const MODULE_NAMES: [&str; 13] = [
     "prime_count",
     "prime_count_work_len",
 ];
-/// D5.1: the header function names equal the 38 Rust names and the 13 module names.
+/// D5.1: the header function names equal the 38 Rust names and the 18 module names.
 #[test]
 fn header_names_equal_rust_names() {
     let mut header: Vec<String> = header_functions().into_iter().map(|(n, _)| n).collect();
     let mut rust = rust_names();
     assert_eq!(rust.len(), 38, "{rust:?}");
     rust.extend(MODULE_NAMES.map(str::to_owned));
-    assert_eq!(header.len(), 51, "{header:?}");
+    assert_eq!(header.len(), 56, "{header:?}");
     header.sort();
     rust.sort();
     assert_eq!(header, rust);

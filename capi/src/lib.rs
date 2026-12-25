@@ -184,6 +184,8 @@ macro_rules! abi {
     (u64_out) => { *mut u64 };
     (i8_out) => { *mut i8 };
     (u32_out) => { *mut u32 };
+    (u32_buf) => { *mut u32 };
+    (f64_out) => { *mut f64 };
     (usize_out) => { *mut usize };
     (u32) => { u32 };
     (usize) => { usize };
@@ -558,6 +560,58 @@ export!("Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entri
     let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::primes::prime_count(x, work)) }
+});
+export!("Prime test of an unsigned 128-bit integer: 0 composite (exact), 1 prime (exact), 2 probable prime (Baillie-PSW, no proof).", rm_sequences_is_prime_u128, (n: u128, out: i32_out), {
+    let code = match ricemath_sequences::factor::is_prime_u128(n) {
+        ricemath_sequences::factor::PrimeTest::Composite => 0,
+        ricemath_sequences::factor::PrimeTest::Prime => 1,
+        ricemath_sequences::factor::PrimeTest::ProbablePrime => 2,
+        _ => return Err(Error::NoValue { reason: "the library returned an unknown prime test result" }),
+    };
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, Ok(code)) }
+});
+export!("Prime factors of n >= 1 in ascending order: primes and exponents get `written` entries; capacity is out_len (15 is enough).", rm_sequences_factor, (n: u64, primes: u64_buf, exponents: u32_buf, out_len: usize, written: usize_out), {
+    let mut pairs = [(0_u64, 0_u32); 16];
+    let count = ricemath_sequences::factor::factor(n, &mut pairs)?;
+    if out_len < count {
+        return Err(Error::InvalidInput { name: "primes", reason: "the buffers are shorter than the number of primes" });
+    }
+    for (i, &(p, e)) in pairs.iter().take(count).enumerate() {
+        // SAFETY: run checked both buffers; count <= out_len and the caller supplies out_len entries.
+        unsafe {
+            primes.add(i).write(p);
+            exponents.add(i).write(e);
+        }
+    }
+    // SAFETY: run checked written for null; the caller promises writable output storage.
+    unsafe { put(written, Ok(count)) }
+});
+export!("Prime factors of a u128 n >= 1 within max_steps rho steps; `rest` is the part not split (1 when complete); capacity is out_len (40 is enough).", rm_sequences_factor_u128, (n: u128, max_steps: u64, primes: u128_buf, exponents: u32_buf, out_len: usize, written: usize_out, rest: u128_out), {
+    let mut pairs = [(0_u128, 0_u32); 40];
+    let r = ricemath_sequences::factor::factor_u128(n, max_steps, &mut pairs)?;
+    if out_len < r.count {
+        return Err(Error::InvalidInput { name: "primes", reason: "the buffers are shorter than the number of primes" });
+    }
+    for (i, &(p, e)) in pairs.iter().take(r.count).enumerate() {
+        // SAFETY: run checked both buffers; count <= out_len and the caller supplies out_len entries.
+        unsafe {
+            primes.add(i).write(p);
+            exponents.add(i).write(e);
+        }
+    }
+    // SAFETY: run checked rest for null; the caller promises writable output storage.
+    unsafe { rest.write(r.rest) };
+    // SAFETY: run checked written for null; the caller promises writable output storage.
+    unsafe { put(written, Ok(r.count)) }
+});
+export!("Radical of n >= 1 (product of the distinct primes), checked in u64.", rm_sequences_radical, (n: u64, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::factor::radical(n)) }
+});
+export!("Quality of the abc triple: ln(c) / ln(radical(a b c)).", rm_sequences_abc_quality, (a: u64, b: u64, c: u64, out: f64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::factor::abc_quality(a, b, c)) }
 });
 #[cfg(test)]
 mod tests {
