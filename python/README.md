@@ -1275,8 +1275,7 @@ Python raises its own errors too. A wrong argument type raises `TypeError`. An `
 - Most results are unsigned and must fit in 64 bits. For example, `fibonacci` works up to n = 93.
 - Transforms and exact recurrences use signed 128-bit values.
 - `fibonacci_index`, `is_prime_u128` and `factor_u128` accept an input up to 128 bits.
-- `abc_quality` gives a `float`. It is the only function that does.
-- A sequence result is a new `list` of `int`. Results are never floating-point numbers.
+- A sequence result is a new `list` of `int`. Results are integers, except `abc_quality`, which gives a `float`.
 - A result that does not fit gives `SequencesOverflowError`. The library never gives a wrong number.
 - `polygonal_index`, `fibonacci_index` and `guess_linear_recurrence` can return `None`. `None` is a result, not an error.
 - All values are dimensionless counts or indexes. No function has a unit.
@@ -1287,7 +1286,7 @@ Every successful result is exact. The checks compare whole numbers, so no error 
 
 The checks compare each result with exact definitions, and they compare some results with a second program, sympy. These checks are not a proof for all inputs. Read the [validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json).
 
-The prime functions `is_prime_u128`, `factor`, `factor_u128`, `radical` and `abc_quality` are offered. They use the C library or the pyo3 module with the same results.
+The prime functions `is_prime_u128`, `factor`, `factor_u128`, `radical` and `abc_quality` are offered.
 
 ## Release notes
 
