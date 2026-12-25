@@ -44,7 +44,7 @@ package body Named_Tests is
                   Name : constant String := Line (Line'First .. T1 - 1);
                   Idx  : constant String := Line (T1 + 1 .. T2 - 1);
                   Want : constant String := Line (T2 + 1 .. Line'Last);
-                  N    : constant U32 := U32'Value (Idx);
+                  N    : constant U32 := (if Idx'Length <= 9 then U32'Value (Idx) else 0);
 
                   procedure Check_Count (R : Count_Result) is
                   begin
