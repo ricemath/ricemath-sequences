@@ -118,6 +118,7 @@ fn type_overflow(function: usize, output: &str) -> bool {
 fn main() -> Result<(), Box<dyn Error>> {
     let mut stdout = io::BufWriter::new(io::stdout().lock());
     let mut count = 0;
+    // Only the first 38 functions have rows in values.tsv; the named numbers have their own table.
     let mut seen = [false; 38];
     for line in FIXTURES.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let columns: Vec<_> = line.split('\t').collect();

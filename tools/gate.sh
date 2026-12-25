@@ -583,6 +583,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_sequences_wasm.wasm target/was
 node wasm/tests/check-types.mjs target/wasm/ricemath_sequences_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_sequences_wasm.wasm target/wasm/fixture_results.tsv
+node wasm/tests/named.mjs target/wasm/ricemath_sequences_wasm.wasm
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"

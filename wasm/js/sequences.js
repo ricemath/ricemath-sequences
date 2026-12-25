@@ -18,7 +18,7 @@ export class SequencesError extends Error {
 }
 
 /** @typedef {number | bigint | readonly bigint[]} Argument */
-/** @typedef {bigint | number | boolean | null | readonly bigint[]} Result */
+/** @typedef {bigint | number | boolean | null | readonly bigint[] | { numerator: bigint, denominator: bigint }} Result */
 /** @typedef {[string, string, string, string]} Entry */
 // Member, core name, named argument codecs, result codec. Numbers come from functionNames.
 /** @type {Entry[]} */
@@ -61,6 +61,19 @@ const FUNCTIONS = [
   ['inverseBinomialTransform', 'inverse_binomial_transform', 'a:I[] out:N', 'I[]'],
   ['mobiusTransform', 'mobius_transform', 'a:I[] out:N', 'I[]'],
   ['inverseMobiusTransform', 'inverse_mobius_transform', 'a:I[] out:N', 'I[]'],
+  ['motzkin', 'motzkin', 'n:N', 'U'],
+  ['motzkinU128', 'motzkin_u128', 'n:N', 'H'],
+  ['schroederLarge', 'schroeder_large', 'n:N', 'U'],
+  ['schroederLargeU128', 'schroeder_large_u128', 'n:N', 'H'],
+  ['schroederSmall', 'schroeder_small', 'n:N', 'U'],
+  ['schroederSmallU128', 'schroeder_small_u128', 'n:N', 'H'],
+  ['zigzag', 'zigzag', 'n:N work:N', 'U'],
+  ['zigzagU128', 'zigzag_u128', 'n:N work:N', 'H'],
+  ['zigzagWorkLen', 'zigzag_work_len', 'n:N', 'U'],
+  ['bernoulli', 'bernoulli', 'n:N work:N', 'F'],
+  ['genocchi', 'genocchi', 'n:N work:N', 'I'],
+  ['primeCountWorkLen', 'prime_count_work_len', 'x:U', 'U'],
+  ['primeCount', 'prime_count', 'x:U work:N', 'U'],
 ];
 const LIMIT = 16_777_216;
 /** @param {string} reason @param {string} [input] @returns {never} */
@@ -173,6 +186,11 @@ export async function load(source) {
       return type === 'I' ? BigInt.asIntN(128, x) : x;
     };
     let type = entry[3];
+    // F: a fraction, a signed numerator then an unsigned denominator, as { numerator, denominator }.
+    if (type === 'F') {
+      const numerator = /** @type {bigint} */ (read('I'));
+      return Object.freeze({ numerator, denominator: /** @type {bigint} */ (read('H')) });
+    }
     if (type.startsWith('?')) { if (!read('N')) return null; type = type.slice(1); }
     if (type.endsWith('[]') || type.startsWith('L:')) {
       const item = type.startsWith('L:') ? type.slice(2) : type.slice(0, -2);

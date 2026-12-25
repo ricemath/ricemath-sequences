@@ -8,12 +8,14 @@ pub const RM_SEQUENCES_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 /// Function number to static, terminated core name, in C export order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 38] = [
+pub const FUNCTION_NAMES: [&CStr; 51] = [
     c"totient", c"mobius", c"divisor_count", c"divisor_sigma", c"omega", c"big_omega", c"binomial", c"catalan",
     c"bell", c"stirling2", c"stirling1", c"berlekamp_massey", c"factorial", c"double_factorial", c"subfactorial", c"polygonal",
     c"pyramidal", c"polygonal_index", c"euler_transform", c"inverse_euler_transform", c"fibonacci", c"lucas", c"fibonacci_into", c"fibonacci_index",
     c"guess_linear_recurrence", c"linear_recurrence_nth", c"linear_recurrence_nth_mod", c"partitions_into", c"distinct_partitions_into", c"primes_into", c"is_prime", c"next_prime",
     c"prev_prime", c"nth_prime", c"binomial_transform", c"inverse_binomial_transform", c"mobius_transform", c"inverse_mobius_transform",
+    c"motzkin", c"motzkin_u128", c"schroeder_large", c"schroeder_large_u128", c"schroeder_small", c"schroeder_small_u128", c"zigzag", c"zigzag_u128",
+    c"zigzag_work_len", c"bernoulli", c"genocchi", c"prime_count_work_len", c"prime_count",
 ];
 /// A malformed packet or a core error with its C argument positions.
 #[derive(Debug)]
@@ -115,6 +117,11 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         25 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["work"],&["work_len"],&["out"]],
         26 => &[&["coeffs"],&["coeffs_len"],&["init"],&["init_len"],&["n"],&["p"],&["work"],&["work_len"],&["out"]],
         34..=37 => &[&["a"],&["a_len"],&["out"],&["out_len"]],
+        38..=43 | 46 => &[&["n"],&["out"]],
+        44 | 45 | 48 => &[&["n"],&["work"],&["work_len"],&["out"]],
+        47 => &[&["n"],&["work"],&["work_len"],&["numerator"],&["denominator"]],
+        49 => &[&["x"],&["out"]],
+        50 => &[&["x"],&["work"],&["work_len"],&["out"]],
         _ => return Err(Fault::BadCall("unknown function")),
     };
     let err = |e| Fault::Core(capi::fault_of(&e, params));
@@ -157,6 +164,19 @@ fn dispatch(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
         35 => { let a = r.list::<i128>()?; let mut values = r.buffer::<i128>()?; r.end()?; core_api::inverse_binomial_transform(&a, &mut values).map_err(err)?; emit(values, out); },
         36 => { let a = r.list::<i128>()?; let mut values = r.buffer::<i128>()?; r.end()?; core_api::mobius_transform(&a, &mut values).map_err(err)?; emit(values, out); },
         37 => { let a = r.list::<i128>()?; let mut values = r.buffer::<i128>()?; r.end()?; core_api::inverse_mobius_transform(&a, &mut values).map_err(err)?; emit(values, out); },
+        38 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::motzkin::<u64>(n).map_err(err)?.output(out); },
+        39 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::motzkin::<u128>(n).map_err(err)?.output(out); },
+        40 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::schroeder_large::<u64>(n).map_err(err)?.output(out); },
+        41 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::schroeder_large::<u128>(n).map_err(err)?.output(out); },
+        42 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::schroeder_small::<u64>(n).map_err(err)?.output(out); },
+        43 => { let n = u32::read(&mut r)?; r.end()?; core_api::combinatorial::schroeder_small::<u128>(n).map_err(err)?.output(out); },
+        44 => { let n = u32::read(&mut r)?; let mut work = r.buffer::<u128>()?; r.end()?; core_api::combinatorial::zigzag::<u64>(n, &mut work).map_err(err)?.output(out); },
+        45 => { let n = u32::read(&mut r)?; let mut work = r.buffer::<u128>()?; r.end()?; core_api::combinatorial::zigzag::<u128>(n, &mut work).map_err(err)?.output(out); },
+        46 => { let n = u32::read(&mut r)?; r.end()?; u64::try_from(core_api::combinatorial::zigzag_work_len(n)).unwrap_or(u64::MAX).output(out); },
+        47 => { let n = u32::read(&mut r)?; let mut work = r.buffer::<u128>()?; r.end()?; let (num, den) = core_api::combinatorial::bernoulli(n, &mut work).map_err(err)?; num.output(out); den.output(out); },
+        48 => { let n = u32::read(&mut r)?; let mut work = r.buffer::<u128>()?; r.end()?; core_api::combinatorial::genocchi(n, &mut work).map_err(err)?.output(out); },
+        49 => { let x = u64::read(&mut r)?; r.end()?; u64::try_from(core_api::primes::prime_count_work_len(x)).unwrap_or(u64::MAX).output(out); },
+        50 => { let x = u64::read(&mut r)?; let mut work = r.buffer::<u64>()?; r.end()?; core_api::primes::prime_count(x, &mut work).map_err(err)?.output(out); },
         _ => return Err(Fault::BadCall("unknown function")),
     }
     if out.len() > LIMIT { return Err(Fault::BadCall("result too long")); }
@@ -192,7 +212,7 @@ getter!(rm_sequences_wasm_result_len, "Result slot count.", |s: &State| u32::try
 getter!(rm_sequences_wasm_error_ptr, "C error detail address.", |s: &State| address(core::ptr::from_ref(&s.detail)));
 /// Number of numbered functions.
 #[rustfmt::skip]
-#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_function_count() -> u32 { 38 }
+#[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_function_count() -> u32 { 51 }
 /// Static function name address; zero for unknown function numbers.
 #[rustfmt::skip]
 #[unsafe(no_mangle)] pub extern "C" fn rm_sequences_wasm_function_name(function: u32) -> u32 { usize::try_from(function) .ok() .and_then(|i| FUNCTION_NAMES.get(i)) .map_or(0, |s| address(s.as_ptr())) }
@@ -262,12 +282,28 @@ mod tests {
         let a = [1_i128,2,3]; let mut values = [0_i128;3]; core_api::inverse_mobius_transform(&a,&mut values).unwrap(); let mut args = vec![3.0]; emit(a,&mut args); args.push(3.0); check(37,args,slots(&values));
     }
     #[test]
+    fn named_numbers_match_direct_core_bits() {
+        use core_api::combinatorial as c;
+        let one = |id: u32, n: u32, want: Vec<f64>| { let mut args = Vec::new(); n.write(&mut args); check(id, args, want); };
+        fn w<T: Output>(x: T) -> Vec<f64> { let mut v = Vec::new(); x.output(&mut v); v }
+        one(38, 9, w(835_u64)); one(39, 9, w(835_u128)); one(40, 3, w(22_u64)); one(41, 3, w(22_u128));
+        one(42, 3, w(11_u64)); one(43, 3, w(11_u128));
+        let mut args = Vec::new(); 5_u32.write(&mut args); args.push(12.0); check(44, args.clone(), w(c::zigzag::<u64>(5, &mut [0; 12]).unwrap())); check(45, args, w(16_u128));
+        one(46, 5, w(12_u64));
+        let mut args = Vec::new(); 16_u32.write(&mut args); args.push(40.0); let mut want = Vec::new(); (-3617_i128).write(&mut want); 510_u128.write(&mut want); check(47, args, want);
+        let mut args = Vec::new(); 8_u32.write(&mut args); args.push(20.0); check(48, args, w(17_i128));
+        let mut args = Vec::new(); 100_u64.write(&mut args); check(49, args, w(22_u64));
+        let mut args = Vec::new(); 100_u64.write(&mut args); args.push(22.0); check(50, args, w(25_u64));
+        let mut args = Vec::new(); 100_u64.write(&mut args); args.push(3.0);
+        STATE.with_borrow_mut(|s| s.args = args); assert_eq!(rm_sequences_wasm_call(50) & 255, 1);
+    }
+    #[test]
     fn names_and_malformed_calls() {
         let source = include_str!("../../capi/src/lib.rs").split("#[cfg(test)]").next().unwrap();
         let names: Vec<_> = source.lines().filter(|s| s.starts_with("export!(")).map(|s| s.split("rm_sequences_").nth(1).unwrap().split(',').next().unwrap()).take(FUNCTION_NAMES.len()).collect();
         assert_eq!(names, FUNCTION_NAMES.iter().map(|s| s.to_str().unwrap()).collect::<Vec<_>>());
-        assert_eq!(rm_sequences_wasm_function_count(),38);
-        for (id,args) in [(0,vec![]),(0,vec![0.0,0.0]),(38,vec![]),(7,vec![f64::NAN]),(22,vec![16_777_217.0]),(25,vec![2.0])] {
+        assert_eq!(rm_sequences_wasm_function_count(),51);
+        for (id,args) in [(0,vec![]),(0,vec![0.0,0.0]),(51,vec![]),(7,vec![f64::NAN]),(22,vec![16_777_217.0]),(25,vec![2.0])] {
             let mut out = vec![1.0]; assert!(matches!(call(id,&args,&mut out),Err(Fault::BadCall(_)))); assert_eq!(out.len(),0);
             STATE.with_borrow_mut(|s| { s.args=args; s.out=vec![1.0]; }); assert_eq!(rm_sequences_wasm_call(id),100); assert_eq!(rm_sequences_wasm_result_len(),0);
         }

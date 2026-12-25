@@ -52,7 +52,22 @@ export interface Functions {
   inverseBinomialTransform(a: readonly bigint[], out: number): readonly bigint[];
   mobiusTransform(a: readonly bigint[], out: number): readonly bigint[];
   inverseMobiusTransform(a: readonly bigint[], out: number): readonly bigint[];
+  motzkin(n: number): bigint;
+  motzkinU128(n: number): bigint;
+  schroederLarge(n: number): bigint;
+  schroederLargeU128(n: number): bigint;
+  schroederSmall(n: number): bigint;
+  schroederSmallU128(n: number): bigint;
+  zigzag(n: number, work: number): bigint;
+  zigzagU128(n: number, work: number): bigint;
+  zigzagWorkLen(n: number): bigint;
+  bernoulli(n: number, work: number): Fraction;
+  genocchi(n: number, work: number): bigint;
+  primeCountWorkLen(x: bigint): bigint;
+  primeCount(x: bigint, work: number): bigint;
 }
+/** A reduced fraction; the denominator is positive. */
+export interface Fraction { readonly numerator: bigint; readonly denominator: bigint; }
 export interface Sequences {
   readonly version: string; readonly exports: WebAssembly.Exports;
   readonly functionNames: readonly string[]; readonly f64: Functions;
