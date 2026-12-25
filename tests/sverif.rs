@@ -1819,5 +1819,5 @@ fn python_stub_parameters_follow_rust_order() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 38);
+    assert_eq!(checked, 43);
 }
