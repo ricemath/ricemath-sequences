@@ -65,6 +65,7 @@ pub mod berlekamp_massey;
 pub mod combinatorial;
 pub mod elementary;
 pub mod euler_transform;
+pub mod factor;
 pub mod fibonacci;
 pub mod guess;
 pub mod linear_recurrence;
@@ -82,6 +83,7 @@ pub use elementary::{
     double_factorial, factorial, polygonal, polygonal_index, pyramidal, subfactorial,
 };
 pub use euler_transform::{euler_transform, inverse_euler_transform};
+pub use factor::{Factored, PrimeTest, abc_quality, factor, factor_u128, is_prime_u128, radical};
 pub use fibonacci::{fibonacci, fibonacci_index, fibonacci_into, lucas};
 pub use guess::guess_linear_recurrence;
 pub use linear_recurrence::{linear_recurrence_nth, linear_recurrence_nth_mod};
