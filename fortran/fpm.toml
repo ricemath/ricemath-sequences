@@ -23,3 +23,13 @@ main = "replay.f90"
 name = "example"
 source-dir = "example"
 main = "example.f90"
+
+[[test]]
+name = "named"
+source-dir = "test"
+main = "named.f90"
+
+[[test]]
+name = "coverage"
+source-dir = "test"
+main = "coverage.f90"
