@@ -18,7 +18,7 @@ function run(...args: string[]): SpawnSyncReturns<string> {
 }
 const source = join(sandbox, "excel/src/functions.ts");
 const manifest = join(sandbox, "excel/manifest.xml");
-await test("Given JSDoc, when generated and checked, then 38 typed functions match", (): void => {
+await test("Given JSDoc, when generated and checked, then 51 typed functions match", (): void => {
   assert.equal(run("functions-json").status, 0);
   assert.equal(run("functions-json", "--check").status, 0);
   const metadata = JSON.parse(
@@ -30,7 +30,7 @@ await test("Given JSDoc, when generated and checked, then 38 typed functions mat
       result: { type: string; dimensionality: string };
     }[];
   };
-  assert.equal(metadata.functions.length, 38);
+  assert.equal(metadata.functions.length, 51);
   assert.equal(metadata.functions.find((fn) => fn.id === "IS_PRIME")?.result.type, "boolean");
   assert.equal(
     metadata.functions.find((fn) => fn.id === "BINOMIAL_TRANSFORM")?.parameters[0]?.dimensionality,
@@ -118,7 +118,7 @@ await test("Given a wasm build, when assembled, then the runtime loads and regis
       Error: class extends Error { constructor(code, message) { super(message); this.code = code; } }, ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" } };
     globalThis.fetch = async (url) => ({ ok: true, arrayBuffer: async () => readFileSync(url) });
     await import("./dist/excel/src/register.js"); await ready;
-    assert.equal(associated.size, 38); assert.equal(associated.get("FIBONACCI")(10), 55);
+    assert.equal(associated.size, 51); assert.equal(associated.get("FIBONACCI")(10), 55);
     assert.throws(() => associated.get("TOTIENT")(0), (error) => error.code === "NUM");
     assert.throws(() => associated.get("DIVISOR_SIGMA")(128, 2), (error) => error.code === "VALUE");
   `,

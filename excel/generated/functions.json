@@ -719,7 +719,24 @@
     {
       "id": "MOTZKIN",
       "name": "MOTZKIN",
-      "description": "The largest index that the named-number functions try; above it the result needs over 128 bits. */ const NAMED_MAX = 200; function zigzagWork(n: number): number { return Number(engine().f64.zigzagWorkLen(Math.min(n, NAMED_MAX))); } /** Count Motzkin paths: sum of C(n, 2k) Catalan(k), 1, 1, 2, 4, 9, 21.",
+      "description": "The largest index that the named-number functions try; above it the result needs over 128 bits. */ const NAMED_MAX = 200; function zigzagWork(n: number): number { return Number(engine().f64.zigzagWorkLen(Math.min(n, NAMED_MAX))); } /** Count Motzkin paths, the sum of C(n, 2k) Catalan(k): 1, 1, 2, 4, 9, 21.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 45.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOTZKIN_U128",
+      "name": "MOTZKIN_U128",
+      "description": "Count Motzkin paths, the sum of C(n, 2k) Catalan(k): 1, 1, 2, 4, 9, 21.",
       "parameters": [
         {
           "name": "n",
@@ -736,6 +753,23 @@
     {
       "id": "SCHROEDER_LARGE",
       "name": "SCHROEDER_LARGE",
+      "description": "Count large Schroeder paths: 1, 2, 6, 22, 90, 394.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 28.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHROEDER_LARGE_U128",
+      "name": "SCHROEDER_LARGE_U128",
       "description": "Count large Schroeder paths: 1, 2, 6, 22, 90, 394.",
       "parameters": [
         {
@@ -757,6 +791,23 @@
       "parameters": [
         {
           "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 28.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHROEDER_SMALL_U128",
+      "name": "SCHROEDER_SMALL_U128",
+      "description": "Count small Schroeder paths: 1, 1, 3, 11, 45, 197.",
+      "parameters": [
+        {
+          "name": "n",
           "description": "Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 54.",
           "type": "number",
           "dimensionality": "scalar"
@@ -774,7 +825,41 @@
       "parameters": [
         {
           "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 24.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZIGZAG_U128",
+      "name": "ZIGZAG_U128",
+      "description": "Count alternating permutations (Euler zigzag number): 1, 1, 1, 2, 5, 16, 61.",
+      "parameters": [
+        {
+          "name": "n",
           "description": "Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 38.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZIGZAG_WORK_LEN",
+      "name": "ZIGZAG_WORK_LEN",
+      "description": "Give the work size that ZIGZAG, BERNOULLI and GENOCCHI use for index n: 2 (n + 1) entries.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Integer index, 0 through u32::MAX (4294967295).",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -809,6 +894,23 @@
         {
           "name": "n",
           "description": "Integer index, 0 through u32::MAX (4294967295); exact up to n = 38.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRIME_COUNT_WORK_LEN",
+      "name": "PRIME_COUNT_WORK_LEN",
+      "description": "Give the work size that PRIME_COUNT uses for x: 2 (floor(sqrt(x)) + 1) entries.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.",
           "type": "number",
           "dimensionality": "scalar"
         }
