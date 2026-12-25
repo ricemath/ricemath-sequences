@@ -979,7 +979,7 @@ Console.WriteLine(string.Join(" ", Sequences.EulerTransform(ones)));
 **Example:**
 
 ```csharp
-ulong[] seq = { 0, 1, 1, 2, 3, 5, 8, 13 };
+ulong[] seq = { 0, 1, 1, 2, 3, 5, 1, 6 };
 Console.WriteLine(string.Join(" ", Sequences.BerlekampMassey(seq, 7)));
 Int128[] big = { 1, 1, 2, 3, 5, 8, 13, 21 };
 Console.WriteLine(string.Join(" ", Sequences.GuessLinearRecurrence(big)!));
