@@ -18,10 +18,10 @@ oeis: [A001006, A006318, A001003, A000111, A027641, A001469]
 formula: "M(n) = sum_k binomial(n, 2k) C_k; S(n) = sum_{k=0..n} binomial(n+k, 2k) C_k; small = S / 2 (n >= 1); Seidel triangle for zigzag; B_n = (-1)^(n/2+1) n zigzag(n-1) / (2^n (2^n - 1)) for even n >= 2, B_1 = -1/2; G_n = 2 (1 - 2^n) B_n"
 range_note: "n: u32; results above the type are Overflow; work shorter than zigzag_work_len(n) is InvalidInput work; bernoulli needs n < 64 and n * zigzag(n-1) in u128"
 citations:
-  - source: "The equations of the task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS (Motzkin, Schroeder, zigzag, Bernoulli, Genocchi); no other source text was read"
+  - source: "The equations of the text that asked for this function (Motzkin, Schroeder, zigzag, Bernoulli, Genocchi); no other source text was read"
     locator: "missing"
     read: via
-    via: "task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS"
+    via: "the text that asked for this function; the source was not read"
 validation:
   - route: O
     what: "exact values of the generator tools/oracle/gen_named_numbers.py (three-term recurrences, Seidel triangle, defining Bernoulli recurrence with fractions); tests/generated/named_numbers.tsv; the u64 and u128 overflow boundary"
