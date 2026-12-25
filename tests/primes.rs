@@ -83,3 +83,13 @@ fn boundaries_are_exact() {
         Err(Error::InvalidInput { name: "n", .. })
     ));
 }
+
+/// `prime_count` has its own checks in `tests/named_numbers.rs`; this test names it and its work
+/// length with the definition for x = 100.
+#[test]
+fn prime_count_first_values() {
+    use ricemath_sequences::primes::{prime_count, prime_count_work_len};
+    let mut work = [0u64; 22];
+    assert_eq!(prime_count_work_len(100), 22);
+    assert_eq!(prime_count(100, &mut work), Ok(25));
+}
