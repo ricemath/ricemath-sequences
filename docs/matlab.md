@@ -1580,9 +1580,84 @@ Printed result:
 
 - **Method:** It splits n into prime factors and applies the product formula.
 
+### `zigzag`
+
+**In plain words:** Gives the n-th zigzag (Euler) number. The C export is `rm_sequences_zigzag`. The work memory is made by the function, so you do not size it.
+
+- **Call:** `ricemath.sequences.zigzag(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. Values beyond flintmax are rounded to the nearest double; use `zigzag_u128` for the 128-bit form.
+- **Errors:**
+  - `ricemath:sequences:overflow`: the value does not fit the C result type.
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.zigzag(10);
+```
+
+- **Method:** The C library computes the value with exact integer arithmetic and returns overflow instead of a wrapped value.
+
+### `zigzag_u128`
+
+**In plain words:** Gives the n-th zigzag (Euler) number as a 128-bit value. The C export is `rm_sequences_zigzag_u128`. The work memory is made by the function.
+
+- **Call:** `ricemath.sequences.zigzag_u128(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double.
+- **Inputs:** The same table as `zigzag`.
+- **Result:** A double scalar or array. Values beyond flintmax are rounded to the nearest double.
+- **Errors:** The same as `zigzag`.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.zigzag_u128(10);
+```
+
+- **Method:** The C library computes the value with exact 128-bit integer arithmetic and returns overflow instead of a wrapped value.
+
+### `bernoulli`
+
+**In plain words:** Gives the n-th Bernoulli number as a reduced fraction. The C export is `rm_sequences_bernoulli`. B_1 = -1/2.
+
+- **Call:** `ricemath.sequences.bernoulli(n)` in MATLAB and Octave. Two outputs, `[result, err]`, are also accepted.
+- **Inputs:** The same table as `zigzag`.
+- **Result:** A double column `[numerator; denominator]`, reduced, with a positive denominator. Integers beyond flintmax are rounded to the nearest double.
+- **Errors:** The same as `zigzag`.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.bernoulli(16);
+```
+
+The result is `[-3617; 510]`.
+
+- **Method:** The C library computes the fraction with exact integer arithmetic and returns overflow when it does not fit.
+
+### `genocchi`
+
+**In plain words:** Gives the n-th Genocchi number, 2 (1 - 2^n) B_n. It is always a whole number. The C export is `rm_sequences_genocchi`.
+
+- **Call:** `ricemath.sequences.genocchi(n)` in MATLAB and Octave.
+- **Inputs:** The same table as `zigzag`.
+- **Result:** A double scalar or array. Values beyond flintmax are rounded to the nearest double.
+- **Errors:** The same as `zigzag`.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.genocchi(8);
+```
+
+The result is `17`.
+
+- **Method:** The C library computes the value from the Bernoulli numbers with exact integer arithmetic and returns overflow when it does not fit.
+
 ### `zigzag_work_len`
 
-**In plain words:** Tells you how many 128-bit work entries the zigzag number needs for n. The zigzag number itself is not offered here: it needs a caller work buffer. The C export is `rm_sequences_zigzag_work_len`.
+**In plain words:** Tells you how many 128-bit work entries the zigzag number needs for n. The C export is `rm_sequences_zigzag_work_len`. It is used by the C library, and the MATLAB functions above make their work memory from n.
 
 - **Call:** `ricemath.sequences.zigzag_work_len(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
 - **Inputs:**
@@ -1700,7 +1775,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-The functions `zigzag`, `zigzag_u128`, `bernoulli`, `genocchi` and `prime_count` are not offered in MATLAB and Octave. Each one needs a caller work buffer of wide integers, and the gateway has no form for that. Use the C library for them. The functions `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag_work_len` and `prime_count_work_len` are offered.
+The function `prime_count` is not offered in MATLAB and Octave. Its work memory grows with the square root of x, and the gateway does not size it yet. Use the C library for it. The functions `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi` are offered: the gateway makes their work memory from `n`, so you pass only `n`. The functions `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag_work_len` and `prime_count_work_len` are offered.
 
 ### Local package details
 
