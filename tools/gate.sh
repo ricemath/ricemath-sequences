@@ -124,7 +124,7 @@ if 'publish' not in blocks:
 publish = blocks['publish']
 
 def extra_only(block):
-    names = re.findall(r'^\s+name: (extra-\S+|\S+)$', block.split('upload-artifact@', 1)[-1], re.MULTILINE) if 'upload-artifact@' in block else []
+    names = re.findall(r'^\s+name: (.+)$', block.split('upload-artifact@', 1)[-1], re.MULTILINE) if 'upload-artifact@' in block else []
     return bool(names) and all(x.startswith('extra-') for x in names)
 
 
