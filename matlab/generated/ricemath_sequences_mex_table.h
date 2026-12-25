@@ -1679,6 +1679,79 @@ static int32_t call_prime_count_work_len(const double *a, double *z, RmSequences
     z[0] = (double) out;
     return status;
 }
+static mxArray *exact_is_prime_u128(Reader *reader, CallError *error)
+{
+    const rm_sequences_u128 n = read_wide(reader);
+    int32_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_is_prime_u128(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_is_prime_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const rm_sequences_u128 n = (rm_sequences_u128) checked(a[0], 128, "n");
+    int32_t out = 0;
+    const int32_t status = rm_sequences_is_prime_u128(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_radical(Reader *reader, CallError *error)
+{
+    const uint64_t n = read_word(reader);
+    uint64_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_radical(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static int32_t call_radical(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    uint64_t out = 0;
+    const int32_t status = rm_sequences_radical(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_abc_quality(Reader *reader, CallError *error)
+{
+    const uint64_t a = read_word(reader);
+    const uint64_t b = read_word(reader);
+    const uint64_t c = read_word(reader);
+    double out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_abc_quality(a, b, c, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_abc_quality(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint64_t a = (uint64_t) checked(a[0], 64, "a");
+    const uint64_t b = (uint64_t) checked(a[1], 64, "b");
+    const uint64_t c = (uint64_t) checked(a[2], 64, "c");
+    double out = 0;
+    const int32_t status = rm_sequences_abc_quality(a, b, c, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
 static const Binding bindings[] = {
     {"totient", 1, 1, call_totient, NULL, exact_totient},
     {"mobius", 1, 1, call_mobius, NULL, exact_mobius},
@@ -1730,4 +1803,7 @@ static const Binding bindings[] = {
     {"bernoulli", 1, 0, NULL, vector_bernoulli, exact_bernoulli},
     {"genocchi", 1, 0, NULL, vector_genocchi, exact_genocchi},
     {"prime_count_work_len", 1, 1, call_prime_count_work_len, NULL, exact_prime_count_work_len},
+    {"is_prime_u128", 1, 1, call_is_prime_u128, NULL, exact_is_prime_u128},
+    {"radical", 1, 1, call_radical, NULL, exact_radical},
+    {"abc_quality", 3, 1, call_abc_quality, NULL, exact_abc_quality},
 };
