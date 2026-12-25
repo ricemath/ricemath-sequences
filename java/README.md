@@ -6,11 +6,32 @@ This library works with whole numbers and with lists of whole numbers. It gives 
 
 The Java package `com.ricemath.sequences` calls the C library of this project. It uses the Foreign Function and Memory API of Java 22 or later. It has no other dependency.
 
+## Install
+
+Until then, build it from the source. Use Java 22 or later and a build of the C library `ricemath_sequences_capi` for your system.
+
+```sh
+git clone https://github.com/ricemath/ricemath-sequences
+cd ricemath-sequences
+cargo build --release -p ricemath-sequences-capi
+javac --release 22 -d out $(find java/src/main/java -name '*.java')
+jar --create --file ricemath-sequences.jar -C out .
+```
+
+Put `ricemath-sequences.jar` on the class path. Run your program with `--enable-native-access=ALL-UNNAMED`. Tell the package where the C library is. The package looks in this order:
+
+1. The system property `ricemath.sequences.lib`, the path of the file. For example: `-Dricemath.sequences.lib=$PWD/target/release/libricemath_sequences_capi.so`.
+2. The environment variable `RICEMATH_SEQUENCES_LIB`, the path of the file.
+3. A library packed in the jar, in `/native/`.
+4. The system library path.
+
+The file is `libricemath_sequences_capi.so` on Linux, `libricemath_sequences_capi.dylib` on macOS and `ricemath_sequences_capi.dll` on Windows. If none works, the error names the property and the file.
+
 ## Maven and Gradle
 
-The package is not on Maven Central yet. Until then, build it from the source, as the section "Install" below shows. When the package is on Maven Central, this command installs it:
+The package is not on Maven Central yet. Use the steps above. When the package is on Maven Central, this command installs it:
 
-The jar holds the C library for each platform. You install no library.
+The jar will hold the C library for each platform. You will install no library.
 
 ```xml
 <dependency>
@@ -25,26 +46,6 @@ implementation 'com.ricemath:ricemath-sequences:0.1.2'
 ```
 
 Platforms in the jar (`native/<os>-<arch>/`): linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the error names the platform and the property `ricemath.sequences.lib`. The loader writes the library to a private temporary folder and removes it at the end.
-
-## Install
-
-Use Java 22 or later and a build of the C library `ricemath_sequences_capi` for your system.
-
-```sh
-git clone https://github.com/ricemath/ricemath-sequences
-cd ricemath-sequences
-cargo build --release -p ricemath-sequences-capi
-javac --release 22 -d out $(find java/src/main -name '*.java')
-```
-
-Run your program with `--enable-native-access=ALL-UNNAMED`. Tell the package where the C library is. The package looks in this order:
-
-1. The system property `ricemath.sequences.lib`, the path of the file.
-2. The environment variable `RICEMATH_SEQUENCES_LIB`, the path of the file.
-3. A library packed in the jar, in `/native/`.
-4. The system library path.
-
-The file is `libricemath_sequences_capi.so` on Linux, `libricemath_sequences_capi.dylib` on macOS and `ricemath_sequences_capi.dll` on Windows. If none works, the error names the property and the file.
 
 ## Example
 

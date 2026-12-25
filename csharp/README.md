@@ -4,11 +4,25 @@ Exact integer sequences over the RiceMath C library. Every result is exact; an o
 
 ## Install
 
+The package is not on NuGet yet. Build it from the source. Use the .NET SDK and Rust:
+
+```sh
+git clone https://github.com/ricemath/ricemath-sequences
+cd ricemath-sequences
+cargo build --release -p ricemath-sequences-capi
+dotnet build csharp/src/RiceMath.Sequences.csproj
+dotnet add reference <path of the copy>/csharp/src/RiceMath.Sequences.csproj
+```
+
+Set the environment variable `RICEMATH_SEQUENCES_LIB` to the full path of the C library you built. The file is `libricemath_sequences_capi.so` on Linux, `libricemath_sequences_capi.dylib` on macOS and `ricemath_sequences_capi.dll` on Windows. It is in `target/release/`.
+
+When the package is on NuGet, this command installs it:
+
 ```
 dotnet add package RiceMath.Sequences
 ```
 
-The package carries the C library. You install no other library and set no variable.
+The package will carry the C library. Then you install no other library and set no variable.
 
 ## Platforms
 
