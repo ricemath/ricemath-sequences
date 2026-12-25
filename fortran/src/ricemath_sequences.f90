@@ -28,6 +28,7 @@ module ricemath_sequences
 
   public :: rm_error_kind, rm_error_kind_name, rm_version, rm_detail_field, rm_detail_reason, rm_u64_text
   public :: rm_totient, rm_divisor_count, rm_mobius, rm_divisor_sigma, rm_omega, rm_big_omega, rm_binomial, rm_catalan, rm_bell, rm_factorial, rm_double_factorial, rm_subfactorial, rm_fibonacci, rm_lucas, rm_nth_prime, rm_stirling2, rm_stirling1, rm_polygonal, rm_pyramidal, rm_polygonal_index, rm_berlekamp_massey, rm_euler_transform, rm_inverse_euler_transform, rm_fibonacci_into, rm_partitions_into, rm_distinct_partitions_into, rm_primes_into, rm_fibonacci_index, rm_guess_linear_recurrence, rm_linear_recurrence_nth, rm_linear_recurrence_nth_mod, rm_is_prime, rm_next_prime, rm_prev_prime, rm_binomial_transform, rm_inverse_binomial_transform, rm_mobius_transform, rm_inverse_mobius_transform
+  public :: rm_motzkin, rm_motzkin_u128, rm_schroeder_large, rm_schroeder_large_u128, rm_schroeder_small, rm_schroeder_small_u128, rm_zigzag, rm_zigzag_u128, rm_zigzag_work_len, rm_bernoulli, rm_genocchi, rm_prime_count_work_len, rm_prime_count
 
   interface
     integer(c_int32_t) function c_error_kind(code) bind(C, name="rm_sequences_error_kind")
@@ -317,6 +318,95 @@ module ricemath_sequences
       integer(c_size_t), value :: a_len
       integer(rm_i128) :: out(*)
       integer(c_size_t), value :: out_len
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_motzkin(n, out, detail) bind(C, name="rm_sequences_motzkin")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_motzkin_u128(n, out, detail) bind(C, name="rm_sequences_motzkin_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_schroeder_large(n, out, detail) bind(C, name="rm_sequences_schroeder_large")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_schroeder_large_u128(n, out, detail) bind(C, name="rm_sequences_schroeder_large_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_schroeder_small(n, out, detail) bind(C, name="rm_sequences_schroeder_small")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_schroeder_small_u128(n, out, detail) bind(C, name="rm_sequences_schroeder_small_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_zigzag(n, work, work_len, out, detail) bind(C, name="rm_sequences_zigzag")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_zigzag_u128(n, work, work_len, out, detail) bind(C, name="rm_sequences_zigzag_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(rm_i128), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_zigzag_work_len(n, out, detail) bind(C, name="rm_sequences_zigzag_work_len")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_bernoulli(n, work, work_len, numerator, denominator, detail) bind(C, name="rm_sequences_bernoulli")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(rm_i128), intent(out) :: numerator
+      integer(rm_i128), intent(out) :: denominator
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_genocchi(n, work, work_len, out, detail) bind(C, name="rm_sequences_genocchi")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int32_t), value :: n
+      integer(rm_i128) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(rm_i128), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_prime_count_work_len(x, out, detail) bind(C, name="rm_sequences_prime_count_work_len")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int64_t), value :: x
+      integer(c_size_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_prime_count(x, work, work_len, out, detail) bind(C, name="rm_sequences_prime_count")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int64_t), value :: x
+      integer(c_int64_t) :: work(*)
+      integer(c_size_t), value :: work_len
+      integer(c_int64_t), intent(out) :: out
       type(rm_error_detail) :: detail
     end function
   end interface
@@ -870,6 +960,169 @@ contains
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: d
     status = c_inverse_mobius_transform(a, int(size(a), c_size_t), out, int(size(out), c_size_t), d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_motzkin. Inputs, buffers and results are as in the C header.
+  subroutine rm_motzkin(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_motzkin(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_motzkin_u128. Inputs, buffers and results are as in the C header.
+  subroutine rm_motzkin_u128(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_motzkin_u128(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_schroeder_large. Inputs, buffers and results are as in the C header.
+  subroutine rm_schroeder_large(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_schroeder_large(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_schroeder_large_u128. Inputs, buffers and results are as in the C header.
+  subroutine rm_schroeder_large_u128(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_schroeder_large_u128(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_schroeder_small. Inputs, buffers and results are as in the C header.
+  subroutine rm_schroeder_small(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_schroeder_small(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_schroeder_small_u128. Inputs, buffers and results are as in the C header.
+  subroutine rm_schroeder_small_u128(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_schroeder_small_u128(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_zigzag. Inputs, buffers and results are as in the C header.
+  subroutine rm_zigzag(n, work, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(inout) :: work(:)
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_zigzag(n, work, int(size(work), c_size_t), out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_zigzag_u128. Inputs, buffers and results are as in the C header.
+  subroutine rm_zigzag_u128(n, work, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(inout) :: work(:)
+    integer(rm_i128), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_zigzag_u128(n, work, int(size(work), c_size_t), out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_zigzag_work_len. Inputs, buffers and results are as in the C header.
+  subroutine rm_zigzag_work_len(n, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_zigzag_work_len(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_bernoulli. The denominator is a u128 held in a signed integer of the same size.
+  subroutine rm_bernoulli(n, work, numerator, denominator, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(inout) :: work(:)
+    integer(rm_i128), intent(out) :: numerator
+    integer(rm_i128), intent(out) :: denominator
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    numerator = 0
+    denominator = 0
+    status = c_bernoulli(n, work, int(size(work), c_size_t), numerator, denominator, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_genocchi. Inputs, buffers and results are as in the C header.
+  subroutine rm_genocchi(n, work, out, status, detail)
+    integer(c_int32_t), intent(in) :: n
+    integer(rm_i128), intent(inout) :: work(:)
+    integer(rm_i128), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_genocchi(n, work, int(size(work), c_size_t), out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_prime_count_work_len. Inputs, buffers and results are as in the C header.
+  subroutine rm_prime_count_work_len(x, out, status, detail)
+    integer(c_int64_t), intent(in) :: x
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_prime_count_work_len(x, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_prime_count. Inputs, buffers and results are as in the C header.
+  subroutine rm_prime_count(x, work, out, status, detail)
+    integer(c_int64_t), intent(in) :: x
+    integer(c_int64_t), intent(inout) :: work(:)
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_prime_count(x, work, int(size(work), c_size_t), out, d)
     if (present(detail)) detail = d
   end subroutine
 
