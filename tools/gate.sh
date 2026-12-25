@@ -409,7 +409,23 @@ gprbuild -j2 -p -q -P ada/ricemath_sequences.gpr
 step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_sequences.gpr
 step "Ada: gnatcheck"
-gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules"
+# gnatcheck -q prints nothing on a rule violation; the findings go to gnatcheck.out
+# in the object folder. Delete the old file first so no old finding is printed.
+GNATCHECK_OUT="$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
+rm -f "$GNATCHECK_OUT"
+gnatcheck_log="$(mktemp)"
+if ! gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
+  cat "$gnatcheck_log"
+  rm -f "$gnatcheck_log"
+  if [[ -f "$GNATCHECK_OUT" ]] && grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$GNATCHECK_OUT" >&2; then
+    printf 'gate: gnatcheck findings above (file:line:column, from %s)\n' "$GNATCHECK_OUT" >&2
+  else
+    printf 'gate: gnatcheck failed and %s has no file:line:column finding (looked for %s)\n' "$GNATCHECK_OUT" "$GNATCHECK_OUT" >&2
+  fi
+  fail "gnatcheck found rule violations"
+fi
+cat "$gnatcheck_log"
+rm -f "$gnatcheck_log"
 step "Ada: gnatprove level 2 on the SPARK units"
 gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --checks-as-errors=on --report=fail -q
 step "Ada: AUnit tests for Float and Long_Float"
