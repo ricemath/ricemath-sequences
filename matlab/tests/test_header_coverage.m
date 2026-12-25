@@ -12,7 +12,9 @@ function test_header_coverage(header, folder)
         'error_kind', 'fixed C error helper; MATLAB reports kind names in each error', ...
         'error_kind_name', 'fixed C error helper; MATLAB reports kind names in each error', ...
         'prime_count', 'work memory grows with sqrt(x) and the gateway does not size it yet');
-    tokens = regexp(header, '(?m)^\s*(?:int32_t|void|uint32_t|size_t|const char \*)\s*\*?\s*rm_sequences_(\w+)\s*\(', 'tokens');
+    pattern = ['(?m)^\s*(?:int32_t|void|uint32_t|size_t|const char \*)\s*\*?' ...
+               '\s*rm_sequences_(\w+)\s*\('];
+    tokens = regexp(header, pattern, 'tokens');
     names = unique(cellfun(@(t) t{1}, tokens, 'UniformOutput', false));
     assert(numel(names) > 0, 'No C functions found in the header');
     missing = {};
@@ -29,3 +31,19 @@ function test_header_coverage(header, folder)
         error('ricemath:test:missing', 'MATLAB lacks C functions: %s', strjoin(missing, ', '));
     end
 end
+
+%!test
+%! % Given the real header and folder, the coverage check passes.
+%! test_header_coverage();
+
+%!test
+%! % Given an empty folder (a copy without the new functions), the check fails and names a function.
+%! header = fileread('capi/include/ricemath_sequences.h');
+%! empty_folder = tempname();
+%! try
+%!     test_header_coverage(header, empty_folder);
+%!     error('expected failure');
+%! catch err
+%!     assert(strcmp(err.identifier, 'ricemath:test:missing'));
+%!     assert(~isempty(strfind(err.message, 'bernoulli')));
+%! end
