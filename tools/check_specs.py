@@ -31,7 +31,7 @@ def fixture_functions() -> set[str]:
 
 
 def generated_functions(fixture: str) -> set[str] | None:
-    """Return the function names of tests/generated/<fixture> (a name `generated/x.tsv`), or None."""
+    """Return the function names of tests/<fixture> (`generated/x.tsv`), or None."""
     if not fixture.startswith("generated/") or not fixture.endswith(".tsv"):
         return None
     path = ROOT / "tests" / fixture
@@ -39,6 +39,16 @@ def generated_functions(fixture: str) -> set[str] | None:
         return None
     rows = [ln for ln in path.read_text(encoding="utf-8").splitlines() if not ln.startswith("#")]
     return {ln.split("\t")[0] for ln in rows[1:]}
+
+
+def check_fixture_rows(fn: str, fixture: str, values_fns: set[str], where: str) -> list[str]:
+    """Return the faults of the fixture of one function of a spec."""
+    own = generated_functions(fixture)
+    if own is None and fixture != "values.tsv":
+        return [f"{where}: fixture must be values.tsv or a generated/*.tsv file"]
+    if fn not in (values_fns if own is None else own):
+        return [f"{where}: {fn} has no rows in {fixture}"]
+    return []
 
 
 def module_functions(errors: list[str]) -> dict[str, str]:
@@ -115,13 +125,7 @@ def check_spec(spec: pathlib.Path, ctx: dict) -> list[str]:
         ctx["owner"][f] = where
         if not re.search(rf"pub fn {f}[<(]", text):
             errors.append(f"{where}: signatures do not name pub fn {f}")
-        own = generated_functions(top["fixture"].strip())
-        if own is None and f not in ctx["fixture"]:
-            errors.append(f"{where}: {f} has no rows in values.tsv")
-        if own is not None and f not in own:
-            errors.append(f"{where}: {f} has no rows in {top['fixture'].strip()}")
-    if top["fixture"].strip() != "values.tsv" and generated_functions(top["fixture"].strip()) is None:
-        errors.append(f"{where}: fixture must be values.tsv or a tests/generated/*.tsv file")
+        errors += check_fixture_rows(f, top["fixture"].strip(), ctx["fixture"], where)
     errors += check_citations_and_routes(text, top, where)
     errors += check_status((listed, mod, status), text, ctx["fns"], where)
     return errors
