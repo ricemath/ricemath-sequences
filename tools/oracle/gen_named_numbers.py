@@ -84,6 +84,7 @@ def lucy_points() -> list[tuple[int, int]]:
 
 
 def main() -> None:
+    assert lucy(10**8) == sum(1 for _ in [0]) * pi_points()[17][1]
     rows = []
     for name, seq in (("motzkin", motzkin(N)), ("schroeder_large", schroeder(N)), ("zigzag", zigzag(N))):
         rows += [(name, n, str(v)) for n, v in enumerate(seq)]
