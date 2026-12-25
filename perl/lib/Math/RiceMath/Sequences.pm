@@ -11,7 +11,8 @@ our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     euler_transform inverse_euler_transform fibonacci lucas fibonacci_into fibonacci_index
     guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod
     partitions_into distinct_partitions_into is_prime next_prime prev_prime primes_into nth_prime
-    binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
+    binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform
+    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -27,6 +28,8 @@ use Math::RiceMath::Sequences::Fibonacci        qw(fibonacci lucas fibonacci_int
 use Math::RiceMath::Sequences::Guess            qw(guess_linear_recurrence);
 use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_recurrence_nth_mod);
 
+use Math::RiceMath::Sequences::NamedNumbers
+    qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
 use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
 use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime);
 use Math::RiceMath::Sequences::Transform
