@@ -309,6 +309,8 @@ Each function is called by the name below.
 **Call:** `totient(n)`
 
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 ### Unreleased

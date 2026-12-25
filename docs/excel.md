@@ -1785,6 +1785,8 @@ one-based terms, while binomial transforms use zero-based terms.
 
 The core results are exact whole numbers. Tests compare them with independent exact reference values. They allow no tolerance. The Office add-in returns exact digit text when the magnitude exceeds 2^53. Its largest result error is 0. Input rounding can change the problem before the call. The XLL converts results to double, so a large result can round.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 Newest first. The add-ins have no registry release yet.

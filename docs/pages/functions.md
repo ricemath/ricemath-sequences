@@ -579,6 +579,72 @@ Use `fibonacci_into` for a list and `fibonacci` for one term. Use `linear_recurr
 
 **How it fits:** For a table of primes, use [primes_into](#primes_into). To jump from a size to a prime, use [next_prime](#next_prime).
 
+## Factors and wide primes
+
+These functions split a whole number into primes, test numbers above 64 bits for primality, and rate abc triples. Use them in number theory, in puzzles and in tests of other code. They are exact for `u64`; above 64 bits the prime test is the Baillie-PSW test, which has no known counterexample but no proof.
+
+### `is_prime_u128`
+
+**In plain words:** Tells you if a number up to 128 bits is prime. Use it for numbers above 64 bits.
+
+**Inputs:** `n`: Number to test. Limits: any `u128`.
+
+**Result:** Unit: none (dimensionless). `Composite` and `Prime` are exact. `ProbablePrime` means that the number passed the Baillie-PSW test; no composite that passes is known, but there is no proof.
+
+**It fails when:** It never fails.
+
+**Method:** Below 2^64 it uses the exact test of the crate. Above, it divides by small primes, then runs a strong test to base 2, a square check and a strong Lucas test with the parameters of Selfridge (the Baillie-PSW test).
+
+### `factor`
+
+**In plain words:** Gives the prime factors of a number with their exponents. Use it to see what a number is made of.
+
+**Inputs:** `n`: Number to split. Limits: 1 to `u64::MAX`.; `out`: Receives the pairs (prime, exponent). Limits: 15 entries are always enough.
+
+**Result:** Unit: none (count). The number of pairs written, in rising prime order; 1 gives 0.
+
+**It fails when:** `n` is 0, or `out` is too short.
+
+**Method:** It divides by small primes, then uses the rho method of Pollard with the cycle search of Brent and a prime test on each part. The start values are fixed.
+
+### `factor_u128`
+
+**In plain words:** Splits a number up to 128 bits into primes within a step limit. Use it for large numbers when a part may stay unsplit.
+
+**Inputs:** `n`: Number to split. Limits: 1 to `u128::MAX`.; `max_steps`: Limit of the steps of the rho method. Limits: any `u64`.; `out`: Receives the pairs (prime, exponent). Limits: 26 entries are always enough.
+
+**Result:** Unit: none. The count of pairs written and the part `rest` that is not split (1 when complete). Factors above 2^64 are probable primes.
+
+**It fails when:** `n` is 0, or `out` is too short.
+
+**Method:** It divides by small primes, tests each part with the Baillie-PSW test and splits the rest with the rho method of Pollard in the form of Brent, up to the step limit.
+
+### `radical`
+
+**In plain words:** Gives the product of the different primes of a number. Use it in the abc conjecture and in number theory.
+
+**Inputs:** `n`: The number n. Limits: 1 to `u64::MAX`.
+
+**Result:** Unit: none (dimensionless). The product of the different primes of n.
+
+**It fails when:** `n` is 0.
+
+**Method:** It factors n and multiplies the different primes.
+
+### `abc_quality`
+
+**In plain words:** Rates a triple a + b = c by how small its radical is. Use it to find good abc triples.
+
+**Inputs:** `a`: First part. Limits: 1 or more, coprime to b.; `b`: Second part. Limits: 1 or more.; `c`: The sum. Limits: must equal a + b.
+
+**Result:** Unit: none (dimensionless). ln c / (ln rad a + ln rad b + ln rad c), within a few ulp.
+
+**It fails when:** A part is 0, the parts share a factor, a + b is not c, or a + b does not fit `u64`.
+
+**Method:** It takes the logarithms of the exact radicals and divides ln c by their sum.
+
+**When not to use this:** numbers with more than 128 bits, a proof of primality above 64 bits and cryptography. Use PARI/GP or FLINT for those.
+
 ## Divisors and multiplicative functions
 
 ### `totient`

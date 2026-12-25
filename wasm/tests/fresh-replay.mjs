@@ -15,7 +15,8 @@ const TWO53 = 2n ** 53n;
 
 /** Rust functions that the wasm module does not export yet (the next tasks add them). */
 const NOT_YET = new Set(['motzkin', 'schroeder_large', 'schroeder_small', 'zigzag', 'zigzag_work_len',
-  'bernoulli', 'genocchi', 'prime_count', 'prime_count_work_len']);
+  'bernoulli', 'genocchi', 'prime_count', 'prime_count_work_len',
+  'is_prime_u128', 'factor', 'factor_u128', 'radical', 'abc_quality']);
 
 /** The `pub fn` items of src/*.rs: name to parameter names, in order. */
 async function rustFunctions() {

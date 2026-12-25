@@ -1159,6 +1159,8 @@ Every successful result is exact. The checks compare whole numbers, so no error 
 
 The checks compare each result with exact definitions, and they compare some results with a second program, sympy. These checks are not a proof for all inputs. Read the [validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json).
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 Newest first. Only changes that a Python user can see are here. The [full change list](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md) has all the changes.

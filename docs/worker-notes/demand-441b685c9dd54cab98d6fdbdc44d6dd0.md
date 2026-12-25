@@ -1,0 +1,2 @@
+- Plan: fix tools/gate.sh gnatcheck step to print findings from gnatcheck.out (file, line, col lines), delete old gnatcheck.out first, print output+path when none found. Then update checksum file and one CHANGELOG line.
+- Note: CHANGELOG.md has a merge conflict to resolve (keep both sides).
