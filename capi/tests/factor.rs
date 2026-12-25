@@ -26,7 +26,14 @@ fn factor_u64_max() {
     let (mut p, mut e, mut w, mut d) = ([0_u64; 16], [0_u32; 16], 0_usize, detail());
     // SAFETY: valid buffers of 16 entries.
     let code = unsafe {
-        rm_sequences_factor(u64::MAX, p.as_mut_ptr(), e.as_mut_ptr(), 16, &raw mut w, &raw mut d)
+        rm_sequences_factor(
+            u64::MAX,
+            p.as_mut_ptr(),
+            e.as_mut_ptr(),
+            16,
+            &raw mut w,
+            &raw mut d,
+        )
     };
     assert_eq!(code, 0);
     assert_eq!(&p[..w], &[3, 5, 17, 257, 641, 65537, 6_700_417]);
@@ -38,10 +45,21 @@ fn factor_u64_max() {
 fn factor_invalid_inputs() {
     let (mut p, mut e, mut w, mut d) = ([0_u64; 1], [0_u32; 1], 0_usize, detail());
     // SAFETY: valid buffers of 1 entry.
-    let zero = unsafe { rm_sequences_factor(0, p.as_mut_ptr(), e.as_mut_ptr(), 1, &raw mut w, &raw mut d) };
+    let zero = unsafe {
+        rm_sequences_factor(0, p.as_mut_ptr(), e.as_mut_ptr(), 1, &raw mut w, &raw mut d)
+    };
     assert_eq!(rm_sequences_error_kind(zero), RM_SEQUENCES_INVALID_INPUT);
     // SAFETY: as above.
-    let short = unsafe { rm_sequences_factor(30, p.as_mut_ptr(), e.as_mut_ptr(), 1, &raw mut w, &raw mut d) };
+    let short = unsafe {
+        rm_sequences_factor(
+            30,
+            p.as_mut_ptr(),
+            e.as_mut_ptr(),
+            1,
+            &raw mut w,
+            &raw mut d,
+        )
+    };
     assert_eq!(rm_sequences_error_kind(short), RM_SEQUENCES_INVALID_INPUT);
 }
 
@@ -52,7 +70,14 @@ fn factor_u128_power_of_two() {
     // SAFETY: valid buffers of 4 entries.
     let code = unsafe {
         rm_sequences_factor_u128(
-            1_u128 << 100, 1000, p.as_mut_ptr(), e.as_mut_ptr(), 4, &raw mut w, &raw mut r, &raw mut d,
+            1_u128 << 100,
+            1000,
+            p.as_mut_ptr(),
+            e.as_mut_ptr(),
+            4,
+            &raw mut w,
+            &raw mut r,
+            &raw mut d,
         )
     };
     assert_eq!((code, w, p[0], e[0], r), (0, 1, 2, 100, 1));
@@ -63,7 +88,10 @@ fn factor_u128_power_of_two() {
 fn radical_values_and_error() {
     let (mut out, mut d) = (0_u64, detail());
     // SAFETY: valid output.
-    assert_eq!(unsafe { rm_sequences_radical(1 << 63, &raw mut out, &raw mut d) }, 0);
+    assert_eq!(
+        unsafe { rm_sequences_radical(1 << 63, &raw mut out, &raw mut d) },
+        0
+    );
     assert_eq!(out, 2);
     // SAFETY: as above.
     let code = unsafe { rm_sequences_radical(0, &raw mut out, &raw mut d) };
@@ -75,7 +103,8 @@ fn radical_values_and_error() {
 fn abc_quality_check_value() {
     let (mut q, mut d) = (0.0_f64, detail());
     // SAFETY: valid output.
-    let code = unsafe { rm_sequences_abc_quality(2, 59_049 * 109, 6_436_343, &raw mut q, &raw mut d) };
+    let code =
+        unsafe { rm_sequences_abc_quality(2, 59_049 * 109, 6_436_343, &raw mut q, &raw mut d) };
     assert_eq!(code, 0);
     assert!((q - 1.629_911_684_13).abs() < 1e-10);
     // SAFETY: as above.
