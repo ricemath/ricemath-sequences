@@ -122,6 +122,11 @@ All inputs and outputs have no physical unit. Counts, indices, terms and remaind
 | [`IsPrime`](#isprime) | `true` or `false`. The answer is exact for every `u64`. |
 | [`NextPrime`](#nextprime) | The smallest prime above n. |
 | [`PrevPrime`](#prevprime) | The largest prime below n. |
+| [`IsPrimeU128`](#isprimeu128) | `Composite`, `Prime` or `ProbablePrime` for a number up to 128 bits. |
+| [`Factor`](#factor) | The primes of a `uint64` with their exponents. |
+| [`FactorU128`](#factoru128) | The primes of a `U128` found within a step limit, and the rest. |
+| [`Radical`](#radical) | The product of the different primes of n. |
+| [`AbcQuality`](#abcquality) | The quality of an abc triple, a `float64`. |
 | [`PrimesInto`](#primesinto) | `out[i]` holds the (i+1)-th prime, so `out[0]` is 2. |
 | [`NthPrime`](#nthprime) | The n-th prime. |
 | [`Totient`](#totient) | Euler's totient of n. |
@@ -852,6 +857,173 @@ fmt.Println(value, err)
 
 **Method:** It tests n-1, n-2 and so on down until it finds a prime.
 
+### `IsPrimeU128`
+
+**In plain words:** Tells you if a number up to 128 bits is prime. Use it for numbers too large for `IsPrime`.
+
+**Call:** `func IsPrimeU128(n U128) PrimeTest`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `U128` | none | number to test | 0 to 2^128 - 1 |
+
+`n`: any `U128` value. Numbers below 2 are not prime.
+
+**Result:** `PrimeTest`: `Composite`, `Prime` or `ProbablePrime`. Unit: none.
+Below 2^64 the answer is exact (`Prime` or `Composite`). Above, `Composite` is exact and
+`ProbablePrime` is the Baillie-PSW answer: no composite that passes is known, but there is no proof.
+
+**Errors:** No errors for inputs of the stated types.
+
+**Example:**
+
+```go
+fmt.Println(sequences.IsPrimeU128(sequences.U128{Lo: 97}))
+```
+
+```text
+Prime
+```
+
+**Method:** It divides by small primes, runs a strong test to base 2, checks for a square, and runs a strong Lucas test.
+
+### `Factor`
+
+**In plain words:** Splits a number into its primes. Use it to see what a number is made of.
+
+**Call:** `func Factor(n uint64, out []PrimePower) (int, error)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64` | none | number to split | 1 to 2^64 - 1 |
+| `out` | `[]PrimePower` | none | buffer for the pairs | at least 15 entries is always enough |
+
+**Result:** int: the number of pairs written to `out`. Unit: none.
+Each pair holds a prime `P` and its exponent `E`, in ascending order. `Factor(1, out)` gives 0.
+
+**Errors:**
+
+- `ErrInvalidInput`: n is 0, or out is shorter than the number of primes.
+
+**Example:**
+
+```go
+var out [15]sequences.PrimePower
+k, err := sequences.Factor(360, out[:])
+fmt.Println(out[:k], err)
+```
+
+```text
+[{2 3} {3 2} {5 1}] <nil>
+```
+
+**Method:** It divides by small numbers, then uses the rho method of Pollard with a prime test.
+
+### `FactorU128`
+
+**In plain words:** Splits a number up to 128 bits into its primes, with a limit on the work. Use it when `Factor` is too small.
+
+**Call:** `func FactorU128(n U128, maxSteps uint64, out []PrimePower128) (Factored, error)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `U128` | none | number to split | 1 to 2^128 - 1 |
+| `maxSteps` | `uint64` | steps | limit for the rho method | any value |
+| `out` | `[]PrimePower128` | none | buffer for the pairs | at least 26 entries is always enough |
+
+**Result:** `Factored`: `Count` is the number of pairs written; `Rest` is the part of n that is not split (1 when complete). Unit: none.
+Factors above 2^64 are probable primes in the sense of `IsPrimeU128`.
+
+**Errors:**
+
+- `ErrInvalidInput`: n is 0, or out is too short.
+
+**Example:**
+
+```go
+var out [26]sequences.PrimePower128
+r, err := sequences.FactorU128(sequences.U128{Hi: 1 << 36}, 1000, out[:])
+fmt.Println(r.Count, r.Rest, out[0].P, out[0].E, err)
+```
+
+```text
+1 {0 1} {0 2} 100 <nil>
+```
+
+**Method:** It uses the same steps as `Factor`, with the Baillie-PSW test and a fixed start value, so each run gives the same result.
+
+### `Radical`
+
+**In plain words:** Gives the product of the different primes of a number. Use it for the abc conjecture.
+
+**Call:** `func Radical(n uint64) (uint64, error)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64` | none | number | 1 to 2^64 - 1 |
+
+**Result:** uint64: the radical, at most n. Unit: none.
+
+**Errors:**
+
+- `ErrInvalidInput`: n is 0.
+
+**Example:**
+
+```go
+value, err := sequences.Radical(360)
+fmt.Println(value, err)
+```
+
+```text
+30 <nil>
+```
+
+**Method:** It factors n and multiplies the different primes.
+
+### `AbcQuality`
+
+**In plain words:** Rates an abc triple. Use it to find triples with a value above 1.
+
+**Call:** `func AbcQuality(a, b, c uint64) (float64, error)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `uint64` | none | first number | at least 1 |
+| `b` | `uint64` | none | second number | at least 1, coprime to a |
+| `c` | `uint64` | none | sum | must equal a + b |
+
+**Result:** float64: ln c / (ln rad(a) + ln rad(b) + ln rad(c)). Unit: none.
+The result is within a few ulp (about 1e-10 in the tests).
+
+**Errors:**
+
+- `ErrInvalidInput`: a or b is 0, gcd(a, b) is more than 1, or a + b is not c.
+- `ErrOverflow`: a + b does not fit a `uint64`.
+
+**Example:**
+
+```go
+q, err := sequences.AbcQuality(2, 59049*109, 6436343)
+fmt.Printf("%.6f %v\n", q, err)
+```
+
+```text
+1.629912 <nil>
+```
+
+**Method:** It uses exact integer radicals and a series for the logarithm.
+
 ### `PrimesInto`
 
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
@@ -1565,7 +1737,7 @@ A pointer result such as `*uint64` holds an index; `nil` means no match.
 Buffer lengths and recurrence orders use `int`. `Version` is the package version.
 Go may allocate memory, including for `math/big`. These APIs still have bounded integer ranges.
 
-No function uses floating point. There is no single-precision or double-precision variant.
+Only `AbcQuality` uses floating point (one `float64` result). There is no single-precision variant.
 
 ## Accuracy
 
@@ -1575,8 +1747,6 @@ Independent exact calculations and sympy supply reference values where available
 The tests also check identities, inverse pairs, membership and boundary errors.
 Products and partial sums have range checks. An intermediate step can overflow before
 cancellation, even when the final mathematical result would fit.
-
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
 
 ## Release notes
 
