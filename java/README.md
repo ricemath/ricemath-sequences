@@ -570,6 +570,10 @@ Version 0.1.2: the first Java package. It has one method for each function of th
 
 More: [the Java directory on GitHub](https://github.com/ricemath/ricemath-sequences/tree/main/java).
 
+## Functions not offered yet
+
+The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `motzkin`, `motzkin_u128`, `schroeder_large`, `schroeder_large_u128`, `schroeder_small`, `schroeder_small_u128`, `zigzag`, `zigzag_u128`, `zigzag_work_len`, `bernoulli`, `genocchi`, `prime_count`, `prime_count_work_len`.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
