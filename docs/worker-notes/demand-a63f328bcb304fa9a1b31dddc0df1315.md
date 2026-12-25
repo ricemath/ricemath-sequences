@@ -36,3 +36,4 @@ added 8 matlab doc sections, test_docs count 47; rerun gate
 matlab ok; gate now fails at excel-xll: export without UDF row
 - 2026-12-25T05:58:35Z launcher: no commit for 60 s; 2246 s elapsed. Files changed so far: docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md, excel-xll/tests/harness.c, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
 - 2026-12-25T05:59:36Z launcher: no commit for 60 s; 2307 s elapsed. Files changed so far: docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md, excel-xll/tests/harness.c, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
+- 2026-12-25T06:00:37Z launcher: no commit for 60 s; 2367 s elapsed. Files changed so far: docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md, excel-xll/tests/harness.c, matlab/tests/test_docs.m, matlab/tests/test_user_page.m.
