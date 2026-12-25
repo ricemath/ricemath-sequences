@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: prime_count
+module: primes
+status: implemented
+row: SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS
+functions: [prime_count_work_len, prime_count]
+signatures: |
+  pub fn prime_count_work_len(x: u64) -> usize
+  pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error>
+summary: "the prime counting function pi(x) by the sieve of the values floor(x / i), with caller work memory"
+fixture: generated/named_numbers.tsv
+oeis: [A000720]
+formula: "S(v) = v - 1 for all v = floor(x / i); for each prime p with p^2 <= x, from the largest v down to p^2: S(v) = S(v) - (S(floor(v / p)) - S(p - 1)); pi(x) = S(x)"
+range_note: "x: u64 (tested to 10^10); work shorter than prime_count_work_len(x) is InvalidInput work; x < 2 needs no work"
+citations:
+  - source: "The equations of the task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS; no other source text was read"
+    locator: "missing"
+    read: via
+    via: "task text SEQ-NAMED-NUMBERS-AND-PRIME-COUNT-RS"
+validation:
+  - route: O
+    what: "exact pi(x) from a sieve to 10^8 and an independent count at 10^9 and 10^10 (tools/oracle/gen_named_numbers.py)"
+    test: tests/named_numbers.rs
+  - route: P
+    what: "agreement with is_prime to 10^6, pi(nth_prime(n)) = n and pi(nth_prime(n) - 1) = n - 1, short work is InvalidInput"
+    test: tests/named_numbers.rs
+x_note: "sympy is not used; the generator is exact Python integers"
+types: [u64]

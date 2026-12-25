@@ -185,6 +185,132 @@ Use `fibonacci_into` for a list and `fibonacci` for one term. Use `linear_recurr
 
 **How it fits:** The formula is close to [binomial](#binomial). For other counts of ways to group things, see [bell](#bell) and [stirling2](#stirling2).
 
+### `motzkin`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the paths of length n that go up, level or down and return to the start without going below it.
+
+**Inputs:** `n`: a whole number from 0 up (a count of steps). No unit.
+
+**Result:** The Motzkin number: 1, 1, 2, 4, 9, 21, 51, 127, 323, 835.
+
+**It fails when:** The exact answer does not fit the output type (`u64` or `u128`).
+
+**Example:** `motzkin::<u64>(5)` gives 21.
+
+**Method:** It sums binomial(n, 2k) times the Catalan number C(k) over k, with checked operations.
+
+### `schroeder_large`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts the paths from (0,0) to (n,n) with east, north and diagonal steps that stay on or below the diagonal.
+
+**Inputs:** `n`: a whole number from 0 up. No unit.
+
+**Result:** The large Schroeder number: 1, 2, 6, 22, 90, 394, 1806, 8558.
+
+**It fails when:** The exact answer does not fit the output type (`u64` or `u128`).
+
+**Example:** `schroeder_large::<u64>(3)` gives 22.
+
+**Method:** It sums binomial(n+k, 2k) times the Catalan number C(k) over k = 0 to n.
+
+### `schroeder_small`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large one for n of 1 or more, and 1 for n = 0.
+
+**Inputs:** `n`: a whole number from 0 up. No unit.
+
+**Result:** The small Schroeder number: 1, 1, 3, 11, 45, 197.
+
+**It fails when:** The exact answer, or a term of the sum, does not fit the output type (`u64` or `u128`).
+
+**Example:** `schroeder_small::<u64>(3)` gives 11.
+
+**Method:** It halves the exact sum of the large number, using one extra carry bit.
+
+### `zigzag_work_len`
+
+**In plain words:** Tells you how much work memory `zigzag`, `bernoulli` and `genocchi` need for the index n.
+
+**Inputs:** `n`: a whole number from 0 up. The unit is entries, not bytes.
+
+**Result:** The length 2 (n + 1), saturating at the largest `usize`.
+
+**It fails when:** It does not fail.
+
+**Example:** `zigzag_work_len(4)` gives 10.
+
+**Method:** It returns two rows of n + 1 entries.
+
+### `zigzag`
+
+**In plain words:** Tells you the n-th Euler zigzag number. It counts the permutations of n things that alternate up and down.
+
+**Inputs:** `n`: a whole number from 0 up. `work`: a slice of `u128` with at least `zigzag_work_len(n)` entries; the call overwrites it.
+
+**Result:** The zigzag number: 1, 1, 1, 2, 5, 16, 61, 272, 1385, 7936, 50521.
+
+**It fails when:** The exact answer does not fit the output type, or `work` is too short (`InvalidInput` named work).
+
+**Example:** `zigzag::<u64>(5, &mut work)` with a 12-entry `work` gives 16.
+
+**Method:** It builds the Seidel triangle one row at a time with checked sums.
+
+### `bernoulli`
+
+**In plain words:** Tells you the n-th Bernoulli number as a reduced fraction. It has B_1 = -1/2.
+
+**Inputs:** `n`: a whole number from 0 up; values of 64 or more overflow. `work`: as for `zigzag`.
+
+**Result:** A pair: a signed numerator and a positive denominator. For odd n of 3 or more it is 0/1.
+
+**It fails when:** `n * zigzag(n-1)` or the denominator does not fit `u128` (`Overflow`), or `work` is too short (`InvalidInput` named work).
+
+**Example:** `bernoulli(16, &mut work)` gives -3617/510.
+
+**Method:** For even n it uses B_n = (-1)^(n/2+1) n zigzag(n-1) / (2^n (2^n - 1)) and a gcd.
+
+### `genocchi`
+
+**In plain words:** Tells you the n-th Genocchi number, 2 (1 - 2^n) B_n. It is always a whole number.
+
+**Inputs:** `n`: a whole number from 0 up. `work`: as for `zigzag`.
+
+**Result:** The Genocchi number (signed, `i128`): 1, -1, 0, 1, 0, -3, 0, 17, 0, -155 for n = 1 to 10; G_0 = 0.
+
+**It fails when:** `n * zigzag(n-1)` does not fit `u128` (`Overflow`), or `work` is too short (`InvalidInput` named work).
+
+**Example:** `genocchi(8, &mut work)` gives 17.
+
+**Method:** For even n it uses G_n = (-1)^(n/2) n zigzag(n-1) / 2^(n-1), an exact division.
+
+### `prime_count_work_len`
+
+**In plain words:** Tells you how much work memory `prime_count` needs for x.
+
+**Inputs:** `x`: a whole number from 0 up. The unit is entries, not bytes.
+
+**Result:** The length 2 (floor(sqrt(x)) + 1), saturating at the largest `usize`.
+
+**It fails when:** It does not fail.
+
+**Example:** `prime_count_work_len(100)` gives 22.
+
+**Method:** It returns two arrays of floor(sqrt(x)) + 1 entries.
+
+### `prime_count`
+
+**In plain words:** Tells you how many primes are at most x.
+
+**Inputs:** `x`: a whole number from 0 up, tested to 10^10. `work`: a slice of `u64` with at least `prime_count_work_len(x)` entries; the call overwrites it (not needed for x below 2).
+
+**Result:** The count of primes up to x.
+
+**It fails when:** `work` is too short (`InvalidInput` named work).
+
+**Example:** `prime_count(100, &mut work)` gives 25.
+
+**Method:** It starts with S(v) = v - 1 for every v = floor(x/i) and removes the multiples of each prime p with p squared at most x. The cost is about x to the power 3/4.
+
 ### `bell`
 
 **In plain words:** Tells you how many ways exist to split a set of n things into groups. The order of the groups does not matter. Use it to count ways to sort things into piles.

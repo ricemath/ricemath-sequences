@@ -359,6 +359,106 @@ pub fn nth_prime(n: u32) -> Result<u64, Error> {
     Err(overflow("the requested prime does not fit u64"))
 }
 
+/// The number of `u64` entries that [`prime_count`] needs for `x`: `2 (floor(sqrt(x)) + 1)`.
+///
+/// # Usage
+///
+/// Allocate a slice of this length for [`prime_count`]. It counts entries, not bytes; for
+/// `x = 10^10` it is 200 002. It saturates at `usize::MAX`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::primes::prime_count_work_len;
+/// assert_eq!(prime_count_work_len(100), 22);
+/// ```
+///
+/// # See also
+///
+/// [`prime_count`] uses this work length.
+#[must_use]
+pub fn prime_count_work_len(x: u64) -> usize {
+    let r = x.isqrt();
+    usize::try_from(r).map_or(usize::MAX, |r| r.saturating_add(1).saturating_mul(2))
+}
+
+/// The number of primes `<= x`, the prime counting function pi(x).
+///
+/// # Usage
+///
+/// `x` is an integer in `0..=u64::MAX`; the cost grows as `x^(3/4)` and the work memory as
+/// `sqrt(x)`, so `x` up to `10^10` is fast. `work` has at least [`prime_count_work_len`]`(x)`
+/// entries (overwritten). The count is exact; there is no unit and no tolerance.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] (`work`) if `work` is shorter than [`prime_count_work_len`]`(x)`
+/// (for `x < 2` no work is needed).
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::primes::{prime_count, prime_count_work_len};
+/// let mut work = [0u64; 22];
+/// assert_eq!(prime_count(100, &mut work).unwrap(), 25);
+/// ```
+///
+/// # How it fits
+///
+/// It sieves the counts `S(v)` for all `v = floor(x/i)`: start with `S(v) = v - 1` and, for each
+/// prime `p` with `p^2 <= x`, subtract `S(floor(v/p)) - S(p-1)` from the largest `v` down to `p^2`.
+///
+/// # See also
+///
+/// [`nth_prime`] is the inverse: `prime_count(nth_prime(n)) = n`. [`is_prime`] tests one number.
+pub fn prime_count(x: u64, work: &mut [u64]) -> Result<u64, Error> {
+    if x < 2 {
+        return Ok(0);
+    }
+    let r = x.isqrt();
+    let width = usize::try_from(r).map_err(|_| invalid("x", "x is too large for work"))? + 1;
+    if work.len() < 2 * width {
+        return Err(invalid(
+            "work",
+            "work needs prime_count_work_len(x) entries",
+        ));
+    }
+    let (lo, hi) = work.split_at_mut(width);
+    // lo[v] = S(v) for v <= r; hi[i] = S(floor(x / i)) for i <= r.
+    for (v, s) in (0u64..).zip(lo.iter_mut()) {
+        *s = v.saturating_sub(1);
+    }
+    for (i, s) in (0u64..).zip(hi.iter_mut()) {
+        *s = x.checked_div(i).map_or(0, |q| q.saturating_sub(1));
+    }
+    let at = |i: u64| usize::try_from(i).unwrap_or(usize::MAX);
+    for p in 2..=r {
+        let sp = lo.get(at(p - 1)).copied().unwrap_or(0);
+        if lo.get(at(p)).copied().unwrap_or(0) == sp {
+            continue;
+        }
+        let p2 = p * p;
+        for i in 1..=r.min(x / p2) {
+            let ip = i * p;
+            let below = if ip <= r {
+                hi.get(at(ip)).copied()
+            } else {
+                lo.get(at(x / ip)).copied()
+            }
+            .unwrap_or(0);
+            if let Some(s) = hi.get_mut(at(i)) {
+                *s -= below - sp;
+            }
+        }
+        for v in (p2..=r).rev() {
+            let below = lo.get(at(v / p)).copied().unwrap_or(0);
+            if let Some(s) = lo.get_mut(at(v)) {
+                *s -= below - sp;
+            }
+        }
+    }
+    hi.get(1)
+        .copied()
+        .ok_or_else(|| invalid("work", "work is too short"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{PrimeSieve, prime_walk};

@@ -58,8 +58,8 @@ standard v1 from the first commit.
    the transforms and recurrences take `i128` (they need signs).
 6. `stirling1`/`stirling2` take `n <= 65_535`; the binomial transforms take at most 128 terms (every
    `C(n, k)` with `n <= 127` fits `i128`).
-7. Later, not in 0.1: bigint results; holonomic guessing; prime counting (`pi(x)`) and the n-th prime
-   at scale; more named families (Motzkin, Schroeder, Euler zigzag, Bernoulli numerators, Genocchi);
+7. Later, not in 0.1: bigint results; holonomic guessing; the n-th prime
+   at scale;
    the Python package, the C ABI and other languages, the calculator pages; the platform matrix.
 
 ## Design points

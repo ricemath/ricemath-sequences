@@ -170,3 +170,20 @@ fn output_types_agree() {
         }
     }
 }
+
+/// The named numbers have their own checks in `tests/named_numbers.rs`; this test names each
+/// function with one start value from the definition.
+#[test]
+fn named_numbers_first_values() {
+    use ricemath_sequences::combinatorial::{
+        bernoulli, genocchi, motzkin, schroeder_large, schroeder_small, zigzag, zigzag_work_len,
+    };
+    let mut work = [0u128; 40];
+    assert_eq!(zigzag_work_len(4), 10);
+    assert_eq!(motzkin::<u64>(5), Ok(21));
+    assert_eq!(schroeder_large::<u64>(3), Ok(22));
+    assert_eq!(schroeder_small::<u64>(3), Ok(11));
+    assert_eq!(zigzag::<u64>(5, &mut work), Ok(16));
+    assert_eq!(bernoulli(16, &mut work), Ok((-3617, 510)));
+    assert_eq!(genocchi(8, &mut work), Ok(17));
+}

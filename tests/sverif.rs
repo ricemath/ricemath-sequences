@@ -1599,7 +1599,7 @@ fn module_test_files_name_their_functions() {
             }
         }
     }
-    assert_eq!(checked, 38);
+    assert_eq!(checked, 47);
 }
 
 /// D3.6: Given a test-local Pascal triangle in checked u128 (None once a value leaves
