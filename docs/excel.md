@@ -1640,7 +1640,8 @@ Printed result (one line for each cell, top to bottom):
 Printed result (one line for each cell, top to bottom):
 
 ```text
--3617	510
+-3617
+510
 ```
 
 - **Method:** For even n it divides n times the zigzag number of n - 1 by 2^n (2^n - 1) and reduces the fraction with a gcd.
