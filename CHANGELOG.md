@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. Not in the other languages yet.
+- Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. The C library has all of them (`rm_sequences_motzkin`, `_u128` forms, `rm_sequences_bernoulli` and more), and MATLAB and Octave have the ones without a work buffer. The other languages follow.
 
 - Fortran has a user page (`fortran/README.md`). The gate builds and runs the Fortran tests and example. The binding is fixed: `rm_error_kind_name` and `rm_version` no longer stop on a second call. `fibonacci_index` stays out of COBOL (a 128-bit value by value), as `cobol/README.md` says.
 

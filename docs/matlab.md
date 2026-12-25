@@ -1454,6 +1454,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
+The functions `zigzag`, `zigzag_u128`, `bernoulli`, `genocchi` and `prime_count` are not offered in MATLAB and Octave. Each one needs a caller work buffer of wide integers, and the gateway has no form for that. Use the C library for them. The functions `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag_work_len` and `prime_count_work_len` are offered.
+
 ### Local package details
 
 The output directory's parent must exist, and its resolved path must be outside
