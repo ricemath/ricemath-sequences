@@ -57,7 +57,7 @@
 //!                  Same band, w[d] = c(j + d, j): w[d] = w[d] + (j + d - 1) * w[d - 1].
 //! ```
 
-use crate::arith::checked_mul_div;
+use crate::arith::{checked_mul_div, gcd};
 use crate::error::{Error, invalid, overflow};
 use crate::uint::{Uint, fit};
 
@@ -310,4 +310,287 @@ mod tests {
         assert!(stirling_band(37, 2, true).is_err());
         assert!(stirling_band(130, 2, false).is_err());
     }
+}
+
+/// Largest index that the named-number functions try; above it the result needs more than 128 bits.
+const NAMED_MAX: u32 = 200;
+
+/// The sum of `binomial(top(k), 2 k) C_k` over `k = 0..=last`, in `u128` with checked operations.
+fn catalan_binomial_sum(n: u32, plus_k: bool, last: u32) -> Result<u128, Error> {
+    let mut sum: u128 = 0;
+    for k in 0..=last {
+        let top = if plus_k { u64::from(n) + u64::from(k) } else { u64::from(n) };
+        let b = binomial::<u128>(top, 2 * u64::from(k))?;
+        let c = catalan::<u128>(k)?;
+        let term = b.checked_mul(c).ok_or(overflow(REASON))?;
+        sum = sum.checked_add(term).ok_or(overflow(REASON))?;
+    }
+    Ok(sum)
+}
+
+/// The Motzkin number `sum_k binomial(n, 2k) C_k` (1, 1, 2, 4, 9, 21, 51, ...), `C_k` the Catalan number.
+///
+/// # Usage
+///
+/// Count the lattice paths of length `n` with steps up, level and down that stay at or above
+/// the start and end at the start. `n` is a count in `0..=u32::MAX`; choose `T` as `u64` or `u128`.
+/// The sum is exact; there is no unit and no tolerance.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::motzkin;
+/// assert_eq!(motzkin::<u64>(5).unwrap(), 21);
+/// ```
+///
+/// # How it fits
+///
+/// It sums [`binomial`] and [`catalan`] terms with checked operations. [`schroeder_large`] has the same form with a different binomial.
+///
+/// # See also
+///
+/// [`catalan`] counts paths without level steps; [`schroeder_large`] allows double level steps.
+pub fn motzkin<T: Uint>(n: u32) -> Result<T, Error> {
+    if n > NAMED_MAX {
+        return Err(overflow(REASON));
+    }
+    fit(catalan_binomial_sum(n, false, n / 2)?, REASON)
+}
+
+/// The large Schroeder number `sum_{k=0..n} binomial(n+k, 2k) C_k` (1, 2, 6, 22, 90, 394, ...).
+///
+/// # Usage
+///
+/// Count the lattice paths from `(0,0)` to `(n,n)` with steps east, north and diagonal that stay
+/// on or below the diagonal. `n` is a count in `0..=u32::MAX`; choose `T` as `u64` or `u128`.
+/// The sum is exact; there is no unit and no tolerance.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::schroeder_large;
+/// assert_eq!(schroeder_large::<u64>(3).unwrap(), 22);
+/// ```
+///
+/// # How it fits
+///
+/// It sums [`binomial`] and [`catalan`] terms with checked operations; [`schroeder_small`] is half of it.
+///
+/// # See also
+///
+/// [`schroeder_small`] halves the value; [`motzkin`] is a related path count.
+pub fn schroeder_large<T: Uint>(n: u32) -> Result<T, Error> {
+    if n > NAMED_MAX {
+        return Err(overflow(REASON));
+    }
+    fit(catalan_binomial_sum(n, true, n)?, REASON)
+}
+
+/// The small Schroeder number: half of [`schroeder_large`] for `n >= 1`, and 1 for `n = 0`.
+///
+/// # Usage
+///
+/// Same input as [`schroeder_large`]: a count `n` in `0..=u32::MAX`, with `T` as `u64` or `u128`.
+/// The sequence starts 1, 1, 3, 11, 45, 197. There is no unit and no tolerance.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the large number does not fit `u128`, or the result does not fit `T`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::schroeder_small;
+/// assert_eq!(schroeder_small::<u64>(3).unwrap(), 11);
+/// ```
+///
+/// # How it fits
+///
+/// It halves the exact sum of [`schroeder_large`].
+///
+/// # See also
+///
+/// [`schroeder_large`] is the double of this value for `n >= 1`.
+pub fn schroeder_small<T: Uint>(n: u32) -> Result<T, Error> {
+    if n > NAMED_MAX {
+        return Err(overflow(REASON));
+    }
+    let large = catalan_binomial_sum(n, true, n)?;
+    fit(if n == 0 { 1 } else { large / 2 }, REASON)
+}
+
+/// The number of work entries (`u128`) that [`zigzag`] needs for index `n`.
+///
+/// # Usage
+///
+/// Allocate a slice of this length for [`zigzag`], [`bernoulli`] (index `n`) or [`genocchi`]
+/// (index `n`). It counts entries, not bytes, and returns `2 (n + 1)`, saturating.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::zigzag_work_len;
+/// assert_eq!(zigzag_work_len(4), 10);
+/// ```
+///
+/// # See also
+///
+/// [`zigzag`] uses this work length.
+#[must_use]
+pub fn zigzag_work_len(n: u32) -> usize {
+    usize::try_from(n).map_or(usize::MAX, |m| m.saturating_add(1).saturating_mul(2))
+}
+
+/// The Euler zigzag number (alternating permutations): 1, 1, 1, 2, 5, 16, 61, 272, ...
+///
+/// # Usage
+///
+/// `n` is a count in `0..=u32::MAX`. `work` is memory of the caller with at least
+/// [`zigzag_work_len`]`(n)` entries; its content is overwritten. Choose `T` as `u64` or `u128`.
+/// The result is exact; there is no unit and no tolerance.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if the result does not fit `T` (checked first for `n > 200`),
+/// and [`Error::InvalidInput`] (`work`) if `work` is shorter than [`zigzag_work_len`]`(n)`.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::zigzag;
+/// let mut work = [0u128; 12];
+/// assert_eq!(zigzag::<u64>(5, &mut work).unwrap(), 16);
+/// ```
+///
+/// # How it fits
+///
+/// It builds the Seidel triangle row by row. [`bernoulli`] and [`genocchi`] use it.
+///
+/// # See also
+///
+/// [`bernoulli`] and [`genocchi`] are whole-number links of this sequence.
+pub fn zigzag<T: Uint>(n: u32, work: &mut [u128]) -> Result<T, Error> {
+    fit(zigzag_u128(n, work)?, REASON)
+}
+
+fn zigzag_u128(n: u32, work: &mut [u128]) -> Result<u128, Error> {
+    if n > NAMED_MAX {
+        return Err(overflow(REASON));
+    }
+    let width = usize::try_from(n).map_err(|_| overflow(REASON))? + 1;
+    if work.len() < 2 * width {
+        return Err(invalid("work", "work needs 2 (n + 1) entries"));
+    }
+    let (first, rest) = work.split_at_mut(width);
+    let mut prev: &mut [u128] = first;
+    let mut cur: &mut [u128] = rest.split_at_mut(width).0;
+    if let Some(v) = prev.first_mut() {
+        *v = 1;
+    }
+    for m in 1..width {
+        let mut sum: u128 = 0;
+        if let Some(v) = cur.first_mut() {
+            *v = 0;
+        }
+        for (c, p) in cur.iter_mut().skip(1).zip(prev.iter().take(m).rev()) {
+            sum = sum.checked_add(*p).ok_or(overflow(REASON))?;
+            *c = sum;
+        }
+        core::mem::swap(&mut prev, &mut cur);
+    }
+    prev.get(width - 1).copied().ok_or(overflow(REASON))
+}
+
+/// The Bernoulli number `B_n` as a reduced fraction `(numerator, denominator)`, `B_1 = -1/2`.
+///
+/// # Usage
+///
+/// `n` is an index in `0..=u32::MAX`; `work` has at least [`zigzag_work_len`]`(n)` entries
+/// (the call overwrites it). The denominator is positive; the numerator has the sign of `B_n`.
+/// For even `n >= 2` it uses `B_n = (-1)^(n/2+1) n zigzag(n-1) / (2^n (2^n - 1))`; odd `n >= 3` give `0/1`.
+/// The result is exact; there is no unit and no tolerance. `B_16 = -3617/510`.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if `n >= 64` or an intermediate does not fit `u128`
+/// (the whole-number link needs `n * zigzag(n-1)` in `u128`), and [`Error::InvalidInput`]
+/// (`work`) if `work` is too short.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::bernoulli;
+/// let mut work = [0u128; 40];
+/// assert_eq!(bernoulli(16, &mut work).unwrap(), (-3617, 510));
+/// ```
+///
+/// # How it fits
+///
+/// It reduces the zigzag link with a gcd. [`genocchi`] is `2 (1 - 2^n) B_n`.
+///
+/// # See also
+///
+/// [`zigzag`] gives the numerator source; [`genocchi`] gives whole-number multiples.
+pub fn bernoulli(n: u32, work: &mut [u128]) -> Result<(i128, u128), Error> {
+    if n == 0 {
+        return Ok((1, 1));
+    }
+    if n == 1 {
+        return Ok((-1, 2));
+    }
+    if n % 2 == 1 {
+        return Ok((0, 1));
+    }
+    if n >= 64 {
+        return Err(overflow(REASON));
+    }
+    let z = zigzag_u128(n - 1, work)?;
+    let num = z.checked_mul(u128::from(n)).ok_or(overflow(REASON))?;
+    let p = 1u128 << n;
+    let den = p.checked_mul(p - 1).ok_or(overflow(REASON))?;
+    let g = gcd(num, den);
+    let (num, den) = (num / g, den / g);
+    let signed = i128::try_from(num).map_err(|_| overflow(REASON))?;
+    Ok((if (n / 2) % 2 == 1 { signed } else { -signed }, den))
+}
+
+/// The Genocchi number `G_n = 2 (1 - 2^n) B_n`: 1, -1, 0, 1, 0, -3, 0, 17 for `n = 1..=8`.
+///
+/// # Usage
+///
+/// `n` is an index in `0..=u32::MAX` (`G_0 = 0`); `work` has at least [`zigzag_work_len`]`(n)`
+/// entries (overwritten). Odd `n >= 3` give 0. For even `n` it uses
+/// `G_n = (-1)^(n/2) n zigzag(n-1) / 2^(n-1)`, an exact division. No unit, no tolerance.
+///
+/// # Errors
+/// Returns [`Error::Overflow`] if `n * zigzag(n-1)` or the result does not fit, and
+/// [`Error::InvalidInput`] (`work`) if `work` is too short.
+///
+/// # Examples
+/// ```
+/// use ricemath_sequences::combinatorial::genocchi;
+/// let mut work = [0u128; 20];
+/// assert_eq!(genocchi(8, &mut work).unwrap(), 17);
+/// ```
+///
+/// # How it fits
+///
+/// It is a whole-number multiple of [`bernoulli`], built from [`zigzag`].
+///
+/// # See also
+///
+/// [`bernoulli`] is the fraction; [`zigzag`] is the base sequence.
+pub fn genocchi(n: u32, work: &mut [u128]) -> Result<i128, Error> {
+    if n == 0 {
+        return Ok(0);
+    }
+    if n == 1 {
+        return Ok(1);
+    }
+    if n % 2 == 1 {
+        return Ok(0);
+    }
+    let z = zigzag_u128(n - 1, work)?;
+    let num = z.checked_mul(u128::from(n)).ok_or(overflow(REASON))?;
+    let shift = n - 1;
+    let mag = if shift >= 128 { 0 } else { num >> shift };
+    let signed = i128::try_from(mag).map_err(|_| overflow(REASON))?;
+    Ok(if (n / 2) % 2 == 1 { -signed } else { signed })
 }
