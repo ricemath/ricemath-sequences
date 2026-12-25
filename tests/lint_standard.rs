@@ -1,9 +1,12 @@
 //! Given lint exceptions, enforce the fixed standard and its per-file baseline.
 mod common;
+mod tool_present;
 
 use std::io::Write;
 use std::process::{Command, Stdio};
+use tool_present::tool_present;
 
+#[cfg(unix)]
 fn count(source: &str) -> (usize, String) {
     let driver = r"
 import pathlib
