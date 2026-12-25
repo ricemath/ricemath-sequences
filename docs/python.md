@@ -150,6 +150,11 @@ pointer/length pairs represented by one sequence or length argument.
 | `partitions_into` | `rm_sequences_partitions_into` | `list[int]` (u64) |
 | `distinct_partitions_into` | `rm_sequences_distinct_partitions_into` | `list[int]` (u64) |
 | `is_prime` | `rm_sequences_is_prime` | `bool` |
+| `is_prime_u128` | `rm_sequences_is_prime_u128` | `int` (0 composite, 1 prime, 2 probable prime) |
+| `factor` | `rm_sequences_factor` | `list` of `(prime, exponent)` |
+| `factor_u128` | `rm_sequences_factor_u128` | `tuple` `(pairs, rest)` |
+| `radical` | `rm_sequences_radical` | `int` |
+| `abc_quality` | `rm_sequences_abc_quality` | `float` |
 | `next_prime` | `rm_sequences_next_prime` | `int` (u64) |
 | `prev_prime` | `rm_sequences_prev_prime` | `int` (u64) |
 | `primes_into` | `rm_sequences_primes_into` | `list[int]` (u64) |
