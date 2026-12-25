@@ -77,8 +77,15 @@ fn given_the_new_functions_when_report_is_read_then_each_has_an_entry() {
 }
 
 #[test]
-fn given_readme_when_read_then_it_states_no_stale_function_count() {
+fn given_readme_when_read_then_its_entry_and_function_counts_are_true() {
+    let text = include_str!("../docs/validation-report.json");
+    let entries = text
+        .lines()
+        .filter(|l| l.starts_with("{\"function\""))
+        .count();
+    let functions = reported().len();
     let readme = include_str!("../README.md");
-    assert!(!readme.contains("across 38 functions"));
-    assert!(!readme.contains("54 function and type entries"));
+    assert!(readme.contains(&format!(
+        "records {entries} function and type entries across {functions} functions"
+    )));
 }
