@@ -12,12 +12,18 @@ case "$mode" in
   shared) link=(-L target/release -lricemath_sequences_capi -Q "-Wl,-rpath,$PWD/target/release") ;;
   *) echo "usage: cobol/build.sh [static|shared]" >&2; exit 2 ;;
 esac
-for prog in tests/test_fixtures tests/test_arrays examples/example; do
+# Coverage: each function of the C header is called in a program of cobol/ or named on the page.
+for fn in $(grep -o 'rm_sequences_[a-z0-9_]*(' capi/include/ricemath_sequences.h | tr -d '('); do
+  grep -rqF "\"$fn\"" cobol --include=*.cob || grep -qF "$fn" cobol/README.md \
+    || { echo "cobol/build.sh: $fn is not in cobol/ and not on the page" >&2; exit 1; }
+done
+for prog in tests/test_fixtures tests/test_arrays tests/test_named examples/example; do
   name="$out/${prog##*/}-$mode"
   cobc -x -free -Wall -fstatic-call -I cobol/copy "cobol/$prog.cob" "${link[@]}" -o "$name"
 done
 "$out/test_fixtures-$mode" tests/fixtures/values.tsv
 "$out/test_arrays-$mode"
+"$out/test_named-$mode" tests/generated/named_numbers.tsv
 "$out/example-$mode" > "$out/example-$mode.txt"
 awk '
   $0 == "<!-- expected output of cobol/examples/example.cob -->" { marker = 1; next }

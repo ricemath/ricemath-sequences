@@ -901,6 +901,13 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-## Functions not offered yet
+## Named numbers and the prime count
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `rm_sequences_motzkin`, `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small`, `rm_sequences_schroeder_small_u128`, `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+Each routine below is the subroutine `rm_` followed by the name. A number of 128 bits is held in an `integer(rm_i128)`: the bits are the same as the C type. A result that does not fit gives the status `RM_OVERFLOW`. A work array that is too short gives `RM_INVALID_INPUT` for `work`.
+
+- `motzkin`, `schroeder_large`, `schroeder_small`: give `n`, get the 64-bit number. The forms `motzkin_u128`, `schroeder_large_u128` and `schroeder_small_u128` give the 128-bit number.
+- `zigzag_work_len`: gives the size that the work array of `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi` needs for `n`.
+- `zigzag`, `zigzag_u128`: give `n` and a work array of `rm_i128`, get the zigzag number.
+- `bernoulli`: gives `n` and a work array, returns a numerator and a denominator.
+- `genocchi`: gives `n` and a work array, returns the Genocchi number.
+- `prime_count_work_len`, `prime_count`: give `x` (and a work array of 64-bit integers for `prime_count`), get the number of primes up to `x`.

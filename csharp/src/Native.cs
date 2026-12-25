@@ -111,6 +111,17 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_sequences_inverse_binomial_transform")] internal static partial int InverseBinomialTransform(Int128* a, nuint aLen, Int128* o, nuint outLen, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_mobius_transform")] internal static partial int MobiusTransform(Int128* a, nuint aLen, Int128* o, nuint outLen, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_inverse_mobius_transform")] internal static partial int InverseMobiusTransform(Int128* a, nuint aLen, Int128* o, nuint outLen, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_motzkin")] internal static partial int Motzkin(uint n, ulong* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_motzkin_u128")] internal static partial int MotzkinU128(uint n, UInt128* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_schroeder_large")] internal static partial int SchroederLarge(uint n, ulong* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_schroeder_large_u128")] internal static partial int SchroederLargeU128(uint n, UInt128* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_schroeder_small")] internal static partial int SchroederSmall(uint n, ulong* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_schroeder_small_u128")] internal static partial int SchroederSmallU128(uint n, UInt128* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_zigzag")] internal static partial int Zigzag(uint n, UInt128* work, nuint workLen, ulong* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_zigzag_u128")] internal static partial int ZigzagU128(uint n, UInt128* work, nuint workLen, UInt128* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_zigzag_work_len")] internal static partial int ZigzagWorkLen(uint n, nuint* o, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_bernoulli")] internal static partial int Bernoulli(uint n, UInt128* work, nuint workLen, Int128* num, UInt128* den, Detail* d);
+    [LibraryImport(Lib, EntryPoint = "rm_sequences_genocchi")] internal static partial int Genocchi(uint n, UInt128* work, nuint workLen, Int128* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_error_kind")] internal static partial int ErrorKind(int code);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_error_kind_name")] internal static partial IntPtr ErrorKindName(int code);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_version")] internal static partial IntPtr Version();
