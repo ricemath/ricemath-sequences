@@ -95,6 +95,8 @@ def main() -> None:
         g = 2 * (1 - 2**n) * v
         assert g.denominator == 1
         rows.append(("genocchi", n, str(g.numerator)))
+    rows += [("zigzag_work_len", n, str(2 * (n + 1))) for n in range(0, 40)]
+    rows += [("prime_count_work_len", x, str(2 * (int(x**0.5 + 1e-9) + 1))) for x in (0, 1, 3, 4, 8, 9, 100, 10**6, 10**10)]
     rows += [("prime_count", x, str(c)) for x, c in pi_points()]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# generator: tools/oracle/gen_named_numbers.py", "function\tn\tvalue"]

@@ -262,3 +262,14 @@ fn prime_count_short_work_is_invalid() {
     ));
     assert_eq!(prime_count(1, &mut []), Ok(0));
 }
+
+#[test]
+fn work_lengths_match_oracle() {
+    let t = table();
+    for (n, v) in t.get("zigzag_work_len").unwrap() {
+        assert_eq!(zigzag_work_len(u32::try_from(*n).unwrap()), v.parse::<usize>().unwrap());
+    }
+    for (x, v) in t.get("prime_count_work_len").unwrap() {
+        assert_eq!(prime_count_work_len(*x), v.parse::<usize>().unwrap(), "x = {x}");
+    }
+}
