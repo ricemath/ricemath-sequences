@@ -311,8 +311,8 @@ func TestDocsReadmeExecutesEveryExample(t *testing.T) {
 	// Given page examples, when compiled together, then every displayed output agrees.
 	page := docsRead(t, "README.md")
 	blocks := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(page, -1)
-	if len(blocks) != 40 || strings.Count(page, "```go\n") != len(blocks) {
-		t.Fatalf("want 40 checked examples, got %d", len(blocks))
+	if len(blocks) != 45 || strings.Count(page, "```go\n") != len(blocks) {
+		t.Fatalf("want 45 checked examples, got %d", len(blocks))
 	}
 	var program strings.Builder
 	program.WriteString("package main\nimport (\"fmt\"; \"math/big\"; \"ricemath.com/sequences\")\nfunc main() {\n")
@@ -371,7 +371,7 @@ func TestDocsReadmeFunctionSections(t *testing.T) {
 			t.Errorf("function %d lacks input table", count)
 		}
 	}
-	if count != 38 {
-		t.Fatalf("want 38 function sections, got %d", count)
+	if count != 43 {
+		t.Fatalf("want 43 function sections, got %d", count)
 	}
 }
