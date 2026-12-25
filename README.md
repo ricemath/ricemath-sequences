@@ -1700,7 +1700,7 @@ You supply all sequence storage and work space.
 
 Every successful result is exact. The checks use integer equality, not an error tolerance. The largest error is 0.
 
-[The validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json) records 54 function and type entries across 38 functions. It has 4260 replays of stored results. These include 520 explicit error rows and 386 additional u64 type-overflow rows.
+[The validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json) has one entry for each function and result type that has stored reference rows. It gives the row count, the explicit error rows and the type-overflow rows of each entry.
 
 What was compared:
 

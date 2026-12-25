@@ -187,8 +187,10 @@ fn named_half(l: &mut Vec<String>) -> std::io::Result<()> {
                 v.parse::<u128>().is_ok()
             }
         };
-        common::replay_named(name, &fits, &|n| f(u32::try_from(n).unwrap_or(u32::MAX), ty == "u64"))
-            .map(|r| line(name, ty, r))
+        common::replay_named(name, &fits, false, &|n| {
+            f(u32::try_from(n).unwrap_or(u32::MAX), ty == "u64")
+        })
+        .map(|r| line(name, ty, r))
     };
     macro_rules! both_named {
         ($n:literal, $c:ident => $e:expr) => {
@@ -213,6 +215,7 @@ fn named_half(l: &mut Vec<String>) -> std::io::Result<()> {
             v.split_once('/')
                 .is_some_and(|(a, b)| a.parse::<i128>().is_ok() && b.parse::<u128>().is_ok())
         },
+        true,
         &|n| {
             let mut w = [0_u128; 400];
             let (a, b) = bernoulli(u32::try_from(n).unwrap_or(u32::MAX), &mut w)?;
@@ -221,33 +224,27 @@ fn named_half(l: &mut Vec<String>) -> std::io::Result<()> {
     )?;
     l.push(line(name, "i128", r));
     let name = "genocchi";
-    let r = common::replay_named(
-        name,
-        &|v| v.parse::<i128>().is_ok(),
-        &|n| {
-            let mut w = [0_u128; 400];
-            genocchi(u32::try_from(n).unwrap_or(u32::MAX), &mut w).map(|v| v.to_string())
-        },
-    )?;
+    let r = common::replay_named(name, &|v| v.parse::<i128>().is_ok(), true, &|n| {
+        let mut w = [0_u128; 400];
+        genocchi(u32::try_from(n).unwrap_or(u32::MAX), &mut w).map(|v| v.to_string())
+    })?;
     l.push(line(name, "i128", r));
     let r = common::replay_named(
         "zigzag_work_len",
         &|v| v.parse::<usize>().is_ok(),
+        false,
         &|n| Ok(zigzag_work_len(u32::try_from(n).unwrap_or(u32::MAX)).to_string()),
     )?;
     l.push(line("zigzag_work_len", "usize", r));
-    let r = common::replay_named(
-        "prime_count",
-        &|v| v.parse::<u64>().is_ok(),
-        &|x| {
-            let mut w = vec![0_u64; prime_count_work_len(x)];
-            prime_count(x, &mut w).map(|v| v.to_string())
-        },
-    )?;
+    let r = common::replay_named("prime_count", &|v| v.parse::<u64>().is_ok(), false, &|x| {
+        let mut w = vec![0_u64; prime_count_work_len(x)];
+        prime_count(x, &mut w).map(|v| v.to_string())
+    })?;
     l.push(line("prime_count", "u64", r));
     let r = common::replay_named(
         "prime_count_work_len",
         &|v| v.parse::<usize>().is_ok(),
+        false,
         &|x| Ok(prime_count_work_len(x).to_string()),
     )?;
     l.push(line("prime_count_work_len", "usize", r));
@@ -458,6 +455,7 @@ mod common {
     pub(crate) fn replay_named(
         function: &str,
         fits: &dyn Fn(&str) -> bool,
+        lenient: bool,
         f: &dyn Fn(u64) -> Result<String, Error>,
     ) -> std::io::Result<Report> {
         let path: PathBuf = [
@@ -484,15 +482,17 @@ mod common {
                 .map_err(|_| invalid(format!("named_numbers.tsv: bad row {line:?}")))?;
             report.rows += 1;
             let got = f(n);
-            if fits(value) {
-                if got.as_deref() != Ok(*value) {
-                    failures.push(format!("{function}({n}): got {got:?}, want {value}"));
-                }
-            } else {
+            if matches!(got, Err(Error::Overflow { .. })) {
+                // As in `tests/named_numbers.rs`: the fractions and Genocchi numbers overflow
+                // earlier than their value type (`lenient`); the others only when it does not fit.
                 report.type_overflow_rows += 1;
-                if !error_matches("Overflow", &got) {
-                    failures.push(format!("{function}({n}): expected Overflow, got {got:?}"));
+                if fits(value) && !lenient {
+                    failures.push(format!(
+                        "{function}({n}): unexpected Overflow, want {value}"
+                    ));
                 }
+            } else if !fits(value) || got.as_deref() != Ok(*value) {
+                failures.push(format!("{function}({n}): got {got:?}, want {value}"));
             }
         }
         if report.rows == 0 {
