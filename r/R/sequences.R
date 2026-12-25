@@ -87,6 +87,50 @@ catalan <- function(n) .one("catalan", n)
 #' @export
 bell <- function(n) .one("bell", n)
 
+#' Motzkin number
+#' @param n Index, from 0.
+#' @param wide `TRUE` (the default) checks the result in 128 bits; `FALSE` checks it in 64 bits.
+#' @return The exact number, as a decimal string.
+#' @export
+motzkin <- function(n, wide = TRUE) .one(if (isTRUE(wide)) "motzkin_u128" else "motzkin", n)
+
+#' Large Schroeder number
+#' @inheritParams motzkin
+#' @return The exact number, as a decimal string.
+#' @export
+schroeder_large <- function(n, wide = TRUE) {
+  .one(if (isTRUE(wide)) "schroeder_large_u128" else "schroeder_large", n)
+}
+
+#' Small Schroeder number
+#' @inheritParams motzkin
+#' @return The exact number, as a decimal string.
+#' @export
+schroeder_small <- function(n, wide = TRUE) {
+  .one(if (isTRUE(wide)) "schroeder_small_u128" else "schroeder_small", n)
+}
+
+#' Zigzag (Euler up/down) number
+#' @inheritParams motzkin
+#' @return The exact number, as a decimal string.
+#' @export
+zigzag <- function(n, wide = TRUE) .one(if (isTRUE(wide)) "zigzag_u128" else "zigzag", n)
+
+#' Bernoulli number
+#' @param n Index, from 0.
+#' @return The exact fraction, as a decimal string `"numerator/denominator"`.
+#' @export
+bernoulli <- function(n) {
+  r <- .rm("bernoulli", n)
+  paste0(r[[1L]], "/", r[[2L]])
+}
+
+#' Genocchi number
+#' @param n Index, from 0.
+#' @return The exact number, as a decimal string.
+#' @export
+genocchi <- function(n) .one("genocchi", n)
+
 #' Stirling number of the second kind
 #' @param n,k Whole numbers.
 #' @return The exact number, as a decimal string.

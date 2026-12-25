@@ -16,7 +16,8 @@ typedef RmSequencesErrorDetail Detail;
 
 enum Shape {
   S_U64_U64, S_U32_U64, S_U32U32_U64, S_U32U64_U64, S_U64U64_U64, S_MOBIUS, S_U64_U32,
-  S_ISPRIME, S_FIBIDX, S_POLYIDX, S_INTO, S_TRANSFORM, S_EULER, S_BM, S_GUESS, S_NTH, S_NTHMOD
+  S_ISPRIME, S_FIBIDX, S_POLYIDX, S_INTO, S_TRANSFORM, S_EULER, S_BM, S_GUESS, S_NTH, S_NTHMOD,
+  S_U32_U128, S_ZIG64, S_ZIG128, S_BERN, S_GENO
 };
 
 typedef struct { const char *name; enum Shape shape; void *fn; } Entry;
@@ -40,6 +41,10 @@ static const Entry TABLE[] = {
   E(euler_transform, S_EULER), E(inverse_euler_transform, S_EULER),
   E(berlekamp_massey, S_BM), E(guess_linear_recurrence, S_GUESS),
   E(linear_recurrence_nth, S_NTH), E(linear_recurrence_nth_mod, S_NTHMOD),
+  E(motzkin, S_U32_U64), E(schroeder_large, S_U32_U64), E(schroeder_small, S_U32_U64),
+  E(motzkin_u128, S_U32_U128), E(schroeder_large_u128, S_U32_U128),
+  E(schroeder_small_u128, S_U32_U128),
+  E(zigzag, S_ZIG64), E(zigzag_u128, S_ZIG128), E(bernoulli, S_BERN), E(genocchi, S_GENO),
 };
 #undef E
 
@@ -175,6 +180,20 @@ typedef int32_t (*F_guess)(const i128 *, size_t, i128 *, size_t, uint64_t *, siz
 typedef int32_t (*F_nth)(const i128 *, size_t, const i128 *, size_t, uint64_t, i128 *, size_t, i128 *, Detail *);
 typedef int32_t (*F_nthmod)(const uint64_t *, size_t, const uint64_t *, size_t, uint64_t, uint64_t, uint64_t *, size_t, uint64_t *, Detail *);
 
+typedef int32_t (*F_u32_u128)(uint32_t, u128 *, Detail *);
+typedef int32_t (*F_zig64)(uint32_t, u128 *, size_t, uint64_t *, Detail *);
+typedef int32_t (*F_zig128)(uint32_t, u128 *, size_t, u128 *, Detail *);
+typedef int32_t (*F_bern)(uint32_t, u128 *, size_t, i128 *, u128 *, Detail *);
+typedef int32_t (*F_geno)(uint32_t, u128 *, size_t, i128 *, Detail *);
+
+/* The work buffer of the named numbers: 2 (n + 1) u128 entries, as the C library says. */
+#define MAX_NAMED_INDEX 100000
+static u128 *named_work(uint32_t n, size_t *len) {
+  if (n > MAX_NAMED_INDEX) Rf_error("the index is too large (at most %d)", MAX_NAMED_INDEX);
+  *len = 2 * ((size_t)n + 1);
+  return buf(*len, sizeof(u128));
+}
+
 static void need(SEXP args, int n) {
   if (TYPEOF(args) != VECSXP || Rf_length(args) != n) Rf_error("wrong number of arguments (%d needed)", n);
 }
@@ -210,6 +229,51 @@ SEXP rm_call(SEXP name, SEXP args) {
     (void)found;
     REPROTECT(value = Rf_allocVector(STRSXP, 1), pi);
     if (e->shape == S_MOBIUS) set_i(value, 0, o8); else set_u(value, 0, o64);
+    break;
+  }
+  case S_U32_U128: {
+    need(args, 1);
+    u128 o = 0;
+    code = ((F_u32_u128)e->fn)(arg_u32(args, 0), &o, &d);
+    REPROTECT(value = Rf_allocVector(STRSXP, 1), pi);
+    set_u(value, 0, o);
+    break;
+  }
+  case S_ZIG64: case S_ZIG128: {
+    need(args, 1);
+    uint32_t n = arg_u32(args, 0);
+    size_t wl;
+    u128 *work = named_work(n, &wl);
+    u128 o = 0;
+    uint64_t o6 = 0;
+    if (e->shape == S_ZIG64) { code = ((F_zig64)e->fn)(n, work, wl, &o6, &d); o = o6; }
+    else code = ((F_zig128)e->fn)(n, work, wl, &o, &d);
+    REPROTECT(value = Rf_allocVector(STRSXP, 1), pi);
+    set_u(value, 0, o);
+    break;
+  }
+  case S_BERN: {
+    need(args, 1);
+    uint32_t n = arg_u32(args, 0);
+    size_t wl;
+    u128 *work = named_work(n, &wl);
+    i128 num = 0;
+    u128 den = 0;
+    code = ((F_bern)e->fn)(n, work, wl, &num, &den, &d);
+    REPROTECT(value = Rf_allocVector(STRSXP, 2), pi);
+    set_i(value, 0, num);
+    set_u(value, 1, den);
+    break;
+  }
+  case S_GENO: {
+    need(args, 1);
+    uint32_t n = arg_u32(args, 0);
+    size_t wl;
+    u128 *work = named_work(n, &wl);
+    i128 o = 0;
+    code = ((F_geno)e->fn)(n, work, wl, &o, &d);
+    REPROTECT(value = Rf_allocVector(STRSXP, 1), pi);
+    set_i(value, 0, o);
     break;
   }
   case S_FIBIDX: {
