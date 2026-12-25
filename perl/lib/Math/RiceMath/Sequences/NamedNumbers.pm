@@ -163,14 +163,20 @@ See L<Math::RiceMath::Sequences> for input domains, results and error rules.
 
 =head2 motzkin(n, bits)
 
+The Motzkin number at the u32 index C<n>. The optional C<bits> is C<64> or
+C<128> (the default) and sets the width that must hold the result.
+
 =head2 schroeder_large(n, bits)
+
+The large Schroeder number at the u32 index C<n>, with the same C<bits> rule.
 
 =head2 schroeder_small(n, bits)
 
+The small Schroeder number at the u32 index C<n>, with the same C<bits> rule.
+
 =head2 zigzag(n, bits)
 
-The number at the u32 index C<n>. The optional C<bits> is C<64> or C<128>
-(the default) and sets the width that must hold the result.
+The zigzag (Euler up/down) number at the u32 index C<n>, with the same C<bits> rule.
 
 =head2 bernoulli(n)
 
