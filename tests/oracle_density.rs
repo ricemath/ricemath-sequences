@@ -1,8 +1,10 @@
 //! Density option and integer grid regression checks.
 mod common;
+mod tool_present;
 
 use ricemath_sequences::fibonacci::fibonacci;
 use std::process::Command;
+use tool_present::tool_present;
 
 const SCRIPT: &str = r"
 import ast
@@ -163,6 +165,9 @@ Path.read_text = density_reference
 }
 
 fn assert_density_script(prefix: &str) {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "-c", &format!("{prefix}\n{SCRIPT}")])
         .output()
