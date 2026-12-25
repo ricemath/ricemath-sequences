@@ -10,6 +10,7 @@ with Ricemath_Sequences;
 with Fixture_Tests;
 with Integer_Tests;
 with Sequence_Tests;
+with Named_Tests;
 with Recurrence_Tests;
 with Elementary_Tests;
 with Number_Tests;
@@ -117,6 +118,8 @@ procedure Test_Main is
       Register_Routine (T, Integer_Tests.Helpers'Access, "Integer helpers");
       Register_Routine (T, Sequence_Tests.Replay'Access, "Berlekamp-Massey and combinatorial replay");
       Register_Routine (T, Sequence_Tests.Unit_Ports'Access, "Ports of the Rust unit tests");
+      Register_Routine (T, Named_Tests.Replay'Access, "Named numbers and prime count replay");
+      Register_Routine (T, Named_Tests.Invalid_Input'Access, "Named numbers invalid input");
       Register_Routine (T, Recurrence_Tests.Replay'Access, "Guess and linear recurrence replay");
       Register_Routine (T, Recurrence_Tests.Unit_Ports'Access, "Ports of the recurrence unit tests");
       Register_Routine (T, Number_Tests.Replay'Access, "Partitions, primes and transform replay");

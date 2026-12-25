@@ -91,11 +91,11 @@ console.log(m.f64.totient(36n).toString());
 - **Buffer:** a list that you give to the function. The function writes its answer into it.
 
 
-All 38 sequence functions are members of `m.f64`.
+All 51 sequence functions are members of `m.f64`.
 The `f64` name does not mean floating-point results.
 `out` and `work` are element counts. The wrapper creates the buffers.
 
-[`fibonacci`](#fibonacci) | [`lucas`](#lucas) | [`fibonacciInto`](#fibonacciinto) | [`fibonacciIndex`](#fibonacciindex) | [`binomial`](#binomial) | [`catalan`](#catalan) | [`bell`](#bell) | [`stirling2`](#stirling2) | [`stirling1`](#stirling1) | [`factorial`](#factorial) | [`doubleFactorial`](#doublefactorial) | [`subfactorial`](#subfactorial) | [`polygonal`](#polygonal) | [`pyramidal`](#pyramidal) | [`polygonalIndex`](#polygonalindex) | [`partitionsInto`](#partitionsinto) | [`distinctPartitionsInto`](#distinctpartitionsinto) | [`isPrime`](#isprime) | [`nextPrime`](#nextprime) | [`prevPrime`](#prevprime) | [`primesInto`](#primesinto) | [`nthPrime`](#nthprime) | [`totient`](#totient) | [`mobius`](#mobius) | [`divisorCount`](#divisorcount) | [`divisorSigma`](#divisorsigma) | [`omega`](#omega) | [`bigOmega`](#bigomega) | [`binomialTransform`](#binomialtransform) | [`inverseBinomialTransform`](#inversebinomialtransform) | [`mobiusTransform`](#mobiustransform) | [`inverseMobiusTransform`](#inversemobiustransform) | [`eulerTransform`](#eulertransform) | [`inverseEulerTransform`](#inverseeulertransform) | [`berlekampMassey`](#berlekampmassey) | [`guessLinearRecurrence`](#guesslinearrecurrence) | [`linearRecurrenceNth`](#linearrecurrencenth) | [`linearRecurrenceNthMod`](#linearrecurrencenthmod)
+[`fibonacci`](#fibonacci) | [`lucas`](#lucas) | [`fibonacciInto`](#fibonacciinto) | [`fibonacciIndex`](#fibonacciindex) | [`binomial`](#binomial) | [`catalan`](#catalan) | [`bell`](#bell) | [`stirling2`](#stirling2) | [`stirling1`](#stirling1) | [`factorial`](#factorial) | [`doubleFactorial`](#doublefactorial) | [`subfactorial`](#subfactorial) | [`polygonal`](#polygonal) | [`pyramidal`](#pyramidal) | [`polygonalIndex`](#polygonalindex) | [`partitionsInto`](#partitionsinto) | [`distinctPartitionsInto`](#distinctpartitionsinto) | [`isPrime`](#isprime) | [`nextPrime`](#nextprime) | [`prevPrime`](#prevprime) | [`primesInto`](#primesinto) | [`nthPrime`](#nthprime) | [`totient`](#totient) | [`mobius`](#mobius) | [`divisorCount`](#divisorcount) | [`divisorSigma`](#divisorsigma) | [`omega`](#omega) | [`bigOmega`](#bigomega) | [`binomialTransform`](#binomialtransform) | [`inverseBinomialTransform`](#inversebinomialtransform) | [`mobiusTransform`](#mobiustransform) | [`inverseMobiusTransform`](#inversemobiustransform) | [`eulerTransform`](#eulertransform) | [`inverseEulerTransform`](#inverseeulertransform) | [`berlekampMassey`](#berlekampmassey) | [`guessLinearRecurrence`](#guesslinearrecurrence) | [`linearRecurrenceNth`](#linearrecurrencenth) | [`linearRecurrenceNthMod`](#linearrecurrencenthmod) | [`motzkin`](#motzkin) | [`motzkinU128`](#motzkinu128) | [`schroederLarge`](#schroederlarge) | [`schroederLargeU128`](#schroederlargeu128) | [`schroederSmall`](#schroedersmall) | [`schroederSmallU128`](#schroedersmallu128) | [`zigzag`](#zigzag) | [`zigzagU128`](#zigzagu128) | [`zigzagWorkLen`](#zigzagworklen) | [`bernoulli`](#bernoulli) | [`genocchi`](#genocchi) | [`primeCountWorkLen`](#primecountworklen) | [`primeCount`](#primecount)
 
 ### `fibonacci`
 
@@ -1412,6 +1412,442 @@ console.log(m.f64.linearRecurrenceNthMod([1n, 1n], [0n, 1n], 100n, 101n, 8));
 
 **Method:** It uses Fiduccia's method: it raises x to the power n in modular polynomial arithmetic.
 
+### `motzkin`
+
+**In plain words:** Tells you the Motzkin number: the count of ways to draw non-crossing chords between n points on a line. The list starts 1, 1, 2, 4, 9, 21.
+
+**Call:** `m.f64.motzkin(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 64-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 64 bits. Use `motzkinU128`.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.motzkin(5));
+```
+
+```text
+21n
+```
+
+**Method:** It sums C(n, 2k) times the Catalan number k, with checked arithmetic.
+
+### `motzkinU128`
+
+**In plain words:** Tells you the Motzkin number, with a result of up to 128 bits.
+
+**Call:** `m.f64.motzkinU128(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 128-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 128 bits.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.motzkinU128(9));
+```
+
+```text
+835n
+```
+
+**Method:** The same as `motzkin`, in 128 bits.
+
+### `schroederLarge`
+
+**In plain words:** Tells you the large Schröder number: the count of lattice paths from one corner of a square grid to the other that stay on one side of the diagonal, with diagonal steps. The list starts 1, 2, 6, 22, 90.
+
+**Call:** `m.f64.schroederLarge(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 64-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 64 bits. Use `schroederLargeU128`.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.schroederLarge(3));
+```
+
+```text
+22n
+```
+
+**Method:** It sums C(n + k, 2k) times the Catalan number k, with checked arithmetic.
+
+### `schroederLargeU128`
+
+**In plain words:** Tells you the large Schröder number, with a result of up to 128 bits.
+
+**Call:** `m.f64.schroederLargeU128(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 128-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 128 bits.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.schroederLargeU128(3));
+```
+
+```text
+22n
+```
+
+**Method:** The same as `schroederLarge`, in 128 bits.
+
+### `schroederSmall`
+
+**In plain words:** Tells you the small Schröder number, which is half of the large one for n of 1 or more. The list starts 1, 1, 3, 11, 45.
+
+**Call:** `m.f64.schroederSmall(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 64-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 64 bits. Use `schroederSmallU128`.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.schroederSmall(3));
+```
+
+```text
+11n
+```
+
+**Method:** It halves the large Schröder number (1 for n = 0).
+
+### `schroederSmallU128`
+
+**In plain words:** Tells you the small Schröder number, with a result of up to 128 bits.
+
+**Call:** `m.f64.schroederSmallU128(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 128-bit integer.
+
+**Errors:**
+
+- `overflow`: The number does not fit 128 bits.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.schroederSmallU128(3));
+```
+
+```text
+11n
+```
+
+**Method:** The same as `schroederSmall`, in 128 bits.
+
+### `zigzag`
+
+**In plain words:** Tells you the Euler zigzag number: the count of up-down orderings of n things. The list starts 1, 1, 1, 2, 5, 16, 61.
+
+**Call:** `m.f64.zigzag(n: number, work: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+| `work` | `number` | elements | Temporary storage capacity | At least `zigzagWorkLen(n)` |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 64-bit integer.
+
+**Errors:**
+
+- `invalid_input`: `work` is too short. Use `zigzagWorkLen(n)` elements.
+- `overflow`: The number does not fit 64 bits (n above 24). Use `zigzagU128`.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.zigzag(5, 12));
+```
+
+```text
+16n
+```
+
+**Method:** It builds the Seidel triangle row by row with checked arithmetic.
+
+### `zigzagU128`
+
+**In plain words:** Tells you the Euler zigzag number, with a result of up to 128 bits (n up to 38).
+
+**Call:** `m.f64.zigzagU128(n: number, work: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+| `work` | `number` | elements | Temporary storage capacity | At least `zigzagWorkLen(n)` |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as an unsigned 128-bit integer.
+
+**Errors:**
+
+- `invalid_input`: `work` is too short. Use `zigzagWorkLen(n)` elements.
+- `overflow`: The number does not fit 128 bits.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.zigzagU128(5, 12));
+```
+
+```text
+16n
+```
+
+**Method:** The same as `zigzag`, in 128 bits.
+
+### `zigzagWorkLen`
+
+**In plain words:** Tells you how many work elements `zigzag`, `zigzagU128`, `bernoulli` and `genocchi` need for n. The answer is 2 (n + 1).
+
+**Call:** `m.f64.zigzagWorkLen(n: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+
+**Result:** `bigint`; unit: elements (not bytes).
+
+**Errors:**
+
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.zigzagWorkLen(5));
+```
+
+```text
+12n
+```
+
+**Method:** It computes 2 (n + 1).
+
+### `bernoulli`
+
+**In plain words:** Tells you the Bernoulli number as a reduced fraction. B(1) is -1/2. It works for n up to 38.
+
+**Call:** `m.f64.bernoulli(n: number, work: number): Fraction`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+| `work` | `number` | elements | Temporary storage capacity | At least `zigzagWorkLen(n)` |
+
+**Result:** `Fraction`: an object with `numerator` (signed 128-bit `bigint`) and `denominator` (positive unsigned 128-bit `bigint`); unit: dimensionless.
+
+**Errors:**
+
+- `invalid_input`: `work` is too short. Use `zigzagWorkLen(n)` elements.
+- `overflow`: A step or the result does not fit 128 bits (n above 38).
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.bernoulli(16, 34));
+```
+
+```text
+{ numerator: -3617n, denominator: 510n }
+```
+
+**Method:** It links the number to the zigzag number and reduces the fraction.
+
+### `genocchi`
+
+**In plain words:** Tells you the Genocchi number. The list starts 0, 1, -1, 0, 1, 0, -3. It works for n up to 38.
+
+**Call:** `m.f64.genocchi(n: number, work: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `number` | dimensionless integer | Index | 0 to 2^32 - 1 |
+| `work` | `number` | elements | Temporary storage capacity | At least `zigzagWorkLen(n)` |
+
+**Result:** `bigint`; unit: dimensionless integers. The exact number as a signed 128-bit integer.
+
+**Errors:**
+
+- `invalid_input`: `work` is too short. Use `zigzagWorkLen(n)` elements.
+- `overflow`: A step or the result does not fit 128 bits (n above 38).
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.genocchi(8, 18));
+```
+
+```text
+17n
+```
+
+**Method:** It links the number to the zigzag number with checked arithmetic.
+
+### `primeCountWorkLen`
+
+**In plain words:** Tells you how many work elements `primeCount` needs for x. The answer is 2 (floor(sqrt(x)) + 1).
+
+**Call:** `m.f64.primeCountWorkLen(x: bigint): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `bigint` | dimensionless integer | Upper bound | 0 to 2^64 - 1 |
+
+**Result:** `bigint`; unit: elements (not bytes).
+
+**Errors:**
+
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.primeCountWorkLen(100n));
+```
+
+```text
+22n
+```
+
+**Method:** It computes 2 (floor(sqrt(x)) + 1).
+
+### `primeCount`
+
+**In plain words:** Tells you how many primes are at most x.
+
+**Call:** `m.f64.primeCount(x: bigint, work: number): bigint`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `bigint` | dimensionless integer | Upper bound | 0 to 2^64 - 1 |
+| `work` | `number` | elements | Temporary storage capacity | At least `primeCountWorkLen(x)` |
+
+**Result:** `bigint`; unit: dimensionless integers. The number of primes up to x.
+
+**Errors:**
+
+- `invalid_input`: `work` is too short. Use `primeCountWorkLen(x)` elements.
+- `bad_call`: An argument has the wrong type or range. Correct it.
+
+**Example:**
+
+```js
+import { load } from '@ricemath/sequences';
+const m = await load();
+console.log(m.f64.primeCount(100n, 22));
+```
+
+```text
+25n
+```
+
+**Method:** It counts the primes exactly in the caller work memory, with no allocation.
+
 ## Errors
 
 A failed sequence call throws `SequencesError`.
@@ -1456,7 +1892,7 @@ These comparisons use equality. They are not a speed measurement or a proof for 
 
 - **Current documentation:** Each function has a plain-language guide.
 - **0.1.1 (2026-12-12):** First npm release of `@ricemath/sequences`.
-  It includes the WebAssembly module, all 38 functions and TypeScript declarations.
+  It includes the WebAssembly module, all 51 functions and TypeScript declarations.
 
 [Full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
 

@@ -391,6 +391,118 @@ export function primes_into(out: number): Cell[][] {
 export function nth_prime(n: number): Cell {
   return call(() => result(engine().f64.nthPrime(integer(n, "n", MAX_U32, 1))));
 }
+/** The largest index that the named-number functions try; above it the result needs over 128 bits. */
+const NAMED_MAX = 200;
+function zigzagWork(n: number): number {
+  return Number(engine().f64.zigzagWorkLen(Math.min(n, NAMED_MAX)));
+}
+/** Count Motzkin paths, the sum of C(n, 2k) Catalan(k): 1, 1, 2, 4, 9, 21.
+ * @customfunction MOTZKIN
+ * @param n Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 45.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function motzkin(n: number): Cell {
+  return call(() => result(engine().f64.motzkin(integer(n, "n", MAX_U32))));
+}
+/** Count Motzkin paths, the sum of C(n, 2k) Catalan(k): 1, 1, 2, 4, 9, 21.
+ * @customfunction MOTZKIN_U128
+ * @param n Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 86.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function motzkin_u128(n: number): Cell {
+  return call(() => result(engine().f64.motzkinU128(integer(n, "n", MAX_U32))));
+}
+/** Count large Schroeder paths: 1, 2, 6, 22, 90, 394.
+ * @customfunction SCHROEDER_LARGE
+ * @param n Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 28.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function schroeder_large(n: number): Cell {
+  return call(() => result(engine().f64.schroederLarge(integer(n, "n", MAX_U32))));
+}
+/** Count large Schroeder paths: 1, 2, 6, 22, 90, 394.
+ * @customfunction SCHROEDER_LARGE_U128
+ * @param n Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 53.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function schroeder_large_u128(n: number): Cell {
+  return call(() => result(engine().f64.schroederLargeU128(integer(n, "n", MAX_U32))));
+}
+/** Count small Schroeder paths: 1, 1, 3, 11, 45, 197.
+ * @customfunction SCHROEDER_SMALL
+ * @param n Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 28.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function schroeder_small(n: number): Cell {
+  return call(() => result(engine().f64.schroederSmall(integer(n, "n", MAX_U32))));
+}
+/** Count small Schroeder paths: 1, 1, 3, 11, 45, 197.
+ * @customfunction SCHROEDER_SMALL_U128
+ * @param n Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 54.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function schroeder_small_u128(n: number): Cell {
+  return call(() => result(engine().f64.schroederSmallU128(integer(n, "n", MAX_U32))));
+}
+/** Count alternating permutations (Euler zigzag number): 1, 1, 1, 2, 5, 16, 61.
+ * @customfunction ZIGZAG
+ * @param n Integer index, 0 through u32::MAX (4294967295); u64 holds up to n = 24.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function zigzag(n: number): Cell {
+  return call(() => {
+    const index = integer(n, "n", MAX_U32);
+    return result(engine().f64.zigzag(index, zigzagWork(index)));
+  });
+}
+/** Count alternating permutations (Euler zigzag number): 1, 1, 1, 2, 5, 16, 61.
+ * @customfunction ZIGZAG_U128
+ * @param n Integer index, 0 through u32::MAX (4294967295); u128 holds up to n = 38.
+ * @returns Integer count; digit text above 2^53; VALUE error on overflow. */
+export function zigzag_u128(n: number): Cell {
+  return call(() => {
+    const index = integer(n, "n", MAX_U32);
+    return result(engine().f64.zigzagU128(index, zigzagWork(index)));
+  });
+}
+/** Give the work size that ZIGZAG, BERNOULLI and GENOCCHI use for index n: 2 (n + 1) entries.
+ * @customfunction ZIGZAG_WORK_LEN
+ * @param n Integer index, 0 through u32::MAX (4294967295).
+ * @returns Integer entry count; digit text above 2^53. */
+export function zigzag_work_len(n: number): Cell {
+  return call(() => result(engine().f64.zigzagWorkLen(integer(n, "n", MAX_U32))));
+}
+/** Give the Bernoulli number B(n) as a reduced fraction, with B(1) = -1/2.
+ * @customfunction BERNOULLI
+ * @param n Integer index, 0 through u32::MAX (4294967295); exact up to n = 38.
+ * @returns One row: numerator, then denominator; digit text above 2^53; VALUE error on overflow. */
+export function bernoulli(n: number): Cell[][] {
+  return call(() => {
+    const index = integer(n, "n", MAX_U32);
+    const fraction = engine().f64.bernoulli(index, zigzagWork(index));
+    return [[signedResult(fraction.numerator), result(fraction.denominator)]];
+  });
+}
+/** Give the Genocchi number G(n) = 2 (1 - 2^n) B(n): 0, 1, -1, 0, 1, 0, -3.
+ * @customfunction GENOCCHI
+ * @param n Integer index, 0 through u32::MAX (4294967295); exact up to n = 38.
+ * @returns Integer; digit text above magnitude 2^53; VALUE error on overflow. */
+export function genocchi(n: number): Cell {
+  return call(() => {
+    const index = integer(n, "n", MAX_U32);
+    return signedResult(engine().f64.genocchi(index, zigzagWork(index)));
+  });
+}
+/** Give the work size that PRIME_COUNT uses for x: 2 (floor(sqrt(x)) + 1) entries.
+ * @customfunction PRIME_COUNT_WORK_LEN
+ * @param x Integer value, 0 through u64::MAX; largest Excel input 2^64 - 2048.
+ * @returns Integer entry count; digit text above 2^53. */
+export function prime_count_work_len(x: number): Cell {
+  return call(() => result(engine().f64.primeCountWorkLen(BigInt(integer(x, "x", MAX_N)))));
+}
+/** Count the primes up to x.
+ * @customfunction PRIME_COUNT
+ * @param x Integer value, 0 through 70000000000000 (the work memory has at most 16777216 entries).
+ * @returns Integer count; digit text above 2^53. */
+export function prime_count(x: number): Cell {
+  return call(() => {
+    const value = BigInt(integer(x, "x", 7e13));
+    return result(engine().f64.primeCount(value, Number(engine().f64.primeCountWorkLen(value))));
+  });
+}
 /** Apply the binomial transform to terms indexed from zero.
  * @customfunction BINOMIAL_TRANSFORM
  * @param a Integer range in i128, row by row, at most 128 terms.

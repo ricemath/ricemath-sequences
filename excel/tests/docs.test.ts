@@ -131,7 +131,7 @@ await test("Given the user page, when read, then each function has a complete us
   const sections = [
     ...document.matchAll(/^### `([a-z_0-9]+)`\n([\s\S]*?)(?=^### |^## |$(?![\s\S]))/gmu),
   ];
-  assert.equal(sections.length, 38);
+  assert.equal(sections.length, 51);
   for (const section of sections) {
     for (const field of [
       "In plain words",

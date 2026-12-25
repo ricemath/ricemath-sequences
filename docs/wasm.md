@@ -105,7 +105,7 @@ All names below have prefix `rm_sequences_wasm_`. Pointers and counts are `u32`;
 | `call` | function number | status; replaces results and detail |
 | `result_ptr`, `result_len` | none | f64 result address and slot count |
 | `error_ptr` | none | C error detail address |
-| `function_count` | none | 38 |
+| `function_count` | none | 51 |
 | `function_name` | function number | terminated core name; 0 if unknown |
 | `status_name` | status | terminated name, including `bad_call` |
 | `version` | none | terminated core version |
@@ -156,6 +156,27 @@ Success is 0 with zeroed detail. Core errors use the full C status, including po
 | 35 | inverse_binomial_transform | a:I[], out:N | I[out] |
 | 36 | mobius_transform | a:I[], out:N | I[out] |
 | 37 | inverse_mobius_transform | a:I[], out:N | I[out] |
+| 38 | motzkin | n:N | U |
+| 39 | motzkin_u128 | n:N | U128 |
+| 40 | schroeder_large | n:N | U |
+| 41 | schroeder_large_u128 | n:N | U128 |
+| 42 | schroeder_small | n:N | U |
+| 43 | schroeder_small_u128 | n:N | U128 |
+| 44 | zigzag | n:N, work:N | U |
+| 45 | zigzag_u128 | n:N, work:N | U128 |
+| 46 | zigzag_work_len | n:N | U |
+| 47 | bernoulli | n:N, work:N | numerator I128, denominator U128 |
+| 48 | genocchi | n:N, work:N | I128 |
+| 49 | prime_count_work_len | x:U | U |
+| 50 | prime_count | x:U, work:N | U |
+
+The functions 38 to 50 are the Motzkin, Schröder, zigzag, Bernoulli and Genocchi numbers and the
+count of primes. All values are exact whole numbers with no unit. `work` is an element count: the
+wrapper makes the work buffer, and `zigzagWorkLen` and `primeCountWorkLen` give the size. A result
+that does not fit gives status `overflow`; a short `work` gives `invalid_input` with input `work`.
+The wrapper returns `bernoulli` as `{ numerator, denominator }` (reduced, denominator positive).
+Example: `m.f64.motzkin(5)` gives `21n`. `bernoulli` and `genocchi` work to n = 38. The tests are
+`wasm/tests/named.mjs` (the reference file of `tests/generated/named_numbers.tsv`, one invalid input).
 
 ## JavaScript wrapper
 
@@ -239,7 +260,7 @@ retain the C parameter positions and detail; the wrapper does not retry calls.
 
 In a browser, pass bytes supplied by the application to `load`; the wrapper does
 not fetch a module. The returned `functionNames` lists core names for `call`, while
-`Functions` declares exactly `call` and the 38 camelCase members above.
+`Functions` declares exactly `call` and the 51 camelCase members above.
 
 ## Example
 

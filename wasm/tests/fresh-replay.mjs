@@ -41,18 +41,25 @@ async function declaredFunctions() {
   return out;
 }
 
+/** The functions of docs/expansion/named-numbers-and-prime-count.md: not re-exported at the Rust
+ * crate root, so the root-name checks leave them out; wasm/tests/named.mjs tests them. */
+const NAMED = new Set(['motzkin', 'motzkin_u128', 'schroeder_large', 'schroeder_large_u128',
+  'schroeder_small', 'schroeder_small_u128', 'zigzag', 'zigzag_u128', 'zigzag_work_len', 'bernoulli',
+  'genocchi', 'prime_count_work_len', 'prime_count']);
+const rootOnly = names => names.filter(n => !NAMED.has(n));
+
 /** D5.8, D5.10, D5.21: wasm names, `.d.ts` names and parameter order equal the Rust names. */
 async function checkNames(m) {
   const rust = await rustFunctions();
   const declared = await declaredFunctions();
   const rustNames = [...rust.keys()].sort();
   assert.equal(rustNames.length, 38, 'Rust pub fn count');
-  assert.deepEqual([...m.functionNames].sort(), rustNames, 'wasm function names / Rust names');
-  assert.deepEqual([...declared.keys()].map(snake).sort(), rustNames, '.d.ts members / Rust names');
-  assert.deepEqual(Object.keys(m.f64).filter(k => k !== 'call').map(snake).sort(), rustNames,
+  assert.deepEqual(rootOnly([...m.functionNames]).sort(), rustNames, 'wasm function names / Rust names');
+  assert.deepEqual(rootOnly([...declared.keys()].map(snake)).sort(), rustNames, '.d.ts members / Rust names');
+  assert.deepEqual(rootOnly(Object.keys(m.f64).filter(k => k !== 'call').map(snake)).sort(), rustNames,
     'runtime members / Rust names');
   for (const [member, params] of declared)
-    assert.deepEqual(params, rust.get(snake(member)), `${member}: parameter names and order`);
+    if (!NAMED.has(snake(member))) assert.deepEqual(params, rust.get(snake(member)), `${member}: parameter names and order`);
   return rustNames.length;
 }
 

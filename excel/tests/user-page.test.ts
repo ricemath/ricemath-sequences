@@ -16,7 +16,7 @@ function checkExamples(page: string): void {
       /```text\n(=SEQUENCES\.[^\n]+)\n```\n\nPrinted result[^\n]*:\n\n```text\n([^`]+)```/gu,
     ),
   ];
-  assert.equal(pairs.length, 40, "every function and quick start needs a checked example");
+  assert.equal(pairs.length, 53, "every function and quick start needs a checked example");
   for (const pair of pairs) {
     const formula = pair[1] ?? "";
     const expected = pair[2]?.trimEnd();
