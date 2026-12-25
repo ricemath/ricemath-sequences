@@ -125,6 +125,8 @@ var namedPorts = map[string]bool{
 	"motzkin": true, "schroeder_large": true, "schroeder_small": true, "zigzag": true,
 	"zigzag_work_len": true, "bernoulli": true, "genocchi": true, "prime_count": true,
 	"prime_count_work_len": true,
+	// docs/expansion/factor-and-wide-primes.md; factor_test.go tests them.
+	"is_prime_u128": true, "factor": true, "factor_u128": true, "radical": true, "abc_quality": true,
 }
 
 // snake converts an exported Go name to the Rust snake-case name.

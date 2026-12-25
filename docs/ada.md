@@ -395,6 +395,86 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** `Is_Prime (97)` is True.
 
+### Is_Prime_U128
+
+**In plain words:** Tells you if a number up to 128 bits is prime. Use it for numbers too large for `Is_Prime`.
+
+**Ada call:** `Ricemath_Sequences.Factorization.Is_Prime_U128 (N)`
+
+**Parameters:** `N : U128`.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Prime_Test`: `Composite`, `Prime` or `Probable_Prime`. Below 2**64 the answer is exact. Above, `Composite` is exact and `Probable_Prime` is the Baillie-PSW answer: no composite that passes is known, but there is no proof.
+
+**It fails when:** It never fails.
+
+**Example:** `Is_Prime_U128 (2**127 - 1)` is `Probable_Prime`.
+
+### Factor
+
+**In plain words:** Splits a number into its primes. Use it to see what a number is made of.
+
+**Ada call:** `Ricemath_Sequences.Factorization.Factor (N, Output)`
+
+**Parameters:** `N : U64`. `Output : in out Prime_Power_64_Array`, 15 entries are always enough.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Factor_Result`. `Count` is the number of pairs (`Prime`, `Exponent`) written to `Output`, in rising prime order. `Factor (1, Output)` gives 0.
+
+**It fails when:** `Invalid_Input` named n for N = 0. `Invalid_Input` named out when `Output` is too short.
+
+**Example:** `Factor (360, Output)` gives 3 pairs: (2, 3), (3, 2), (5, 1).
+
+### Factor_U128
+
+**In plain words:** Splits a number up to 128 bits into its primes, with a limit on the work. Use it when `Factor` is too small.
+
+**Ada call:** `Ricemath_Sequences.Factorization.Factor_U128 (N, Max_Steps, Output)`
+
+**Parameters:** `N : U128`. `Max_Steps : U64`, the limit of the steps of the rho method. `Output : in out Prime_Power_128_Array`, 26 entries are always enough.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Factor_128_Result`. `Count` is the number of pairs written. `Rest` is the part of N that is not split (1 when complete). Factors above 2**64 are probable primes.
+
+**It fails when:** `Invalid_Input` named n for N = 0. `Invalid_Input` named out when `Output` is too short.
+
+**Example:** `Factor_U128 (2**100, 1000, Output)` gives 1 pair (2, 100) and `Rest` 1.
+
+### Radical
+
+**In plain words:** Gives the product of the different primes of a number. Use it in the abc conjecture.
+
+**Ada call:** `Ricemath_Sequences.Factorization.Radical (N)`
+
+**Parameters:** `N : U64`.
+
+**Units:** none. All values are dimensionless whole numbers.
+
+**Result:** `Radical_Result`. `Value` is a `U64`, at most N.
+
+**It fails when:** `Invalid_Input` named n for N = 0.
+
+**Example:** `Radical (360)` is 30.
+
+### Abc_Quality
+
+**In plain words:** Rates a triple a + b = c by how small its radical is. Use it to find good abc triples.
+
+**Ada call:** `Ricemath_Sequences.Factorization.Abc_Quality (A, B, C)`
+
+**Parameters:** `A, B, C : U64`. A and B are at least 1 and coprime, and C = A + B.
+
+**Units:** none. The result is dimensionless.
+
+**Result:** `Long_Float_Results.Result`. `Value` is ln C / (ln rad A + ln rad B + ln rad C), within a few ulp.
+
+**It fails when:** `Invalid_Input` named a or b for 0, named c when C is not A + B, named b when A and B share a factor. `Overflow` when A + B does not fit `U64`.
+
+**Example:** `Abc_Quality (2, 59049 * 109, 6436343)` is 1.62991168413 within 1e-10.
+
 ### Linear_Recurrence_Nth
 
 **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
@@ -749,8 +829,6 @@ overflow: the term does not fit the output type
 ## Tests
 
 From the repository root, run `tools/gate.sh` for the complete check. The Ada steps build the library with warnings as errors, check the format and the rules, prove the SPARK units and run the AUnit tests in `ada/tests/`. The tests replay the same exact tables as the Rust tests, and they check this page and `ada/alire.toml`.
-
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
 
 ## Release notes
 

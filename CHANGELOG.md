@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The gate's "Ada: gnatcheck" step prints each `file:line:column` finding from `gnatcheck.out` when it fails, and deletes the old `gnatcheck.out` before it runs.
-- Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). The other languages follow.
+- Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). Go has the same five (`IsPrimeU128`, `Factor`, `FactorU128`, `Radical`, `AbcQuality`). Ada has the same five (`Ricemath_Sequences.Factorization`). WebAssembly, JavaScript and Excel name the missing C library functions as the reason; the other languages follow.
 - MATLAB and Octave have `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi`; the gateway makes their work memory from `n`. `prime_count` stays out of MATLAB and Octave, with its reason in `docs/matlab.md`. A MATLAB test reads the C header and names any C function that has no MATLAB function and no listed reason.
 - C# and Fortran have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (Fortran also `prime_count`); Excel XLL has `MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL`; COBOL has a test program and a copybook for the named numbers and a coverage check. Each folder replays `tests/generated/named_numbers.tsv`.
 - Ada has `Mobius`. R, Perl and Java have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (exact results, replayed against `tests/generated/named_numbers.tsv`); each language has a test that reads the C header and names a missing function.
