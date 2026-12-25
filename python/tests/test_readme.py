@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 DESCRIPTION_LIMIT = 120
 MIN_KEYWORDS = 3
-PUBLIC_COUNT = 38
+PUBLIC_COUNT = 43
 FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
 
