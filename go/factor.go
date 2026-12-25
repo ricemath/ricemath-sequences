@@ -26,6 +26,8 @@ func (t PrimeTest) String() string {
 		return "Prime"
 	case ProbablePrime:
 		return "ProbablePrime"
+	case Composite:
+		return "Composite"
 	default:
 		return "Composite"
 	}
@@ -273,6 +275,37 @@ func rhoWide(n *big.Int, steps *uint64) *big.Int {
 	}
 }
 
+// stripSmall divides the small primes out of m and records them in list.
+func stripSmall(m *big.Int, list []widePower, limit int) (*big.Int, []widePower, error) {
+	var rem big.Int
+	for _, sp := range wideSmall {
+		p := new(big.Int).SetUint64(sp)
+		for rem.Mod(m, p).Sign() == 0 {
+			m = new(big.Int).Div(m, p)
+			var err error
+			if list, err = insertWide(list, p, limit); err != nil {
+				return m, list, err
+			}
+		}
+	}
+	return m, list, nil
+}
+
+// insertUint64Factors records the factors of v (a 64-bit value) in list.
+func insertUint64Factors(list []widePower, v uint64, limit int) ([]widePower, error) {
+	var f factorBuffer
+	k := factor(v, &f)
+	for _, pe := range f[:k] {
+		for j := uint32(0); j < pe.e; j++ {
+			var err error
+			if list, err = insertWide(list, new(big.Int).SetUint64(pe.p), limit); err != nil {
+				return list, err
+			}
+		}
+	}
+	return list, nil
+}
+
 // FactorU128 writes the prime factors of the dimensionless integer n found within
 // maxSteps steps of the rho method (one step is one evaluation of x -> x^2 + c;
 // trial division and the prime tests are not counted) to out, ascending, as pairs
@@ -293,30 +326,17 @@ func FactorU128(n U128, maxSteps uint64, out []PrimePower128) (Factored, error) 
 	for len(stack) > 0 {
 		m := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
-		var rem big.Int
-		for _, sp := range wideSmall {
-			p := new(big.Int).SetUint64(sp)
-			for rem.Mod(m, p).Sign() == 0 {
-				m = new(big.Int).Div(m, p)
-				var err error
-				if list, err = insertWide(list, p, len(out)); err != nil {
-					return Factored{}, err
-				}
-			}
+		var err error
+		if m, list, err = stripSmall(m, list, len(out)); err != nil {
+			return Factored{}, err
 		}
 		if m.Cmp(one) == 0 {
 			continue
 		}
 		if m.IsUint64() {
-			var f factorBuffer
-			k := factor(m.Uint64(), &f)
-			for _, pe := range f[:k] {
-				for j := uint32(0); j < pe.e; j++ {
-					var err error
-					if list, err = insertWide(list, new(big.Int).SetUint64(pe.p), len(out)); err != nil {
-						return Factored{}, err
-					}
-				}
+			var err error
+			if list, err = insertUint64Factors(list, m.Uint64(), len(out)); err != nil {
+				return Factored{}, err
 			}
 			continue
 		}

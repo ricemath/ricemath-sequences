@@ -96,10 +96,12 @@ func TestFactorMultipliesBack(t *testing.T) {
 			t.Fatal(err)
 		}
 		prod := uint64(1)
-		for j, pe := range out[:k] {
-			if j > 0 && out[j-1].P >= pe.P {
+		prev := uint64(0)
+		for _, pe := range out[:k] {
+			if prev >= pe.P {
 				t.Fatalf("not ascending for %d", x|1)
 			}
+			prev = pe.P
 			for e := uint32(0); e < pe.E; e++ {
 				prod *= pe.P
 			}
