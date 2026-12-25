@@ -317,15 +317,27 @@ const NAMED_MAX: u32 = 200;
 
 /// The sum of `binomial(top(k), 2 k) C_k` over `k = 0..=last`, in `u128` with checked operations.
 fn catalan_binomial_sum(n: u32, plus_k: bool, last: u32) -> Result<u128, Error> {
+    let (sum, carry) = catalan_binomial_sum_wide(n, plus_k, last)?;
+    if carry { Err(overflow(REASON)) } else { Ok(sum) }
+}
+
+/// Same sum with a 129th bit: `(low 128 bits, carry)`.
+fn catalan_binomial_sum_wide(n: u32, plus_k: bool, last: u32) -> Result<(u128, bool), Error> {
     let mut sum: u128 = 0;
+    let mut carries = 0u32;
     for k in 0..=last {
         let top = if plus_k { u64::from(n) + u64::from(k) } else { u64::from(n) };
         let b = binomial::<u128>(top, 2 * u64::from(k))?;
         let c = catalan::<u128>(k)?;
         let term = b.checked_mul(c).ok_or(overflow(REASON))?;
-        sum = sum.checked_add(term).ok_or(overflow(REASON))?;
+        let (s, c) = sum.overflowing_add(term);
+        sum = s;
+        carries += u32::from(c);
     }
-    Ok(sum)
+    if carries > 1 {
+        return Err(overflow(REASON));
+    }
+    Ok((sum, carries == 1))
 }
 
 /// The Motzkin number `sum_k binomial(n, 2k) C_k` (1, 1, 2, 4, 9, 21, 51, ...), `C_k` the Catalan number.
@@ -398,7 +410,7 @@ pub fn schroeder_large<T: Uint>(n: u32) -> Result<T, Error> {
 /// The sequence starts 1, 1, 3, 11, 45, 197. There is no unit and no tolerance.
 ///
 /// # Errors
-/// Returns [`Error::Overflow`] if the large number does not fit `u128`, or the result does not fit `T`.
+/// Returns [`Error::Overflow`] if the result, or a term of the sum, does not fit `T` (or `u128`).
 ///
 /// # Examples
 /// ```
@@ -417,8 +429,12 @@ pub fn schroeder_small<T: Uint>(n: u32) -> Result<T, Error> {
     if n > NAMED_MAX {
         return Err(overflow(REASON));
     }
-    let large = catalan_binomial_sum(n, true, n)?;
-    fit(if n == 0 { 1 } else { large / 2 }, REASON)
+    if n == 0 {
+        return fit(1, REASON);
+    }
+    // The large number is even for n >= 1; halve it with its 129th bit.
+    let (low, carry) = catalan_binomial_sum_wide(n, true, n)?;
+    fit((low >> 1) | (u128::from(carry) << 127), REASON)
 }
 
 /// The number of work entries (`u128`) that [`zigzag`] needs for index `n`.
