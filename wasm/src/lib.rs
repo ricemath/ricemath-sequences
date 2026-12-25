@@ -284,6 +284,7 @@ mod tests {
     fn named_numbers_match_direct_core_bits() {
         use core_api::combinatorial as c;
         let one = |id: u32, n: u32, want: Vec<f64>| { let mut args = Vec::new(); n.write(&mut args); check(id, args, want); };
+        #[expect(clippy::items_after_statements, reason = "the helper sits beside the checks that use it")]
         fn w<T: Output>(x: T) -> Vec<f64> { let mut v = Vec::new(); x.output(&mut v); v }
         one(38, 9, w(835_u64)); one(39, 9, w(835_u128)); one(40, 3, w(22_u64)); one(41, 3, w(22_u128));
         one(42, 3, w(11_u64)); one(43, 3, w(11_u128));
