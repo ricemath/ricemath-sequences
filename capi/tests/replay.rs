@@ -661,13 +661,31 @@ fn rust_names() -> Vec<String> {
         })
         .collect()
 }
-/// D5.1: the header function names equal the 38 Rust names.
+/// The named numbers and the prime count: public in the core modules, not at the crate root, with
+/// a `_u128` export next to the four unsigned ones.
+const MODULE_NAMES: [&str; 13] = [
+    "motzkin",
+    "motzkin_u128",
+    "schroeder_large",
+    "schroeder_large_u128",
+    "schroeder_small",
+    "schroeder_small_u128",
+    "zigzag",
+    "zigzag_u128",
+    "zigzag_work_len",
+    "bernoulli",
+    "genocchi",
+    "prime_count",
+    "prime_count_work_len",
+];
+/// D5.1: the header function names equal the 38 Rust names and the 13 module names.
 #[test]
 fn header_names_equal_rust_names() {
     let mut header: Vec<String> = header_functions().into_iter().map(|(n, _)| n).collect();
     let mut rust = rust_names();
     assert_eq!(rust.len(), 38, "{rust:?}");
-    assert_eq!(header.len(), 38, "{header:?}");
+    rust.extend(MODULE_NAMES.map(str::to_owned));
+    assert_eq!(header.len(), 51, "{header:?}");
     header.sort();
     rust.sort();
     assert_eq!(header, rust);
@@ -685,7 +703,9 @@ fn c_argument_order_equals_spec_signatures() {
         include_str!("../../spec/fibonacci.yaml"),
         include_str!("../../spec/guess.yaml"),
         include_str!("../../spec/linear_recurrence.yaml"),
+        include_str!("../../spec/named_numbers.yaml"),
         include_str!("../../spec/partitions.yaml"),
+        include_str!("../../spec/prime_count.yaml"),
         include_str!("../../spec/primes.yaml"),
         include_str!("../../spec/transform.yaml"),
     ];
@@ -703,10 +723,10 @@ fn c_argument_order_equals_spec_signatures() {
             .collect();
         signatures.insert(name, names);
     }
-    assert_eq!(signatures.len(), 38);
+    assert_eq!(signatures.len(), 47);
     for (name, c_params) in header_functions() {
         let rust = signatures
-            .get(&name)
+            .get(name.strip_suffix("_u128").unwrap_or(&name))
             .unwrap_or_else(|| panic!("{name}: no spec"));
         let c: Vec<&String> = c_params
             .iter()
@@ -720,7 +740,7 @@ fn c_argument_order_equals_spec_signatures() {
         );
         for extra in tail {
             assert!(
-                ["out", "found", "written"].contains(&extra.as_str()),
+                ["out", "found", "written", "numerator", "denominator"].contains(&extra.as_str()),
                 "{name}: extra C argument {extra}"
             );
         }
