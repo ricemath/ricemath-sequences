@@ -1,0 +1,3 @@
+SEQ-SOURCE-PACKAGE-AND-FREE-THREADED-WHEELS: workflow jobs, gate steps, docs
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
