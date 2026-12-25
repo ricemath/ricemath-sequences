@@ -5,7 +5,10 @@ use ricemath_sequences::arithmetic::{
     big_omega, divisor_count, divisor_sigma, mobius, omega, totient,
 };
 use ricemath_sequences::berlekamp_massey::berlekamp_massey;
-use ricemath_sequences::combinatorial::{bell, binomial, catalan, stirling1, stirling2};
+use ricemath_sequences::combinatorial::{
+    bell, bernoulli, binomial, catalan, genocchi, motzkin, schroeder_large, schroeder_small,
+    stirling1, stirling2, zigzag, zigzag_work_len,
+};
 use ricemath_sequences::elementary::{
     double_factorial, factorial, polygonal, polygonal_index, pyramidal, subfactorial,
 };
@@ -14,7 +17,9 @@ use ricemath_sequences::fibonacci::{fibonacci, fibonacci_index, fibonacci_into, 
 use ricemath_sequences::guess::guess_linear_recurrence;
 use ricemath_sequences::linear_recurrence::{linear_recurrence_nth, linear_recurrence_nth_mod};
 use ricemath_sequences::partitions::{distinct_partitions_into, partitions_into};
-use ricemath_sequences::primes::{is_prime, next_prime, nth_prime, prev_prime, primes_into};
+use ricemath_sequences::primes::{
+    is_prime, next_prime, nth_prime, prev_prime, prime_count, prime_count_work_len, primes_into,
+};
 use ricemath_sequences::transform::{
     binomial_transform, inverse_binomial_transform, inverse_mobius_transform, mobius_transform,
 };
@@ -67,6 +72,7 @@ fn main() -> std::io::Result<()> {
     let mut l: Vec<String> = Vec::new();
     first_half(&mut l)?;
     second_half(&mut l)?;
+    named_half(&mut l)?;
     let text = format!("[\n{}\n]\n", l.join(",\n"));
     std::fs::write(&path, text)
 }
@@ -167,6 +173,81 @@ fn second_half(l: &mut Vec<String>) -> std::io::Result<()> {
     for (name, f) in transforms {
         l.push(line(name, "i128", transform(name, f)?));
     }
+    Ok(())
+}
+
+/// Functions checked against `tests/generated/named_numbers.tsv` (columns `function n value`).
+/// A value that does not fit the result type must give `Overflow`, as in `tests/named_numbers.rs`.
+fn named_half(l: &mut Vec<String>) -> std::io::Result<()> {
+    let uint = |ty: &str, name: &str, f: &dyn Fn(u32, bool) -> Result<String, Error>| {
+        let fits = |v: &str| {
+            if ty == "u64" {
+                v.parse::<u64>().is_ok()
+            } else {
+                v.parse::<u128>().is_ok()
+            }
+        };
+        common::replay_named(name, &fits, false, &|n| {
+            f(u32::try_from(n).unwrap_or(u32::MAX), ty == "u64")
+        })
+        .map(|r| line(name, ty, r))
+    };
+    macro_rules! both_named {
+        ($n:literal, $c:ident => $e:expr) => {
+            l.push(uint("u64", $n, &|$c, _| {
+                let r: Result<u64, Error> = $e;
+                r.map(|v| v.to_string())
+            })?);
+            l.push(uint("u128", $n, &|$c, _| {
+                let r: Result<u128, Error> = $e;
+                r.map(|v| v.to_string())
+            })?);
+        };
+    }
+    both_named!("motzkin", n => motzkin(n));
+    both_named!("schroeder_large", n => schroeder_large(n));
+    both_named!("schroeder_small", n => schroeder_small(n));
+    both_named!("zigzag", n => zigzag(n, &mut [0_u128; 400]));
+    let name = "bernoulli";
+    let r = common::replay_named(
+        name,
+        &|v| {
+            v.split_once('/')
+                .is_some_and(|(a, b)| a.parse::<i128>().is_ok() && b.parse::<u128>().is_ok())
+        },
+        true,
+        &|n| {
+            let mut w = [0_u128; 400];
+            let (a, b) = bernoulli(u32::try_from(n).unwrap_or(u32::MAX), &mut w)?;
+            Ok(format!("{a}/{b}"))
+        },
+    )?;
+    l.push(line(name, "i128", r));
+    let name = "genocchi";
+    let r = common::replay_named(name, &|v| v.parse::<i128>().is_ok(), true, &|n| {
+        let mut w = [0_u128; 400];
+        genocchi(u32::try_from(n).unwrap_or(u32::MAX), &mut w).map(|v| v.to_string())
+    })?;
+    l.push(line(name, "i128", r));
+    let r = common::replay_named(
+        "zigzag_work_len",
+        &|v| v.parse::<usize>().is_ok(),
+        false,
+        &|n| Ok(zigzag_work_len(u32::try_from(n).unwrap_or(u32::MAX)).to_string()),
+    )?;
+    l.push(line("zigzag_work_len", "usize", r));
+    let r = common::replay_named("prime_count", &|v| v.parse::<u64>().is_ok(), false, &|x| {
+        let mut w = vec![0_u64; prime_count_work_len(x)];
+        prime_count(x, &mut w).map(|v| v.to_string())
+    })?;
+    l.push(line("prime_count", "u64", r));
+    let r = common::replay_named(
+        "prime_count_work_len",
+        &|v| v.parse::<usize>().is_ok(),
+        false,
+        &|x| Ok(prime_count_work_len(x).to_string()),
+    )?;
+    l.push(line("prime_count_work_len", "usize", r));
     Ok(())
 }
 
@@ -369,6 +450,64 @@ mod common {
         }
     }
 
+    /// Replays the rows of `function` in `tests/generated/named_numbers.tsv`: a row whose value
+    /// does not satisfy `fits` must give `Overflow`; any other row must give the same text.
+    pub(crate) fn replay_named(
+        function: &str,
+        fits: &dyn Fn(&str) -> bool,
+        lenient: bool,
+        f: &dyn Fn(u64) -> Result<String, Error>,
+    ) -> std::io::Result<Report> {
+        let path: PathBuf = [
+            env!("CARGO_MANIFEST_DIR"),
+            "tests",
+            "generated",
+            "named_numbers.tsv",
+        ]
+        .iter()
+        .collect();
+        let text = fs::read_to_string(&path)?;
+        let mut report = Report::default();
+        let mut failures = Vec::new();
+        for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let fields: Vec<&str> = line.split('\t').collect();
+            let [name, n, value] = fields.as_slice() else {
+                return Err(invalid(format!("named_numbers.tsv: bad row {line:?}")));
+            };
+            if *name != function {
+                continue;
+            }
+            let n: u64 = n
+                .parse()
+                .map_err(|_| invalid(format!("named_numbers.tsv: bad row {line:?}")))?;
+            report.rows += 1;
+            let got = f(n);
+            if matches!(got, Err(Error::Overflow { .. })) {
+                // As in `tests/named_numbers.rs`: the fractions and Genocchi numbers overflow
+                // earlier than their value type (`lenient`); the others only when it does not fit.
+                report.type_overflow_rows += 1;
+                if fits(value) && !lenient {
+                    failures.push(format!(
+                        "{function}({n}): unexpected Overflow, want {value}"
+                    ));
+                }
+            } else if !fits(value) || got.as_deref() != Ok(*value) {
+                failures.push(format!("{function}({n}): got {got:?}, want {value}"));
+            }
+        }
+        if report.rows == 0 {
+            return Err(invalid(format!("named_numbers.tsv: no rows of {function}")));
+        }
+        if !failures.is_empty() {
+            return Err(invalid(format!(
+                "named_numbers.tsv {function}: {} failed rows:\n{}",
+                failures.len(),
+                failures.join("\n")
+            )));
+        }
+        Ok(report)
+    }
+
     /// Replays route O, route X, error rows, and output-type overflow checks.
     pub(crate) fn replay<R, F>(function: &str, f: F) -> std::io::Result<Report>
     where
@@ -431,13 +570,14 @@ mod common {
 
 #[cfg(test)]
 mod tests {
-    use super::{common, first_half, second_half};
+    use super::{common, first_half, named_half, second_half};
 
     #[test]
     fn given_fixture_rows_when_report_is_rendered_then_committed_bytes_match() {
         let mut lines = Vec::new();
         first_half(&mut lines).unwrap();
         second_half(&mut lines).unwrap();
+        named_half(&mut lines).unwrap();
         let text = format!("[\n{}\n]\n", lines.join(",\n"));
         assert_eq!(text, include_str!("../docs/validation-report.json"));
     }
