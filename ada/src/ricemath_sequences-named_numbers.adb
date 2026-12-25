@@ -138,7 +138,7 @@ is
       if N > Named_Max then
          return;
       end if;
-      Width := Positive (N) + 1;
+      Width := Positive (N + 1);
       if Work'Length < 2 * Width then
          Failure := Short_Work;
          return;
