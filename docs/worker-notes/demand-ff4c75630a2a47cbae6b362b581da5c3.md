@@ -3,3 +3,4 @@ start: read AGENTS.md, add combinatorial fns + prime_count, tests, docs
 wrote src fns; next: generator, test, spec, docs
 test written; run it
 specs+gen done; next gate, docs, plan, changelog
+reverted crate-root re-exports (check_pages would force language folders); functions.md done

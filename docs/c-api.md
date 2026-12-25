@@ -2264,10 +2264,6 @@ Then run this command in the same folder:
 sha256sum -c SHA256SUMS.txt
 ```
 
-Not in this language: motzkin, schroeder_large, schroeder_small, zigzag_work_len, zigzag, bernoulli, genocchi, prime_count_work_len, prime_count
-
-These functions are new in the Rust library and have no call in this language yet. Use the Rust library; a later task adds them here.
-
 ## Release notes
 
 - **Unreleased C library:** All 38 sequence functions and 3 error/version helpers.

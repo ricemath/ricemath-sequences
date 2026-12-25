@@ -77,10 +77,7 @@ pub use uint::Uint;
 
 pub use arithmetic::{big_omega, divisor_count, divisor_sigma, mobius, omega, totient};
 pub use berlekamp_massey::berlekamp_massey;
-pub use combinatorial::{
-    bell, bernoulli, binomial, catalan, genocchi, motzkin, schroeder_large, schroeder_small,
-    stirling1, stirling2, zigzag, zigzag_work_len,
-};
+pub use combinatorial::{bell, binomial, catalan, stirling1, stirling2};
 pub use elementary::{
     double_factorial, factorial, polygonal, polygonal_index, pyramidal, subfactorial,
 };
@@ -89,9 +86,7 @@ pub use fibonacci::{fibonacci, fibonacci_index, fibonacci_into, lucas};
 pub use guess::guess_linear_recurrence;
 pub use linear_recurrence::{linear_recurrence_nth, linear_recurrence_nth_mod};
 pub use partitions::{distinct_partitions_into, partitions_into};
-pub use primes::{
-    is_prime, next_prime, nth_prime, prev_prime, prime_count, prime_count_work_len, primes_into,
-};
+pub use primes::{is_prime, next_prime, nth_prime, prev_prime, primes_into};
 pub use transform::{
     binomial_transform, inverse_binomial_transform, inverse_mobius_transform, mobius_transform,
 };
