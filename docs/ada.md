@@ -669,6 +669,20 @@ Not in this language: mobius
 
 The Ada package has no `Mobius` function: the sign of the Moebius function is not offered as a public call yet. The `Mobius_Transform` functions are there. Use the Rust library or another language page for `mobius`.
 
+### Named numbers and the prime count
+
+These functions are in the packages `Ricemath_Sequences.Named_Numbers` and `Ricemath_Sequences.Primes`. All values are exact whole numbers with no unit. The plain call comes first.
+
+- `Motzkin (N)`, `Schroeder_Large (N)` and `Schroeder_Small (N)` take `N : U32` and give a `Count_Result`. `Motzkin (5)` gives 21.
+- `Zigzag_Work_Len (N)` gives the number of `U128` entries (not bytes) that `Work` needs: 2 (N + 1). `Prime_Count_Work_Len (X)` gives the number of `U64` entries for `Prime_Count`: 2 (floor(sqrt(X)) + 1).
+- `Zigzag (N, Work)` gives the Euler zigzag number as a `Count_Result`. `Zigzag (5, Work)` gives 16.
+- `Bernoulli (N, Work)` gives a `Fraction_Result`: a reduced fraction (`Numerator : I128`, `Denominator : U128`, positive). `Genocchi (N, Work)` gives a `Signed_Result` (`Value : I128`). Both work to N = 38.
+- `Prime_Count (X, Work)` gives a `Prime_Result`: the number of primes up to X. `Prime_Count (100, Work)` gives 25.
+
+**It fails when:** `Overflow` when the result or a step does not fit. `Invalid_Input` with the name `work` when `Work` is too short. The result record carries the error; no exception crosses the call.
+
+The tests are in `ada/tests/src/named_tests.adb`: they replay `tests/generated/named_numbers.tsv` and test one invalid input.
+
 ## Example
 
 The program below is `ada/examples/example.adb`. `Example_Main` in the same folder prints its lines. The tests check that this code and the output below equal the files.

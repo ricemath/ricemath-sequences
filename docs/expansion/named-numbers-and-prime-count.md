@@ -52,4 +52,13 @@ agrees with the reference at 20 points up to 10^10, with `is_prime` for x up to 
 - MATLAB and Octave (`matlab/generated`): `motzkin`, `schroeder_large`, `schroeder_small` (also
   `_u128`), `zigzag_work_len` and `prime_count_work_len`. `zigzag`, `bernoulli`, `genocchi` and
   `prime_count` need a wide work buffer, which the gateway has no form for: not offered.
+- Go (`go/named_numbers.go`, `go/primes.go`): all of them, as a native port. `Bernoulli` gives a
+  `Fraction` struct. Tests: `go/named_numbers_test.go`. Page: `docs/go.md`.
+- Ada (`ricemath_sequences-named_numbers`, `-primes`): all of them, as a native port. Results are
+  records (`Count_Result`, `Fraction_Result`, `Signed_Result`, `Prime_Result`). Tests:
+  `ada/tests/src/named_tests.adb`. Page: `docs/ada.md`.
+- WebAssembly and JavaScript (`wasm/`): all of them (function numbers 38 to 50; `bernoulli` gives
+  `{ numerator, denominator }`). Tests: `wasm/tests/named.mjs`. Page: `docs/wasm.md`.
+- Excel add-in (`excel/`): see `docs/excel.md` for the functions and the reason for any left out.
+  Tests: `excel/tests/named.test.ts`.
 - C#, Java, Python, Perl, R, Fortran, COBOL and the Excel XLL: not yet.
