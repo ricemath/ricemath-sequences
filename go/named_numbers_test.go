@@ -5,7 +5,6 @@ import (
 	"errors"
 	"math"
 	"math/big"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -20,10 +19,7 @@ type namedRow struct {
 
 func namedTable(t *testing.T) map[string][]namedRow {
 	t.Helper()
-	data, err := os.ReadFile("../tests/generated/named_numbers.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/generated/named_numbers.tsv")
 	out := map[string][]namedRow{}
 	for i, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(l, "#") || strings.HasPrefix(l, "function\t") {
