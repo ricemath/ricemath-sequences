@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C# and Fortran have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (Fortran also `prime_count`); Excel XLL has `MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL`; COBOL has a test program and a copybook for the named numbers and a coverage check. Each folder replays `tests/generated/named_numbers.tsv`.
 - Ada has `Mobius`. R, Perl and Java have `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli` and `genocchi` (exact results, replayed against `tests/generated/named_numbers.tsv`); each language has a test that reads the C header and names a missing function.
 - Rust has `motzkin`, `schroeder_large`, `schroeder_small`, `zigzag`, `bernoulli`, `genocchi` (module `combinatorial`) and `prime_count` (module `primes`), all exact, with caller work memory. The C library has all of them (`rm_sequences_motzkin`, `_u128` forms, `rm_sequences_bernoulli` and more), and MATLAB and Octave have the ones without a work buffer. The other languages follow.
 - Python: the wheels workflow builds a source package and wheels for free-threaded Python 3.14t (artifacts `extra-*`, not published); the ctypes layer loads the C functions from the pyo3 module file when no C library exists.
