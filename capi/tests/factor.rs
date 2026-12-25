@@ -88,10 +88,8 @@ fn factor_u128_power_of_two() {
 fn radical_values_and_error() {
     let (mut out, mut d) = (0_u64, detail());
     // SAFETY: valid output.
-    assert_eq!(
-        unsafe { rm_sequences_radical(1 << 63, &raw mut out, &raw mut d) },
-        0
-    );
+    let first = unsafe { rm_sequences_radical(1 << 63, &raw mut out, &raw mut d) };
+    assert_eq!(first, 0);
     assert_eq!(out, 2);
     // SAFETY: as above.
     let code = unsafe { rm_sequences_radical(0, &raw mut out, &raw mut d) };
