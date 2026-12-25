@@ -521,7 +521,7 @@ export!("Genocchi number G(n), checked in i128; work holds 2 (n + 1) u128 entrie
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, ricemath_sequences::combinatorial::genocchi(n, work)) }
 });
-export!("Number of u64 work entries that prime_count needs for x.", rm_sequences_prime_count_work_len, (x: u64, out: usize_out), {
+export!("Number of u64 work entries that the prime count needs for x.", rm_sequences_prime_count_work_len, (x: u64, out: usize_out), {
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, Ok(ricemath_sequences::primes::prime_count_work_len(x))) }
 });

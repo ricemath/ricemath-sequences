@@ -22,6 +22,9 @@ fn table() -> Table {
     t
 }
 
+type F64 = unsafe extern "C" fn(u32, *mut u64, *mut RmSequencesErrorDetail) -> i32;
+type F128 = unsafe extern "C" fn(u32, *mut u128, *mut RmSequencesErrorDetail) -> i32;
+
 fn detail() -> RmSequencesErrorDetail {
     // SAFETY: the detail struct holds plain integers, floats and byte arrays; zero is valid.
     unsafe { core::mem::zeroed() }
@@ -31,8 +34,6 @@ fn detail() -> RmSequencesErrorDetail {
 #[test]
 fn unsigned_exports_match_reference() {
     let t = table();
-    type F64 = unsafe extern "C" fn(u32, *mut u64, *mut RmSequencesErrorDetail) -> i32;
-    type F128 = unsafe extern "C" fn(u32, *mut u128, *mut RmSequencesErrorDetail) -> i32;
     let cases: [(&str, F64, F128); 3] = [
         ("motzkin", rm_sequences_motzkin, rm_sequences_motzkin_u128),
         (
@@ -52,12 +53,9 @@ fn unsigned_exports_match_reference() {
             let n = u32::try_from(*n).unwrap();
             let (mut a, mut b, mut d) = (0_u64, 0_u128, detail());
             // SAFETY: the outputs are valid and writable.
-            let (c64, c128) = unsafe {
-                (
-                    f64_(n, &raw mut a, &raw mut d),
-                    f128(n, &raw mut b, &raw mut d),
-                )
-            };
+            let c64 = unsafe { f64_(n, &raw mut a, &raw mut d) };
+            // SAFETY: as above.
+            let c128 = unsafe { f128(n, &raw mut b, &raw mut d) };
             match v.parse::<u64>() {
                 Ok(x) => {
                     assert_eq!((c64, a), (RM_SEQUENCES_OK, x), "{name} {n}");
@@ -88,13 +86,10 @@ fn zigzag_matches_reference() {
         let (mut a, mut b) = (0_u64, 0_u128);
         let len = 2 * (n as usize + 1);
         // SAFETY: work and the outputs are valid and writable.
-        let (c64, c128) = unsafe {
-            (
-                rm_sequences_zigzag(n, w.as_mut_ptr(), len, &raw mut a, &raw mut d),
-                rm_sequences_zigzag_u128(n, w.as_mut_ptr(), len, &raw mut b, &raw mut d),
-            )
-        };
-        match v.parse::<u64>() {
+        let c64 = unsafe { rm_sequences_zigzag(n, w.as_mut_ptr(), len, &raw mut a, &raw mut d) };
+        // SAFETY: as above.
+        let c128 =
+            unsafe { rm_sequences_zigzag_u128(n, w.as_mut_ptr(), len, &raw mut b, &raw mut d) };
             Ok(x) => assert_eq!((c64, a), (RM_SEQUENCES_OK, x), "zigzag {n}"),
             Err(_) => assert_eq!(c64 & 255, RM_SEQUENCES_OVERFLOW, "zigzag {n}"),
         }
@@ -169,6 +164,7 @@ fn prime_count_matches_reference() {
         let mut len = 0_usize;
         // SAFETY: the output is valid and writable.
         assert_eq!(
+            // SAFETY: the output is valid and writable.
             unsafe { rm_sequences_prime_count_work_len(*x, &raw mut len, &raw mut d) },
             RM_SEQUENCES_OK
         );

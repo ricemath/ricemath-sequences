@@ -120,7 +120,7 @@ int32_t rm_sequences_zigzag_work_len(uint32_t n, size_t * out, RmSequencesErrorD
 int32_t rm_sequences_bernoulli(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * numerator, rm_sequences_u128 * denominator, RmSequencesErrorDetail * detail);
 /* Genocchi number G(n), checked in i128; work holds 2 (n + 1) u128 entries. */
 int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * out, RmSequencesErrorDetail * detail);
-/* Number of u64 work entries that prime_count needs for x. */
+/* Number of u64 work entries that the prime count needs for x. */
 int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);
 /* Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries. */
 int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
