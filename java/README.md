@@ -699,6 +699,8 @@ Not in this language: `error_kind` and `error_kind_name`. They turn a status cod
 
 **It fails when:** The exact answer does not fit the output type.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 Version 0.1.2: the first Java package. It has one method for each function of the C library, except the two named above.

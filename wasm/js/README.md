@@ -1888,6 +1888,8 @@ The core checks compare exact integers computed from the definitions and a secon
 Where available, they also compare values from SymPy.
 These comparisons use equality. They are not a speed measurement or a proof for all inputs.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 - **Current documentation:** Each function has a plain-language guide.

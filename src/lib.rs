@@ -65,6 +65,7 @@ pub mod berlekamp_massey;
 pub mod combinatorial;
 pub mod elementary;
 pub mod euler_transform;
+pub mod factor;
 pub mod fibonacci;
 pub mod guess;
 pub mod linear_recurrence;

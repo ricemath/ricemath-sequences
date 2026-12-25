@@ -152,7 +152,7 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
         expected.push('\n');
         count += 1;
     }
-    assert_eq!(count, 41, "every quick start and function has an example");
+    assert_eq!(count, 46, "every quick start and function has an example");
     source.push_str(&main);
     source.push_str("}\n");
     // Linking a Rust binary needs the C compiler driver `cc`; without it the Rust checks above

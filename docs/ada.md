@@ -750,6 +750,8 @@ overflow: the term does not fit the output type
 
 From the repository root, run `tools/gate.sh` for the complete check. The Ada steps build the library with warnings as errors, check the format and the rules, prove the SPARK units and run the AUnit tests in `ada/tests/`. The tests replay the same exact tables as the Rust tests, and they check this page and `ada/alire.toml`.
 
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+
 ## Release notes
 
 - 0.1.1: the first Ada version. It has 32 of the 38 public functions. The six arithmetic functions are not ported yet.

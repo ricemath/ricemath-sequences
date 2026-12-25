@@ -659,8 +659,18 @@ fn rust_names() -> Vec<String> {
                 .filter(|n| !n.is_empty())
                 .collect::<Vec<_>>()
         })
+        // The factor module is not in the C interface yet: a later task adds it.
+        .filter(|n| !FACTOR_NAMES.contains(&n.as_str()))
         .collect()
 }
+/// Rust exports of `factor.rs` that have no C function yet.
+const FACTOR_NAMES: [&str; 5] = [
+    "abc_quality",
+    "factor",
+    "factor_u128",
+    "is_prime_u128",
+    "radical",
+];
 /// The named numbers and the prime count: public in the core modules, not at the crate root, with
 /// a `_u128` export next to the four unsigned ones.
 const MODULE_NAMES: [&str; 13] = [
