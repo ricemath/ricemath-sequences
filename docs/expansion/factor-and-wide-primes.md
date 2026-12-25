@@ -53,4 +53,6 @@ The Meissel-Lehmer formula and the Selfridge parameters are used as the task tex
 
 - Rust (this page) and Go (`go/factor.go`: `IsPrimeU128`, `Factor`, `FactorU128`, `Radical`,
   `AbcQuality`; the 128-bit parts use `math/big`).
-- Ada, WebAssembly and JavaScript, and Excel: not yet; their pages still say so.
+- Ada (`Ricemath_Sequences.Factorization`).
+- WebAssembly and JavaScript, and Excel: not yet. They call the C library, which has none of the
+  five functions; their pages say so with this reason.

@@ -1888,7 +1888,7 @@ The core checks compare exact integers computed from the definitions and a secon
 Where available, they also compare values from SymPy.
 These comparisons use equality. They are not a speed measurement or a proof for all inputs.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+Not in this language yet: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`. The WebAssembly module calls the C library, and the C library does not have these five functions yet. They follow in the task for `capi/`.
 
 ## Release notes
 
