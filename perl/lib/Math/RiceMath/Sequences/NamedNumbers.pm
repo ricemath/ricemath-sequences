@@ -131,7 +131,9 @@ sub bernoulli {
 sub genocchi {
     my ($n) = @_;
     $n = _index($n);
-    return '0' if $n == 0 || $n % 2 == 1;
+    return '0' if $n == 0;
+    return '1' if $n == 1;
+    return '0' if $n % 2 == 1;
     my $num = $U128->fit( _zigzag( $n - 1 )->bmul($n), $REASON );
     my $mag = $n - 1 >= 128 ? Math::BigInt->bzero : $num->copy->brsft( $n - 1 );
     _overflow() if $mag->bcmp( Math::BigInt->bone->blsft(127) ) >= 0;
