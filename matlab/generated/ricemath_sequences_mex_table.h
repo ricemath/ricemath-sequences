@@ -1095,6 +1095,190 @@ static int32_t call_nth_prime(const double *a, double *z, RmSequencesErrorDetail
     z[0] = (double) out;
     return status;
 }
+static mxArray *exact_motzkin(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    uint64_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_motzkin(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static int32_t call_motzkin(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    uint64_t out = 0;
+    const int32_t status = rm_sequences_motzkin(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_motzkin_u128(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    rm_sequences_u128 out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_motzkin_u128(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 2), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) out);
+    }
+    return result;
+}
+static int32_t call_motzkin_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    rm_sequences_u128 out = 0;
+    const int32_t status = rm_sequences_motzkin_u128(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_schroeder_large(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    uint64_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_schroeder_large(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static int32_t call_schroeder_large(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    uint64_t out = 0;
+    const int32_t status = rm_sequences_schroeder_large(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_schroeder_large_u128(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    rm_sequences_u128 out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_schroeder_large_u128(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 2), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) out);
+    }
+    return result;
+}
+static int32_t call_schroeder_large_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    rm_sequences_u128 out = 0;
+    const int32_t status = rm_sequences_schroeder_large_u128(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_schroeder_small(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    uint64_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_schroeder_small(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static int32_t call_schroeder_small(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    uint64_t out = 0;
+    const int32_t status = rm_sequences_schroeder_small(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_schroeder_small_u128(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    rm_sequences_u128 out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_schroeder_small_u128(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 2), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_wide(&writer, (rm_sequences_u128) out);
+    }
+    return result;
+}
+static int32_t call_schroeder_small_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    rm_sequences_u128 out = 0;
+    const int32_t status = rm_sequences_schroeder_small_u128(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_zigzag_work_len(Reader *reader, CallError *error)
+{
+    const uint32_t n = (uint32_t) checked(read_number(reader), 32, "slot");
+    size_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_zigzag_work_len(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_zigzag_work_len(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    size_t out = 0;
+    const int32_t status = rm_sequences_zigzag_work_len(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_prime_count_work_len(Reader *reader, CallError *error)
+{
+    const uint64_t x = read_word(reader);
+    size_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_prime_count_work_len(x, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_prime_count_work_len(const double *a, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint64_t x = (uint64_t) checked(a[0], 64, "x");
+    size_t out = 0;
+    const int32_t status = rm_sequences_prime_count_work_len(x, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
 static mxArray *exact_binomial_transform(Reader *reader, CallError *error)
 {
     const size_t a_len = read_length(reader);
@@ -1326,6 +1510,14 @@ static const Binding bindings[] = {
     {"next_prime", 1, 1, call_next_prime, NULL, exact_next_prime},
     {"prev_prime", 1, 1, call_prev_prime, NULL, exact_prev_prime},
     {"nth_prime", 1, 1, call_nth_prime, NULL, exact_nth_prime},
+    {"motzkin", 1, 1, call_motzkin, NULL, exact_motzkin},
+    {"motzkin_u128", 1, 1, call_motzkin_u128, NULL, exact_motzkin_u128},
+    {"schroeder_large", 1, 1, call_schroeder_large, NULL, exact_schroeder_large},
+    {"schroeder_large_u128", 1, 1, call_schroeder_large_u128, NULL, exact_schroeder_large_u128},
+    {"schroeder_small", 1, 1, call_schroeder_small, NULL, exact_schroeder_small},
+    {"schroeder_small_u128", 1, 1, call_schroeder_small_u128, NULL, exact_schroeder_small_u128},
+    {"zigzag_work_len", 1, 1, call_zigzag_work_len, NULL, exact_zigzag_work_len},
+    {"prime_count_work_len", 1, 1, call_prime_count_work_len, NULL, exact_prime_count_work_len},
     {"binomial_transform", 1, 0, NULL, vector_binomial_transform, exact_binomial_transform},
     {"inverse_binomial_transform", 1, 0, NULL, vector_inverse_binomial_transform, exact_inverse_binomial_transform},
     {"mobius_transform", 1, 0, NULL, vector_mobius_transform, exact_mobius_transform},
