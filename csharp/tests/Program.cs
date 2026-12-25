@@ -42,6 +42,11 @@ internal static class Program
         "error_kind",
         "prime_count",
         "prime_count_work_len",
+        "is_prime_u128",
+        "factor",
+        "factor_u128",
+        "radical",
+        "abc_quality",
     ];
 
     private static string Root()
