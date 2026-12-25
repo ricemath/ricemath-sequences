@@ -1,7 +1,0 @@
-SEQ-CHANGELOG-HAS-THE-RELEASE-0-1-2: restore the 0.1.2 sections of CHANGELOG.md
-
-Add the Python 0.1.2 and Rust 0.1.2 sections with the released text, the
-dates of the npm, Go, CPAN and C archive 0.1.2 releases, and remove the
-Unreleased entry that repeats the released "plain words" entry.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
