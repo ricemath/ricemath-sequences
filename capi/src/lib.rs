@@ -571,34 +571,36 @@ export!("Prime test of an unsigned 128-bit integer: 0 composite (exact), 1 prime
     // SAFETY: run checked out for null; the caller promises writable output storage.
     unsafe { put(out, Ok(code)) }
 });
-export!("Prime factors of n >= 1 in ascending order: primes and exponents get `written` entries; capacity is out_len (15 is enough).", rm_sequences_factor, (n: u64, primes: u64_buf, exponents: u32_buf, out_len: usize, written: usize_out), {
+export!("Prime factors of n >= 1 in ascending order: primes and exponents get `written` entries; capacity is `out_len` (15 is enough).", rm_sequences_factor, (n: u64, primes: u64_buf, exponents: u32_buf, out_len: usize, written: usize_out), {
     let mut pairs = [(0_u64, 0_u32); 16];
     let count = ricemath_sequences::factor::factor(n, &mut pairs)?;
     if out_len < count {
         return Err(Error::InvalidInput { name: "primes", reason: "the buffers are shorter than the number of primes" });
     }
+    // SAFETY: run checked both buffers; the caller supplies out_len entries in each.
+    let out_p = unsafe { core::slice::from_raw_parts_mut(primes, out_len) };
+    // SAFETY: as above.
+    let out_e = unsafe { core::slice::from_raw_parts_mut(exponents, out_len) };
     for (i, &(p, e)) in pairs.iter().take(count).enumerate() {
-        // SAFETY: run checked both buffers; count <= out_len and the caller supplies out_len entries.
-        unsafe {
-            primes.add(i).write(p);
-            exponents.add(i).write(e);
-        }
+        out_p[i] = p;
+        out_e[i] = e;
     }
     // SAFETY: run checked written for null; the caller promises writable output storage.
     unsafe { put(written, Ok(count)) }
 });
-export!("Prime factors of a u128 n >= 1 within max_steps rho steps; `rest` is the part not split (1 when complete); capacity is out_len (40 is enough).", rm_sequences_factor_u128, (n: u128, max_steps: u64, primes: u128_buf, exponents: u32_buf, out_len: usize, written: usize_out, rest: u128_out), {
+export!("Prime factors of a u128 n >= 1 within `max_steps` rho steps; `rest` is the part not split (1 when complete); capacity is `out_len` (40 is enough).", rm_sequences_factor_u128, (n: u128, max_steps: u64, primes: u128_buf, exponents: u32_buf, out_len: usize, written: usize_out, rest: u128_out), {
     let mut pairs = [(0_u128, 0_u32); 40];
     let r = ricemath_sequences::factor::factor_u128(n, max_steps, &mut pairs)?;
     if out_len < r.count {
         return Err(Error::InvalidInput { name: "primes", reason: "the buffers are shorter than the number of primes" });
     }
+    // SAFETY: run checked both buffers; the caller supplies out_len entries in each.
+    let out_p = unsafe { core::slice::from_raw_parts_mut(primes, out_len) };
+    // SAFETY: as above.
+    let out_e = unsafe { core::slice::from_raw_parts_mut(exponents, out_len) };
     for (i, &(p, e)) in pairs.iter().take(r.count).enumerate() {
-        // SAFETY: run checked both buffers; count <= out_len and the caller supplies out_len entries.
-        unsafe {
-            primes.add(i).write(p);
-            exponents.add(i).write(e);
-        }
+        out_p[i] = p;
+        out_e[i] = e;
     }
     // SAFETY: run checked rest for null; the caller promises writable output storage.
     unsafe { rest.write(r.rest) };
