@@ -1,5 +1,7 @@
 //! README examples and documentation acceptance checks.
 mod common;
+mod tool_present;
+use tool_present::tool_present;
 
 #[test]
 fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
@@ -153,6 +155,11 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
     assert_eq!(count, 41, "every quick start and function has an example");
     source.push_str(&main);
     source.push_str("}\n");
+    // Linking a Rust binary needs the C compiler driver `cc`; without it the Rust checks above
+    // already ran, and the example run is skipped (an error in the gate).
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let directory = std::env::temp_dir().join(format!("ricemath-readme-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let binary = compile_readme(&source, &directory);
