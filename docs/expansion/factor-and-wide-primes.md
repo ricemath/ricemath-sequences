@@ -47,4 +47,10 @@ The Meissel-Lehmer formula and the Selfridge parameters are used as the task tex
 - A fixture file and a spec with oracle rows (`tools/oracle/`): the tests compare with exact
   independent integer code in the test file and with the check values of the task text. A
   generator for the pseudoprimes and a `spec/factor.yaml` are later work.
-- Other languages and `capi/`: later tasks.
+- `capi/` and the other languages: later tasks.
+
+## Languages that have the functions now
+
+- Rust (this page) and Go (`go/factor.go`: `IsPrimeU128`, `Factor`, `FactorU128`, `Radical`,
+  `AbcQuality`; the 128-bit parts use `math/big`).
+- Ada, WebAssembly and JavaScript, and Excel: not yet; their pages still say so.
