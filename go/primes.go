@@ -1,5 +1,7 @@
 package sequences
 
+import "math"
+
 // IsPrime returns whether dimensionless n has exactly two positive divisors.
 // Every uint64 is accepted; integers below two give false. No errors occur.
 func IsPrime(n uint64) bool { return isPrime(n) }
@@ -184,7 +186,10 @@ func NthPrime(n uint32) (uint64, error) {
 
 // PrimeCountWorkLen returns the count of work entries (not bytes) that PrimeCount needs for x:
 // 2 (floor(sqrt(x)) + 1).
-func PrimeCountWorkLen(x uint64) int { return 2 * (int(isqrt(U128{Lo: x}).Lo) + 1) }
+func PrimeCountWorkLen(x uint64) int { return 2 * (sqrtWidth(x)) }
+
+// sqrtWidth returns floor(sqrt(x)) + 1 as an int.
+func sqrtWidth(x uint64) int { return int(min(isqrt(U128{Lo: x}).Lo, math.MaxInt-1)) + 1 }
 
 // PrimeCount returns the dimensionless count of primes up to x. work is caller memory with at
 // least PrimeCountWorkLen(x) entries, overwritten. A short work gives ErrInvalidInput named work.
@@ -193,7 +198,7 @@ func PrimeCount(x uint64, work []uint64) (uint64, error) {
 		return 0, nil
 	}
 	r := isqrt(U128{Lo: x}).Lo
-	width := int(r) + 1
+	width := sqrtWidth(x)
 	if err := checkLen("work", len(work), 2*width); err != nil {
 		return 0, err
 	}

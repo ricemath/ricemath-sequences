@@ -3,6 +3,7 @@ package sequences
 
 import (
 	"errors"
+	"math"
 	"math/big"
 	"os"
 	"strconv"
@@ -11,8 +12,10 @@ import (
 )
 
 type namedRow struct {
-	n int
-	v string
+	n   int
+	u32 uint32
+	u64 uint64
+	v   string
 }
 
 func namedTable(t *testing.T) map[string][]namedRow {
@@ -31,10 +34,18 @@ func namedTable(t *testing.T) map[string][]namedRow {
 			t.Fatalf("line %d: %q", i, l)
 		}
 		n, err := strconv.Atoi(f[1])
+		wide, err2 := strconv.ParseUint(f[1], 10, 64)
+		if err2 != nil {
+			t.Fatal(err2)
+		}
+		var small uint32
+		if wide <= math.MaxUint32 {
+			small = uint32(wide)
+		}
 		if err != nil {
 			t.Fatal(err)
 		}
-		out[f[0]] = append(out[f[0]], namedRow{n, f[2]})
+		out[f[0]] = append(out[f[0]], namedRow{n: n, u32: small, u64: wide, v: f[2]})
 	}
 	return out
 }
@@ -54,7 +65,7 @@ func checkUint[T Uint[T]](t *testing.T, name string, rows []namedRow, f func(uin
 	last := -1
 	for _, r := range rows {
 		want, _ := new(big.Int).SetString(r.v, 10)
-		got, err := f(uint32(r.n))
+		got, err := f(r.u32)
 		if want.Cmp(limit) <= 0 {
 			if err != nil || bigOf(got.ToU128()).Cmp(want) != 0 {
 				t.Fatalf("%s(%d) = %v, %v; want %s", name, r.n, got, err, r.v)
@@ -100,7 +111,7 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 		a, b, _ := strings.Cut(r.v, "/")
 		num, _ := new(big.Int).SetString(a, 10)
 		den, _ := new(big.Int).SetString(b, 10)
-		got, err := Bernoulli(uint32(r.n), work)
+		got, err := Bernoulli(r.u32, work)
 		if r.n > 38 && err != nil {
 			if !errors.Is(err, ErrOverflow) {
 				t.Fatalf("B_%d: want overflow, got %v", r.n, err)
@@ -122,10 +133,17 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 	if got, _ := Bernoulli(16, work); signedBig(got.Numerator).Int64() != -3617 || got.Denominator.Lo != 510 {
 		t.Fatalf("B_16 = %v", got)
 	}
-	good = 0
+}
+
+func TestGenocchiMatchesReference(t *testing.T) {
+	tab := namedTable(t)
+	work := make([]U128, 400)
+	maxNum := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 127), big.NewInt(1))
+	minNum := new(big.Int).Neg(new(big.Int).Lsh(big.NewInt(1), 127))
+	good := 0
 	for _, r := range tab["genocchi"] {
 		want, _ := new(big.Int).SetString(r.v, 10)
-		got, err := Genocchi(uint32(r.n), work)
+		got, err := Genocchi(r.u32, work)
 		if r.n > 38 && err != nil {
 			if !errors.Is(err, ErrOverflow) {
 				t.Fatalf("G_%d: want overflow, got %v", r.n, err)
@@ -149,19 +167,19 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 func TestPrimeCountMatchesReference(t *testing.T) {
 	tab := namedTable(t)
 	for _, r := range tab["prime_count"] {
-		x := uint64(r.n)
+		x := r.u64
 		got, err := PrimeCount(x, make([]uint64, PrimeCountWorkLen(x)))
 		if err != nil || strconv.FormatUint(got, 10) != r.v {
 			t.Fatalf("PrimeCount(%d) = %d, %v; want %s", x, got, err, r.v)
 		}
 	}
 	for _, r := range tab["prime_count_work_len"] {
-		if strconv.Itoa(PrimeCountWorkLen(uint64(r.n))) != r.v {
+		if strconv.Itoa(PrimeCountWorkLen(r.u64)) != r.v {
 			t.Fatalf("PrimeCountWorkLen(%d)", r.n)
 		}
 	}
 	for _, r := range tab["zigzag_work_len"] {
-		if strconv.Itoa(ZigzagWorkLen(uint32(r.n))) != r.v {
+		if strconv.Itoa(ZigzagWorkLen(r.u32)) != r.v {
 			t.Fatalf("ZigzagWorkLen(%d)", r.n)
 		}
 	}
