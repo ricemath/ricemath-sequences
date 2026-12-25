@@ -19,6 +19,18 @@ const (
 	ProbablePrime
 )
 
+// String returns Composite, Prime or ProbablePrime.
+func (t PrimeTest) String() string {
+	switch t {
+	case Prime:
+		return "Prime"
+	case ProbablePrime:
+		return "ProbablePrime"
+	default:
+		return "Composite"
+	}
+}
+
 // PrimePower is a prime P with its exponent E.
 type PrimePower struct {
 	P uint64
