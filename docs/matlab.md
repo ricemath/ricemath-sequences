@@ -1439,6 +1439,10 @@ Use `flintmax` as the limit when each input integer must remain distinct.
 The library computes exact whole numbers or reports an overflow. The tests compare each result of every function with an exact reference value. They allow no tolerance.
 The raw integer checks have largest error 0. The ordinary MATLAB and Octave calls convert results to double. Every integer through magnitude 2^53 survives this conversion exactly. Larger integers can round. The printed examples are also checked through these ordinary calls.
 
+Not in this language: motzkin, schroeder_large, schroeder_small, zigzag_work_len, zigzag, bernoulli, genocchi, prime_count_work_len, prime_count
+
+These functions are new in the Rust library and have no call in this language yet. Use the Rust library; a later task adds them here.
+
 ## Release notes
 
 Newest first. This language has no registry release yet.

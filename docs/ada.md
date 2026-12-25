@@ -665,7 +665,7 @@ Each section gives the call, the types, the limits, the result, the errors and a
 
 **Example:** `Totient (12)` gives 4.
 
-Not in this language: mobius
+Not in this language: mobius, motzkin, schroeder_large, schroeder_small, zigzag_work_len, zigzag, bernoulli, genocchi, prime_count_work_len, prime_count
 
 The Ada package has no `Mobius` function: the sign of the Moebius function is not offered as a public call yet. The `Mobius_Transform` functions are there. Use the Rust library or another language page for `mobius`.
 
