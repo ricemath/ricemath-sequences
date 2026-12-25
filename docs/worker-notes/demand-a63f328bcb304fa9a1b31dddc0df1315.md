@@ -15,3 +15,4 @@ Start: check state of C bindings branch, run gate, fix what fails. 05:21:18
 - 2026-12-25T05:35:49Z launcher: no commit for 60 s; 880 s elapsed. Files changed so far: docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md.
 - 2026-12-25T05:36:50Z launcher: no commit for 60 s; 940 s elapsed. Files changed so far: docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md.
 - 2026-12-25T05:37:50Z launcher: no commit for 60 s; 1001 s elapsed. Files changed so far: docs/worker-notes/demand-a63f328bcb304fa9a1b31dddc0df1315.md.
+added 8 matlab doc sections, test_docs count 47; rerun gate

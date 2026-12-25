@@ -960,6 +960,68 @@ Printed result:
 
 - **Method:** It sums each term with the Moebius value of the quotient.
 
+### `motzkin`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the ways to draw non-crossing chords between n points on a circle. The C export is `rm_sequences_motzkin`.
+
+- **Call:** `ricemath.sequences.motzkin(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 64-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.motzkin(10);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+2188
+```
+
+- **Method:** It runs an exact recurrence in 64-bit integers.
+
+### `motzkin_u128`
+
+**In plain words:** Tells you the n-th Motzkin number. It counts the ways to draw non-crossing chords between n points on a circle. The result type is 128-bit. The C export is `rm_sequences_motzkin_u128`.
+
+- **Call:** `ricemath.sequences.motzkin_u128(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 128-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.motzkin_u128(10);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+2188
+```
+
+- **Method:** It runs an exact recurrence in 128-bit integers.
+
 ### `next_prime`
 
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
@@ -1177,6 +1239,36 @@ Printed result:
 
 - **Method:** It tests n-1, n-2 and so on down until it finds a prime.
 
+### `prime_count_work_len`
+
+**In plain words:** Tells you how many 64-bit work entries the prime count needs for x. The plain prime count is not offered here: it needs a caller work buffer. The C export is `rm_sequences_prime_count_work_len`.
+
+- **Call:** `ricemath.sequences.prime_count_work_len(x)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric or logical scalar or array | none (dimensionless) | the upper bound of the prime count | Integer, 0 through 18446744073709551615. |
+
+- **Result:** A double scalar or array. The number of work entries: 2 (floor(sqrt(x)) + 1). The unit is entries.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.prime_count_work_len(100);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+22
+```
+
+- **Method:** It computes the integer square root of x and doubles it plus 2.
+
 ### `primes_into`
 
 **In plain words:** Fills a list with the first primes in order. Use it to get a table of small primes.
@@ -1238,6 +1330,130 @@ Printed result:
 ```
 
 - **Method:** It sums the polygon layers with an exact formula.
+
+### `schroeder_large`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts lattice paths with steps right, up and diagonal that stay on one side of the diagonal. The C export is `rm_sequences_schroeder_large`.
+
+- **Call:** `ricemath.sequences.schroeder_large(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 64-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.schroeder_large(5);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+394
+```
+
+- **Method:** It runs an exact recurrence in 64-bit integers.
+
+### `schroeder_large_u128`
+
+**In plain words:** Tells you the n-th large Schroeder number. It counts lattice paths with steps right, up and diagonal that stay on one side of the diagonal. The result type is 128-bit. The C export is `rm_sequences_schroeder_large_u128`.
+
+- **Call:** `ricemath.sequences.schroeder_large_u128(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 128-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.schroeder_large_u128(5);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+394
+```
+
+- **Method:** It runs an exact recurrence in 128-bit integers.
+
+### `schroeder_small`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large Schroeder number, for n at least 1. The C export is `rm_sequences_schroeder_small`.
+
+- **Call:** `ricemath.sequences.schroeder_small(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 64-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.schroeder_small(5);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+197
+```
+
+- **Method:** It runs an exact recurrence in 64-bit integers.
+
+### `schroeder_small_u128`
+
+**In plain words:** Tells you the n-th small Schroeder number. It is half of the large Schroeder number, for n at least 1. The result type is 128-bit. The C export is `rm_sequences_schroeder_small_u128`.
+
+- **Call:** `ricemath.sequences.schroeder_small_u128(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number for index n. The unit is none (dimensionless). A value above 2^53 rounds to the nearest double.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - `ricemath:sequences:overflow`: the result does not fit the unsigned 128-bit type. Use a smaller index.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.schroeder_small_u128(5);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+197
+```
+
+- **Method:** It runs an exact recurrence in 128-bit integers.
 
 ### `stirling1`
 
@@ -1363,6 +1579,36 @@ Printed result:
 ```
 
 - **Method:** It splits n into prime factors and applies the product formula.
+
+### `zigzag_work_len`
+
+**In plain words:** Tells you how many 128-bit work entries the zigzag number needs for n. The zigzag number itself is not offered here: it needs a caller work buffer. The C export is `rm_sequences_zigzag_work_len`.
+
+- **Call:** `ricemath.sequences.zigzag_work_len(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the zero-based index | Integer index, 0 through 4294967295. |
+
+- **Result:** A double scalar or array. The number of work entries: 2 (n + 1). The unit is entries.
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.zigzag_work_len(10);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+22
+```
+
+- **Method:** It doubles n + 1.
 
 ### `version`
 
