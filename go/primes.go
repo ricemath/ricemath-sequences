@@ -186,7 +186,7 @@ func NthPrime(n uint32) (uint64, error) {
 
 // PrimeCountWorkLen returns the count of work entries (not bytes) that PrimeCount needs for x:
 // 2 (floor(sqrt(x)) + 1).
-func PrimeCountWorkLen(x uint64) int { return 2 * (sqrtWidth(x)) }
+func PrimeCountWorkLen(x uint64) int { return 2 * sqrtWidth(x) }
 
 // sqrtWidth returns floor(sqrt(x)) + 1 as an int.
 func sqrtWidth(x uint64) int { return int(min(isqrt(U128{Lo: x}).Lo, math.MaxInt-1)) + 1 }
