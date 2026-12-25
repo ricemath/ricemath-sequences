@@ -165,8 +165,7 @@ def render_page(root: pathlib.Path, works: dict, funcs: dict) -> str:
         place = ", ".join(str(w[k]) for k in ("container", "volume", "pages") if k in w)
         used = sorted(n for n, e in funcs.items() if any(r.get("work") == key for r in e.get("refs", [])))
         out.extend((f"## {key}\n",
-                    f"{', '.join(w.get('authors', []))} ({w.get('year', '')}), {w.get('title', '')}. "
-                    f"{place}."))
+                    f"{', '.join(w.get('authors', []))} ({w.get('year', '')}), {w.get('title', '')}. {place}."))
         if w.get("doi"):
             out.append(f"\nDOI: {w['doi']}")
         out.extend((f"\nPublication data checked: {w.get('checked', 'no')}.",
