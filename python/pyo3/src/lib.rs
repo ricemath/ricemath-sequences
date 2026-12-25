@@ -509,27 +509,27 @@ scalar!("Index of x among Fibonacci numbers, or None.", fibonacci_index, (x: u12
     &["x", "out", "found"], Ok(ricemath_sequences::fibonacci_index(x)));
 scalar!("Primality.", is_prime, (n: u64), &["n", "out"], Ok(ricemath_sequences::is_prime(n)));
 scalar!("Prime test of a 128-bit integer: 0 composite, 1 prime, 2 probable prime.",
-    is_prime_u128, (n: u128), &["n", "out"], {
-        use ricemath_sequences::factor::PrimeTest;
-        match ricemath_sequences::factor::is_prime_u128(n) {
-            PrimeTest::Composite => Ok(0_i32),
-            PrimeTest::Prime => Ok(1_i32),
-            PrimeTest::ProbablePrime => Ok(2_i32),
-            _ => Err(Error::NoValue { reason: "the library returned an unknown prime test result" }),
-        }
-    });
+is_prime_u128, (n: u128), &["n", "out"], {
+    use ricemath_sequences::factor::PrimeTest;
+    match ricemath_sequences::factor::is_prime_u128(n) {
+        PrimeTest::Composite => Ok(0_i32),
+        PrimeTest::Prime => Ok(1_i32),
+        PrimeTest::ProbablePrime => Ok(2_i32),
+        _ => Err(Error::NoValue { reason: "the library returned an unknown prime test result" }),
+    }
+});
 scalar!("Prime factors of n as (prime, exponent) pairs in ascending order.", factor, (n: u64),
-    &["n", "primes"], {
-        let mut pairs = [(0_u64, 0_u32); 16];
-        let count = ricemath_sequences::factor::factor(n, &mut pairs)?;
-        Ok(pairs[..count].to_vec())
-    });
-scalar!("Prime factors of a 128-bit n within max_steps rho steps: (pairs, rest).", factor_u128,
-    (n: u128, max_steps: u64), &["n", "max_steps", "primes"], {
-        let mut pairs = [(0_u128, 0_u32); 40];
-        let r = ricemath_sequences::factor::factor_u128(n, max_steps, &mut pairs)?;
-        Ok((pairs[..r.count].to_vec(), r.rest))
-    });
+&["n", "primes"], {
+    let mut pairs = [(0_u64, 0_u32); 16];
+    let count = ricemath_sequences::factor::factor(n, &mut pairs)?;
+    Ok(pairs.iter().take(count).copied().collect::<Vec<_>>())
+});
+scalar!("Prime factors of a 128-bit n within `max_steps` rho steps: (pairs, rest).", factor_u128,
+(n: u128, max_steps: u64), &["n", "max_steps", "primes"], {
+    let mut pairs = [(0_u128, 0_u32); 40];
+    let r = ricemath_sequences::factor::factor_u128(n, max_steps, &mut pairs)?;
+    Ok((pairs.iter().take(r.count).copied().collect::<Vec<_>>(), r.rest))
+});
 scalar!("Radical of n: the product of its distinct primes.", radical, (n: u64), &["n", "out"],
     ricemath_sequences::factor::radical(n));
 scalar!("Quality ln(c) / ln(radical(a b c)) of an abc triple.", abc_quality,
