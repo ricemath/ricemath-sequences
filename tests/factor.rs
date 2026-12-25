@@ -242,3 +242,12 @@ fn prime_count_at_10_pow_12() {
     let mut work = vec![0_u64; prime_count_work_len(x)];
     assert_eq!(prime_count(x, &mut work), Ok(37_607_912_018));
 }
+
+#[test]
+fn wide_test_agrees_with_the_u64_test_on_the_fixture_numbers() {
+    let r = common::replay("is_prime", |c| {
+        let n: u64 = c.arg(0);
+        Ok(is_prime_u128(u128::from(n)) == PrimeTest::Prime)
+    });
+    assert_eq!(r.error_rows, 0);
+}
