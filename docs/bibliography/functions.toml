@@ -1,0 +1,206 @@
+# One table for each public function; see docs/bibliography/README.md
+["totient"]
+kind = "derived"
+method = "docs/methods/arithmetic.md#totient"
+
+["mobius"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#mobius"
+
+["divisor_count"]
+kind = "derived"
+method = "docs/methods/arithmetic.md#divisor_count"
+
+["divisor_sigma"]
+kind = "derived"
+method = "docs/methods/arithmetic.md#divisor_sigma"
+
+["omega"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#omega"
+
+["big_omega"]
+kind = "definition"
+method = "docs/methods/arithmetic.md#big_omega"
+
+["berlekamp_massey"]
+kind = "algorithm"
+method = "docs/methods/berlekamp_massey.md#berlekamp_massey"
+refs = [{ work = "massey1969", locator = "missing", read = "none", role = "algorithm" }]
+note = "the work is named by the spec; nobody read it"
+
+["binomial"]
+kind = "derived"
+method = "docs/methods/combinatorial.md#binomial"
+
+["catalan"]
+kind = "derived"
+method = "docs/methods/combinatorial.md#catalan"
+
+["bell"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#bell"
+note = "the method is written from the code; no source was read"
+
+["stirling2"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#stirling2"
+note = "the method is written from the code; no source was read"
+
+["stirling1"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#stirling1"
+note = "the method is written from the code; no source was read"
+
+["motzkin"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#motzkin"
+note = "the method is written from the code; no source was read"
+
+["schroeder_large"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#schroeder_large"
+note = "the method is written from the code; no source was read"
+
+["schroeder_small"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#schroeder_small"
+note = "the method is written from the code; no source was read"
+
+["zigzag_work_len"]
+kind = "definition"
+method = "docs/methods/combinatorial.md#zigzag_work_len"
+
+["zigzag"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#zigzag"
+note = "the method is written from the code; no source was read"
+
+["bernoulli"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#bernoulli"
+note = "the method is written from the code; no source was read"
+
+["genocchi"]
+kind = "algorithm"
+method = "docs/methods/combinatorial.md#genocchi"
+note = "the method is written from the code; no source was read"
+
+["factorial"]
+kind = "definition"
+method = "docs/methods/elementary.md#factorial"
+
+["double_factorial"]
+kind = "definition"
+method = "docs/methods/elementary.md#double_factorial"
+
+["subfactorial"]
+kind = "derived"
+method = "docs/methods/elementary.md#subfactorial"
+
+["polygonal"]
+kind = "derived"
+method = "docs/methods/elementary.md#polygonal"
+
+["pyramidal"]
+kind = "derived"
+method = "docs/methods/elementary.md#pyramidal"
+
+["polygonal_index"]
+kind = "derived"
+method = "docs/methods/elementary.md#polygonal_index"
+
+["euler_transform"]
+kind = "derived"
+method = "docs/methods/euler_transform.md#euler_transform"
+
+["inverse_euler_transform"]
+kind = "derived"
+method = "docs/methods/euler_transform.md#inverse_euler_transform"
+
+["fibonacci"]
+kind = "definition"
+method = "docs/methods/fibonacci.md#fibonacci"
+
+["lucas"]
+kind = "definition"
+method = "docs/methods/fibonacci.md#lucas"
+
+["fibonacci_into"]
+kind = "same-as"
+of = "fibonacci"
+
+["fibonacci_index"]
+kind = "definition"
+method = "docs/methods/fibonacci.md#fibonacci_index"
+
+["guess_linear_recurrence"]
+kind = "algorithm"
+method = "docs/methods/guess.md#guess_linear_recurrence"
+refs = [{ work = "massey1969", locator = "missing", read = "none", role = "algorithm" }]
+note = "the work is named by the spec; nobody read it"
+
+["linear_recurrence_nth"]
+kind = "definition"
+method = "docs/methods/linear_recurrence.md#linear_recurrence_nth"
+
+["linear_recurrence_nth_mod"]
+kind = "algorithm"
+method = "docs/methods/linear_recurrence.md#linear_recurrence_nth_mod"
+refs = [{ work = "fiduccia1985", locator = "missing", read = "none", role = "algorithm" }]
+note = "the work is named by the spec; nobody read it"
+
+["partitions_into"]
+kind = "derived"
+method = "docs/methods/partitions.md#partitions_into"
+
+["distinct_partitions_into"]
+kind = "derived"
+method = "docs/methods/partitions.md#distinct_partitions_into"
+
+["is_prime"]
+kind = "algorithm"
+method = "docs/methods/primes.md#is_prime"
+note = "the method is written from the code; no source was read"
+
+["next_prime"]
+kind = "definition"
+method = "docs/methods/primes.md#next_prime"
+
+["prev_prime"]
+kind = "definition"
+method = "docs/methods/primes.md#prev_prime"
+
+["primes_into"]
+kind = "algorithm"
+method = "docs/methods/primes.md#primes_into"
+note = "the method is written from the code; no source was read"
+
+["nth_prime"]
+kind = "definition"
+method = "docs/methods/primes.md#nth_prime"
+
+["prime_count_work_len"]
+kind = "definition"
+method = "docs/methods/primes.md#prime_count_work_len"
+
+["prime_count"]
+kind = "algorithm"
+method = "docs/methods/primes.md#prime_count"
+note = "the method is written from the code; no source was read"
+
+["binomial_transform"]
+kind = "definition"
+method = "docs/methods/transform.md#binomial_transform"
+
+["inverse_binomial_transform"]
+kind = "definition"
+method = "docs/methods/transform.md#inverse_binomial_transform"
+
+["mobius_transform"]
+kind = "definition"
+method = "docs/methods/transform.md#mobius_transform"
+
+["inverse_mobius_transform"]
+kind = "definition"
+method = "docs/methods/transform.md#inverse_mobius_transform"

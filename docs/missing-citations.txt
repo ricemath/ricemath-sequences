@@ -1,0 +1,15 @@
+berlekamp_massey	Massey 1969 named but not read; no derivation written
+bell	no source was read and no full derivation is written for the steps of the code
+stirling2	no source was read and no full derivation is written for the steps of the code
+stirling1	no source was read and no full derivation is written for the steps of the code
+motzkin	no source was read and no full derivation is written for the steps of the code
+schroeder_large	no source was read and no full derivation is written for the steps of the code
+schroeder_small	no source was read and no full derivation is written for the steps of the code
+zigzag	no source was read and no full derivation is written for the steps of the code
+bernoulli	no source was read and no full derivation is written for the steps of the code
+genocchi	no source was read and no full derivation is written for the steps of the code
+guess_linear_recurrence	Massey 1969 named but not read; no derivation written
+linear_recurrence_nth_mod	Fiduccia 1985 named but not read; no derivation written
+is_prime	no source was read and no full derivation is written for the steps of the code
+primes_into	no source was read and no full derivation is written for the steps of the code
+prime_count	no source was read and no full derivation is written for the steps of the code
