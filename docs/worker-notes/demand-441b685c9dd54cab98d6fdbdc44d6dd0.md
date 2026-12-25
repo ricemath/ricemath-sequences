@@ -1,4 +1,0 @@
-- Plan: fix tools/gate.sh gnatcheck step to print findings from gnatcheck.out (file, line, col lines), delete old gnatcheck.out first, print output+path when none found. Then update checksum file and one CHANGELOG line.
-- Note: CHANGELOG.md has a merge conflict to resolve (keep both sides).
-- Done: gate step now prints findings lines (grep to stderr); CHANGELOG conflict resolved. Not run: gnatcheck (not installed here, mkdir/test harness denied); gate not run per session rules.
-- Last: stop, ~5 min left.
