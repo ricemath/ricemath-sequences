@@ -190,6 +190,8 @@ macro_rules! abi {
     (u64_in) => { *const u64 };
     (u64_buf) => { *mut u64 };
     (u128) => { u128 };
+    (u128_out) => { *mut u128 };
+    (u128_buf) => { *mut u128 };
     (i128_in) => { *const i128 };
     (i128_out) => { *mut i128 };
     (i128_buf) => { *mut i128 };
@@ -490,6 +492,72 @@ export!("Inverse mobius transform of a; writes `a_len` values to `out`.", rm_seq
     // SAFETY: run checked out; the caller supplies separate writable storage of out_len entries.
     let out = unsafe { core::slice::from_raw_parts_mut(out, out_len) };
     ricemath_sequences::inverse_mobius_transform(a, out)
+});
+export!("Motzkin number, checked in u64.", rm_sequences_motzkin, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::motzkin::<u64>(n)) }
+});
+export!("Motzkin number, checked in u128.", rm_sequences_motzkin_u128, (n: u32, out: u128_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::motzkin::<u128>(n)) }
+});
+export!("Large Schroeder number, checked in u64.", rm_sequences_schroeder_large, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::schroeder_large::<u64>(n)) }
+});
+export!("Large Schroeder number, checked in u128.", rm_sequences_schroeder_large_u128, (n: u32, out: u128_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::schroeder_large::<u128>(n)) }
+});
+export!("Small Schroeder number, checked in u64.", rm_sequences_schroeder_small, (n: u32, out: u64_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::schroeder_small::<u64>(n)) }
+});
+export!("Small Schroeder number, checked in u128.", rm_sequences_schroeder_small_u128, (n: u32, out: u128_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::schroeder_small::<u128>(n)) }
+});
+export!("Zigzag (Euler up/down) number, checked in u64; work holds 2 (n + 1) u128 entries.", rm_sequences_zigzag, (n: u32, work: u128_buf, work_len: usize, out: u64_out), {
+    // SAFETY: run checked work; the caller supplies writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::zigzag::<u64>(n, work)) }
+});
+export!("Zigzag (Euler up/down) number, checked in u128; work holds 2 (n + 1) u128 entries.", rm_sequences_zigzag_u128, (n: u32, work: u128_buf, work_len: usize, out: u128_out), {
+    // SAFETY: run checked work; the caller supplies writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::zigzag::<u128>(n, work)) }
+});
+export!("Number of u128 work entries that zigzag needs for index n.", rm_sequences_zigzag_work_len, (n: u32, out: usize_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, Ok(ricemath_sequences::combinatorial::zigzag_work_len(n))) }
+});
+export!("Bernoulli number B(n) as numerator and denominator; work holds 2 (n + 1) u128 entries.", rm_sequences_bernoulli, (n: u32, work: u128_buf, work_len: usize, numerator: i128_out, denominator: u128_out), {
+    // SAFETY: run checked work; the caller supplies writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    let (num, den) = ricemath_sequences::combinatorial::bernoulli(n, work)?;
+    // SAFETY: run checked both outputs for null; the caller promises writable storage.
+    unsafe { numerator.write(num) };
+    // SAFETY: as above.
+    unsafe { denominator.write(den) };
+    Ok(())
+});
+export!("Genocchi number G(n), checked in i128; work holds 2 (n + 1) u128 entries.", rm_sequences_genocchi, (n: u32, work: u128_buf, work_len: usize, out: i128_out), {
+    // SAFETY: run checked work; the caller supplies writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::combinatorial::genocchi(n, work)) }
+});
+export!("Number of u64 work entries that the prime count needs for x.", rm_sequences_prime_count_work_len, (x: u64, out: usize_out), {
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, Ok(ricemath_sequences::primes::prime_count_work_len(x))) }
+});
+export!("Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries.", rm_sequences_prime_count, (x: u64, work: u64_buf, work_len: usize, out: u64_out), {
+    // SAFETY: run checked work; the caller supplies writable storage of work_len entries.
+    let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    // SAFETY: run checked out for null; the caller promises writable output storage.
+    unsafe { put(out, ricemath_sequences::primes::prime_count(x, work)) }
 });
 #[cfg(test)]
 mod tests {

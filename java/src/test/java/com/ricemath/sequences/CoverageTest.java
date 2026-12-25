@@ -18,7 +18,21 @@ import java.util.regex.Pattern;
  */
 public final class CoverageTest {
     /** Functions with no Java method. The reason of each is in java/README.md. */
-    private static final Set<String> EXCEPTIONS = Set.of("error_kind", "error_kind_name");
+    private static final Set<String> EXCEPTIONS = Set.of(
+            "error_kind", "error_kind_name",
+            "motzkin",
+            "motzkin_u128",
+            "schroeder_large",
+            "schroeder_large_u128",
+            "schroeder_small",
+            "schroeder_small_u128",
+            "zigzag",
+            "zigzag_u128",
+            "zigzag_work_len",
+            "bernoulli",
+            "genocchi",
+            "prime_count",
+            "prime_count_work_len");
 
     private CoverageTest() {
     }

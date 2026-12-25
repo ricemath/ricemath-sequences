@@ -9,7 +9,10 @@ test_that("each function of the header is reachable by its public name", {
                       warn = FALSE)
   skip_if(length(header) == 0L, "the C header is not next to this package")
   names <- sub("^.* rm_sequences_([a-z0-9_]+)\\(.*$", "\\1", grep("^int32_t rm_sequences_", header, value = TRUE))
-  names <- setdiff(names, "error_kind")
+  # The named numbers and the prime count are in the C library only for now; r/README.md says so.
+  names <- setdiff(names, c("error_kind",
+    "motzkin", "motzkin_u128", "schroeder_large", "schroeder_large_u128",
+    "schroeder_small", "schroeder_small_u128", "zigzag", "zigzag_u128", "zigzag_work_len", "bernoulli", "genocchi", "prime_count", "prime_count_work_len"))
   expect_gt(length(names), 30L)
   exported <- getNamespaceExports("ricemathsequences")
   expect_equal(setdiff(names, exported), character(0))

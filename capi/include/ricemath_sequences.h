@@ -106,6 +106,32 @@ int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, siz
 int32_t rm_sequences_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
 /* Inverse mobius transform of a; writes `a_len` values to `out`. */
 int32_t rm_sequences_inverse_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
+/* Motzkin number, checked in u64. */
+int32_t rm_sequences_motzkin(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Motzkin number, checked in u128. */
+int32_t rm_sequences_motzkin_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+/* Large Schroeder number, checked in u64. */
+int32_t rm_sequences_schroeder_large(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Large Schroeder number, checked in u128. */
+int32_t rm_sequences_schroeder_large_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+/* Small Schroeder number, checked in u64. */
+int32_t rm_sequences_schroeder_small(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Small Schroeder number, checked in u128. */
+int32_t rm_sequences_schroeder_small_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+/* Zigzag (Euler up/down) number, checked in u64; work holds 2 (n + 1) u128 entries. */
+int32_t rm_sequences_zigzag(uint32_t n, rm_sequences_u128 * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Zigzag (Euler up/down) number, checked in u128; work holds 2 (n + 1) u128 entries. */
+int32_t rm_sequences_zigzag_u128(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+/* Number of u128 work entries that zigzag needs for index n. */
+int32_t rm_sequences_zigzag_work_len(uint32_t n, size_t * out, RmSequencesErrorDetail * detail);
+/* Bernoulli number B(n) as numerator and denominator; work holds 2 (n + 1) u128 entries. */
+int32_t rm_sequences_bernoulli(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * numerator, rm_sequences_u128 * denominator, RmSequencesErrorDetail * detail);
+/* Genocchi number G(n), checked in i128; work holds 2 (n + 1) u128 entries. */
+int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * out, RmSequencesErrorDetail * detail);
+/* Number of u64 work entries that the prime count needs for x. */
+int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);
+/* Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries. */
+int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Extracts the error kind from an encoded return code. */
 int32_t rm_sequences_error_kind(int32_t code);
 /* Returns a static zero-terminated name for an error kind. */

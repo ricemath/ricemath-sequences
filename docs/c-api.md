@@ -126,7 +126,7 @@ All sequence calls return a status. Read the result only on success.
 All pointers except `detail` are required, even when a length is zero.
 The caller owns all input, result, work and detail memory.
 
-[`rm_sequences_totient`](#totient) | [`rm_sequences_mobius`](#mobius) | [`rm_sequences_divisor_count`](#divisor_count) | [`rm_sequences_divisor_sigma`](#divisor_sigma) | [`rm_sequences_omega`](#omega) | [`rm_sequences_big_omega`](#big_omega) | [`rm_sequences_binomial`](#binomial) | [`rm_sequences_catalan`](#catalan) | [`rm_sequences_bell`](#bell) | [`rm_sequences_stirling2`](#stirling2) | [`rm_sequences_stirling1`](#stirling1) | [`rm_sequences_berlekamp_massey`](#berlekamp_massey) | [`rm_sequences_factorial`](#factorial) | [`rm_sequences_double_factorial`](#double_factorial) | [`rm_sequences_subfactorial`](#subfactorial) | [`rm_sequences_polygonal`](#polygonal) | [`rm_sequences_pyramidal`](#pyramidal) | [`rm_sequences_polygonal_index`](#polygonal_index) | [`rm_sequences_euler_transform`](#euler_transform) | [`rm_sequences_inverse_euler_transform`](#inverse_euler_transform) | [`rm_sequences_fibonacci`](#fibonacci) | [`rm_sequences_lucas`](#lucas) | [`rm_sequences_fibonacci_into`](#fibonacci_into) | [`rm_sequences_fibonacci_index`](#fibonacci_index) | [`rm_sequences_guess_linear_recurrence`](#guess_linear_recurrence) | [`rm_sequences_linear_recurrence_nth`](#linear_recurrence_nth) | [`rm_sequences_linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | [`rm_sequences_partitions_into`](#partitions_into) | [`rm_sequences_distinct_partitions_into`](#distinct_partitions_into) | [`rm_sequences_primes_into`](#primes_into) | [`rm_sequences_is_prime`](#is_prime) | [`rm_sequences_next_prime`](#next_prime) | [`rm_sequences_prev_prime`](#prev_prime) | [`rm_sequences_nth_prime`](#nth_prime) | [`rm_sequences_binomial_transform`](#binomial_transform) | [`rm_sequences_inverse_binomial_transform`](#inverse_binomial_transform) | [`rm_sequences_mobius_transform`](#mobius_transform) | [`rm_sequences_inverse_mobius_transform`](#inverse_mobius_transform) | [`rm_sequences_error_kind`](#error_kind) | [`rm_sequences_error_kind_name`](#error_kind_name) | [`rm_sequences_version`](#version)
+[`rm_sequences_totient`](#totient) | [`rm_sequences_mobius`](#mobius) | [`rm_sequences_divisor_count`](#divisor_count) | [`rm_sequences_divisor_sigma`](#divisor_sigma) | [`rm_sequences_omega`](#omega) | [`rm_sequences_big_omega`](#big_omega) | [`rm_sequences_binomial`](#binomial) | [`rm_sequences_catalan`](#catalan) | [`rm_sequences_bell`](#bell) | [`rm_sequences_stirling2`](#stirling2) | [`rm_sequences_stirling1`](#stirling1) | [`rm_sequences_berlekamp_massey`](#berlekamp_massey) | [`rm_sequences_factorial`](#factorial) | [`rm_sequences_double_factorial`](#double_factorial) | [`rm_sequences_subfactorial`](#subfactorial) | [`rm_sequences_polygonal`](#polygonal) | [`rm_sequences_pyramidal`](#pyramidal) | [`rm_sequences_polygonal_index`](#polygonal_index) | [`rm_sequences_euler_transform`](#euler_transform) | [`rm_sequences_inverse_euler_transform`](#inverse_euler_transform) | [`rm_sequences_fibonacci`](#fibonacci) | [`rm_sequences_lucas`](#lucas) | [`rm_sequences_fibonacci_into`](#fibonacci_into) | [`rm_sequences_fibonacci_index`](#fibonacci_index) | [`rm_sequences_guess_linear_recurrence`](#guess_linear_recurrence) | [`rm_sequences_linear_recurrence_nth`](#linear_recurrence_nth) | [`rm_sequences_linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | [`rm_sequences_partitions_into`](#partitions_into) | [`rm_sequences_distinct_partitions_into`](#distinct_partitions_into) | [`rm_sequences_primes_into`](#primes_into) | [`rm_sequences_is_prime`](#is_prime) | [`rm_sequences_next_prime`](#next_prime) | [`rm_sequences_prev_prime`](#prev_prime) | [`rm_sequences_nth_prime`](#nth_prime) | [`rm_sequences_motzkin`](#motzkin) | [`rm_sequences_motzkin_u128`](#motzkin_u128) | [`rm_sequences_schroeder_large`](#schroeder_large) | [`rm_sequences_schroeder_large_u128`](#schroeder_large_u128) | [`rm_sequences_schroeder_small`](#schroeder_small) | [`rm_sequences_schroeder_small_u128`](#schroeder_small_u128) | [`rm_sequences_zigzag`](#zigzag) | [`rm_sequences_zigzag_u128`](#zigzag_u128) | [`rm_sequences_zigzag_work_len`](#zigzag_work_len) | [`rm_sequences_bernoulli`](#bernoulli) | [`rm_sequences_genocchi`](#genocchi) | [`rm_sequences_prime_count_work_len`](#prime_count_work_len) | [`rm_sequences_prime_count`](#prime_count) | [`rm_sequences_binomial_transform`](#binomial_transform) | [`rm_sequences_inverse_binomial_transform`](#inverse_binomial_transform) | [`rm_sequences_mobius_transform`](#mobius_transform) | [`rm_sequences_inverse_mobius_transform`](#inverse_mobius_transform) | [`rm_sequences_error_kind`](#error_kind) | [`rm_sequences_error_kind_name`](#error_kind_name) | [`rm_sequences_version`](#version)
 
 ### `fibonacci`
 
@@ -1452,6 +1452,625 @@ int main(void) {
 ```
 
 **Method:** It splits n into prime factors and adds the powers.
+
+### `motzkin`
+
+**In plain words:** Tells you the n-th Motzkin number, in 64 bits. Counts the paths of length n that never go below the start and use up, down and flat steps.
+
+**Call:** `int32_t rm_sequences_motzkin(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `uint64_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The Motzkin number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    int32_t code = rm_sequences_motzkin(10, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+2188
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `motzkin_u128`
+
+**In plain words:** Tells you the n-th Motzkin number, in 128 bits. Counts the paths of length n that never go below the start and use up, down and flat steps.
+
+**Call:** `int32_t rm_sequences_motzkin_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `rm_sequences_u128 *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `rm_sequences_u128 *`; unit: dimensionless integers. The Motzkin number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_u128 out = 0;
+    int32_t code = rm_sequences_motzkin_u128(10, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+2188
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `schroeder_large`
+
+**In plain words:** Tells you the n-th large Schroeder number, in 64 bits. Counts the paths from corner to corner of an n by n grid that use right, up and diagonal steps and stay on one side of the diagonal.
+
+**Call:** `int32_t rm_sequences_schroeder_large(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `uint64_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The large Schroeder number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    int32_t code = rm_sequences_schroeder_large(5, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+394
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `schroeder_large_u128`
+
+**In plain words:** Tells you the n-th large Schroeder number, in 128 bits. Counts the paths from corner to corner of an n by n grid that use right, up and diagonal steps and stay on one side of the diagonal.
+
+**Call:** `int32_t rm_sequences_schroeder_large_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `rm_sequences_u128 *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `rm_sequences_u128 *`; unit: dimensionless integers. The large Schroeder number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_u128 out = 0;
+    int32_t code = rm_sequences_schroeder_large_u128(5, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+394
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `schroeder_small`
+
+**In plain words:** Tells you the n-th small Schroeder number, in 64 bits. Counts the same paths as the large Schroeder number, without the paths that touch the diagonal early. It is half of the large number for n above 0.
+
+**Call:** `int32_t rm_sequences_schroeder_small(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `uint64_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The small Schroeder number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    int32_t code = rm_sequences_schroeder_small(5, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+197
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `schroeder_small_u128`
+
+**In plain words:** Tells you the n-th small Schroeder number, in 128 bits. Counts the same paths as the large Schroeder number, without the paths that touch the diagonal early. It is half of the large number for n above 0.
+
+**Call:** `int32_t rm_sequences_schroeder_small_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `out` | `rm_sequences_u128 *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `rm_sequences_u128 *`; unit: dimensionless integers. The small Schroeder number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_u128 out = 0;
+    int32_t code = rm_sequences_schroeder_small_u128(5, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+197
+```
+
+**Method:** It adds terms with exact whole-number steps and checks every step.
+
+### `zigzag`
+
+**In plain words:** Tells you the n-th zigzag (up and down) number, in 64 bits. It counts the ways to order 1 to n so that the values go up and down in turn.
+
+**Call:** `int32_t rm_sequences_zigzag(uint32_t n, rm_sequences_u128 * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `work` | `rm_sequences_u128 *` | elements | Temporary storage | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `work_len` | `size_t` | elements | Number of work elements | At least 2 (n + 1); a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `work` |
+| `out` | `uint64_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The zigzag number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_INVALID_INPUT`: The work buffer is too short. Ask the work-length function first and pass that many elements.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    rm_sequences_u128 work[22] = {0};
+    int32_t code = rm_sequences_zigzag(10, work, 22, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+50521
+```
+
+**Method:** It fills a table of row sums with exact steps.
+
+### `zigzag_u128`
+
+**In plain words:** Tells you the n-th zigzag (up and down) number, in 128 bits. It counts the ways to order 1 to n so that the values go up and down in turn.
+
+**Call:** `int32_t rm_sequences_zigzag_u128(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1; large values overflow |
+| `work` | `rm_sequences_u128 *` | elements | Temporary storage | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `work_len` | `size_t` | elements | Number of work elements | At least 2 (n + 1); a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `work` |
+| `out` | `rm_sequences_u128 *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `rm_sequences_u128 *`; unit: dimensionless integers. The zigzag number for n.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_INVALID_INPUT`: The work buffer is too short. Ask the work-length function first and pass that many elements.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_u128 out = 0;
+    rm_sequences_u128 work[22] = {0};
+    int32_t code = rm_sequences_zigzag_u128(10, work, 22, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+50521
+```
+
+**Method:** It fills a table of row sums with exact steps.
+
+### `zigzag_work_len`
+
+**In plain words:** Tells you how many work elements `zigzag` needs for n.
+
+**Call:** `int32_t rm_sequences_zigzag_work_len(uint32_t n, size_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based term index | 0 to 2^32 - 1 |
+| `out` | `size_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `size_t *`; unit: elements. It is 2 (n + 1).
+
+**Errors:**
+
+- `RM_SEQUENCES_PANIC` is the only other error.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    size_t out = 0;
+    int32_t code = rm_sequences_zigzag_work_len(10, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+22
+```
+
+**Method:** It computes 2 (n + 1).
+
+### `bernoulli`
+
+**In plain words:** Tells you the Bernoulli number B(n) as a fraction: a numerator and a denominator. Use B(1) = -1/2.
+
+**Call:** `int32_t rm_sequences_bernoulli(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * numerator, rm_sequences_u128 * denominator, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Zero-based index | 0 to 38 give a result; larger values overflow |
+| `work` | `rm_sequences_u128 *` | elements | Temporary storage | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `work_len` | `size_t` | elements | Number of work elements | At least 2 (n + 1); a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `work` |
+| `numerator` | `rm_sequences_i128 *` | dimensionless integer | Numerator of B(n) | Required, aligned, valid; caller owns storage |
+| `denominator` | `rm_sequences_u128 *` | dimensionless integer | Denominator of B(n), at least 1 | Required, aligned, valid; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `numerator` and `denominator` hold B(n) in lowest terms. For n = 4 the example shows -1/30.
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_INVALID_INPUT`: The work buffer is too short. Ask the work-length function first and pass that many elements.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_i128 num = 0;
+    rm_sequences_u128 den = 0;
+    rm_sequences_u128 work[10] = {0};
+    int32_t code = rm_sequences_bernoulli(4, work, 10, &num, &den, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%jd/%ju\n", (intmax_t)num, (uintmax_t)den);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+-1/30
+```
+
+**Method:** It links B(n) to the zigzag number with exact whole-number steps.
+
+### `genocchi`
+
+**In plain words:** Tells you the Genocchi number G(n). The numbers are whole and have a sign.
+
+**Call:** `int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint32_t` | dimensionless integer | Index | 0 to 38 give a result; larger values overflow |
+| `work` | `rm_sequences_u128 *` | elements | Temporary storage | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `work_len` | `size_t` | elements | Number of work elements | At least 2 (n + 1); a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `work` |
+| `out` | `rm_sequences_i128 *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `rm_sequences_i128 *`; unit: dimensionless integers. G(n).
+
+**Errors:**
+
+- `RM_SEQUENCES_OVERFLOW`: The result does not fit the result type. Use the `_u128` form or a smaller index.
+- `RM_SEQUENCES_INVALID_INPUT`: The work buffer is too short. Ask the work-length function first and pass that many elements.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_i128 out = 0;
+    rm_sequences_u128 work[14] = {0};
+    int32_t code = rm_sequences_genocchi(6, work, 14, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%jd\n", (intmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+-3
+```
+
+**Method:** It links G(n) to the zigzag number with exact whole-number steps.
+
+### `prime_count_work_len`
+
+**In plain words:** Tells you how many work elements `prime_count` needs for x.
+
+**Call:** `int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `uint64_t` | dimensionless integer | Upper bound | 0 to 2^64 - 1 |
+| `out` | `size_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `size_t *`; unit: elements. It is 2 (floor(sqrt(x)) + 1).
+
+**Errors:**
+
+- `RM_SEQUENCES_PANIC` is the only other error.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    size_t out = 0;
+    int32_t code = rm_sequences_prime_count_work_len(100, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+22
+```
+
+**Method:** It takes the integer square root of x.
+
+### `prime_count`
+
+**In plain words:** Tells you how many primes are at most x.
+
+**Call:** `int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `uint64_t` | dimensionless integer | Upper bound | 0 to 2^64 - 1 |
+| `work` | `uint64_t *` | elements | Temporary storage | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `work_len` | `size_t` | elements | Number of work elements | At least 2 (floor(sqrt(x)) + 1); a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `work` |
+| `out` | `uint64_t *` | elements | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` has type `uint64_t *`; unit: dimensionless integers. The count of primes up to x.
+
+**Errors:**
+
+- `RM_SEQUENCES_INVALID_INPUT`: The work buffer is too short. Ask the work-length function first and pass that many elements.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    uint64_t work[22] = {0};
+    int32_t code = rm_sequences_prime_count(100, work, 22, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+25
+```
+
+**Method:** It counts primes with a sieve over the square-root table that the work memory holds.
 
 ### `binomial_transform`
 

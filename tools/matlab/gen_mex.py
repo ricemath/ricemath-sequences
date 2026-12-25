@@ -8,6 +8,11 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+# Exports whose caller supplies a wide work buffer: the gateway has no form for it, and the MATLAB
+# page names each one with the reason.
+WORK_BUFFER_EXPORTS = frozenset(
+    {"zigzag", "zigzag_u128", "bernoulli", "genocchi", "prime_count"}
+)
 BITS = {"uint32_t": 32, "uint64_t": 64, "rm_sequences_u128": 128}
 
 
@@ -224,6 +229,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     pattern = r"/\* ([^\n]+) \*/\nint32_t rm_sequences_(\w+)\(([^;]+)\);"
     for help_text, name, signature in re.findall(pattern, header):
         if "detail" not in signature:
+            continue
+        if name in WORK_BUFFER_EXPORTS:
+            skipped.append(name)
             continue
         params = [part.strip().rsplit(" ", 1) for part in signature.split(",")][:-1]
         if any("const" in kind or arg.endswith("_len") for kind, arg in params):

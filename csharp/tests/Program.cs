@@ -37,7 +37,23 @@ internal static class Check
 internal static class Program
 {
     /// <summary>Functions of the header with no method of their own, each with the reason named in csharp/README.md.</summary>
-    private static readonly string[] Exceptions = ["error_kind"];
+    private static readonly string[] Exceptions =
+    [
+        "error_kind",
+        "motzkin",
+        "motzkin_u128",
+        "schroeder_large",
+        "schroeder_large_u128",
+        "schroeder_small",
+        "schroeder_small_u128",
+        "zigzag",
+        "zigzag_u128",
+        "zigzag_work_len",
+        "bernoulli",
+        "genocchi",
+        "prime_count",
+        "prime_count_work_len",
+    ];
 
     private static string Root()
     {

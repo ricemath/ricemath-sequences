@@ -40,4 +40,16 @@ agrees with the reference at 20 points up to 10^10, with `is_prime` for x up to 
   C9). These functions return exact integers, so a first-order uncertainty rule does not apply.
 - `bernoulli` and `genocchi` above n = 38: the whole-number link needs `n * zigzag(n-1)` in `u128`.
   A wide-integer version is later work.
-- Crate-root re-exports, `capi/` and the language folders: the next tasks add them.
+- Crate-root re-exports and the language folders other than C and MATLAB: the next tasks add them.
+
+## Languages that have the functions now
+
+- C (`capi/include/ricemath_sequences.h`): all of them. `motzkin`, `schroeder_large`, `schroeder_small`
+  and `zigzag` have a `u64` form and a `_u128` form. `bernoulli` gives a numerator (`i128`) and a
+  denominator (`u128`). `zigzag_work_len` and `prime_count_work_len` give the work size. The work
+  buffers are caller memory. Tests: `capi/tests/named_numbers.rs` (reference file, one invalid input)
+  and the examples of `docs/c-api.md`.
+- MATLAB and Octave (`matlab/generated`): `motzkin`, `schroeder_large`, `schroeder_small` (also
+  `_u128`), `zigzag_work_len` and `prime_count_work_len`. `zigzag`, `bernoulli`, `genocchi` and
+  `prime_count` need a wide work buffer, which the gateway has no form for: not offered.
+- C#, Java, Python, Perl, R, Fortran, COBOL and the Excel XLL: not yet.
