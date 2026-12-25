@@ -178,5 +178,4 @@ def load() -> ctypes.CDLL:
     return lib
 
 
-LOADED_FROM = find()
 LIB = load()

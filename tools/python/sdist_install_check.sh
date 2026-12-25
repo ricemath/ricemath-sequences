@@ -45,7 +45,7 @@ mkdir -p "$run"
 cd "$run"
 loaded="$("$py" -c '
 import pyrmathsequences._native as native
-print(native.LOADED_FROM)
+print(native.find())
 ')"
 case "$loaded" in
   */pyrmathsequences/_native_pyo3*) ;;

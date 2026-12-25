@@ -45,7 +45,7 @@ def test_import_keeps_the_gil_state() -> None:
             sys.executable,
             "-c",
             code,
-            env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)},
+            env=os.environ | {"PYTHONPATH": os.pathsep.join(sys.path)},
             stderr=asyncio.subprocess.PIPE,
         )
         _, stderr = await process.communicate()
