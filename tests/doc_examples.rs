@@ -157,10 +157,18 @@ fn given_rustc_host_when_compared_then_native_runs_and_other_systems_skip() {
             "skipped: rustc builds for x86_64-unknown-linux-gnu; this program runs on aarch64 linux"
         )))
     );
-    assert!(host_skip_reason(linux, "x86_64", "macos").unwrap().is_some());
+    assert!(
+        host_skip_reason(linux, "x86_64", "macos")
+            .unwrap()
+            .is_some()
+    );
     let darwin = "rustc 1.0.0\nhost: aarch64-apple-darwin\n";
     assert_eq!(host_skip_reason(darwin, "aarch64", "macos"), Ok(None));
-    assert!(host_skip_reason(darwin, "x86_64", "macos").unwrap().is_some());
+    assert!(
+        host_skip_reason(darwin, "x86_64", "macos")
+            .unwrap()
+            .is_some()
+    );
     assert!(host_skip_reason("rustc 1.0.0\nrelease: 1.0.0\n", "x86_64", "linux").is_err());
 }
 
