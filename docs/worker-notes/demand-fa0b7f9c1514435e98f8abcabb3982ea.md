@@ -1,0 +1,1 @@
+- Plan: restore .github/workflows/gate-prerequisites.mjs to base 4ae8e642, apply ci.yml change, CHANGELOG line, check tests reading old line.

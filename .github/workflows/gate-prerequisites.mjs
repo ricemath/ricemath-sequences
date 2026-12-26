@@ -93,7 +93,7 @@ for (const invalid of ["malformed JSON", "missing title", "wrong version", "wron
 test("Given CI, when its triggers, steps and actions are checked, then both events run the gate with pinned actions", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^name: gate$/m);
-  assert.ok(workflow.includes("on:\n  push:\n    branches: [main, 'dev-*', 'release/**']\n    tags: ['**']\n  pull_request:\nconcurrency:\n  group: gate-${{ github.ref }}\n  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && !startsWith(github.ref, 'refs/heads/release/') }}\n"));
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^    runs-on: ubuntu-24\.04$/m);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
