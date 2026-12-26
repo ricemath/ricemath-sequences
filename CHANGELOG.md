@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The C header declares the 128-bit functions only when the compiler defines `__SIZEOF_INT128__`, so the Microsoft compiler `cl` can use the other functions. The header defines `RM_SEQUENCES_NO_INT128` as 1 on such compilers. The C smoke test runs a second time without 128-bit integers. The generated header and the generator's output are otherwise unchanged for GCC and Clang.
 - The gate and the release CI test the crate package as a user gets it: unpacked, with no python3, node or git; tests of the repository itself (version gate, validation report, lint, docs, oracle, sverif) are left out of the package and run in the gate.
 
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; task branches are gated on our own computers before the merge, and a new push cancels the older gate run of the same branch.

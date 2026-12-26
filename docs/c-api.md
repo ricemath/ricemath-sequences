@@ -13,7 +13,8 @@ Students, teachers, programmers and puzzle fans use it. Anyone who needs exact c
 
 The C library is in this repository. Build it from a checkout.
 It is not in a package registry.
-Use a Rust toolchain that supports edition 2024 and a C99 compiler with native 128-bit integers.
+Use a Rust toolchain that supports edition 2024 and a C99 compiler.
+Eighteen functions need a compiler with 128-bit integers: see [Compilers and 128-bit integers](#compilers-and-128-bit-integers).
 The commands below support Linux with GCC or Clang.
 The header also works with C++11 through `extern "C"`.
 
@@ -99,6 +100,24 @@ int main(void) {
 ```text
 invalid_input: n: must be positive
 ```
+
+## Compilers and 128-bit integers
+
+Eighteen functions take or return a 128-bit integer (`rm_sequences_u128` or `rm_sequences_i128`).
+The header declares them only when the compiler defines `__SIZEOF_INT128__`. GCC, Clang and clang-cl define it.
+On other compilers, such as the Microsoft compiler `cl`, the header defines `RM_SEQUENCES_NO_INT128` as 1 and leaves these functions out. All other functions are declared for every compiler.
+
+The functions that need a 128-bit integer are:
+
+- `euler_transform` and `inverse_euler_transform`
+- `binomial_transform`, `inverse_binomial_transform`, `mobius_transform` and `inverse_mobius_transform`
+- `linear_recurrence_nth` and `guess_linear_recurrence`
+- `fibonacci_index`
+- `motzkin_u128`, `schroeder_large_u128`, `schroeder_small_u128`, `zigzag` and `zigzag_u128`
+- `bernoulli` and `genocchi`
+- `is_prime_u128` and `factor_u128`
+
+On a compiler without 128-bit integers, use the 64-bit functions instead, or build with GCC, Clang or clang-cl.
 
 ## Functions
 

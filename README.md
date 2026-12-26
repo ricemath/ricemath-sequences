@@ -66,6 +66,7 @@ The crate is on crates.io as `ricemath-sequences`. Releases: 0.1.0 and 0.1.1, bo
 - Go: install with `go get ricemath.com/sequences@v0.1.2`, or build it from a checkout, as [the Go page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/go.md) shows.
 - Ada: the package is not on the Alire index yet. Build it from a copy of this repository, as [the Ada page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/ada.md) shows.
 - Perl: install with `cpanm Math::RiceMath::Sequences`, or build it from this checkout. See [the Perl page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/perl.md).
+- C: on a compiler without 128-bit integers, such as the Microsoft compiler `cl`, eighteen functions are not declared; the rest work. GCC, Clang and clang-cl have them all. See [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md#compilers-and-128-bit-integers) for the list.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build them from a checkout. See [C](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md), [MATLAB and Octave](https://github.com/ricemath/ricemath-sequences/blob/main/docs/matlab.md), [Excel](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md) and [Excel (XLL)](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel-xll.md).
 
 ## Quick start
