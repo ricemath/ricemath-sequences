@@ -15,7 +15,8 @@ end
 %! assert(ricemath.sequences.radical(1), 1);
 
 %!test
-%! % Given the triple 2, 3^10 109, 23^5, when abc_quality runs, then it is 1.62991168413 within 1e-10.
+%! % Given the triple 2, 3^10 109, 23^5, when abc_quality runs,
+%! % then it is 1.62991168413 within 1e-10.
 %! q = ricemath.sequences.abc_quality(2, 6436341, 6436343);
 %! assert(abs(q - 1.62991168413) < 1e-10);
 
