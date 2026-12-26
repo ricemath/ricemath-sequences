@@ -572,3 +572,19 @@ test("Given CI's Rust version, when setup runs, then targets and fetches use tha
     }
   }
 });
+
+test("Given release-ci.yml, when read, then each job tests the unpacked package", () => {
+  const text = readFileSync(new URL("./release-ci.yml", import.meta.url), "utf8");
+  const jobs = text.split(/^  (?=native:|musl:|emulated:)/m).slice(1);
+  assert.equal(jobs.length, 3);
+  for (const job of jobs) {
+    assert.match(job, /cargo package --no-verify --allow-dirty --locked/);
+    assert.match(job, /tar -xzf/);
+  }
+  const [native, musl, emulated] = jobs;
+  assert.match(emulated, /cross test --release --target/);
+  for (const job of [native, musl]) {
+    assert.match(job, /expected exactly one \.crate file/);
+  }
+  assert.match(native, /cygpath -u/);
+});
