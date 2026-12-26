@@ -310,6 +310,8 @@ try:
     env = dict(os.environ)
     env['PATH'] = str(bin_dir)
     env['CARGO_TARGET_DIR'] = str(root / 'target' / 'package-test')
+    # A kept build would bake the folder of an older run into the tests (CARGO_MANIFEST_DIR).
+    shutil.rmtree(root / 'target' / 'package-test', ignore_errors=True)
     test = subprocess.run(['cargo', 'test', '--offline'], cwd=folders[0], env=env,
                           capture_output=True, text=True, check=False)
     total = sum(int(n) for n in re.findall(r'test result: ok\. (\d+) passed', test.stdout))
