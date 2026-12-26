@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; task branches are gated on our own computers before the merge, and a new push cancels the older gate run of the same branch.
+
 - Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). The C library has all five (`rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`, with its page `docs/c-api.md`); Python (ctypes and pyo3) has all five, and MATLAB and Octave have `is_prime_u128`, `radical` and `abc_quality`. Go and Ada have all five (`go/factor.go`, `Ricemath_Sequences.Factorization`). WebAssembly, JavaScript and Excel name the reason; the other languages follow.
 - The gate's "Ada: gnatcheck" step prints each `file:line:column` finding from `gnatcheck.out` when it fails, and deletes the old `gnatcheck.out` before it runs.
 - MATLAB and Octave have `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi`; the gateway makes their work memory from `n`. `prime_count` stays out of MATLAB and Octave, with its reason in `docs/matlab.md`. A MATLAB test reads the C header and names any C function that has no MATLAB function and no listed reason.
