@@ -168,7 +168,7 @@ def guard_int128(lines: list[str]) -> list[str]:
     for unit in units:
         wide = any("rm_sequences_u128" in line or "rm_sequences_i128" in line for line in unit)
         if wide and not guarded:
-            out.append("#if defined(__SIZEOF_INT128__)")
+            out.append("#ifdef __SIZEOF_INT128__")
             guarded = True
         elif not wide and guarded:
             out.append("#endif")
@@ -214,7 +214,7 @@ def generate(source: str) -> str:
         " * Functions with 128-bit parameters or results are declared only when the compiler",
         " * defines __SIZEOF_INT128__ (gcc, clang, clang-cl); otherwise",
         " * RM_SEQUENCES_NO_INT128 is 1. */",
-        "#if defined(__SIZEOF_INT128__)",
+        "#ifdef __SIZEOF_INT128__",
         "__extension__ typedef unsigned __int128 rm_sequences_u128;",
         "__extension__ typedef __int128 rm_sequences_i128;",
         "#else",
