@@ -371,12 +371,12 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
         names.append(name)
         code.append(
-            f"static int32_t call_{name}(const double *a, double *z, "
+            f"static int32_t call_{name}(const double *slots, double *z, "
             "RmSequencesErrorDetail *detail)\n{"
         )
         for index, (kind, arg) in enumerate(inputs):
             code.append(
-                f'    const {kind} {arg} = ({kind}) checked(a[{index}], {BITS[kind]}, "{arg}");'
+                f'    const {kind} {arg} = ({kind}) checked(slots[{index}], {BITS[kind]}, "{arg}");'
             )
         code.extend(f"    {kind} {arg} = 0;" for kind, arg in outputs)
         args = [arg if "*" not in kind else f"&{arg}" for kind, arg in params]
