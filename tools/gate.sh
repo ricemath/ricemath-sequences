@@ -272,6 +272,9 @@ PY
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "sources and methods register (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 

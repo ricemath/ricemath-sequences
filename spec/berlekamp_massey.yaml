@@ -14,6 +14,7 @@ range_note: "p prime (else InvalidInput p); elements below p (else InvalidInput 
 x_note: "none: sympy lfsr_connection_polynomial was tried and stalls on some rows; route S of the generator (the smallest L with a solvable linear system over GF(p), by Gauss) checks route O"
 citations:
   - source: "Massey, J. L. (1969), Shift-register synthesis and BCH decoding, IEEE Transactions on Information Theory"
+    work: massey1969
     locator: "missing"
     read: none
   - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"

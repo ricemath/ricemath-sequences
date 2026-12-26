@@ -14,6 +14,7 @@ formula: "a_i = sum c_j a_(i-j); exact: the steps; mod p: x^n mod the characteri
 range_note: "coeffs non-empty, init of the same length, work of L (exact) or 4 L (mod) terms; p >= 2; Overflow by the stated rule"
 citations:
   - source: "Fiduccia, C. M. (1985), An efficient formula for linear recurrences, SIAM Journal on Computing"
+    work: fiduccia1985
     locator: "missing"
     read: none
   - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"
