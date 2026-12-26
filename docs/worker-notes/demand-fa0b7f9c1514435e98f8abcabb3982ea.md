@@ -1,2 +1,0 @@
-- Plan: restore .github/workflows/gate-prerequisites.mjs to base 4ae8e642, apply ci.yml change, CHANGELOG line, check tests reading old line.
-- Restored gate-prerequisites.mjs to base; its node test needs the new trigger text, so NEEDS_OWNER.json asks for scope. Committed.
