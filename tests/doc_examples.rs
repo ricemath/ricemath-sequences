@@ -118,9 +118,79 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
     binary
 }
 
+/// Compares the `host:` line of `rustc -vV` with this program's processor (`arch`) and system
+/// (`os`, as in `std::env::consts`). `Ok(Some(line))` is the skip line when they differ, and
+/// `Ok(None)` when rustc builds for this system. An error when the text has no host line.
+fn host_skip_reason(verbose: &str, arch: &str, os: &str) -> Result<Option<String>, String> {
+    let host = verbose
+        .lines()
+        .find_map(|line| line.strip_prefix("host: "))
+        .ok_or_else(|| String::from("rustc -vV has no host line"))?
+        .trim();
+    let host_arch = host.split('-').next().unwrap_or_default();
+    let host_os = host
+        .split('-')
+        .find_map(|part| match part {
+            "linux" => Some("linux"),
+            "darwin" => Some("macos"),
+            "windows" => Some("windows"),
+            "freebsd" | "netbsd" | "openbsd" => Some(part),
+            _ => None,
+        })
+        .ok_or_else(|| format!("rustc host has no known system: {host}"))?;
+    if host_arch == arch && host_os == os {
+        Ok(None)
+    } else {
+        Ok(Some(format!(
+            "skipped: rustc builds for {host}; this program runs on {arch} {os}"
+        )))
+    }
+}
+
+#[test]
+fn given_rustc_host_when_compared_then_native_runs_and_other_systems_skip() {
+    let linux = "rustc 1.0.0\nhost: x86_64-unknown-linux-gnu\nrelease: 1.0.0\n";
+    assert_eq!(host_skip_reason(linux, "x86_64", "linux"), Ok(None));
+    assert_eq!(
+        host_skip_reason(linux, "aarch64", "linux"),
+        Ok(Some(String::from(
+            "skipped: rustc builds for x86_64-unknown-linux-gnu; this program runs on aarch64 linux"
+        )))
+    );
+    assert!(
+        host_skip_reason(linux, "x86_64", "macos")
+            .unwrap()
+            .is_some()
+    );
+    let darwin = "rustc 1.0.0\nhost: aarch64-apple-darwin\n";
+    assert_eq!(host_skip_reason(darwin, "aarch64", "macos"), Ok(None));
+    assert!(
+        host_skip_reason(darwin, "x86_64", "macos")
+            .unwrap()
+            .is_some()
+    );
+    assert!(host_skip_reason("rustc 1.0.0\nrelease: 1.0.0\n", "x86_64", "linux").is_err());
+}
+
 #[test]
 fn given_readme_examples_when_run_then_each_prints_its_result() {
     use core::fmt::Write;
+    let verbose = std::process::Command::new("rustc")
+        .arg("-vV")
+        .output()
+        .unwrap();
+    let verbose = String::from_utf8(verbose.stdout).unwrap();
+    if let Some(line) =
+        host_skip_reason(&verbose, std::env::consts::ARCH, std::env::consts::OS).unwrap()
+    {
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "the gate runs the examples: {line}"
+        );
+        println!("{line}");
+        return;
+    }
     let readme = include_str!("../README.md");
     let mut source = String::new();
     let mut main = String::from("fn main() {\n");
