@@ -143,6 +143,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 | Function | What it gives |
 |---|---|
 | [`ricemath.sequences.version`](#version) | Version character row |
+| [`ricemath.sequences.abc_quality`](#abc_quality) | Double array |
 | [`ricemath.sequences.bell`](#bell) | Double array |
 | [`ricemath.sequences.berlekamp_massey`](#berlekamp_massey) | Double column |
 | [`ricemath.sequences.big_omega`](#big_omega) | Double array |
@@ -163,6 +164,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 | [`ricemath.sequences.inverse_euler_transform`](#inverse_euler_transform) | Double column |
 | [`ricemath.sequences.inverse_mobius_transform`](#inverse_mobius_transform) | Double column |
 | [`ricemath.sequences.is_prime`](#is_prime) | Double array |
+| [`ricemath.sequences.is_prime_u128`](#is_prime_u128) | Double array |
 | [`ricemath.sequences.linear_recurrence_nth`](#linear_recurrence_nth) | Double array |
 | [`ricemath.sequences.linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | Double array |
 | [`ricemath.sequences.lucas`](#lucas) | Double array |
@@ -177,6 +179,7 @@ Every function has the package name `ricemath.sequences`. Click a name to read i
 | [`ricemath.sequences.prev_prime`](#prev_prime) | Double array |
 | [`ricemath.sequences.primes_into`](#primes_into) | Double column |
 | [`ricemath.sequences.pyramidal`](#pyramidal) | Double array |
+| [`ricemath.sequences.radical`](#radical) | Double array |
 | [`ricemath.sequences.stirling1`](#stirling1) | Double array |
 | [`ricemath.sequences.stirling2`](#stirling2) | Double array |
 | [`ricemath.sequences.subfactorial`](#subfactorial) | Double array |
@@ -1685,6 +1688,98 @@ Printed result:
 
 - **Method:** It doubles n + 1.
 
+### `is_prime_u128`
+
+**In plain words:** Tests whether a whole number up to 2^128 - 1 is prime. The result is 0 for composite, 1 for prime and 2 for probable prime. Below 2^64 the answer is exact. Above it, 2 means the Baillie-PSW test passed; no proof exists. The C export is `rm_sequences_is_prime_u128`.
+
+- **Call:** `ricemath.sequences.is_prime_u128(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number to test | Integer, 0 through 2^128 - 1. A double holds exact integers only through 2^53; use the exact slot form for larger values. |
+
+- **Result:** A double scalar or array: 0, 1 or 2. The unit is none (dimensionless).
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.is_prime_u128(97);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+1
+```
+
+- **Method:** Trial division by small primes, then the Baillie-PSW test.
+
+### `radical`
+
+**In plain words:** Gives the radical of n: the product of its distinct prime factors. The C export is `rm_sequences_radical`.
+
+- **Call:** `ricemath.sequences.radical(n)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | real numeric or logical scalar or array | none (dimensionless) | the number to reduce | Integer, 1 through 2^64 - 1. |
+
+- **Result:** A double scalar or array. The radical of n. The unit is none (dimensionless).
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table; n = 0 is invalid.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.radical(360);
+disp(mat2str(result));
+```
+
+Printed result:
+
+```text
+30
+```
+
+- **Method:** It factors n and multiplies the distinct primes.
+
+### `abc_quality`
+
+**In plain words:** Gives the quality of an abc triple: ln(c) divided by ln of the radical of a times b times c. The C export is `rm_sequences_abc_quality`.
+
+- **Call:** `ricemath.sequences.abc_quality(a, b, c)` in MATLAB and Octave. A `single` input converts to double; numeric results are double. Scalar inputs expand to match compatible array sizes.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | real numeric or logical scalar or array | none (dimensionless) | first term | Integer, 1 through 2^64 - 1. |
+| `b` | real numeric or logical scalar or array | none (dimensionless) | second term | Integer, 1 through 2^64 - 1. |
+| `c` | real numeric or logical scalar or array | none (dimensionless) | the sum a + b | Integer, 1 through 2^64 - 1. |
+
+- **Result:** A double scalar or array. The quality. The unit is none (dimensionless).
+- **Errors:**
+  - `ricemath:sequences:invalid_input`: an input has the wrong type, size or value. Correct it to match the Inputs table.
+  - Catch an error with `try ... catch err` and read `err.identifier`. With two outputs, `[result, err] = ...` returns C errors in `err`. Conversion and shape errors still throw.
+- **Example:**
+
+```matlab
+result = ricemath.sequences.abc_quality(2, 6436341, 6436343);
+fprintf('%.6f\n', result);
+```
+
+Printed result:
+
+```text
+1.629912
+```
+
+- **Method:** It factors a, b and c, forms the radical, and divides the two logarithms.
+
 ### `version`
 
 **In plain words:** Tells you the version of the loaded library.
@@ -1760,7 +1855,7 @@ Use `flintmax` as the limit when each input integer must remain distinct.
 The library computes exact whole numbers or reports an overflow. The tests compare each result of every function with an exact reference value. They allow no tolerance.
 The raw integer checks have largest error 0. The ordinary MATLAB and Octave calls convert results to double. Every integer through magnitude 2^53 survives this conversion exactly. Larger integers can round. The printed examples are also checked through these ordinary calls.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+Not in this language: `factor`, `factor_u128`. Each returns lists of primes and exponents into caller buffers; the gateway has no form for these buffers. Use the C library for them.
 
 ## Release notes
 

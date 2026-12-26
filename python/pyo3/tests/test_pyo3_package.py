@@ -15,7 +15,7 @@ VERSION_PARTS = 3
 
 
 # Public math functions of the package; each releases the GIL.
-PUBLIC_FUNCTIONS = 38
+PUBLIC_FUNCTIONS = 43
 # fill and transform each call allow_threads(module, ...).
 GIL_RELEASE_HELPERS = 2
 

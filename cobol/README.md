@@ -618,7 +618,9 @@ Not in this language: fibonacci_index
 
 `fibonacci_index` takes a 128-bit integer by value. GnuCOBOL cannot pass a 128-bit value by value, so it cannot call this function. Use `fibonacci` in a loop instead. No function of the library takes a callback or a decimal number, so no other function is left out.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+Not in this language: `rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`.
+
+`rm_sequences_is_prime_u128` and `rm_sequences_factor_u128` take a 128-bit integer by value, which GnuCOBOL cannot pass. `rm_sequences_radical` and `rm_sequences_abc_quality` and `rm_sequences_factor` are not offered in this language yet (follow-up row).
 
 ## Release notes
 

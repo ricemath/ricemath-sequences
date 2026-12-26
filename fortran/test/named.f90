@@ -223,7 +223,9 @@ contains
     integer, intent(inout) :: bad
     integer(c_int32_t) :: status
     integer(ik) :: work(1), r128, num, den
-    integer(c_int64_t) :: r64, pw(1)
+    integer(c_int64_t) :: r64, pw(1), fp(15)
+    integer(c_int32_t) :: fe(15)
+    integer(c_size_t) :: fw
     type(rm_error_detail) :: d
     call rm_zigzag(10_c_int32_t, work, r64, status, d)
     if (rm_error_kind(status) /= RM_INVALID_INPUT .or. rm_detail_field(d) /= "work") then
@@ -244,6 +246,24 @@ contains
     if (rm_error_kind(status) /= RM_INVALID_INPUT) then
       bad = bad + 1
       print '(a)', "FAIL prime_count with a short work array"
+    end if
+    call rm_radical(0_c_int64_t, r64, status, d)
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) then
+      bad = bad + 1
+      print '(a)', "FAIL radical of 0"
+    end if
+    call rm_factor(0_c_int64_t, fp, fe, fw, status, d)
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) then
+      bad = bad + 1
+      print '(a)', "FAIL factor of 0"
+    end if
+    call rm_factor(360_c_int64_t, fp, fe, fw, status, d)
+    if (status /= RM_OK .or. fw < 1) then
+      bad = bad + 1
+      print '(a)', "FAIL factor of 360"
+    else if (product(fp(1:fw)**fe(1:fw)) /= 360_c_int64_t) then
+      bad = bad + 1
+      print '(a)', "FAIL factor of 360 does not multiply back"
     end if
   end subroutine
 

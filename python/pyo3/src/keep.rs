@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions; the linker keeps what they point to.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 54] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 59] = [
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_totient as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_mobius as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_divisor_count as *mut ()),
@@ -59,6 +59,11 @@ pub(crate) static KEEP: [AtomicPtr<()>; 54] = [
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_genocchi as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_prime_count_work_len as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_prime_count as *mut ()),
+    AtomicPtr::new(ricemath_sequences_capi::rm_sequences_is_prime_u128 as *mut ()),
+    AtomicPtr::new(ricemath_sequences_capi::rm_sequences_factor as *mut ()),
+    AtomicPtr::new(ricemath_sequences_capi::rm_sequences_factor_u128 as *mut ()),
+    AtomicPtr::new(ricemath_sequences_capi::rm_sequences_radical as *mut ()),
+    AtomicPtr::new(ricemath_sequences_capi::rm_sequences_abc_quality as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_error_kind as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_sequences_capi::rm_sequences_version as *mut ()),

@@ -10,7 +10,7 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 # Exports whose caller supplies a wide work buffer: the gateway has no form for it, and the MATLAB
 # page names each one with the reason.
-WORK_BUFFER_EXPORTS = frozenset({"prime_count"})
+WORK_BUFFER_EXPORTS = frozenset({"prime_count", "factor", "factor_u128"})
 # Exports with one scalar input and a caller work buffer. The gateway sizes the work buffer
 # with the matching *_work_len export, so the MATLAB caller passes only n.
 WORK_SCALAR_EXPORTS = frozenset({"zigzag", "zigzag_u128", "bernoulli", "genocchi"})
@@ -371,12 +371,12 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         outputs = [(kind.replace(" *", ""), arg) for kind, arg in params if "*" in kind]
         names.append(name)
         code.append(
-            f"static int32_t call_{name}(const double *a, double *z, "
+            f"static int32_t call_{name}(const double *slots, double *z, "
             "RmSequencesErrorDetail *detail)\n{"
         )
         for index, (kind, arg) in enumerate(inputs):
             code.append(
-                f'    const {kind} {arg} = ({kind}) checked(a[{index}], {BITS[kind]}, "{arg}");'
+                f'    const {kind} {arg} = ({kind}) checked(slots[{index}], {BITS[kind]}, "{arg}");'
             )
         code.extend(f"    {kind} {arg} = 0;" for kind, arg in outputs)
         args = [arg if "*" not in kind else f"&{arg}" for kind, arg in params]

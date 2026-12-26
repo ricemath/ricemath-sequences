@@ -47,12 +47,13 @@ The Meissel-Lehmer formula and the Selfridge parameters are used as the task tex
 - A fixture file and a spec with oracle rows (`tools/oracle/`): the tests compare with exact
   independent integer code in the test file and with the check values of the task text. A
   generator for the pseudoprimes and a `spec/factor.yaml` are later work.
-- `capi/` and the other languages: later tasks.
+- Languages: the C library (`capi/`, page `docs/c-api.md`) has all five functions now, in double only (no `float` form exists in Rust): `rm_sequences_is_prime_u128` (0 composite, 1 prime, 2 probable prime), `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`. Python (ctypes and pyo3, page `python/README.md`) has all five. MATLAB and Octave have `is_prime_u128`, `radical` and `abc_quality`; `factor` and `factor_u128` need caller buffers that the MATLAB gateway cannot size, so the page names them as not offered. C#, Java, Perl, R, Fortran, COBOL and the XLL do not have them yet: later tasks (their coverage tests list the five names as exceptions).
 
 ## Languages that have the functions now
 
 - Rust (this page) and Go (`go/factor.go`: `IsPrimeU128`, `Factor`, `FactorU128`, `Radical`,
   `AbcQuality`; the 128-bit parts use `math/big`).
 - Ada (`Ricemath_Sequences.Factorization`).
-- WebAssembly and JavaScript, and Excel: not yet. They call the C library, which has none of the
-  five functions; their pages say so with this reason.
+- The C library (`capi/`), Python, and MATLAB and Octave (three functions): see the line above.
+- WebAssembly and JavaScript, and Excel: not yet. The C library now has the five functions, but these
+  pages do not offer them yet; their pages say so with the reason.

@@ -6,6 +6,7 @@ from __future__ import annotations
 import ctypes
 import inspect
 import operator
+import struct
 from typing import TYPE_CHECKING, Any
 
 from ._errors import check
@@ -20,6 +21,7 @@ _TYPES = {
     "u64": (8, False),
     "i8": (1, True),
     "i32": (4, True),
+    "f64": (8, False),
     "i128": (16, True),
     "u128": (16, False),
     "usize": (ctypes.sizeof(ctypes.c_size_t), False),
@@ -56,6 +58,9 @@ _TABLE = {
     "partitions_into": ("out",),
     "distinct_partitions_into": ("out",),
     "is_prime": ("n",),
+    "is_prime_u128": ("n",),
+    "radical": ("n",),
+    "abc_quality": ("a", "b", "c"),
     "next_prime": ("n",),
     "prev_prime": ("n",),
     "primes_into": ("out",),
@@ -108,6 +113,8 @@ def _result(
         return buffers[0].ints()[: slots[0].ints()[0]] if buffers else slots[0].ints()[0]
     if slots:
         value = slots[0].ints()[0]
+        if name == "abc_quality":
+            return struct.unpack("<d", value.to_bytes(8, "little"))[0]
         return bool(value) if name == "is_prime" else value
     return buffers[0].ints()[:length]
 
@@ -165,3 +172,43 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., object]:
 
 # Make each public function from the table once, at import.
 globals().update({name: _make(name, params) for name, params in _TABLE.items()})
+
+
+def factor(n: int) -> list[tuple[int, int]]:
+    """Return the prime factors of ``n`` as ``(prime, exponent)`` pairs, smallest first."""
+    primes = (ctypes.c_uint64 * 16)()
+    exponents = (ctypes.c_uint32 * 16)()
+    written = ctypes.c_size_t(0)
+    detail = Detail()
+    code = LIB.rm_sequences_factor(
+        int.from_bytes(_encode(n, "u64"), "little"),
+        ctypes.addressof(primes),
+        ctypes.addressof(exponents),
+        16,
+        ctypes.addressof(written),
+        ctypes.addressof(detail),
+    )
+    check(code, detail)
+    return [(primes[i], exponents[i]) for i in range(written.value)]
+
+
+def factor_u128(n: int, max_steps: int) -> tuple[list[tuple[int, int]], int]:
+    """Return ``(pairs, rest)``: the primes found within ``max_steps`` and the unsplit part."""
+    primes = (U128 * 40)()
+    exponents = (ctypes.c_uint32 * 40)()
+    written = ctypes.c_size_t(0)
+    rest = U128()
+    detail = Detail()
+    code = LIB.rm_sequences_factor_u128(
+        U128.from_buffer_copy(_encode(n, "u128")),
+        int.from_bytes(_encode(max_steps, "u64"), "little"),
+        ctypes.addressof(primes),
+        ctypes.addressof(exponents),
+        40,
+        ctypes.addressof(written),
+        ctypes.addressof(rest),
+        ctypes.addressof(detail),
+    )
+    check(code, detail)
+    pairs = [((primes[i].hi << 64) | primes[i].lo, exponents[i]) for i in range(written.value)]
+    return pairs, (rest.hi << 64) | rest.lo

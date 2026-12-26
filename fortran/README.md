@@ -367,6 +367,76 @@ Call: `call rm_inverse_mobius_transform(a,out,status,detail)`
 
 Call: `call rm_is_prime(n,out,status,detail)`
 
+### `abc_quality`
+
+**In plain words:** Gives the quality of an abc triple.
+
+**Inputs:** `a`, `b`, `c`: `u64` values, at least 1.
+
+**Result:** `ln(c) / ln(radical(a b c))`, a `double`.
+
+**It fails when:** An input is 0, or the radical is 1 (invalid input), or a product overflows.
+
+**Method:** It takes the radical of the product and the natural logs.
+
+Call: `call rm_abc_quality(a,b,c,out,status,detail)`
+
+### `factor`
+
+**In plain words:** Splits a number into prime factors.
+
+**Inputs:** `n`: a `u64` value, at least 1. `primes` and `exponents`: arrays; their size is the capacity (15 is enough).
+
+**Result:** `written` entries of `primes` (ascending) and `exponents`.
+
+**It fails when:** `n` is 0, or the arrays are too small (invalid input).
+
+**Method:** It uses trial division and Pollard rho.
+
+Call: `call rm_factor(n,primes,exponents,written,status,detail)`
+
+### `factor_u128`
+
+**In plain words:** Splits a 128-bit number into prime factors within a step limit.
+
+**Inputs:** `n`: a `u128` value, at least 1. `max_steps`: the rho step limit. `primes` and `exponents`: arrays (40 is enough).
+
+**Result:** `written` entries, and `rest`: the part not split (1 when complete).
+
+**It fails when:** `n` is 0, or the arrays are too small (invalid input).
+
+**Method:** It uses trial division and Pollard rho.
+
+Call: `call rm_factor_u128(n,max_steps,primes,exponents,written,rest,status,detail)`
+
+### `is_prime_u128`
+
+**In plain words:** Tests if a 128-bit number is prime.
+
+**Inputs:** `n`: any `u128` value.
+
+**Result:** 0 composite (exact), 1 prime (exact), 2 probable prime (Baillie-PSW, no proof).
+
+**It fails when:** It never fails.
+
+**Method:** It uses trial division and the Baillie-PSW test.
+
+Call: `call rm_is_prime_u128(n,out,status,detail)`
+
+### `radical`
+
+**In plain words:** Gives the product of the distinct primes of n.
+
+**Inputs:** `n`: a `u64` value, at least 1.
+
+**Result:** The radical of n.
+
+**It fails when:** `n` is 0 (invalid input), or the result overflows `u64`.
+
+**Method:** It factors n and multiplies the distinct primes.
+
+Call: `call rm_radical(n,out,status,detail)`
+
 ### `linear_recurrence_nth`
 
 **In plain words:** Tells you the n-th term of a sequence that follows a rule on its earlier terms. Use it to get one exact term without a list.
@@ -625,8 +695,6 @@ Call: `call rm_subfactorial(n,out,status,detail)`
 **Method:** It splits n into prime factors and applies the product formula.
 
 Call: `call rm_totient(n,out,status,detail)`
-
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
 
 ## Release notes
 

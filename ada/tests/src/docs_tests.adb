@@ -136,7 +136,9 @@ package body Docs_Tests is
    function Is_Exception (Name : String) return Boolean
    is (Name in "error_kind" | "error_kind_name"   --  Ada gives an Error record, not a code.
        | "motzkin_u128" | "schroeder_large_u128"   --  Count_Result is u128 already.
-       | "schroeder_small_u128" | "zigzag_u128");
+       | "schroeder_small_u128" | "zigzag_u128"
+       --  Later task: the Ada binding of the factor and wide-prime functions.
+       | "is_prime_u128" | "factor" | "factor_u128" | "radical" | "abc_quality");
 
    --  The Ada name of a C name: words in Title_Case, joined by underscores.
    function Ada_Name (Name : String) return String is

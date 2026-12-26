@@ -21,7 +21,12 @@ public final class CoverageTest {
     private static final Set<String> EXCEPTIONS = Set.of(
             "error_kind", "error_kind_name",
             "prime_count",
-            "prime_count_work_len");
+            "prime_count_work_len",
+            "is_prime_u128",
+            "factor",
+            "factor_u128",
+            "radical",
+            "abc_quality");
 
     private CoverageTest() {
     }

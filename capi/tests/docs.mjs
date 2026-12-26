@@ -39,7 +39,7 @@ export function checkPage(text, names) {
 
 test('Given the C page, when compared with the header, then every declaration and function section exists', () => {
   const declarations = [...header.matchAll(/^.* (rm_sequences_(\w+))\([^\n]*;/gmu)];
-  assert.equal(declarations.length, 54);
+  assert.equal(declarations.length, 59);
   checkPage(page, declarations.map(([, , name]) => name));
   for (const [declaration, symbol, name] of declarations) {
     assert(page.includes(declaration), symbol);
@@ -55,7 +55,7 @@ test('Given the C page, when compared with the header, then every declaration an
 
 test('Given every C example, when compiled and run, then its output equals the following block', { timeout: 59000 }, async () => {
   const examples = [...page.matchAll(/```c\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/gu)];
-  assert.equal(examples.length, 56);
+  assert.equal(examples.length, 61);
   assert.equal(examples.length, [...page.matchAll(/```c\n/gu)].length);
   const dir = new URL('target/capi/docs/', root);
   await mkdir(dir, { recursive: true });

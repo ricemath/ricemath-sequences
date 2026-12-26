@@ -132,6 +132,16 @@ int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_
 int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);
 /* Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries. */
 int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Prime test of an unsigned 128-bit integer: 0 composite (exact), 1 prime (exact), 2 probable prime (Baillie-PSW, no proof). */
+int32_t rm_sequences_is_prime_u128(rm_sequences_u128 n, int32_t * out, RmSequencesErrorDetail * detail);
+/* Prime factors of n >= 1 in ascending order: primes and exponents get `written` entries; capacity is `out_len` (15 is enough). */
+int32_t rm_sequences_factor(uint64_t n, uint64_t * primes, uint32_t * exponents, size_t out_len, size_t * written, RmSequencesErrorDetail * detail);
+/* Prime factors of a u128 n >= 1 within `max_steps` rho steps; `rest` is the part not split (1 when complete); capacity is `out_len` (40 is enough). */
+int32_t rm_sequences_factor_u128(rm_sequences_u128 n, uint64_t max_steps, rm_sequences_u128 * primes, uint32_t * exponents, size_t out_len, size_t * written, rm_sequences_u128 * rest, RmSequencesErrorDetail * detail);
+/* Radical of n >= 1 (product of the distinct primes), checked in u64. */
+int32_t rm_sequences_radical(uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+/* Quality of the abc triple: ln(c) / ln(radical(a b c)). */
+int32_t rm_sequences_abc_quality(uint64_t a, uint64_t b, uint64_t c, double * out, RmSequencesErrorDetail * detail);
 /* Extracts the error kind from an encoded return code. */
 int32_t rm_sequences_error_kind(int32_t code);
 /* Returns a static zero-terminated name for an error kind. */

@@ -94,7 +94,7 @@ These words are used below:
 
 In Python, an argument named `out` or `work` is a whole number. It is the length of a buffer. You do not give a list. A function that gives a sequence returns a new list. Each input type has a limit. See [Number types](#number-types).
 
-There are 38 functions. Click a name to go to its section:
+There are 43 functions. Click a name to go to its section:
 
 | Group | Functions |
 |---|---|
@@ -102,7 +102,7 @@ There are 38 functions. Click a name to go to its section:
 | Counting numbers | [`binomial`](#binomial), [`catalan`](#catalan), [`bell`](#bell), [`stirling2`](#stirling2), [`stirling1`](#stirling1) |
 | Factorials and figurate numbers | [`factorial`](#factorial), [`double_factorial`](#double_factorial), [`subfactorial`](#subfactorial), [`polygonal`](#polygonal), [`pyramidal`](#pyramidal), [`polygonal_index`](#polygonal_index) |
 | Partition numbers | [`partitions_into`](#partitions_into), [`distinct_partitions_into`](#distinct_partitions_into) |
-| Prime numbers | [`is_prime`](#is_prime), [`next_prime`](#next_prime), [`prev_prime`](#prev_prime), [`primes_into`](#primes_into), [`nth_prime`](#nth_prime) |
+| Prime numbers | [`is_prime`](#is_prime), [`is_prime_u128`](#is_prime_u128), [`factor`](#factor), [`factor_u128`](#factor_u128), [`radical`](#radical), [`abc_quality`](#abc_quality), [`next_prime`](#next_prime), [`prev_prime`](#prev_prime), [`primes_into`](#primes_into), [`nth_prime`](#nth_prime) |
 | Divisors and multiplicative functions | [`totient`](#totient), [`mobius`](#mobius), [`divisor_count`](#divisor_count), [`divisor_sigma`](#divisor_sigma), [`omega`](#omega), [`big_omega`](#big_omega) |
 | Transforms of sequences | [`binomial_transform`](#binomial_transform), [`inverse_binomial_transform`](#inverse_binomial_transform), [`mobius_transform`](#mobius_transform), [`inverse_mobius_transform`](#inverse_mobius_transform), [`euler_transform`](#euler_transform), [`inverse_euler_transform`](#inverse_euler_transform) |
 | Recurrences | [`berlekamp_massey`](#berlekamp_massey), [`guess_linear_recurrence`](#guess_linear_recurrence), [`linear_recurrence_nth`](#linear_recurrence_nth), [`linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) |
@@ -565,6 +565,133 @@ True
 ```
 
 - **Method:** It uses a fixed test that is correct for every `u64`.
+### `is_prime_u128`
+**In plain words:** Tells you if a number up to 128 bits is prime. Use it for numbers that are too big for `is_prime`.
+- **Call:** `is_prime_u128(n: int) -> int`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | none | The number to test. | 0 to 2**128 - 1 |
+
+- **Result:** `int`, unit: none. 0 is composite, 1 is prime and 2 is probable prime. Below 2**64 the answer is exact. Above it, 2 means the Baillie-PSW test passed; no proof exists.
+- **Errors:** This function gives no library error.
+- **Example:**
+```python
+import pyrmathsequences as rs
+
+print(rs.is_prime_u128(2**127 - 1))
+```
+
+The example prints this output:
+```text
+2
+```
+
+- **Method:** It does trial division by small primes, then the Baillie-PSW test.
+### `factor`
+**In plain words:** Splits a number into its prime factors. Use it to see what a number is made of.
+- **Call:** `factor(n: int) -> list[tuple[int, int]]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | none | The number to split. | 1 to 2**64 - 1 |
+
+- **Result:** `list` of `(prime, exponent)` pairs, smallest prime first. The product of the powers is n.
+- **Errors:** 
+  - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
+- **Example:**
+```python
+import pyrmathsequences as rs
+
+print(rs.factor(360))
+```
+
+The example prints this output:
+```text
+[(2, 3), (3, 2), (5, 1)]
+```
+
+- **Method:** It does trial division by small primes, then the rho method of Pollard with the cycle search of Brent.
+### `factor_u128`
+**In plain words:** Splits a number up to 128 bits into prime factors, with a limit on the work. Use it for big numbers.
+- **Call:** `factor_u128(n: int, max_steps: int) -> tuple[list[tuple[int, int]], int]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | none | The number to split. | 1 to 2**128 - 1 |
+| `max_steps` | `int` | none | The most rho steps to spend. | 0 to 2**64 - 1 |
+
+- **Result:** A tuple `(pairs, rest)`. `pairs` is a list of `(prime, exponent)`, smallest first. `rest` is the part that is not split: 1 when the work is complete. Factors above 2**64 are probable primes.
+- **Errors:** 
+  - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
+- **Example:**
+```python
+import pyrmathsequences as rs
+
+print(rs.factor_u128(91, 1000))
+```
+
+The example prints this output:
+```text
+([(7, 1), (13, 1)], 1)
+```
+
+- **Method:** It does trial division, then the rho method of Pollard, and tests each part with Baillie-PSW.
+### `radical`
+**In plain words:** Gives the product of the distinct primes of a number. For 360 it is 2 * 3 * 5.
+- **Call:** `radical(n: int) -> int`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `int` | none | The number to reduce. | 1 to 2**64 - 1 |
+
+- **Result:** `int`, unit: none. The radical of n.
+- **Errors:** 
+  - `InvalidInputError` (also a `ValueError`). Cause: `n` is 0. Correct it: Use `n` of 1 or more.
+- **Example:**
+```python
+import pyrmathsequences as rs
+
+print(rs.radical(360))
+```
+
+The example prints this output:
+```text
+30
+```
+
+- **Method:** It factors n and multiplies the distinct primes.
+### `abc_quality`
+**In plain words:** Gives the quality of an abc triple: ln(c) divided by ln of the radical of a times b times c.
+- **Call:** `abc_quality(a: int, b: int, c: int) -> float`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `int` | none | The first term. | 1 to 2**64 - 1 |
+| `b` | `int` | none | The second term. | 1 to 2**64 - 1 |
+| `c` | `int` | none | The sum a + b. | 1 to 2**64 - 1 |
+
+- **Result:** `float`, unit: none. The quality, within a few ulp.
+- **Errors:** 
+  - `InvalidInputError` (also a `ValueError`). Cause: a, b or c is 0. Correct it: Use values of 1 or more.
+- **Example:**
+```python
+import pyrmathsequences as rs
+
+print(f"{rs.abc_quality(2, 3**10 * 109, 23**5):.6f}")
+```
+
+The example prints this output:
+```text
+1.629912
+```
+
+- **Method:** It factors a, b and c, forms the radical and divides the two logarithms.
 ### `next_prime`
 **In plain words:** Tells you the first prime above a number. Use it to pick a prime size for a table.
 - **Call:** `next_prime(n: int) -> int`
@@ -1147,8 +1274,8 @@ Python raises its own errors too. A wrong argument type raises `TypeError`. An `
 - Give integer arguments as `int`. Give input sequences as lists or tuples of `int`.
 - Most results are unsigned and must fit in 64 bits. For example, `fibonacci` works up to n = 93.
 - Transforms and exact recurrences use signed 128-bit values.
-- `fibonacci_index` accepts an input up to 128 bits.
-- A sequence result is a new `list` of `int`. Results are never floating-point numbers.
+- `fibonacci_index`, `is_prime_u128` and `factor_u128` accept an input up to 128 bits.
+- A sequence result is a new `list` of `int`. Results are integers, except `abc_quality`, which gives a `float`.
 - A result that does not fit gives `SequencesOverflowError`. The library never gives a wrong number.
 - `polygonal_index`, `fibonacci_index` and `guess_linear_recurrence` can return `None`. `None` is a result, not an error.
 - All values are dimensionless counts or indexes. No function has a unit.
@@ -1159,7 +1286,7 @@ Every successful result is exact. The checks compare whole numbers, so no error 
 
 The checks compare each result with exact definitions, and they compare some results with a second program, sympy. These checks are not a proof for all inputs. Read the [validation report](https://github.com/ricemath/ricemath-sequences/blob/main/docs/validation-report.json).
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+The prime functions `is_prime_u128`, `factor`, `factor_u128`, `radical` and `abc_quality` are offered.
 
 ## Release notes
 
@@ -1172,7 +1299,7 @@ Newest first. Only changes that a Python user can see are here. The [full change
 ### 0.1.1 (2026-12-11)
 
 - First release on PyPI as `pyrmathsequences`.
-- A `ctypes` package for all 38 sequence functions. The results are exact.
+- A `ctypes` package for all 43 sequence functions. The results are exact.
 - A checked example in the [Python guide](https://github.com/ricemath/ricemath-sequences/blob/main/docs/python.md).
 
 ## Help

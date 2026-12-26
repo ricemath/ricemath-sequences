@@ -16,7 +16,8 @@ test_that("each function of the header is reachable by its public name", {
   #   numbers; they need a work buffer that grows with sqrt(x), and no cap was chosen for it.
   names <- setdiff(names, c("error_kind",
     "motzkin_u128", "schroeder_large_u128", "schroeder_small_u128", "zigzag_u128",
-    "zigzag_work_len", "prime_count", "prime_count_work_len"))
+    "zigzag_work_len", "prime_count", "prime_count_work_len",
+    "is_prime_u128", "factor", "factor_u128", "radical", "abc_quality"))
   expect_gt(length(names), 30L)
   exported <- getNamespaceExports("ricemathsequences")
   expect_equal(setdiff(names, exported), character(0))

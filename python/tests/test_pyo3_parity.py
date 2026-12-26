@@ -70,6 +70,9 @@ INVALID: dict[str, tuple[object, ...]] = {
     "nth_prime": (0,),
     "binomial_transform": ([1, 2], 0),
     "inverse_binomial_transform": ([1, 2], 0),
+    "is_prime_u128": (-1,),
+    "radical": (0,),
+    "abc_quality": (0, 0, 0),
     "mobius_transform": ([1, 2], 0),
     "inverse_mobius_transform": ([1, 2], 0),
 }

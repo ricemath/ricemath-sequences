@@ -1004,6 +1004,8 @@ The C library has the prime count. This package does not wrap it yet, because it
 
 Not in this language: `prime_count`, `prime_count_work_len`.
 
+The C library also has the factor and wide-prime functions. This package does not wrap them yet, because their results are 128-bit values, lists of prime and exponent pairs, or a ratio that needs a three-input call. Use the C library for them: `rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`.
+
 ## Errors
 
 Every error is a `SequencesException`. Read `Kind` for the `ErrorKind`: `InvalidInput`, `Overflow`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. `Reason` and `Field` give the detail.

@@ -29,6 +29,7 @@ module ricemath_sequences
   public :: rm_error_kind, rm_error_kind_name, rm_version, rm_detail_field, rm_detail_reason, rm_u64_text
   public :: rm_totient, rm_divisor_count, rm_mobius, rm_divisor_sigma, rm_omega, rm_big_omega, rm_binomial, rm_catalan, rm_bell, rm_factorial, rm_double_factorial, rm_subfactorial, rm_fibonacci, rm_lucas, rm_nth_prime, rm_stirling2, rm_stirling1, rm_polygonal, rm_pyramidal, rm_polygonal_index, rm_berlekamp_massey, rm_euler_transform, rm_inverse_euler_transform, rm_fibonacci_into, rm_partitions_into, rm_distinct_partitions_into, rm_primes_into, rm_fibonacci_index, rm_guess_linear_recurrence, rm_linear_recurrence_nth, rm_linear_recurrence_nth_mod, rm_is_prime, rm_next_prime, rm_prev_prime, rm_binomial_transform, rm_inverse_binomial_transform, rm_mobius_transform, rm_inverse_mobius_transform
   public :: rm_motzkin, rm_motzkin_u128, rm_schroeder_large, rm_schroeder_large_u128, rm_schroeder_small, rm_schroeder_small_u128, rm_zigzag, rm_zigzag_u128, rm_zigzag_work_len, rm_bernoulli, rm_genocchi, rm_prime_count_work_len, rm_prime_count
+  public :: rm_is_prime_u128, rm_factor, rm_factor_u128, rm_radical, rm_abc_quality
 
   interface
     integer(c_int32_t) function c_error_kind(code) bind(C, name="rm_sequences_error_kind")
@@ -324,6 +325,45 @@ module ricemath_sequences
       import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
       integer(c_int32_t), value :: n
       integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_is_prime_u128(n, out, detail) bind(C, name="rm_sequences_is_prime_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(rm_i128), value :: n
+      integer(c_int32_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_factor(n, primes, exponents, out_len, written, detail) bind(C, name="rm_sequences_factor")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int64_t), value :: n
+      integer(c_int64_t), intent(out) :: primes(*)
+      integer(c_int32_t), intent(out) :: exponents(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_factor_u128(n, max_steps, primes, exponents, out_len, written, rest, detail) &
+        bind(C, name="rm_sequences_factor_u128")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(rm_i128), value :: n
+      integer(c_int64_t), value :: max_steps
+      integer(rm_i128), intent(out) :: primes(*)
+      integer(c_int32_t), intent(out) :: exponents(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      integer(rm_i128), intent(out) :: rest
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_radical(n, out, detail) bind(C, name="rm_sequences_radical")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, rm_i128, rm_error_detail
+      integer(c_int64_t), value :: n
+      integer(c_int64_t), intent(out) :: out
+      type(rm_error_detail) :: detail
+    end function
+    integer(c_int32_t) function c_abc_quality(a, b, c, out, detail) bind(C, name="rm_sequences_abc_quality")
+      import :: c_int32_t, c_int64_t, c_int8_t, c_size_t, c_double, rm_i128, rm_error_detail
+      integer(c_int64_t), value :: a, b, c
+      real(c_double), intent(out) :: out
       type(rm_error_detail) :: detail
     end function
     integer(c_int32_t) function c_motzkin_u128(n, out, detail) bind(C, name="rm_sequences_motzkin_u128")
@@ -972,6 +1012,73 @@ contains
     type(rm_error_detail) :: d
     out = 0
     status = c_motzkin(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_is_prime_u128. Inputs, buffers and results are as in the C header.
+  subroutine rm_is_prime_u128(n, out, status, detail)
+    integer(rm_i128), intent(in) :: n
+    integer(c_int32_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_is_prime_u128(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_factor. The capacity is the size of primes; written counts the entries set.
+  subroutine rm_factor(n, primes, exponents, written, status, detail)
+    integer(c_int64_t), intent(in) :: n
+    integer(c_int64_t), intent(out) :: primes(:)
+    integer(c_int32_t), intent(out) :: exponents(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    written = 0
+    status = c_factor(n, primes, exponents, int(min(size(primes), size(exponents)), c_size_t), written, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_factor_u128. The capacity is the size of primes; rest is 1 when complete.
+  subroutine rm_factor_u128(n, max_steps, primes, exponents, written, rest, status, detail)
+    integer(rm_i128), intent(in) :: n
+    integer(c_int64_t), intent(in) :: max_steps
+    integer(rm_i128), intent(out) :: primes(:)
+    integer(c_int32_t), intent(out) :: exponents(:)
+    integer(c_size_t), intent(out) :: written
+    integer(rm_i128), intent(out) :: rest
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    written = 0
+    rest = 0
+    status = c_factor_u128(n, max_steps, primes, exponents, int(min(size(primes), size(exponents)), c_size_t), written, rest, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_radical. Inputs, buffers and results are as in the C header.
+  subroutine rm_radical(n, out, status, detail)
+    integer(c_int64_t), intent(in) :: n
+    integer(c_int64_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_radical(n, out, d)
+    if (present(detail)) detail = d
+  end subroutine
+
+  !> Calls rm_sequences_abc_quality. Inputs, buffers and results are as in the C header.
+  subroutine rm_abc_quality(a, b, c, out, status, detail)
+    integer(c_int64_t), intent(in) :: a, b, c
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: d
+    out = 0
+    status = c_abc_quality(a, b, c, out, d)
     if (present(detail)) detail = d
   end subroutine
 

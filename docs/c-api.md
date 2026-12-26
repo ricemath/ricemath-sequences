@@ -126,7 +126,7 @@ All sequence calls return a status. Read the result only on success.
 All pointers except `detail` are required, even when a length is zero.
 The caller owns all input, result, work and detail memory.
 
-[`rm_sequences_totient`](#totient) | [`rm_sequences_mobius`](#mobius) | [`rm_sequences_divisor_count`](#divisor_count) | [`rm_sequences_divisor_sigma`](#divisor_sigma) | [`rm_sequences_omega`](#omega) | [`rm_sequences_big_omega`](#big_omega) | [`rm_sequences_binomial`](#binomial) | [`rm_sequences_catalan`](#catalan) | [`rm_sequences_bell`](#bell) | [`rm_sequences_stirling2`](#stirling2) | [`rm_sequences_stirling1`](#stirling1) | [`rm_sequences_berlekamp_massey`](#berlekamp_massey) | [`rm_sequences_factorial`](#factorial) | [`rm_sequences_double_factorial`](#double_factorial) | [`rm_sequences_subfactorial`](#subfactorial) | [`rm_sequences_polygonal`](#polygonal) | [`rm_sequences_pyramidal`](#pyramidal) | [`rm_sequences_polygonal_index`](#polygonal_index) | [`rm_sequences_euler_transform`](#euler_transform) | [`rm_sequences_inverse_euler_transform`](#inverse_euler_transform) | [`rm_sequences_fibonacci`](#fibonacci) | [`rm_sequences_lucas`](#lucas) | [`rm_sequences_fibonacci_into`](#fibonacci_into) | [`rm_sequences_fibonacci_index`](#fibonacci_index) | [`rm_sequences_guess_linear_recurrence`](#guess_linear_recurrence) | [`rm_sequences_linear_recurrence_nth`](#linear_recurrence_nth) | [`rm_sequences_linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | [`rm_sequences_partitions_into`](#partitions_into) | [`rm_sequences_distinct_partitions_into`](#distinct_partitions_into) | [`rm_sequences_primes_into`](#primes_into) | [`rm_sequences_is_prime`](#is_prime) | [`rm_sequences_next_prime`](#next_prime) | [`rm_sequences_prev_prime`](#prev_prime) | [`rm_sequences_nth_prime`](#nth_prime) | [`rm_sequences_motzkin`](#motzkin) | [`rm_sequences_motzkin_u128`](#motzkin_u128) | [`rm_sequences_schroeder_large`](#schroeder_large) | [`rm_sequences_schroeder_large_u128`](#schroeder_large_u128) | [`rm_sequences_schroeder_small`](#schroeder_small) | [`rm_sequences_schroeder_small_u128`](#schroeder_small_u128) | [`rm_sequences_zigzag`](#zigzag) | [`rm_sequences_zigzag_u128`](#zigzag_u128) | [`rm_sequences_zigzag_work_len`](#zigzag_work_len) | [`rm_sequences_bernoulli`](#bernoulli) | [`rm_sequences_genocchi`](#genocchi) | [`rm_sequences_prime_count_work_len`](#prime_count_work_len) | [`rm_sequences_prime_count`](#prime_count) | [`rm_sequences_binomial_transform`](#binomial_transform) | [`rm_sequences_inverse_binomial_transform`](#inverse_binomial_transform) | [`rm_sequences_mobius_transform`](#mobius_transform) | [`rm_sequences_inverse_mobius_transform`](#inverse_mobius_transform) | [`rm_sequences_error_kind`](#error_kind) | [`rm_sequences_error_kind_name`](#error_kind_name) | [`rm_sequences_version`](#version)
+[`rm_sequences_totient`](#totient) | [`rm_sequences_mobius`](#mobius) | [`rm_sequences_divisor_count`](#divisor_count) | [`rm_sequences_divisor_sigma`](#divisor_sigma) | [`rm_sequences_omega`](#omega) | [`rm_sequences_big_omega`](#big_omega) | [`rm_sequences_binomial`](#binomial) | [`rm_sequences_catalan`](#catalan) | [`rm_sequences_bell`](#bell) | [`rm_sequences_stirling2`](#stirling2) | [`rm_sequences_stirling1`](#stirling1) | [`rm_sequences_berlekamp_massey`](#berlekamp_massey) | [`rm_sequences_factorial`](#factorial) | [`rm_sequences_double_factorial`](#double_factorial) | [`rm_sequences_subfactorial`](#subfactorial) | [`rm_sequences_polygonal`](#polygonal) | [`rm_sequences_pyramidal`](#pyramidal) | [`rm_sequences_polygonal_index`](#polygonal_index) | [`rm_sequences_euler_transform`](#euler_transform) | [`rm_sequences_inverse_euler_transform`](#inverse_euler_transform) | [`rm_sequences_fibonacci`](#fibonacci) | [`rm_sequences_lucas`](#lucas) | [`rm_sequences_fibonacci_into`](#fibonacci_into) | [`rm_sequences_fibonacci_index`](#fibonacci_index) | [`rm_sequences_guess_linear_recurrence`](#guess_linear_recurrence) | [`rm_sequences_linear_recurrence_nth`](#linear_recurrence_nth) | [`rm_sequences_linear_recurrence_nth_mod`](#linear_recurrence_nth_mod) | [`rm_sequences_partitions_into`](#partitions_into) | [`rm_sequences_distinct_partitions_into`](#distinct_partitions_into) | [`rm_sequences_primes_into`](#primes_into) | [`rm_sequences_is_prime`](#is_prime) | [`rm_sequences_next_prime`](#next_prime) | [`rm_sequences_prev_prime`](#prev_prime) | [`rm_sequences_nth_prime`](#nth_prime) | [`rm_sequences_motzkin`](#motzkin) | [`rm_sequences_motzkin_u128`](#motzkin_u128) | [`rm_sequences_schroeder_large`](#schroeder_large) | [`rm_sequences_schroeder_large_u128`](#schroeder_large_u128) | [`rm_sequences_schroeder_small`](#schroeder_small) | [`rm_sequences_schroeder_small_u128`](#schroeder_small_u128) | [`rm_sequences_zigzag`](#zigzag) | [`rm_sequences_zigzag_u128`](#zigzag_u128) | [`rm_sequences_zigzag_work_len`](#zigzag_work_len) | [`rm_sequences_bernoulli`](#bernoulli) | [`rm_sequences_genocchi`](#genocchi) | [`rm_sequences_prime_count_work_len`](#prime_count_work_len) | [`rm_sequences_prime_count`](#prime_count) | [`rm_sequences_binomial_transform`](#binomial_transform) | [`rm_sequences_inverse_binomial_transform`](#inverse_binomial_transform) | [`rm_sequences_mobius_transform`](#mobius_transform) | [`rm_sequences_inverse_mobius_transform`](#inverse_mobius_transform) | [`rm_sequences_is_prime_u128`](#is_prime_u128) | [`rm_sequences_factor`](#factor) | [`rm_sequences_factor_u128`](#factor_u128) | [`rm_sequences_radical`](#radical) | [`rm_sequences_abc_quality`](#abc_quality) | [`rm_sequences_error_kind`](#error_kind) | [`rm_sequences_error_kind_name`](#error_kind_name) | [`rm_sequences_version`](#version)
 
 ### `fibonacci`
 
@@ -2071,6 +2071,256 @@ int main(void) {
 ```
 
 **Method:** It counts primes with a sieve over the square-root table that the work memory holds.
+
+### `is_prime_u128`
+
+**In plain words:** Tells you if a number up to 2^128 - 1 is prime. The answer is exact below 2^64.
+
+**Call:** `int32_t rm_sequences_is_prime_u128(rm_sequences_u128 n, int32_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `rm_sequences_u128` | dimensionless integer | Number to test | 0 to 2^128 - 1 |
+| `out` | `int32_t *` | code | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` is 0 for composite (exact), 1 for prime (exact, below 2^64) and 2 for probable prime (it passed the Baillie-PSW test; no composite that passes is known, but there is no proof).
+
+**Errors:**
+
+
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    int32_t out = 0;
+    rm_sequences_u128 n = (((rm_sequences_u128)1) << 127) - 1;
+    int32_t code = rm_sequences_is_prime_u128(n, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%d\n", (int)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+2
+```
+
+**Method:** Trial division by small primes, then the Baillie-PSW test above 2^64.
+
+### `factor`
+
+**In plain words:** Gives the prime factors of a whole number, with the power of each prime.
+
+**Call:** `int32_t rm_sequences_factor(uint64_t n, uint64_t * primes, uint32_t * exponents, size_t out_len, size_t * written, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64_t` | dimensionless integer | Number to split | 1 to 2^64 - 1 |
+| `primes` | `uint64_t *` | elements | The primes in ascending order; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `exponents` | `uint32_t *` | elements | The power of each prime; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `out_len` | `size_t` | elements | Entries in each of the two buffers | At least the number of distinct primes; 15 always suffices; a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `primes` |
+| `written` | `size_t *` | elements | Number of primes written; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `primes` and `exponents` hold `written` entries; the product of each prime to its power is n. For n = 1, `written` is 0.
+
+**Errors:**
+
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0, or the buffers are too short. Pass n of at least 1 and a larger buffer.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t primes[15] = {0};
+    uint32_t exponents[15] = {0};
+    size_t written = 0;
+    size_t i;
+    int32_t code = rm_sequences_factor(360, primes, exponents, 15, &written, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    for (i = 0; i < written; i++) printf("%ju^%u\n", (uintmax_t)primes[i], (unsigned)exponents[i]);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+2^3
+3^2
+5^1
+```
+
+**Method:** Trial division by small primes, then the rho method of Pollard with the cycle search of Brent.
+
+### `factor_u128`
+
+**In plain words:** Gives the prime factors of a number up to 2^128 - 1. When the work limit stops it, the part that is not split comes back in `rest`.
+
+**Call:** `int32_t rm_sequences_factor_u128(rm_sequences_u128 n, uint64_t max_steps, rm_sequences_u128 * primes, uint32_t * exponents, size_t out_len, size_t * written, rm_sequences_u128 * rest, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `rm_sequences_u128` | dimensionless integer | Number to split | 1 to 2^128 - 1 |
+| `max_steps` | `uint64_t` | steps | Work limit of the rho method | 0 to 2^64 - 1 |
+| `primes` | `rm_sequences_u128 *` | elements | The primes in ascending order; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `exponents` | `uint32_t *` | elements | The power of each prime; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `out_len` | `size_t` | elements | Entries in each of the two buffers | At least the number of distinct primes; 40 always suffices; a shorter buffer gives `RM_SEQUENCES_INVALID_INPUT` named `primes` |
+| `written` | `size_t *` | elements | Number of primes written; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `rest` | `rm_sequences_u128 *` | dimensionless integer | The part of n that is not split (1 when complete); written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `primes` and `exponents` hold `written` entries. Factors above 2^64 are probable primes.
+
+**Errors:**
+
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0, or the buffers are too short. Pass n of at least 1 and a larger buffer.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    rm_sequences_u128 primes[40] = {0};
+    uint32_t exponents[40] = {0};
+    rm_sequences_u128 rest = 0;
+    size_t written = 0;
+    int32_t code = rm_sequences_factor_u128(((rm_sequences_u128)1) << 100, 1000, primes, exponents, 40, &written, &rest, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%u^%u rest %u\n", (unsigned)primes[0], (unsigned)exponents[0], (unsigned)rest);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+2^100 rest 1
+```
+
+**Method:** Trial division, the rho method of Pollard with the cycle search of Brent, and Baillie-PSW for the probable primes.
+
+### `radical`
+
+**In plain words:** Gives the product of the distinct primes that divide a whole number.
+
+**Call:** `int32_t rm_sequences_radical(uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `uint64_t` | dimensionless integer | Number | 1 to 2^64 - 1 |
+| `out` | `uint64_t *` | dimensionless integer | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` is the radical of n.
+
+**Errors:**
+
+- `RM_SEQUENCES_INVALID_INPUT`: n is 0. Pass n of at least 1.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    uint64_t out = 0;
+    int32_t code = rm_sequences_radical(360, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%ju\n", (uintmax_t)out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+30
+```
+
+**Method:** It factors n and multiplies the distinct primes.
+
+### `abc_quality`
+
+**In plain words:** Gives the quality of an abc triple: ln(c) divided by ln of the radical of a times b times c.
+
+**Call:** `int32_t rm_sequences_abc_quality(uint64_t a, uint64_t b, uint64_t c, double * out, RmSequencesErrorDetail * detail);`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | `uint64_t` | dimensionless integer | First number | 1 to 2^64 - 1 |
+| `b` | `uint64_t` | dimensionless integer | Second number | 1 to 2^64 - 1 |
+| `c` | `uint64_t` | dimensionless integer | Third number; a + b = c | 1 to 2^64 - 1 |
+| `out` | `double *` | dimensionless | Result storage; written only on success | Required, aligned, valid and nonoverlapping; caller owns storage |
+| `detail` | `RmSequencesErrorDetail *` | record or flag | Error information | NULL allowed; caller owns storage; [fields](#errors) |
+
+**Result:** Status `int32_t`. `out` is the quality; the Rust test checks 2 + 3^10 * 109 = 23^5 gives 1.62991168413 within 1e-10.
+
+**Errors:**
+
+- `RM_SEQUENCES_INVALID_INPUT`: a or b is 0, a and b share a prime, or c is not a + b. Pass a coprime triple with a + b = c.
+- `RM_SEQUENCES_OVERFLOW`: a + b does not fit in `uint64_t`.
+- `RM_SEQUENCES_NULL_POINTER`: A required pointer is NULL. Supply valid caller-owned storage.
+- `RM_SEQUENCES_PANIC / RM_SEQUENCES_UNKNOWN_ERROR`: An internal failure occurred. Report the call and the detail text.
+
+**Example:**
+
+```c
+#include "ricemath_sequences.h"
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    RmSequencesErrorDetail detail = {0};
+    double out = 0.0;
+    int32_t code = rm_sequences_abc_quality(1, 8, 9, &out, &detail);
+    if (code != RM_SEQUENCES_OK) return EXIT_FAILURE;
+    printf("%.4f\n", out);
+    return EXIT_SUCCESS;
+}
+```
+
+```text
+1.2263
+```
+
+**Method:** It factors a, b and c and divides the two logarithms (a series of the atanh form).
 
 ### `binomial_transform`
 

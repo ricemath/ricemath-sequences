@@ -25,6 +25,11 @@ my %except = (
     zigzag_work_len      => 'internal: the Perl functions allocate their own work',
     prime_count          => 'outside the task that added the other named numbers; follow-up row',
     prime_count_work_len => 'internal work size of prime_count; follow-up row',
+    is_prime_u128        => 'factor functions: follow-up row for this language',
+    factor               => 'factor functions: follow-up row for this language',
+    factor_u128          => 'factor functions: follow-up row for this language',
+    radical              => 'factor functions: follow-up row for this language',
+    abc_quality          => 'factor functions: follow-up row for this language',
 );
 my %have = map { $_ => 1 } @Math::RiceMath::Sequences::EXPORT_OK;
 

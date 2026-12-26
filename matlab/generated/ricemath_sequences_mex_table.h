@@ -14,9 +14,9 @@ static mxArray *exact_totient(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_totient(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_totient(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_totient(n, &out, detail);
     z[0] = (double) out;
@@ -37,9 +37,9 @@ static mxArray *exact_mobius(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_mobius(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_mobius(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     int8_t out = 0;
     const int32_t status = rm_sequences_mobius(n, &out, detail);
     z[0] = (double) out;
@@ -60,9 +60,9 @@ static mxArray *exact_divisor_count(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_divisor_count(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_divisor_count(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_divisor_count(n, &out, detail);
     z[0] = (double) out;
@@ -84,10 +84,10 @@ static mxArray *exact_divisor_sigma(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_divisor_sigma(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_divisor_sigma(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t k = (uint32_t) checked(a[0], 32, "k");
-    const uint64_t n = (uint64_t) checked(a[1], 64, "n");
+    const uint32_t k = (uint32_t) checked(slots[0], 32, "k");
+    const uint64_t n = (uint64_t) checked(slots[1], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_divisor_sigma(k, n, &out, detail);
     z[0] = (double) out;
@@ -108,9 +108,9 @@ static mxArray *exact_omega(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_omega(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_omega(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint32_t out = 0;
     const int32_t status = rm_sequences_omega(n, &out, detail);
     z[0] = (double) out;
@@ -131,9 +131,9 @@ static mxArray *exact_big_omega(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_big_omega(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_big_omega(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint32_t out = 0;
     const int32_t status = rm_sequences_big_omega(n, &out, detail);
     z[0] = (double) out;
@@ -155,10 +155,10 @@ static mxArray *exact_binomial(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_binomial(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_binomial(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
-    const uint64_t k = (uint64_t) checked(a[1], 64, "k");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
+    const uint64_t k = (uint64_t) checked(slots[1], 64, "k");
     uint64_t out = 0;
     const int32_t status = rm_sequences_binomial(n, k, &out, detail);
     z[0] = (double) out;
@@ -179,9 +179,9 @@ static mxArray *exact_catalan(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_catalan(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_catalan(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_catalan(n, &out, detail);
     z[0] = (double) out;
@@ -202,9 +202,9 @@ static mxArray *exact_bell(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_bell(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_bell(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_bell(n, &out, detail);
     z[0] = (double) out;
@@ -226,10 +226,10 @@ static mxArray *exact_stirling2(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_stirling2(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_stirling2(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
-    const uint32_t k = (uint32_t) checked(a[1], 32, "k");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
+    const uint32_t k = (uint32_t) checked(slots[1], 32, "k");
     uint64_t out = 0;
     const int32_t status = rm_sequences_stirling2(n, k, &out, detail);
     z[0] = (double) out;
@@ -251,10 +251,10 @@ static mxArray *exact_stirling1(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_stirling1(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_stirling1(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
-    const uint32_t k = (uint32_t) checked(a[1], 32, "k");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
+    const uint32_t k = (uint32_t) checked(slots[1], 32, "k");
     uint64_t out = 0;
     const int32_t status = rm_sequences_stirling1(n, k, &out, detail);
     z[0] = (double) out;
@@ -336,9 +336,9 @@ static mxArray *exact_factorial(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_factorial(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_factorial(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_factorial(n, &out, detail);
     z[0] = (double) out;
@@ -359,9 +359,9 @@ static mxArray *exact_double_factorial(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_double_factorial(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_double_factorial(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_double_factorial(n, &out, detail);
     z[0] = (double) out;
@@ -382,9 +382,9 @@ static mxArray *exact_subfactorial(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_subfactorial(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_subfactorial(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_subfactorial(n, &out, detail);
     z[0] = (double) out;
@@ -406,10 +406,10 @@ static mxArray *exact_polygonal(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_polygonal(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_polygonal(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t s = (uint32_t) checked(a[0], 32, "s");
-    const uint64_t n = (uint64_t) checked(a[1], 64, "n");
+    const uint32_t s = (uint32_t) checked(slots[0], 32, "s");
+    const uint64_t n = (uint64_t) checked(slots[1], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_polygonal(s, n, &out, detail);
     z[0] = (double) out;
@@ -431,10 +431,10 @@ static mxArray *exact_pyramidal(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_pyramidal(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_pyramidal(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t s = (uint32_t) checked(a[0], 32, "s");
-    const uint64_t n = (uint64_t) checked(a[1], 64, "n");
+    const uint32_t s = (uint32_t) checked(slots[0], 32, "s");
+    const uint64_t n = (uint64_t) checked(slots[1], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_pyramidal(s, n, &out, detail);
     z[0] = (double) out;
@@ -461,10 +461,10 @@ static mxArray *exact_polygonal_index(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_polygonal_index(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_polygonal_index(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t s = (uint32_t) checked(a[0], 32, "s");
-    const uint64_t x = (uint64_t) checked(a[1], 64, "x");
+    const uint32_t s = (uint32_t) checked(slots[0], 32, "s");
+    const uint64_t x = (uint64_t) checked(slots[1], 64, "x");
     uint64_t out = 0;
     int32_t found = 0;
     const int32_t status = rm_sequences_polygonal_index(s, x, &out, &found, detail);
@@ -597,9 +597,9 @@ static mxArray *exact_fibonacci(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_fibonacci(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_fibonacci(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_fibonacci(n, &out, detail);
     z[0] = (double) out;
@@ -620,9 +620,9 @@ static mxArray *exact_lucas(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_lucas(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_lucas(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_lucas(n, &out, detail);
     z[0] = (double) out;
@@ -685,9 +685,9 @@ static mxArray *exact_fibonacci_index(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_fibonacci_index(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_fibonacci_index(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const rm_sequences_u128 x = (rm_sequences_u128) checked(a[0], 128, "x");
+    const rm_sequences_u128 x = (rm_sequences_u128) checked(slots[0], 128, "x");
     uint32_t out = 0;
     int32_t found = 0;
     const int32_t status = rm_sequences_fibonacci_index(x, &out, &found, detail);
@@ -1018,9 +1018,9 @@ static mxArray *exact_is_prime(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_is_prime(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_is_prime(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     int32_t out = 0;
     const int32_t status = rm_sequences_is_prime(n, &out, detail);
     z[0] = (double) out;
@@ -1041,9 +1041,9 @@ static mxArray *exact_next_prime(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_next_prime(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_next_prime(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_next_prime(n, &out, detail);
     z[0] = (double) out;
@@ -1064,9 +1064,9 @@ static mxArray *exact_prev_prime(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_prev_prime(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_prev_prime(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t n = (uint64_t) checked(a[0], 64, "n");
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_prev_prime(n, &out, detail);
     z[0] = (double) out;
@@ -1087,9 +1087,9 @@ static mxArray *exact_nth_prime(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_nth_prime(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_nth_prime(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_nth_prime(n, &out, detail);
     z[0] = (double) out;
@@ -1306,9 +1306,9 @@ static mxArray *exact_motzkin(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_motzkin(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_motzkin(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_motzkin(n, &out, detail);
     z[0] = (double) out;
@@ -1329,9 +1329,9 @@ static mxArray *exact_motzkin_u128(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_motzkin_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_motzkin_u128(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     rm_sequences_u128 out = 0;
     const int32_t status = rm_sequences_motzkin_u128(n, &out, detail);
     z[0] = (double) out;
@@ -1352,9 +1352,9 @@ static mxArray *exact_schroeder_large(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_schroeder_large(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_schroeder_large(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_schroeder_large(n, &out, detail);
     z[0] = (double) out;
@@ -1375,9 +1375,9 @@ static mxArray *exact_schroeder_large_u128(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_schroeder_large_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_schroeder_large_u128(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     rm_sequences_u128 out = 0;
     const int32_t status = rm_sequences_schroeder_large_u128(n, &out, detail);
     z[0] = (double) out;
@@ -1398,9 +1398,9 @@ static mxArray *exact_schroeder_small(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_schroeder_small(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_schroeder_small(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     uint64_t out = 0;
     const int32_t status = rm_sequences_schroeder_small(n, &out, detail);
     z[0] = (double) out;
@@ -1421,9 +1421,9 @@ static mxArray *exact_schroeder_small_u128(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_schroeder_small_u128(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_schroeder_small_u128(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     rm_sequences_u128 out = 0;
     const int32_t status = rm_sequences_schroeder_small_u128(n, &out, detail);
     z[0] = (double) out;
@@ -1544,9 +1544,9 @@ static mxArray *exact_zigzag_work_len(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_zigzag_work_len(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_zigzag_work_len(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint32_t n = (uint32_t) checked(a[0], 32, "n");
+    const uint32_t n = (uint32_t) checked(slots[0], 32, "n");
     size_t out = 0;
     const int32_t status = rm_sequences_zigzag_work_len(n, &out, detail);
     z[0] = (double) out;
@@ -1671,11 +1671,84 @@ static mxArray *exact_prime_count_work_len(Reader *reader, CallError *error)
     }
     return result;
 }
-static int32_t call_prime_count_work_len(const double *a, double *z, RmSequencesErrorDetail *detail)
+static int32_t call_prime_count_work_len(const double *slots, double *z, RmSequencesErrorDetail *detail)
 {
-    const uint64_t x = (uint64_t) checked(a[0], 64, "x");
+    const uint64_t x = (uint64_t) checked(slots[0], 64, "x");
     size_t out = 0;
     const int32_t status = rm_sequences_prime_count_work_len(x, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_is_prime_u128(Reader *reader, CallError *error)
+{
+    const rm_sequences_u128 n = read_wide(reader);
+    int32_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_is_prime_u128(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_is_prime_u128(const double *slots, double *z, RmSequencesErrorDetail *detail)
+{
+    const rm_sequences_u128 n = (rm_sequences_u128) checked(slots[0], 128, "n");
+    int32_t out = 0;
+    const int32_t status = rm_sequences_is_prime_u128(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_radical(Reader *reader, CallError *error)
+{
+    const uint64_t n = read_word(reader);
+    uint64_t out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_radical(n, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_word(&writer, out);
+    }
+    return result;
+}
+static int32_t call_radical(const double *slots, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint64_t n = (uint64_t) checked(slots[0], 64, "n");
+    uint64_t out = 0;
+    const int32_t status = rm_sequences_radical(n, &out, detail);
+    z[0] = (double) out;
+    return status;
+}
+static mxArray *exact_abc_quality(Reader *reader, CallError *error)
+{
+    const uint64_t a = read_word(reader);
+    const uint64_t b = read_word(reader);
+    const uint64_t c = read_word(reader);
+    double out = 0;
+    reader_end(reader);
+    error->status = rm_sequences_abc_quality(a, b, c, &out, &error->detail);
+    mxArray *result = mxCreateNumericMatrix(0, 1, mxUINT64_CLASS, mxREAL);
+    if (error->status == 0) {
+        mxDestroyArray(result);
+        result = mxCreateNumericMatrix((mwSize) ((1) * 1), 1, mxUINT64_CLASS, mxREAL);
+        Writer writer = {mxGetData(result), 0};
+        write_number(&writer, (double) out);
+    }
+    return result;
+}
+static int32_t call_abc_quality(const double *slots, double *z, RmSequencesErrorDetail *detail)
+{
+    const uint64_t a = (uint64_t) checked(slots[0], 64, "a");
+    const uint64_t b = (uint64_t) checked(slots[1], 64, "b");
+    const uint64_t c = (uint64_t) checked(slots[2], 64, "c");
+    double out = 0;
+    const int32_t status = rm_sequences_abc_quality(a, b, c, &out, detail);
     z[0] = (double) out;
     return status;
 }
@@ -1730,4 +1803,7 @@ static const Binding bindings[] = {
     {"bernoulli", 1, 0, NULL, vector_bernoulli, exact_bernoulli},
     {"genocchi", 1, 0, NULL, vector_genocchi, exact_genocchi},
     {"prime_count_work_len", 1, 1, call_prime_count_work_len, NULL, exact_prime_count_work_len},
+    {"is_prime_u128", 1, 1, call_is_prime_u128, NULL, exact_is_prime_u128},
+    {"radical", 1, 1, call_radical, NULL, exact_radical},
+    {"abc_quality", 3, 1, call_abc_quality, NULL, exact_abc_quality},
 };

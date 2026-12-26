@@ -72,6 +72,9 @@ PROTOTYPES: dict[str, tuple[str, ...]] = {
     "distinct_partitions_into": ("buf:u64",),
     "primes_into": ("buf:u64",),
     "is_prime": ("u64", "out:i32"),
+    "is_prime_u128": ("u128", "out:i32"),
+    "radical": ("u64", "out:u64"),
+    "abc_quality": ("u64", "u64", "u64", "out:f64"),
     "next_prime": ("u64", "out:u64"),
     "prev_prime": ("u64", "out:u64"),
     "nth_prime": ("u32", "out:u64"),
@@ -171,6 +174,26 @@ def load() -> ctypes.CDLL:
         types = [t for kind in kinds for t in _ARGUMENT_TYPES[kind.partition(":")[0]]]
         function.argtypes = [*types, _POINTER]
         function.restype = ctypes.c_int32
+    lib.rm_sequences_factor.argtypes = [
+        ctypes.c_uint64,
+        _POINTER,
+        _POINTER,
+        _LENGTH,
+        _POINTER,
+        _POINTER,
+    ]
+    lib.rm_sequences_factor.restype = ctypes.c_int32
+    lib.rm_sequences_factor_u128.argtypes = [
+        U128,
+        ctypes.c_uint64,
+        _POINTER,
+        _POINTER,
+        _LENGTH,
+        _POINTER,
+        _POINTER,
+        _POINTER,
+    ]
+    lib.rm_sequences_factor_u128.restype = ctypes.c_int32
     for name, (argtypes, restype) in FIXED.items():
         function = getattr(lib, f"rm_sequences_{name}")
         function.argtypes = argtypes
