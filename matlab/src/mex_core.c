@@ -166,8 +166,8 @@ static mxArray *evaluate_scalar(const Binding *binding, int nrhs, const mxArray 
                                             mxGetDimensions(prhs[1]), mxDOUBLE_CLASS, mxREAL);
     }
     for (size_t index = 0; index < mxGetNumberOfElements(prhs[1]); ++index) {
-        double args[2] = {0, 0};
-        for (int arg = 0; arg < binding->inputs && arg < 2; ++arg) {
+        double args[3] = {0, 0, 0};
+        for (int arg = 0; arg < binding->inputs && arg < 3; ++arg) {
             args[arg] = mxGetPr(prhs[arg + 1])[index];
         }
         double output[2] = {0, 0};
