@@ -1,8 +1,0 @@
-SEQ-MORE-FUNCTIONS-IN-MATLAB: record verification of the MATLAB functions
-
-bernoulli, genocchi and zigzag_u128 already exist in matlab/generated/+ricemath/+sequences
-on this head. The lint baseline check (tools/lint/check_lints.py) is ok with 0 baseline
-exceptions. Octave run_tests() passes (replay: 2698 rows, 0 differences, 38 functions).
-The worker note records these checks.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The gate and the release CI test the crate package as a user gets it: unpacked, with no python3, node or git; tests of the repository itself (version gate, validation report, lint, docs, oracle, sverif) are left out of the package and run in the gate.
+
 - The GitHub gate runs for pushes to `main`, `dev-*` and `release/**`, for tags and for pull requests; task branches are gated on our own computers before the merge, and a new push cancels the older gate run of the same branch.
 
 - Rust has `factor`, `factor_u128`, `is_prime_u128` (Baillie-PSW above 2^64), `radical` and `abc_quality` (module `factor`). The C library has all five (`rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`, with its page `docs/c-api.md`); Python (ctypes and pyo3) has all five, and MATLAB and Octave have `is_prime_u128`, `radical` and `abc_quality`. Go and Ada have all five (`go/factor.go`, `Ricemath_Sequences.Factorization`). WebAssembly, JavaScript and Excel name the reason; the other languages follow.
