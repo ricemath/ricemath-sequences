@@ -159,7 +159,7 @@ def guard_int128(lines: list[str]) -> list[str]:
     """
     units: list[list[str]] = []
     for line in lines:
-        if line.startswith("/*") or not units or units[-1][-1].endswith(";") is False:
+        if line.startswith("/*") or not units or units[-1][-1].endswith(";"):
             units.append([line])
         else:
             units[-1].append(line)

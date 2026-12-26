@@ -14,9 +14,14 @@ extern "C" {
  * Error texts cross only through detail; no error state is stored by the library.
  * Non-null pointers must be aligned and valid, even for empty slices; mutable
  * buffers, outputs and detail must not overlap each other or input slices.
- * Native 128-bit integer support is required for the exact integer ABI. */
+ * Functions with 128-bit parameters or results are declared only when the compiler
+ * defines __SIZEOF_INT128__ (gcc, clang, clang-cl); otherwise RM_SEQUENCES_NO_INT128 is 1. */
+#if defined(__SIZEOF_INT128__)
 __extension__ typedef unsigned __int128 rm_sequences_u128;
 __extension__ typedef __int128 rm_sequences_i128;
+#else
+#define RM_SEQUENCES_NO_INT128 1
+#endif
 #define RM_SEQUENCES_OK 0
 #define RM_SEQUENCES_INVALID_INPUT 1
 #define RM_SEQUENCES_OVERFLOW 2
@@ -66,22 +71,26 @@ int32_t rm_sequences_polygonal(uint32_t s, uint64_t n, uint64_t * out, RmSequenc
 int32_t rm_sequences_pyramidal(uint32_t s, uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Index of x among s-gonal numbers; found is 1 with the index in out, else 0 and out is 0. */
 int32_t rm_sequences_polygonal_index(uint32_t s, uint64_t x, uint64_t * out, int32_t * found, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Euler transform of a; writes `a.len()` values to `out`. */
 int32_t rm_sequences_euler_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, rm_sequences_i128 * work, size_t work_len, RmSequencesErrorDetail * detail);
 /* Inverse Euler transform of b; writes `b.len()` values to `out`. */
 int32_t rm_sequences_inverse_euler_transform(const rm_sequences_i128 * b, size_t b_len, rm_sequences_i128 * out, size_t out_len, rm_sequences_i128 * work, size_t work_len, RmSequencesErrorDetail * detail);
+#endif
 /* Fibonacci number, checked in u64. */
 int32_t rm_sequences_fibonacci(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Lucas number, checked in u64. */
 int32_t rm_sequences_lucas(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Fills `out` with the first `out_len` Fibonacci numbers. */
 int32_t rm_sequences_fibonacci_into(uint64_t * out, size_t out_len, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Index of x among Fibonacci numbers; found is 1 with the index in out, else 0 and out is 0. */
 int32_t rm_sequences_fibonacci_index(rm_sequences_u128 x, uint32_t * out, int32_t * found, RmSequencesErrorDetail * detail);
 /* Shortest integer linear recurrence; found is 1 with its length in written, else 0 and written is 0. */
 int32_t rm_sequences_guess_linear_recurrence(const rm_sequences_i128 * seq, size_t seq_len, rm_sequences_i128 * out, size_t out_len, uint64_t * work, size_t work_len, size_t * written, int32_t * found, RmSequencesErrorDetail * detail);
 /* Term of a linear recurrence, checked in i128. */
 int32_t rm_sequences_linear_recurrence_nth(const rm_sequences_i128 * coeffs, size_t coeffs_len, const rm_sequences_i128 * init, size_t init_len, uint64_t n, rm_sequences_i128 * work, size_t work_len, rm_sequences_i128 * out, RmSequencesErrorDetail * detail);
+#endif
 /* Term of a linear recurrence modulo p. */
 int32_t rm_sequences_linear_recurrence_nth_mod(const uint64_t * coeffs, size_t coeffs_len, const uint64_t * init, size_t init_len, uint64_t n, uint64_t p, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Fills out with a prefix of partitions. */
@@ -98,6 +107,7 @@ int32_t rm_sequences_next_prime(uint64_t n, uint64_t * out, RmSequencesErrorDeta
 int32_t rm_sequences_prev_prime(uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Prime at the one-based index n. */
 int32_t rm_sequences_nth_prime(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Binomial transform of a; writes `a_len` values to `out`. */
 int32_t rm_sequences_binomial_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
 /* Inverse binomial transform of a; writes `a_len` values to `out`. */
@@ -106,38 +116,51 @@ int32_t rm_sequences_inverse_binomial_transform(const rm_sequences_i128 * a, siz
 int32_t rm_sequences_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
 /* Inverse mobius transform of a; writes `a_len` values to `out`. */
 int32_t rm_sequences_inverse_mobius_transform(const rm_sequences_i128 * a, size_t a_len, rm_sequences_i128 * out, size_t out_len, RmSequencesErrorDetail * detail);
+#endif
 /* Motzkin number, checked in u64. */
 int32_t rm_sequences_motzkin(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Motzkin number, checked in u128. */
 int32_t rm_sequences_motzkin_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+#endif
 /* Large Schroeder number, checked in u64. */
 int32_t rm_sequences_schroeder_large(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Large Schroeder number, checked in u128. */
 int32_t rm_sequences_schroeder_large_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+#endif
 /* Small Schroeder number, checked in u64. */
 int32_t rm_sequences_schroeder_small(uint32_t n, uint64_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Small Schroeder number, checked in u128. */
 int32_t rm_sequences_schroeder_small_u128(uint32_t n, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
 /* Zigzag (Euler up/down) number, checked in u64; work holds 2 (n + 1) u128 entries. */
 int32_t rm_sequences_zigzag(uint32_t n, rm_sequences_u128 * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Zigzag (Euler up/down) number, checked in u128; work holds 2 (n + 1) u128 entries. */
 int32_t rm_sequences_zigzag_u128(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_u128 * out, RmSequencesErrorDetail * detail);
+#endif
 /* Number of u128 work entries that zigzag needs for index n. */
 int32_t rm_sequences_zigzag_work_len(uint32_t n, size_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Bernoulli number B(n) as numerator and denominator; work holds 2 (n + 1) u128 entries. */
 int32_t rm_sequences_bernoulli(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * numerator, rm_sequences_u128 * denominator, RmSequencesErrorDetail * detail);
 /* Genocchi number G(n), checked in i128; work holds 2 (n + 1) u128 entries. */
 int32_t rm_sequences_genocchi(uint32_t n, rm_sequences_u128 * work, size_t work_len, rm_sequences_i128 * out, RmSequencesErrorDetail * detail);
+#endif
 /* Number of u64 work entries that the prime count needs for x. */
 int32_t rm_sequences_prime_count_work_len(uint64_t x, size_t * out, RmSequencesErrorDetail * detail);
 /* Number of primes at most x; work holds 2 (floor(sqrt(x)) + 1) u64 entries. */
 int32_t rm_sequences_prime_count(uint64_t x, uint64_t * work, size_t work_len, uint64_t * out, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Prime test of an unsigned 128-bit integer: 0 composite (exact), 1 prime (exact), 2 probable prime (Baillie-PSW, no proof). */
 int32_t rm_sequences_is_prime_u128(rm_sequences_u128 n, int32_t * out, RmSequencesErrorDetail * detail);
+#endif
 /* Prime factors of n >= 1 in ascending order: primes and exponents get `written` entries; capacity is `out_len` (15 is enough). */
 int32_t rm_sequences_factor(uint64_t n, uint64_t * primes, uint32_t * exponents, size_t out_len, size_t * written, RmSequencesErrorDetail * detail);
+#if defined(__SIZEOF_INT128__)
 /* Prime factors of a u128 n >= 1 within `max_steps` rho steps; `rest` is the part not split (1 when complete); capacity is `out_len` (40 is enough). */
 int32_t rm_sequences_factor_u128(rm_sequences_u128 n, uint64_t max_steps, rm_sequences_u128 * primes, uint32_t * exponents, size_t out_len, size_t * written, rm_sequences_u128 * rest, RmSequencesErrorDetail * detail);
+#endif
 /* Radical of n >= 1 (product of the distinct primes), checked in u64. */
 int32_t rm_sequences_radical(uint64_t n, uint64_t * out, RmSequencesErrorDetail * detail);
 /* Quality of the abc triple: ln(c) / ln(radical(a b c)). */

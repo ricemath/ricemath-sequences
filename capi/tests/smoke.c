@@ -49,7 +49,9 @@ static void detail_matches(const char *name, const RmSequencesErrorDetail *detai
         } \
     }
 BUFFER_CHECK(uint64_t, u64)
+#ifndef RM_SEQUENCES_NO_INT128
 BUFFER_CHECK(rm_sequences_i128, i128)
+#endif
 
 #define SCALAR(type, name, expected, ...) do { \
     type out = 123; \
@@ -66,8 +68,10 @@ BUFFER_CHECK(rm_sequences_i128, i128)
 static void layout(void)
 {
     CHECK(sizeof(RmSequencesErrorDetail) == 208);
+#ifndef RM_SEQUENCES_NO_INT128
     CHECK(sizeof(rm_sequences_u128) == 16);
     CHECK(sizeof(rm_sequences_i128) == 16);
+#endif
     CHECK(offsetof(RmSequencesErrorDetail, code) == 0);
     CHECK(offsetof(RmSequencesErrorDetail, set) == 4);
     CHECK(offsetof(RmSequencesErrorDetail, expected) == 8);
@@ -147,6 +151,7 @@ static void prefixes(void)
     }
 }
 
+#ifndef RM_SEQUENCES_NO_INT128
 static void binomial_transform_case(void)
 {
     const rm_sequences_i128 input[] = {1,1,1,1,1,1,1,1,1,1};
@@ -214,6 +219,8 @@ static void inverse_euler_transform_case(void)
     buffer_i128("inverse_euler_transform", out, expected, 30);
     detail_matches("inverse_euler_transform", &detail, 0, "", "");
 }
+
+#endif
 
 static void berlekamp_massey_case(void)
 {
