@@ -1,0 +1,24 @@
+# Register of works. Publication data only; `checked` says where, `read` states are in functions.toml.
+[massey1969]
+kind = "paper"
+authors = ["Massey, J."]
+title = "Shift-register synthesis and BCH decoding"
+year = 1969
+container = "IEEE Transactions on Information Theory"
+volume = 15
+issue = 1
+pages = "122-127"
+doi = "10.1109/tit.1969.1054260"
+checked = "Crossref register, 2026-12-25"
+
+[fiduccia1985]
+kind = "paper"
+authors = ["Fiduccia, C. M."]
+title = "An Efficient Formula for Linear Recurrences"
+year = 1985
+container = "SIAM Journal on Computing"
+volume = 14
+issue = 1
+pages = "106-112"
+doi = "10.1137/0214007"
+checked = "Crossref register, 2026-12-25"

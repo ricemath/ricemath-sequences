@@ -36,7 +36,7 @@ BANNED_TEXT = (
     "|not yet published|names no overlap"
 )
 BANNED = re.split(r"[|]", BANNED_TEXT)
-REFERENCE = ("functions.md", "under-construction.md")
+REFERENCE = ("functions.md", "under-construction.md", "bibliography.md")
 PAGES = re.split(
     r"\s",
     "README.md r/README.md python/README.md wasm/js/README.md "

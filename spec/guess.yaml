@@ -13,6 +13,7 @@ formula: "Berlekamp-Massey mod 2^61 - 1 and 2^31 - 1, a CRT lift to symmetric in
 range_note: "out.len() >= len, work.len() >= 5 len + 2; None when no integer recurrence with 2 L <= len is found; Overflow by the stated rule"
 citations:
   - source: "Massey, J. L. (1969), Shift-register synthesis and BCH decoding, IEEE Transactions on Information Theory"
+    work: massey1969
     locator: "missing"
     read: none
   - source: "The On-Line Encyclopedia of Integer Sequences (OEIS), data under CC BY-SA 4.0; A-numbers named as references only, from memory, not checked against the OEIS (no network); no OEIS data or text was read or copied"

@@ -1,0 +1,16 @@
+# The gap names at the start. The list only gets shorter.
+berlekamp_massey
+bell
+stirling2
+stirling1
+motzkin
+schroeder_large
+schroeder_small
+zigzag
+bernoulli
+genocchi
+guess_linear_recurrence
+linear_recurrence_nth_mod
+is_prime
+primes_into
+prime_count
