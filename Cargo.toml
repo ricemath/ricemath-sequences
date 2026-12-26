@@ -14,7 +14,8 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
-    "!/tests/oracle_density.rs", "!/tests/sverif.rs",
+    "!/tests/oracle_density.rs", "!/tests/sverif.rs", "!/tests/version_gate.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**", "!/tests/sverif/**",
 ]
 
 [lib]
