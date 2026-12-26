@@ -151,6 +151,34 @@ def add_declaration(
                   f"{result} {name}({', '.join(params) or 'void'});"])
 
 
+def guard_int128(lines: list[str]) -> list[str]:
+    """Wrap each run of declarations that use a 128-bit typedef in one __SIZEOF_INT128__ guard.
+
+    A unit is a comment line with the declaration that follows it, so the comment is guarded too.
+    The order of the declarations does not change.
+    """
+    units: list[list[str]] = []
+    for line in lines:
+        if line.startswith("/*") or not units or units[-1][-1].endswith(";"):
+            units.append([line])
+        else:
+            units[-1].append(line)
+    out: list[str] = []
+    guarded = False
+    for unit in units:
+        wide = any("rm_sequences_u128" in line or "rm_sequences_i128" in line for line in unit)
+        if wide and not guarded:
+            out.append("#ifdef __SIZEOF_INT128__")
+            guarded = True
+        elif not wide and guarded:
+            out.append("#endif")
+            guarded = False
+        out.extend(unit)
+    if guarded:
+        out.append("#endif")
+    return out
+
+
 def generate(source: str) -> str:
     """Render a complete header from source before the Rust test module."""
     source = source.split("#[cfg(test)]", 1)[0]
@@ -183,10 +211,16 @@ def generate(source: str) -> str:
         " * Error texts cross only through detail; no error state is stored by the library.",
         " * Non-null pointers must be aligned and valid, even for empty slices; mutable",
         " * buffers, outputs and detail must not overlap each other or input slices.",
-        " * Native 128-bit integer support is required for the exact integer ABI. */",
+        " * Functions with 128-bit parameters or results are declared only when the compiler",
+        " * defines __SIZEOF_INT128__ (gcc, clang, clang-cl); otherwise",
+        " * RM_SEQUENCES_NO_INT128 is 1. */",
+        "#ifdef __SIZEOF_INT128__",
         "__extension__ typedef unsigned __int128 rm_sequences_u128;",
         "__extension__ typedef __int128 rm_sequences_i128;",
-        *constants, *structs, *decls,
+        "#else",
+        "#define RM_SEQUENCES_NO_INT128 1",
+        "#endif",
+        *constants, *structs, *guard_int128(decls),
         "#ifdef __cplusplus", "}", "#endif", "#endif", "",
     ])
 
