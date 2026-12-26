@@ -236,6 +236,7 @@ static void berlekamp_massey_case(void)
     detail_matches("berlekamp_massey", &detail, 0, "", "");
 }
 
+#ifndef RM_SEQUENCES_NO_INT128
 static void guess_linear_recurrence_case(void)
 {
     const rm_sequences_i128 input[] = {0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987,1597,2584,4181};
@@ -251,8 +252,10 @@ static void guess_linear_recurrence_case(void)
     buffer_i128("guess_linear_recurrence", out, expected, 2);
     detail_matches("guess_linear_recurrence", &detail, 0, "", "");
 }
+#endif
 
-static void recurrences(void)
+#ifndef RM_SEQUENCES_NO_INT128
+static void recurrences_i128(void)
 {
     RmSequencesErrorDetail detail;
     {
@@ -264,6 +267,12 @@ static void recurrences(void)
         CHECK(out == 55);
         detail_matches("linear_recurrence_nth", &detail, 0, "", "");
     }
+}
+#endif
+
+static void recurrences(void)
+{
+    RmSequencesErrorDetail detail;
     {
         const uint64_t coeffs[] = {1,1};
         const uint64_t init[] = {0,1};
@@ -277,14 +286,16 @@ static void recurrences(void)
 
 static void options(void)
 {
-    uint32_t index = 99;
     uint64_t polygon = 99;
     int32_t found = 77;
     RmSequencesErrorDetail detail;
+#ifndef RM_SEQUENCES_NO_INT128
+    uint32_t index = 99;
     CHECK(rm_sequences_fibonacci_index(2, &index, &found, &detail) == 0);
     CHECK(index == 3 && found == 1);
     CHECK(rm_sequences_fibonacci_index(4, &index, &found, &detail) == 0);
     CHECK(index == 0 && found == 0);
+#endif
     CHECK(rm_sequences_polygonal_index(3, 3, &polygon, &found, &detail) == 0);
     CHECK(polygon == 2 && found == 1);
     CHECK(rm_sequences_polygonal_index(3, 2, &polygon, &found, &detail) == 0);
@@ -326,17 +337,25 @@ static void scalar_errors(void)
 static void buffer_errors(void)
 {
     const uint64_t seq[] = {1};
-    const rm_sequences_i128 input[] = {1};
     uint64_t work[7] = {0};
     uint64_t uout = 123;
+    size_t written = 99;
+    RmSequencesErrorDetail detail;
+    ERROR(rm_sequences_berlekamp_massey(seq, 1, 4, &uout, 1, work, 7, &written, &detail),
+          769, "p", "must be prime");
+    CHECK(uout == 123 && written == 99);
+}
+
+#ifndef RM_SEQUENCES_NO_INT128
+static void buffer_errors_i128(void)
+{
+    const rm_sequences_i128 input[] = {1};
+    uint64_t work[7] = {0};
     rm_sequences_i128 out = 123;
     rm_sequences_i128 scratch = 0;
     size_t written = 99;
     int32_t found = 77;
     RmSequencesErrorDetail detail;
-    ERROR(rm_sequences_berlekamp_massey(seq, 1, 4, &uout, 1, work, 7, &written, &detail),
-          769, "p", "must be prime");
-    CHECK(uout == 123 && written == 99);
     ERROR(rm_sequences_guess_linear_recurrence(input, 1, &out, 0, work, 7, &written, &found, &detail),
           769, "out", "buffer too short");
     CHECK(out == 123 && written == 99 && found == 77);
@@ -350,6 +369,7 @@ static void buffer_errors(void)
           769, "out", "buffer too short");
     CHECK(out == 123);
 }
+#endif
 
 static void metadata(void)
 {
@@ -368,12 +388,23 @@ int main(void)
 {
     layout();
     scalars_0(); scalars_1(); scalars_2(); scalars_3();
-    prefixes(); options(); recurrences();
+    prefixes(); options();
+#ifndef RM_SEQUENCES_NO_INT128
+    recurrences_i128();
     binomial_transform_case(); inverse_binomial_transform_case();
     mobius_transform_case(); inverse_mobius_transform_case();
     euler_transform_case(); inverse_euler_transform_case();
-    berlekamp_massey_case(); guess_linear_recurrence_case();
-    scalar_errors(); buffer_errors(); metadata();
+#endif
+    recurrences();
+    berlekamp_massey_case();
+#ifndef RM_SEQUENCES_NO_INT128
+    guess_linear_recurrence_case();
+#endif
+    scalar_errors(); buffer_errors();
+#ifndef RM_SEQUENCES_NO_INT128
+    buffer_errors_i128();
+#endif
+    metadata();
     (void)printf("%zu checks\n", checks);
     return failed;
 }
