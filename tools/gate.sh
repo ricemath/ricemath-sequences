@@ -299,13 +299,13 @@ try:
         sys.exit('package test: the package has not one top folder')
     bin_dir = work / 'bin'
     bin_dir.mkdir()
-    for tool in ('cargo', 'rustc', 'cc', 'gcc', 'ld', 'as', 'ar'):
-        found = shutil.which(tool)
+    for name in ('cargo', 'rustc', 'cc', 'gcc', 'ld', 'as', 'ar'):
+        found = shutil.which(name)
         if found:
-            os.symlink(found, bin_dir / tool)
-    for tool in ('python3', 'node', 'git'):
-        script = bin_dir / tool
-        script.write_text(f'#!/bin/sh\necho "{tool} is not available in the package test" >&2\nexit 127\n')
+            os.symlink(found, bin_dir / name)
+    for name in ('python3', 'node', 'git'):
+        script = bin_dir / name
+        script.write_text(f'#!/bin/sh\necho "{name} is not available in the package test" >&2\nexit 127\n')
         script.chmod(0o755)
     env = dict(os.environ)
     env['PATH'] = str(bin_dir)
