@@ -15,7 +15,8 @@ extern "C" {
  * Non-null pointers must be aligned and valid, even for empty slices; mutable
  * buffers, outputs and detail must not overlap each other or input slices.
  * Functions with 128-bit parameters or results are declared only when the compiler
- * defines __SIZEOF_INT128__ (gcc, clang, clang-cl); otherwise RM_SEQUENCES_NO_INT128 is 1. */
+ * defines __SIZEOF_INT128__ (gcc, clang, clang-cl); otherwise
+ * RM_SEQUENCES_NO_INT128 is 1. */
 #if defined(__SIZEOF_INT128__)
 __extension__ typedef unsigned __int128 rm_sequences_u128;
 __extension__ typedef __int128 rm_sequences_i128;
