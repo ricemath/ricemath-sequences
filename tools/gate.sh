@@ -631,6 +631,12 @@ for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
     assert wheel.read(members[0]) == Path(name).read_bytes(), f"wheel {name} differs from {name}"
 print("wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files")
 PY
+  python3 -I - <<'PY'
+from pathlib import Path
+
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    (Path("python") / name).unlink(missing_ok=True)
+PY
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
