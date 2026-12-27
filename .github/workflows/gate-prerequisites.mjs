@@ -98,8 +98,6 @@ test("Given CI, when its triggers, steps and actions are checked, then both even
   assert.match(workflow, /^    runs-on: ubuntu-24\.04$/m);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
   const commands = [
-    "rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt",
-    "rustup default 1.100.1",
     "bash .github/workflows/gate-setup.sh",
     "node --test .github/workflows/gate-prerequisites.mjs",
     "nice -n 10 tools/gate.sh",
@@ -115,6 +113,21 @@ test("Given CI, when its triggers, steps and actions are checked, then both even
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stdout, /workflow actions are pinned by full commit hash/);
   assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+
+test("Given the gate job, when its container and checkout are checked, then it uses the image by digest with a full checkout", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(workflow, /^    container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.match(workflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/);
+  assert.match(workflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+  assert.doesNotMatch(workflow, /uses: actions\/setup-|rustup toolchain install|apt-get|npm install|pip install|go install/);
+});
+
+test("Given gate-setup.sh, when its commands are checked, then it installs no tool", () => {
+  const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
+  assert.doesNotMatch(setup, /apt-get|apt install|npm (install|i) |pip3? install|go install|rustup|sudo |gem install|cpanm|cpan |dotnet tool|alr /);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
 });
 
 function runGate({ missing, rustupFails = false, workflow, module, component } = {}) {
