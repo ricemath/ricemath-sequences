@@ -18,7 +18,13 @@ fn built_library() -> PathBuf {
         .unwrap_or_else(|| exe.parent().expect("test folder").join(SHORT));
     if !lib.exists() {
         let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "-p", "ricemath-sequences-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-p",
+                "ricemath-sequences-capi",
+            ])
             .status()
             .expect("cargo build");
         assert!(status.success(), "cargo build failed");
