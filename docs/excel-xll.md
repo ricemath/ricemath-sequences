@@ -1,6 +1,6 @@
 # Excel XLL add-in
 
-## Status
+## Install
 
 The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not
 published. It exposes all 38 sequence functions in the `SEQUENCES` namespace, over the
@@ -100,21 +100,15 @@ mkdir -p target/xll
 x86_64-w64-mingw32-gcc -std=c11 -O2 -Icapi/include -Iexcel-xll/src -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_sequences_capi.a -lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt -o target/xll/ricemath_sequences.xll
 ```
 
-The gate builds the XLL with these steps, in `tools/gate.sh`:
-
-1. `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-sequences-capi`
-2. `x86_64-w64-mingw32-gcc ... -shared excel-xll/src/xll.c` with the static C library as input.
-3. The harness steps in "Lint and tests".
-
 The output is `target/xll/ricemath_sequences.xll`. The build has no signing step and no
 certificate placeholder.
 
-## Install and unblock
+## Unblock and add the file
 
-These are owner steps. The gate does not do them.
+Do these steps by hand on your computer.
 
 1. Copy `ricemath_sequences.xll` to a trusted folder.
-2. The add-in is never signed (owner decision D55). If the file came from a download, right-click it,
+2. The add-in is never code-signed. If the file came from a download, right-click it,
    choose Properties, tick Unblock and choose OK. Do this before you add it.
 3. In Excel choose File > Options > Add-ins. Set Manage to Excel Add-ins, choose Go, then Browse,
    and pick the file.
@@ -129,19 +123,6 @@ The XLL needs the Excel C API types (`XLOPER12` and the callback numbers). The f
 `excel-xll/src/xll_abi.h` holds our own text, written from the public reference of the
 Excel C API. No Microsoft SDK file is in the tree and none is fetched. Size checks in the
 build pin the layout of the types, so a wrong declaration stops the build.
-
-## Lint and tests
-
-- C flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow`
-  and more; the full list is `XLL_FLAGS` in `tools/gate.sh`.
-- `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck` check `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`.
-- The harness `target/xll/harness.exe` runs under wine. It plays the part of Excel (the callback), loads the XLL,
-  checks every registered row and every UDF, replays the fixture rows, and checks this document.
-- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so wine
-  does not ask to install Mono or Gecko.
-- The `WINEDLLOVERRIDES` syntax is `module,module=mode;module=mode`; an empty mode switches the module off.
-- The document check reads `docs/excel-xll.md` from the working folder of the gate. It fails when
-  an Excel id is missing from this file or when a line of the example differs.
 
 ## Example
 
@@ -158,3 +139,26 @@ The harness prints these lines with 12 significant digits. The check compares th
 ## Functions not offered
 
 `MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL` give the 64-bit forms. An index whose number does not fit 64 bits gives `#NUM!`. These functions have no UDF, for the reason given: `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small_u128` and `rm_sequences_zigzag_u128` give a wide result that a cell cannot hold; `rm_sequences_zigzag`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count` and `rm_sequences_prime_count_work_len` need a caller work buffer or give a fraction. Use the C library for them.
+
+## Technical notes
+
+### Build steps in the gate
+
+The gate builds the XLL with these steps, in `tools/gate.sh`:
+
+1. `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-sequences-capi`
+2. `x86_64-w64-mingw32-gcc ... -shared excel-xll/src/xll.c` with the static C library as input.
+3. The harness steps in "Lint and tests".
+
+### Lint and tests
+
+- C flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow`
+  and more; the full list is `XLL_FLAGS` in `tools/gate.sh`.
+- `clang-tidy` with `excel-xll/.clang-tidy` and `cppcheck` check `excel-xll/src/xll.c` and `excel-xll/tests/harness.c`.
+- The harness `target/xll/harness.exe` runs under wine. It plays the part of Excel (the callback), loads the XLL,
+  checks every registered row and every UDF, replays the fixture rows, and checks this document.
+- The wine prefix is `target/xll/wine`. The gate sets `WINEDLLOVERRIDES="mscoree,mshtml="` so wine
+  does not ask to install Mono or Gecko.
+- The `WINEDLLOVERRIDES` syntax is `module,module=mode;module=mode`; an empty mode switches the module off.
+- The document check reads `docs/excel-xll.md` from the working folder of the gate. It fails when
+  an Excel id is missing from this file or when a line of the example differs.

@@ -335,7 +335,9 @@ The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers
 
 ## Technical notes
 
+### Tests
 
+The gate installs the package over the C library and runs the testthat tests in `r/tests/testthat`. They replay the generated test data and compare exact results.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
