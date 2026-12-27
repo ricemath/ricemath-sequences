@@ -61,6 +61,7 @@
 8. Every test file starts with a `//!` line, then `mod common;`, and calls `common::replay`:
    `tests/common/` is used by `replay`, so there is no dead code and no lint exception.
 9. This repository has no Python tests. Prove each criterion of a row with Rust tests.
+10. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have their package, their tests, their page and their own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
 
 ## 4. Lint standard v1
 
