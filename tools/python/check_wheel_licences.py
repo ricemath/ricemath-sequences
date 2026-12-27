@@ -18,13 +18,18 @@ def normal(data):
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
+def licence_member(member, name):
+    # <distribution>.dist-info/licenses/<name>: exactly these three parts at the end of the path.
+    parts = member.split("/")
+    return len(parts) >= 3 and parts[-3].endswith(".dist-info") and parts[-2] == "licenses" and parts[-1] == name
+
+
 def faults(wheel_path, root):
     found = []
     with zipfile.ZipFile(wheel_path) as wheel:
         names = wheel.namelist()
         for name in NAMES:
-            suffix = ".dist-info/licenses/" + name
-            members = [m for m in names if m.endswith(suffix) and m.count("/") == 1]
+            members = [m for m in names if licence_member(m, name)]
             if len(members) != 1:
                 found.append(f"{name}: {len(members)} copies in {Path(wheel_path).name}")
                 continue

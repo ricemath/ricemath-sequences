@@ -102,6 +102,7 @@ fn every_maturin_build_step_stages_the_licence_files_first() {
 #[test]
 fn a_step_without_the_stage_call_is_refused() {
     let changed = workflow().replace(&format!("bash {STAGE}"), "true");
+    assert!(changed.lines().all(|line| !line.contains(STAGE)), "the copy must have no stage call");
     let found = faults(&changed);
     assert!(
         found.iter().any(|fault| fault.contains(STAGE)),
