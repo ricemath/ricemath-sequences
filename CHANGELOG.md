@@ -27,9 +27,9 @@
 - The C release has archives for Windows on ARM64 and for the `x86-64-v3` and `x86-64-v4` levels on Linux and Windows; the normal archives stay baseline.
 - Ada has `Totient`, `Divisor_Count`, `Divisor_Sigma`, `Omega` and `Big_Omega` in `Ricemath_Sequences.Arithmetic`, with the same exact results as the Rust functions. `Mobius` is in Ada too.
 
-- `is_prime` uses Montgomery form for odd numbers, about 6 times faster on 64-bit primes. Results are unchanged.
+- `is_prime` uses Montgomery form for odd numbers, 1.7 to 6.5 times faster on 64-bit primes, depending on the processor (see [benchmarks](docs/benchmarks.md#montgomery-form-for-odd-moduli)). Results are unchanged.
 
-- `primes_into` and `nth_prime` use a segmented sieve with fixed stack storage for faster prime lists. Results and input rules are unchanged.
+- `primes_into` and `nth_prime` use a segmented sieve with fixed stack storage for faster prime lists, 42 to 151 times faster for 100,000 primes, depending on the processor (see [benchmarks](docs/benchmarks.md#prime-lists)). Results and input rules are unchanged.
 
 - The C library (`capi/`) has a documented ABI for all 38 sequence functions and 3 helpers, with a checked static and shared example. Build it from a checkout, as `docs/c-api.md` shows.
 
