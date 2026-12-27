@@ -98,8 +98,8 @@ await test("Given metadata, when the guide is read, then every id and required s
   ]) {
     assert.ok(document.includes(` ${section}\n`), `missing section: ${section}`);
   }
-  assert.match(document, /owner steps/i);
-  assert.match(document, /not run by the gate/i);
+  assert.match(document, /by hand on your computer/i);
+  assert.doesNotMatch(document, /owner steps/i);
   assert.doesNotMatch(document, /TODO/);
 });
 

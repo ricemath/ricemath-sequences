@@ -25,7 +25,6 @@ No registry holds this package yet. Build it from a checkout of the repository. 
 What differs between MATLAB and Octave:
 
 - Octave can install the package with `pkg install`. MATLAB uses `addpath` with the built gateway.
-- The gate runs the tests in Octave. It does not run MATLAB, because it has no MATLAB licence.
 - The calls, the results and the error identifiers are the same in both.
 
 The import line is `addpath('matlab/src', 'matlab/generated', 'target/matlab');` from the checkout root.

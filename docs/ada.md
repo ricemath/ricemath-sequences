@@ -826,10 +826,6 @@ factorial (35) fails
 overflow: the term does not fit the output type
 ```
 
-## Tests
-
-From the repository root, run `tools/gate.sh` for the complete check. The Ada steps build the library with warnings as errors, check the format and the rules, prove the SPARK units and run the AUnit tests in `ada/tests/`. The tests replay the same exact tables as the Rust tests, and they check this page and `ada/alire.toml`.
-
 ## Release notes
 
 - 0.1.1: the first Ada version. It has 32 of the 38 public functions. The six arithmetic functions are not ported yet.
@@ -838,6 +834,11 @@ From the repository root, run `tools/gate.sh` for the complete check. The Ada st
 
 MIT or Apache Licence 2.0, at your option.
 
+## Technical notes
+
+### Tests
+
+From the repository root, run `tools/gate.sh` for the complete check. The Ada steps build the library with warnings as errors, check the format and the rules, prove the SPARK units and run the AUnit tests in `ada/tests/`. The tests replay the same exact tables as the Rust tests, and they check this page and `ada/alire.toml`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

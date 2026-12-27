@@ -50,7 +50,7 @@ target/capi/example-shared
 
 On Linux the shared library is `target/release/libricemath_sequences_capi.so`.
 Keep it at the runtime search path, or set the loader's search path for your
-installation. These commands describe the Linux layout checked by the gate.
+installation. These commands describe the Linux layout.
 
 Include the header with `#include "ricemath_sequences.h"`.
 

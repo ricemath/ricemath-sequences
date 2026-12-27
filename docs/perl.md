@@ -41,7 +41,7 @@ Tests require `Test2::V0`; runtime use requires only core modules. Run the test 
 package the distribution without publishing it.
 
 The pure-Perl module needs no compiler or native library. It uses only Perl core modules at runtime.
-Use a platform with Perl 5.20 or later. The gate runs on its host platform; it does not test every operating system.
+Use a platform with Perl 5.20 or later.
 
 ## Quick start
 
