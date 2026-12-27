@@ -676,7 +676,7 @@ cargo check --offline --locked $J --no-default-features --features free-threaded
 step "Python: source package contents, install without a C library, replay"
 rm -rf target/sdist-out
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-bash tools/python/build_sdist.sh target/sdist-out
+bash tools/python/sdist_build.sh target/sdist-out
 python3 -I - <<'PY'
 from pathlib import Path
 for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
