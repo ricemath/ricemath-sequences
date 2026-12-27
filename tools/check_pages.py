@@ -10,17 +10,17 @@ import re
 import sys
 
 BASE = "https://github.com/ricemath/ricemath-sequences/blob/main/"
-UC = "docs/pages/under-construction.md#"
+PREP = "<!-- package: in preparation -->"
 LINK_TEXT = """Rust=README.md|Go=go/README.md|Python=python/README.md
 JavaScript and TypeScript=wasm/js/README.md|C=docs/c-api.md|R=r/README.md
 Perl=docs/perl.md|Java=java/README.md|Ada=docs/ada.md
-Kotlin (under construction)=#kotlin|Fortran=fortran/README.md
+Kotlin=kotlin/README.md|Fortran=fortran/README.md
 MATLAB and Octave=docs/matlab.md|C# and .NET=csharp/README.md|Excel=docs/excel.md
-PHP (under construction)=#php|Swift (under construction)=#swift
-Visual Basic (under construction)=#vb|COBOL=cobol/README.md"""
+PHP=php/README.md|Swift=swift/README.md
+Visual Basic=vb/README.md|COBOL=cobol/README.md"""
 LINKS = [e.split("=") for e in LINK_TEXT.replace("\n", "|").split("|")]
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{label}]({BASE}{UC + path[1:] if path[0] == '#' else path})" for label, path in LINKS
+    f"[{label}]({BASE}{path})" for label, path in LINKS
 )
 MARK = "<!-- user-page -->"
 FOOTER = (
@@ -41,6 +41,7 @@ PAGES = re.split(
     r"\s",
     "README.md r/README.md python/README.md wasm/js/README.md "
     "go/README.md csharp/README.md cobol/README.md fortran/README.md java/README.md "
+    "kotlin/README.md php/README.md swift/README.md vb/README.md "
     "docs/*.md docs/pages/*.md",
 )
 
@@ -123,7 +124,8 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str]) ->
     if base not in REFERENCE:
         if "## Release notes" not in text:
             faults.append(f"{name}: the ## Release notes section is missing")
-        faults += check_functions(name, text, funcs, plain)
+        if PREP not in text:
+            faults += check_functions(name, text, funcs, plain)
     body = text.split("\n## Technical notes", 1)[0]
     return faults + [f"{name}: banned text {b!r}" for b in BANNED if b in body]
 
@@ -158,6 +160,7 @@ def self_test() -> bool:
         f"# p\n{LANGUAGES}\n### RafterLength\n**In plain words:** Tells a length.\n"
         f"Not in this language: nextPrime\n## Release notes\n{FOOTER}\n"
     )
+    prep = f"# k\n{LANGUAGES}\n{PREP}\nIn preparation.\n## Release notes\n{FOOTER}\n"
     finds = "**In plain words:** Finds a prime.\n"
     cases = [
         ("good reference", "functions.md", ref, 0),
@@ -171,6 +174,8 @@ def self_test() -> bool:
         ("banned text", "p.md", page + "\nSee PLAN.md\n", 1),
         ("banned text in technical notes", "p.md", page + "\n## Technical notes\nPLAN.md\n", 0),
         ("function left out", "p.md", page.replace("Not in this language: nextPrime\n", ""), 1),
+        ("package in preparation", "kotlin/README.md", prep, 0),
+        ("language page without functions", "kotlin/README.md", prep.replace(PREP + "\n", ""), 1),
         ("page without the mark", "p.md", "PLAN.md\n", 0),
     ]
     bad = 0
