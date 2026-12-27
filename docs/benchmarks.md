@@ -62,7 +62,7 @@ The Go port (`go/`) uses the same segmented sieve and Montgomery form as the Rus
 |---|---:|---:|---:|---:|
 | `PrimesInto` | 100,000 | 2915.7 ms | 5.2 ms | 558× |
 
-Method: processor family x86-64 (the machine is not named); Go toolchain as installed; date not recorded in this section. Command: `go test -run xxx -bench 'PrimesInto100000|OldPrimeWalk' -benchtime 3x` in `go/`. The processor changes this ratio as it changes the Rust ratio. The original walk is a copy of the old code kept in `go/primes_test.go`. The figure is for this size and build, not a guarantee for every platform.
+Method: processor family x86-64 (the machine is not named); Go toolchain not recorded; date not recorded in this section. Command: `go test -run xxx -bench 'PrimesInto100000|OldPrimeWalk' -benchtime 3x` in `go/`. The processor changes this ratio as it changes the Rust ratio. The original walk is a copy of the old code kept in `go/primes_test.go`. The figure is for this size and build, not a guarantee for every platform.
 
 The Ada port (`ada/`) uses the same sieve. A timing for it is not yet recorded here.
 
