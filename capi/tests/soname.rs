@@ -12,27 +12,20 @@ type TestResult = Result<(), Box<dyn Error>>;
 const SHORT: &str = "libricemath_sequences_capi.so";
 
 fn built_library() -> Result<PathBuf, Box<dyn Error>> {
-    // The test binary sits below the profile folder; the cdylib is in that folder.
-    let exe = std::env::current_exe()?;
-    let parent = exe.parent().ok_or("test binary has no folder")?;
-    let found = exe
-        .ancestors()
-        .map(|dir| dir.join(SHORT))
-        .find(|candidate| candidate.exists());
-    let lib = found.unwrap_or_else(|| parent.join(SHORT));
+    // Always build first: an old file in the target folder must not be read.
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--locked", "-p", "ricemath-sequences-capi"])
+        .status()?;
+    if !status.success() {
+        return Err("cargo build failed".into());
+    }
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+    };
+    let lib = target.join("debug").join(SHORT);
     if !lib.exists() {
-        let status = Command::new(env!("CARGO"))
-            .args([
-                "build",
-                "--offline",
-                "--locked",
-                "-p",
-                "ricemath-sequences-capi",
-            ])
-            .status()?;
-        if !status.success() {
-            return Err("cargo build failed".into());
-        }
+        return Err(format!("missing {}", lib.display()).into());
     }
     Ok(lib)
 }
