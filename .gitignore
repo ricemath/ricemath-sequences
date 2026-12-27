@@ -24,3 +24,7 @@ perl/MYMETA.*
 python/build/
 obj/
 .git-msg/
+# copies of the root licence files for the wheel (made by the gate and the wheel workflow)
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE

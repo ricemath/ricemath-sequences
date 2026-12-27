@@ -6,8 +6,6 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 mkdir -p "$1"
 out="$(cd "$1" && pwd)"
-cmp "$root/LICENSE-MIT" "$root/python/LICENSE-MIT"
-cmp "$root/LICENSE-APACHE" "$root/python/LICENSE-APACHE"
 cd "$root/python"
 if python3 -c 'import maturin' >/dev/null 2>&1; then
   python3 -m maturin sdist --out "$out"

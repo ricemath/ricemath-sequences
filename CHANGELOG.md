@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `NOTICE` has the licence texts of the crates that the compiled packages contain (section "Licence texts of the code that compiled packages contain"), written by `tools/third_party_notices.py`; the gate runs it with `--check`. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (`license-files` in `python/pyproject.toml`); `go/NOTICE` equals the root `NOTICE`.
+
 - The README examples test skips with a printed line when `rustc` builds for another processor or system than the running test program (for example an emulated job). On a native machine, and always when `RICEMATH_REPO_TESTS=1` is set, the examples are built and checked as before.
 - The C header declares the 128-bit functions only when the compiler defines `__SIZEOF_INT128__`, so the Microsoft compiler `cl` can use the other functions. The header defines `RM_SEQUENCES_NO_INT128` as 1 on such compilers. The C smoke test runs a second time without 128-bit integers. The generated header and the generator's output are otherwise unchanged for GCC and Clang.
 - The gate and the release CI test the crate package as a user gets it: unpacked, with no python3, node or git; tests of the repository itself (version gate, validation report, lint, docs, oracle, sverif) are left out of the package and run in the gate.
