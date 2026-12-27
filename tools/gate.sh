@@ -93,6 +93,17 @@ for workflow in .github/workflows/*.yml; do
   fi
 done
 
+step "source package workflows use the shared builder"
+python3 -I - <<'PY'
+from pathlib import Path
+import re
+for path in Path(".github/workflows").glob("*.yml"):
+    text = path.read_text(encoding="utf-8")
+    if re.search(r"\bmaturin\s+sdist\b", text):
+        raise SystemExit(f"workflow runs maturin sdist directly: {path}")
+print("source package workflows call the shared builder")
+PY
+
 step "wheels workflow: py-v tag publish job"
 python3 -I - .github/workflows/wheels.yml <<'PY'
 import re
@@ -664,7 +675,14 @@ cargo check --offline --locked $J --no-default-features --features free-threaded
 
 step "Python: source package contents, install without a C library, replay"
 rm -rf target/sdist-out
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 bash tools/python/sdist_build.sh target/sdist-out
+python3 -I - <<'PY'
+from pathlib import Path
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    assert (Path("python") / name).read_bytes() == Path(name).read_bytes(), f"python/{name} was not restored"
+print("source package builder restored Python licence copies")
+PY
 python3 -I - target/sdist-out <<'PY'
 import sys
 import tarfile
@@ -680,10 +698,13 @@ if bad:
     sys.exit(f'source package holds built files: {bad}')
 need = ['Cargo.toml', 'Cargo.lock', 'src/lib.rs', 'capi/Cargo.toml', 'capi/src/lib.rs',
         'python/pyo3/Cargo.toml', 'python/pyo3/Cargo.lock', 'python/pyo3/src/lib.rs',
-        'python/pyo3/src/keep.rs', 'LICENSE-MIT', 'LICENSE-APACHE']
+        'python/pyo3/src/keep.rs']
 missing = [n for n in need if n not in names]
 if missing:
     sys.exit(f'source package misses: {missing}')
+for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
+    if names.count(name) != 1:
+        sys.exit(f'source package has {names.count(name)} root copies of {name}')
 print('source package: Rust sources, lock files and licence files are in; no built library')
 PY
 bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
