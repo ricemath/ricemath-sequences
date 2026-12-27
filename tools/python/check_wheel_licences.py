@@ -14,17 +14,25 @@ from pathlib import Path
 NAMES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
-def normal(data):
+def normal(data: bytes) -> bytes:
+    """Return the bytes with every line end written as LF."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
-def licence_member(member, name):
-    # <distribution>.dist-info/licenses/<name>: exactly these three parts at the end of the path.
+def licence_member(member: str, name: str) -> bool:
+    """Return True when member ends in <distribution>.dist-info/licenses/<name>."""
+    # The last three parts of the member path must be exactly these.
     parts = member.split("/")
-    return len(parts) >= 3 and parts[-3].endswith(".dist-info") and parts[-2] == "licenses" and parts[-1] == name
+    return (
+        len(parts) >= 3
+        and parts[-3].endswith(".dist-info")
+        and parts[-2] == "licenses"
+        and parts[-1] == name
+    )
 
 
-def faults(wheel_path, root):
+def faults(wheel_path: Path, root: Path) -> list[str]:
+    """Return one line per licence file that is missing, repeated or different from the root."""
     found = []
     with zipfile.ZipFile(wheel_path) as wheel:
         names = wheel.namelist()
@@ -38,7 +46,8 @@ def faults(wheel_path, root):
     return found
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check every wheel in FOLDER and return the process exit code."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
