@@ -44,6 +44,7 @@ Whole-number answers are decimal strings, so no digit is lost. You can give a nu
 When an input is not allowed, or the answer is too big, the function stops with an R error. The error has the class `ricemath_error`. You can catch it with `tryCatch`, and your session goes on. The error holds `kind`, `position` (which input), `field` and `reason`.
 
 ```r
+library(ricemathsequences)
 r <- tryCatch(fibonacci(-1), ricemath_error = function(e) conditionMessage(e))
 ```
 
