@@ -11,7 +11,7 @@ description = "Exact answers for Fibonacci numbers, primes, counting numbers and
 keywords = ["integer sequences", "fibonacci", "prime numbers", "combinatorics", "number theory", "partitions", "recurrences", "exact arithmetic"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
+license-files = ["../LICENSE-MIT", "../LICENSE-APACHE", "../NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
@@ -48,7 +48,4 @@ bindings = "pyo3"
 module-name = "pyrmathsequences._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-# The licence files of the repository root are packed once by the source package; these copies
-# are the wheel's own, so the source package leaves them out.
-exclude = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 # abi3-py311 and extension-module are set on pyo3 in pyo3/Cargo.toml.
