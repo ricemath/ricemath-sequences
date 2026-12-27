@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation and name the page to use now; the Languages line links to them, and the gate has a step for each.
+
 - The C shared library names itself (`libricemath_sequences_capi.so` on Linux, `@rpath/libricemath_sequences_capi.dylib` on macOS), so a program finds it in the folder where you install it, not in the build folder; the release checks this and runs the library from a new folder.
 
 - Every wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` with `tools/python/stage_licences.sh` before `maturin build`, and checks its wheels with `tools/python/check_wheel_licences.py` before the upload. A Rust test (`tests/wheel_licences.rs`) refuses a workflow step that builds a wheel without the stage call, or a wheel job without the check.
