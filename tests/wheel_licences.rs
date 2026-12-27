@@ -158,13 +158,13 @@ with zipfile.ZipFile(folder / 'pkg-0.1.2-py3-none-any.whl', 'w') as wheel:
             data += b'edited\n'
         wheel.writestr('pkg-0.1.2.dist-info/licenses/' + name, data)
 ";
-    let made = Command::new("python3")
+    let built = Command::new("python3")
         .args(["-I", "-c", driver])
         .arg(folder)
         .arg(mode)
         .arg(root())
         .status();
-    match made {
+    match built {
         Ok(status) if status.success() => {}
         other => panic!("cannot make the test wheel: {other:?}"),
     }
