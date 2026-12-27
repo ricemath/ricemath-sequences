@@ -1,0 +1,84 @@
+//! Linux: the shared library has the SONAME lib<name>.so, and a program linked with its
+//! full path needs only the short name. Given the built library, when read with readelf, then
+//! the SONAME and the NEEDED entry are the short name.
+#![cfg(target_os = "linux")]
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+const SHORT: &str = "libricemath_sequences_capi.so";
+
+fn built_library() -> PathBuf {
+    // The test binary sits below the profile folder; the cdylib is in that folder.
+    let exe = std::env::current_exe().expect("test binary path");
+    let lib = exe
+        .ancestors()
+        .map(|dir| dir.join(SHORT))
+        .find(|candidate| candidate.exists())
+        .unwrap_or_else(|| exe.parent().expect("test folder").join(SHORT));
+    if !lib.exists() {
+        let status = Command::new(env!("CARGO"))
+            .args(["build", "--offline", "--locked", "-p", "ricemath-sequences-capi"])
+            .status()
+            .expect("cargo build");
+        assert!(status.success(), "cargo build failed");
+    }
+    lib
+}
+
+fn readelf_dynamic(lib: &Path) -> String {
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(lib)
+        .output()
+        .expect("readelf");
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+fn soname(dynamic: &str) -> Option<String> {
+    dynamic
+        .lines()
+        .find_map(|l| l.split("Library soname: [").nth(1))
+        .and_then(|s| s.split(']').next())
+        .map(str::to_owned)
+}
+
+fn needed(dynamic: &str) -> Vec<String> {
+    dynamic
+        .lines()
+        .filter_map(|l| l.split("Shared library: [").nth(1))
+        .filter_map(|s| s.split(']').next())
+        .map(str::to_owned)
+        .collect()
+}
+
+#[test]
+fn shared_library_has_short_soname() {
+    let lib = built_library();
+    let dynamic = readelf_dynamic(&lib);
+    assert_eq!(soname(&dynamic).as_deref(), Some(SHORT), "{dynamic}");
+}
+
+#[test]
+fn program_linked_with_full_path_needs_only_short_name() {
+    let lib = built_library();
+    let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
+    fs::create_dir_all(&dir).expect("temp folder");
+    let src = dir.join("main.c");
+    let exe = dir.join("main");
+    fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
+    let status = Command::new("cc")
+        .arg("-o")
+        .arg(&exe)
+        .arg(&src)
+        .arg("-Wl,--no-as-needed")
+        .arg(&lib)
+        .status()
+        .expect("cc");
+    assert!(status.success(), "link failed");
+    let dynamic = readelf_dynamic(&exe);
+    let names = needed(&dynamic);
+    assert!(names.iter().any(|n| n == SHORT), "{names:?}");
+    assert!(names.iter().all(|n| !n.contains('/')), "{names:?}");
+    let _ = fs::remove_dir_all(&dir);
+}
