@@ -8,7 +8,12 @@
 #' @return A character vector.
 #' @noRd
 .rm <- function(name, ...) {
-  res <- .Call(C_rm_call, name, list(...))
+  # Names of the parameters of the public function that called us; read before any error.
+  params <- .param_names()
+  res <- tryCatch(
+    .Call(C_rm_call, name, list(...)),
+    error = function(e) .input_error(name, params, conditionMessage(e), sys.call(-1L))
+  )
   if (res$code != 0L) {
     kind <- res$kind
     msg <- paste0(
@@ -17,15 +22,54 @@
       if (nzchar(res$field)) paste0(", ", res$field) else "",
       if (nzchar(res$reason)) paste0(": ", res$reason) else ""
     )
-    stop(structure(
-      class = c(paste0("ricemath_", tolower(gsub("_", "", kind))), "ricemath_error", "error", "condition"),
-      list(
-        message = msg, call = sys.call(-1L), kind = kind, position = res$position,
-        field = res$field, reason = res$reason
-      )
-    ))
+    stop(.ricemath_condition(kind, msg, res$position, res$field, res$reason, sys.call(-1L)))
   }
   res$value
+}
+
+#' Build the condition of class `ricemath_error` (and a subclass named after the kind).
+#' @noRd
+.ricemath_condition <- function(kind, msg, position, field, reason, call) {
+  structure(
+    class = c(paste0("ricemath_", tolower(gsub("_", "", kind))), "ricemath_error", "error", "condition"),
+    list(
+      message = msg, call = call, kind = kind, position = position,
+      field = field, reason = reason
+    )
+  )
+}
+
+#' Turn an error of the C layer into a `ricemath_error`.
+#' A refused input carries its parameter position in the message ("ricemath-input:<n>:").
+#' Any other error of the C layer is an invalid input with no known position.
+#' @noRd
+.input_error <- function(name, params, text, call) {
+  m <- regmatches(text, regexec("^ricemath-input:([0-9]+): ?(.*)$", text))[[1L]]
+  if (length(m) == 3L) {
+    pos <- as.integer(m[[2L]])
+    reason <- m[[3L]]
+  } else {
+    pos <- 0L
+    reason <- text
+  }
+  field <- if (pos > 0L && pos <= length(params)) params[[pos]] else "a list element"
+  msg <- paste0(
+    name, ": invalid_input",
+    if (pos > 0L) paste0(" (parameter ", pos, ")") else "",
+    ", ", field, ": ", reason
+  )
+  stop(.ricemath_condition("invalid_input", msg, pos, field, reason, call))
+}
+
+#' Parameter names (without `...`) of the public function that called `.rm` or `.one`.
+#' @noRd
+.param_names <- function() {
+  frames <- lapply(seq_len(sys.nframe()), sys.function)
+  for (f in rev(frames)) {
+    if (identical(f, .param_names) || identical(f, .rm) || identical(f, .one)) next
+    return(setdiff(names(formals(f)), "..."))
+  }
+  character(0)
 }
 
 .one <- function(name, ...) .rm(name, ...)[[1L]]

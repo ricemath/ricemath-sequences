@@ -8,14 +8,17 @@ Say that you want to know how many ways exist to pick 5 players from a team of 1
 
 ## Install
 
-You need R 4.0 or later, a C compiler and GNU make. The package `testthat` is needed only to run the tests.
-The package has no release on CRAN. Build it from a complete checkout:
+You need R 4.0 or later, a C compiler, GNU make and Rust (`cargo`). The package `testthat` is needed only to run the tests.
+The package has no release on CRAN. Build it from a complete checkout. The R package links the C library in `capi/`, so first build that library with `cargo`, then install the R package. Run these commands in a shell, in this order, from an empty folder:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sequences
 cd ricemath-sequences
+cargo build --release -p ricemath-sequences-capi
 R CMD INSTALL r
 ```
+
+`R CMD INSTALL r` finds the C library at `target/release/libricemath_sequences_capi.a`. To keep the library somewhere else, set `RICEMATH_CAPI_LIB` to its path before the last command, for example `RICEMATH_CAPI_LIB=/path/to/libricemath_sequences_capi.a R CMD INSTALL r`.
 
 Then load it with `library(ricemathsequences)`.
 
@@ -41,8 +44,11 @@ Whole-number answers are decimal strings, so no digit is lost. You can give a nu
 When an input is not allowed, or the answer is too big, the function stops with an R error. The error has the class `ricemath_error`. You can catch it with `tryCatch`, and your session goes on. The error holds `kind`, `position` (which input), `field` and `reason`.
 
 ```r
+library(ricemathsequences)
 r <- tryCatch(fibonacci(-1), ricemath_error = function(e) conditionMessage(e))
 ```
+
+Every refused input gives this error, for a negative number, a number with a fraction, `NA`, text and a vector of two numbers. The message names the input, for example `fibonacci: invalid_input (parameter 1), n: ...`.
 
 An answer that is too big for the number type gives the kind `overflow`. A wrong input gives another kind, and the message names the input.
 

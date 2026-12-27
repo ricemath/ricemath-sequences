@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The R package raises every refused input as an error of class `ricemath_error` that names the input (before, a negative number, a fraction, `NA`, text or a vector of two numbers gave a plain error). The R page gives the complete install steps (`cargo build --release -p ricemath-sequences-capi`, then `R CMD INSTALL r`), and `r/tests/testthat/test-readme-examples.R` runs its examples in order.
+
 - The C shared library names itself (`libricemath_sequences_capi.so` on Linux, `@rpath/libricemath_sequences_capi.dylib` on macOS), so a program finds it in the folder where you install it, not in the build folder; the release checks this and runs the library from a new folder.
 
 - Every wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` with `tools/python/stage_licences.sh` before `maturin build`, and checks its wheels with `tools/python/check_wheel_licences.py` before the upload. A Rust test (`tests/wheel_licences.rs`) refuses a workflow step that builds a wheel without the stage call, or a wheel job without the check.
