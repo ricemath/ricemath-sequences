@@ -1,0 +1,2 @@
+- start: find capi tests; add soname test + build.rs; then workflow steps.
+- rewrote built_library in soname.rs: always cargo build, read target/debug. running test.
