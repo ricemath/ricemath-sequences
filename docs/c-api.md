@@ -54,6 +54,8 @@ installation. These commands describe the Linux layout.
 
 Include the header with `#include "ricemath_sequences.h"`.
 
+The shared library names itself (`libricemath_sequences_capi.so` on Linux, `@rpath/libricemath_sequences_capi.dylib` on macOS), so a program finds it in the folder where it is installed, through the standard library folders or an rpath set at link time; it does not look in the build folder.
+
 ## Quick start
 
 Save this program as `example.c`.
