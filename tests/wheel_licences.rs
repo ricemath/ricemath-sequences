@@ -80,7 +80,9 @@ fn faults(text: &str) -> Vec<String> {
                 .any(|line| line.contains(STAGE));
             if !staged_before {
                 let title = step.first().copied().unwrap_or("").trim().to_string();
-                found.push(format!("{job_name} / {title}: no call of {STAGE} before {BUILD}"));
+                found.push(format!(
+                    "{job_name} / {title}: no call of {STAGE} before {BUILD}"
+                ));
             }
         }
         if build_seen && !job.iter().any(|line| line.contains(CHECK)) {
@@ -94,7 +96,10 @@ fn faults(text: &str) -> Vec<String> {
 fn every_maturin_build_step_stages_the_licence_files_first() {
     let text = workflow();
     let builds = text.lines().filter(|line| line.contains(BUILD)).count();
-    assert!(builds >= 3, "the workflow should build wheels in three steps, found {builds}");
+    assert!(
+        builds >= 3,
+        "the workflow should build wheels in three steps, found {builds}"
+    );
     let found = faults(&text);
     assert!(found.is_empty(), "workflow faults: {found:?}");
 }
@@ -102,7 +107,10 @@ fn every_maturin_build_step_stages_the_licence_files_first() {
 #[test]
 fn a_step_without_the_stage_call_is_refused() {
     let changed = workflow().replace(&format!("bash {STAGE}"), "true");
-    assert!(changed.lines().all(|line| !line.contains(STAGE)), "the copy must have no stage call");
+    assert!(
+        changed.lines().all(|line| !line.contains(STAGE)),
+        "the copy must have no stage call"
+    );
     let found = faults(&changed);
     assert!(
         found.iter().any(|fault| fault.contains(STAGE)),
@@ -175,9 +183,18 @@ with zipfile.ZipFile(folder / 'pkg-0.1.2-py3-none-any.whl', 'w') as wheel:
 fn the_wheel_check_accepts_equal_and_line_end_changed_licence_files_and_refuses_others() {
     let base = std::env::temp_dir().join(format!("wheel-licences-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
-    assert!(checker(&base.join("good"), "good"), "equal copies must pass");
+    assert!(
+        checker(&base.join("good"), "good"),
+        "equal copies must pass"
+    );
     assert!(checker(&base.join("crlf"), "crlf"), "CRLF copies must pass");
-    assert!(!checker(&base.join("changed"), "changed"), "a changed NOTICE must be refused");
-    assert!(!checker(&base.join("missing"), "missing"), "a missing NOTICE must be refused");
+    assert!(
+        !checker(&base.join("changed"), "changed"),
+        "a changed NOTICE must be refused"
+    );
+    assert!(
+        !checker(&base.join("missing"), "missing"),
+        "a missing NOTICE must be refused"
+    );
     let _ = std::fs::remove_dir_all(&base);
 }
