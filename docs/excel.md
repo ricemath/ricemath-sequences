@@ -26,8 +26,7 @@ There is no import line. Load one add-in, then type formulas in cells.
 
 ### Build and sideload
 
-These are **owner steps**, not run by the gate as an Excel sideload. The gate builds
-and checks files locally; it neither starts an HTTPS server nor opens Excel.
+Do these steps by hand on your computer.
 Use Node 22 or later with TypeScript available on `PATH`. Install the host tools
 as described below before the build. The Rust wasm target must also be installed.
 
@@ -54,14 +53,14 @@ as described below before the build. The Rust wasm target must also be installed
 4. In an Excel host that supports CustomFunctionsRuntime and SharedRuntime, use
    **Insert > Add-ins > Upload My Add-in** and select
    `target/excel/dist/excel/manifest.xml`. The menu availability depends on the host
-   and the owner's add-in policy. Enter `=SEQUENCES.FIBONACCI(10)` to check loading.
-5. The online manifest validation is a separate owner check, outside the offline gate:
+   and the add-in policy of your organisation. Enter `=SEQUENCES.FIBONACCI(10)` to check loading.
+5. The online manifest validation is a check that you can run:
 
    ```sh
    office-addin-manifest validate target/excel/dist/excel/manifest.xml
    ```
 
-   The owner supplies that validation tool separately. The local manifest checker
+   The maker of this library does not supply that validation tool. The local manifest checker
    checks the project's XML subset, namespace, version and resource paths; it is
    not a substitute for online validation or an Excel host check.
 

@@ -380,12 +380,6 @@ Call: `CALL "rm_sequences_linear_recurrence_nth"`
 
 **Method:** It uses Fiduccia's method: it raises x to the power n in modular polynomial arithmetic.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 Call: `CALL "rm_sequences_linear_recurrence_nth_mod"`
 
@@ -620,7 +614,7 @@ Not in this language: fibonacci_index
 
 Not in this language: `rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`.
 
-`rm_sequences_is_prime_u128` and `rm_sequences_factor_u128` take a 128-bit integer by value, which GnuCOBOL cannot pass. `rm_sequences_radical` and `rm_sequences_abc_quality` and `rm_sequences_factor` are not offered in this language yet (follow-up row).
+`rm_sequences_is_prime_u128` and `rm_sequences_factor_u128` take a 128-bit integer by value, which GnuCOBOL cannot pass. `rm_sequences_radical` and `rm_sequences_abc_quality` and `rm_sequences_factor` are not offered in this language yet.
 
 ## Release notes
 
@@ -632,17 +626,6 @@ See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob
 ## Source
 
 The source folder is [cobol](https://github.com/ricemath/ricemath-sequences/tree/main/cobol).
-
-## Technical notes
-
-The tests in `cobol/tests` replay the scalar cases of the generated test data and compare exact values and error kinds. They also call the list functions and compare them with other results of the C library. The gate runs them over the static and the shared library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ## Named numbers
 
@@ -663,3 +646,14 @@ The C library has the prime count: `rm_sequences_prime_count` and `rm_sequences_
 
 - `rm_sequences_fibonacci_index` takes a 128-bit integer by value. A COBOL `CALL` cannot pass that: use the C library.
 - `rm_sequences_error_kind_name` returns a pointer to a C text. Read the kind with `rm_sequences_error_kind` instead.
+
+## Technical notes
+
+The tests in `cobol/tests` replay the scalar cases of the generated test data and compare exact values and error kinds. They also call the list functions and compare them with other results of the C library. The gate runs them over the static and the shared library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
