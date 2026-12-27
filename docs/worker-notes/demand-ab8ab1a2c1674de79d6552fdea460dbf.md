@@ -1,1 +1,2 @@
 - Plan: gate fact shows ricemath.com/sequences test FAIL (61s) and internal/fixture with no test files. Inspect the failing go test, fix minimal, run focused tests only.
+- go test (no race) passes in root pkg 10s. Gate runs go test -race; trying -race next.
