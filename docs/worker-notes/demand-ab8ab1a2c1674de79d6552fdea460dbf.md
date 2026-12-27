@@ -3,3 +3,4 @@
 - 2026-12-27T20:43:51Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-ab8ab1a2c1674de79d6552fdea460dbf.md.
 - -race root pkg passes (43s). Suspect docs_test.go docsRunProgram: go run with 15s ctx timeout, flaky under load.
 - Changed docs_test.go docsRunProgram timeout 15s -> 2min. Running focused tests + gofmt/vet next.
+- Focused check: go vet ok, gofmt clean, go test -race . ok (42s). Committing; last line.
