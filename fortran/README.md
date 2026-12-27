@@ -463,12 +463,6 @@ Call: `call rm_linear_recurrence_nth(coeffs,init,n,work,out,status,detail)`
 
 **Method:** It uses Fiduccia's method: it raises x to the power n in modular polynomial arithmetic.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 Call: `call rm_linear_recurrence_nth_mod(coeffs,init,n,p,work,out,status,detail)`
 
@@ -707,16 +701,32 @@ See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob
 
 The source folder is [fortran](https://github.com/ricemath/ricemath-sequences/tree/main/fortran).
 
+## Release notes
+
+### Unreleased
+
+The first COBOL page. It gives the copybooks, the build script and the tests for GnuCOBOL 3 or later.
+See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
+
+## Source
+
+The source folder is [cobol](https://github.com/ricemath/ricemath-sequences/tree/main/cobol).
+
+## Named numbers and the prime count
+
+Each routine below is the subroutine `rm_` followed by the name. A number of 128 bits is held in an `integer(rm_i128)`: the bits are the same as the C type. A result that does not fit gives the status `RM_OVERFLOW`. A work array that is too short gives `RM_INVALID_INPUT` for `work`.
+
+- `motzkin`, `schroeder_large`, `schroeder_small`: give `n`, get the 64-bit number. The forms `motzkin_u128`, `schroeder_large_u128` and `schroeder_small_u128` give the 128-bit number.
+- `zigzag_work_len`: gives the size that the work array of `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi` needs for `n`.
+- `zigzag`, `zigzag_u128`: give `n` and a work array of `rm_i128`, get the zigzag number.
+- `bernoulli`: gives `n` and a work array, returns a numerator and a denominator.
+- `genocchi`: gives `n` and a work array, returns the Genocchi number.
+- `prime_count_work_len`, `prime_count`: give `x` (and a work array of 64-bit integers for `prime_count`), get the number of primes up to `x`.
+
 ## Technical notes
 
 The test in `fortran/test/replay.f90` replays the generated test data of the repository and compares each answer as exact text. It also checks the error kinds and the error detail. The functions that fill a list use 64-bit terms, so a row that needs more bits must give an overflow. The gate builds and runs this test and the example.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 Call: `CALL "rm_sequences_linear_recurrence_nth_mod"`
 
@@ -949,19 +959,6 @@ Not in this language: fibonacci_index
 
 `fibonacci_index` takes a 128-bit integer by value. GnuCOBOL cannot pass a 128-bit value by value, so it cannot call this function. Use `fibonacci` in a loop instead. No function of the library takes a callback or a decimal number, so no other function is left out.
 
-## Release notes
-
-### Unreleased
-
-The first COBOL page. It gives the copybooks, the build script and the tests for GnuCOBOL 3 or later.
-See the [full release notes](https://github.com/ricemath/ricemath-sequences/blob/main/CHANGELOG.md).
-
-## Source
-
-The source folder is [cobol](https://github.com/ricemath/ricemath-sequences/tree/main/cobol).
-
-## Technical notes
-
 The tests in `cobol/tests` replay the scalar cases of the generated test data and compare exact values and error kinds. They also call the list functions and compare them with other results of the C library. The gate runs them over the static and the shared library.
 
 ---
@@ -970,14 +967,3 @@ The tests in `cobol/tests` replay the scalar cases of the generated test data an
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-sequences/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Named numbers and the prime count
-
-Each routine below is the subroutine `rm_` followed by the name. A number of 128 bits is held in an `integer(rm_i128)`: the bits are the same as the C type. A result that does not fit gives the status `RM_OVERFLOW`. A work array that is too short gives `RM_INVALID_INPUT` for `work`.
-
-- `motzkin`, `schroeder_large`, `schroeder_small`: give `n`, get the 64-bit number. The forms `motzkin_u128`, `schroeder_large_u128` and `schroeder_small_u128` give the 128-bit number.
-- `zigzag_work_len`: gives the size that the work array of `zigzag`, `zigzag_u128`, `bernoulli` and `genocchi` needs for `n`.
-- `zigzag`, `zigzag_u128`: give `n` and a work array of `rm_i128`, get the zigzag number.
-- `bernoulli`: gives `n` and a work array, returns a numerator and a denominator.
-- `genocchi`: gives `n` and a work array, returns the Genocchi number.
-- `prime_count_work_len`, `prime_count`: give `x` (and a work array of 64-bit integers for `prime_count`), get the number of primes up to `x`.
