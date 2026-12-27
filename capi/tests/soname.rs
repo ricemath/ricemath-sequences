@@ -14,14 +14,22 @@ const SHORT: &str = "libricemath_sequences_capi.so";
 fn built_library() -> Result<PathBuf, Box<dyn Error>> {
     // Always build first: an old file in the target folder must not be read.
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "--locked", "-p", "ricemath-sequences-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-sequences-capi",
+        ])
         .status()?;
     if !status.success() {
         return Err("cargo build failed".into());
     }
     let target = match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     };
     let lib = target.join("debug").join(SHORT);
     if !lib.exists() {
