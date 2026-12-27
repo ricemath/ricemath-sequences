@@ -85,27 +85,41 @@ static int parse_mag(SEXP x, R_xlen_t i, u128 *mag, int *neg) {
   return 0;
 }
 
-static u128 get_unsigned(SEXP x, R_xlen_t i, u128 limit, const char *what) {
+/* Refused inputs raise an error whose message starts with "ricemath-input:<position>:".
+ * The R layer reads that prefix and makes the condition of class ricemath_error. */
+#define INPUT_ERR "ricemath-input:%d:"
+#define RANGE_MSG "must be a whole number in range (a number up to 2^53 or a decimal string)"
+
+static u128 get_unsigned(SEXP x, R_xlen_t i, u128 limit, int pos) {
   u128 mag;
   int neg;
   if (Rf_xlength(x) <= i || !parse_mag(x, i, &mag, &neg) || (neg && mag != 0) || mag > limit)
-    Rf_error("%s must be a whole number in range (a number up to 2^53 or a decimal string)", what);
+    Rf_error(INPUT_ERR " " RANGE_MSG, pos);
   return mag;
 }
 
-static i128 get_signed(SEXP x, R_xlen_t i, const char *what) {
+static i128 get_signed(SEXP x, R_xlen_t i, int pos) {
   u128 mag;
   int neg;
   u128 half = (u128)1 << 127;
   if (Rf_xlength(x) <= i || !parse_mag(x, i, &mag, &neg) || mag > (neg ? half : half - 1))
-    Rf_error("%s must be a whole number in range (a number up to 2^53 or a decimal string)", what);
+    Rf_error(INPUT_ERR " " RANGE_MSG, pos);
   if (neg) return (i128)(0 - mag);
   return (i128)mag;
 }
 
-static uint64_t arg_u64(SEXP l, int k) { return (uint64_t)get_unsigned(VECTOR_ELT(l, k), 0, UINT64_MAX, "an argument"); }
-static uint32_t arg_u32(SEXP l, int k) { return (uint32_t)get_unsigned(VECTOR_ELT(l, k), 0, UINT32_MAX, "an argument"); }
-static size_t arg_len(SEXP l, int k) { return (size_t)get_unsigned(VECTOR_ELT(l, k), 0, (u128)1 << 31, "a length"); }
+/* One scalar argument: k is the 0-based index in the argument list, so the position is k + 1. */
+static u128 one_arg(SEXP l, int k, u128 limit) {
+  SEXP x = VECTOR_ELT(l, k);
+  if (Rf_xlength(x) != 1)
+    Rf_error(INPUT_ERR " must be one whole number, not a vector of %lld values", k + 1,
+             (long long)Rf_xlength(x));
+  return get_unsigned(x, 0, limit, k + 1);
+}
+
+static uint64_t arg_u64(SEXP l, int k) { return (uint64_t)one_arg(l, k, UINT64_MAX); }
+static uint32_t arg_u32(SEXP l, int k) { return (uint32_t)one_arg(l, k, UINT32_MAX); }
+static size_t arg_len(SEXP l, int k) { return (size_t)one_arg(l, k, (u128)1 << 31); }
 
 static void fmt_u128(u128 v, char *buf) {
   char tmp[48];
@@ -145,7 +159,7 @@ static i128 *get_i128_vec(SEXP x, size_t *len) {
   check_vec(x);
   size_t n = (size_t)Rf_xlength(x);
   i128 *v = buf(n, sizeof(i128));
-  for (size_t i = 0; i < n; i++) v[i] = get_signed(x, (R_xlen_t)i, "a list element");
+  for (size_t i = 0; i < n; i++) v[i] = get_signed(x, (R_xlen_t)i, 0);
   *len = n;
   return v;
 }
@@ -155,7 +169,7 @@ static uint64_t *get_u64_vec(SEXP x, size_t *len) {
   size_t n = (size_t)Rf_xlength(x);
   uint64_t *v = buf(n, sizeof(uint64_t));
   for (size_t i = 0; i < n; i++)
-    v[i] = (uint64_t)get_unsigned(x, (R_xlen_t)i, UINT64_MAX, "a list element");
+    v[i] = (uint64_t)get_unsigned(x, (R_xlen_t)i, UINT64_MAX, 0);
   *len = n;
   return v;
 }
@@ -278,7 +292,7 @@ SEXP rm_call(SEXP name, SEXP args) {
   }
   case S_FIBIDX: {
     need(args, 1);
-    u128 x = get_unsigned(VECTOR_ELT(args, 0), 0, U128_MAX, "an argument");
+    u128 x = one_arg(args, 0, U128_MAX);
     uint32_t o = 0;
     int32_t found = 0;
     code = ((F_fibidx)e->fn)(x, &o, &found, &d);

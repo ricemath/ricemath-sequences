@@ -1,0 +1,54 @@
+bell                    Bell number
+berlekamp_massey        Shortest recurrence modulo a prime
+bernoulli               Bernoulli number
+big_omega               Number of prime factors with repeats
+binomial                Binomial coefficient
+binomial_transform      Binomial transform
+catalan                 Catalan number
+distinct_partitions_into
+                        The first numbers of partitions into distinct
+                        parts
+divisor_count           Number of divisors
+divisor_sigma           Sum of powers of divisors
+double_factorial        Double factorial
+euler_transform         Euler transform
+factorial               Factorial
+fibonacci               Fibonacci number
+fibonacci_index         Index of a Fibonacci number
+fibonacci_into          The first Fibonacci numbers
+genocchi                Genocchi number
+guess_linear_recurrence
+                        Guess a recurrence with whole-number
+                        coefficients
+inverse_binomial_transform
+                        Inverse binomial transform
+inverse_euler_transform
+                        Inverse Euler transform
+inverse_mobius_transform
+                        Inverse Moebius transform
+is_prime                Test a number for primality
+linear_recurrence_nth   The n-th term of a linear recurrence
+linear_recurrence_nth_mod
+                        The n-th term of a linear recurrence modulo a
+                        number
+lucas                   Lucas number
+mobius                  Moebius function
+mobius_transform        Moebius transform
+motzkin                 Motzkin number
+next_prime              The next prime above a number
+nth_prime               The n-th prime
+omega                   Number of distinct prime factors
+partitions_into         The first partition numbers
+polygonal               Polygonal number
+polygonal_index         Index of a polygonal number
+prev_prime              The prime below a number
+primes_into             The first primes
+pyramidal               Pyramidal number
+schroeder_large         Large Schroeder number
+schroeder_small         Small Schroeder number
+sequences_version       Version of the C library
+stirling1               Stirling number of the first kind (unsigned)
+stirling2               Stirling number of the second kind
+subfactorial            Subfactorial
+totient                 Euler totient
+zigzag                  Zigzag (Euler up/down) number
