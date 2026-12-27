@@ -2,19 +2,22 @@
 
 ## Prime lists
 
-Measured on 2026-12-23 with rustc 1.100.1 and release optimization, on x86-64. Each time is
+Measured on 2026-12-23 with rustc 1.100.1 and release optimization, on an x86-64 processor
+(processor family: x86-64; the machine is not named). Each time is
 the minimum of five runs in one process, using `Instant`. Both versions use the
 same compiler and build options. The comparison retains the original scalar
 walk in the test: 2, then each odd integer tested with `is_prime`.
 Output buffers are allocated before timing. `black_box` retains inputs and results;
 exact output equality is checked outside the timed region.
 
+The speedup depends on the processor: the measurement above gave 145.9× to 150.5×, and the same commands on a newer x86-64 processor gave 42× to 47× (audit of 2026-12-27; its rustc version was not recorded). The range for prime lists is therefore 42× to 151×.
+
 | Operation | Prime count / one-based index | Original walk | Segmented sieve | Speedup |
 |---|---:|---:|---:|---:|
 | `primes_into` | 100,000 | 501.070399 ms | 3.329327 ms | 150.5× |
 | `nth_prime` | 100,000 | 493.893570 ms | 3.384366 ms | 145.9× |
 
-Reproduce the comparison and its 50× minimum speedup assertions:
+Reproduce the comparison. It prints both times and both ratios, and checks that the outputs are equal. It asserts no time:
 
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --release --test primes_segmented -- --ignored --nocapture
@@ -39,9 +42,11 @@ and on moduli near 2^63 and 2^64.
 |---|---|---:|---:|---:|
 | `is_prime` | 2,000 primes near 2^63 | 47.3 µs per call | 7.3 µs per call | 6.5× |
 
-Method: a release build; the time is the minimum of five runs in one process, using
+Method: processor family x86-64 (the machine is not named); rustc 1.100.1; 2026-12-23; a release build. The time is the minimum of five runs in one process, using
 `Instant`, over the same 2,000 inputs. Each time is divided by 2,000 to give the
 per-call figure. The plain method is a copy of the code before this change, kept in the test.
+
+The speedup depends on the processor: this measurement gave 6.5×, and the same command on a newer x86-64 processor gave 1.7× (audit of 2026-12-27; its rustc version was not recorded). The range for `is_prime` is therefore 1.7× to 6.5×.
 
 Reproduce the comparison (it prints both times and the ratio and asserts no time):
 
@@ -57,7 +62,7 @@ The Go port (`go/`) uses the same segmented sieve and Montgomery form as the Rus
 |---|---:|---:|---:|---:|
 | `PrimesInto` | 100,000 | 2915.7 ms | 5.2 ms | 558× |
 
-Method: `go test -run xxx -bench 'PrimesInto100000|OldPrimeWalk' -benchtime 3x` in `go/`, on x86-64. The original walk is a copy of the old code kept in `go/primes_test.go`. The figure is for this size and build, not a guarantee for every platform.
+Method: processor family x86-64 (the machine is not named); Go toolchain as installed; date not recorded in this section. Command: `go test -run xxx -bench 'PrimesInto100000|OldPrimeWalk' -benchtime 3x` in `go/`. The processor changes this ratio as it changes the Rust ratio. The original walk is a copy of the old code kept in `go/primes_test.go`. The figure is for this size and build, not a guarantee for every platform.
 
 The Ada port (`ada/`) uses the same sieve. A timing for it is not yet recorded here.
 
