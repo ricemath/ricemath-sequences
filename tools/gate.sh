@@ -335,6 +335,19 @@ python3 -I tools/bibliography.py --check
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "third-party notices: NOTICE holds the licence texts of the compiled crates; npm, C and Go carry NOTICE (standard-library check)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PY'
+from pathlib import Path
+root = Path(".")
+notice = (root / "NOTICE").read_bytes()
+assert (root / "go/NOTICE").read_bytes() == notice, "go/NOTICE differs from NOTICE"
+assert '"NOTICE"' in (root / "wasm/js/package.json").read_text(), "npm package does not list NOTICE"
+assert "NOTICE" in (root / "wasm/build-npm.sh").read_text(), "wasm/build-npm.sh does not copy NOTICE"
+assert "NOTICE" in (root / ".github/workflows/c-release.yml").read_text(), "C archive does not carry NOTICE"
+print("NOTICE is the same in go/, the npm package and the C archive")
+PY
+
 step "user text: no plan row, no task name in pages, citations or doc comments (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -596,8 +609,7 @@ PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/nu
 step "Python: maturin wheel build, install, pyrmathsequences._native_pyo3 import and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   command -v maturin >/dev/null || fail "required tool maturin is missing (it builds the pyo3 wheel)"
-  cmp LICENSE-MIT python/LICENSE-MIT || fail "python/LICENSE-MIT differs from LICENSE-MIT"
-  cmp LICENSE-APACHE python/LICENSE-APACHE || fail "python/LICENSE-APACHE differs from LICENSE-APACHE"
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   rm -rf target/wheels target/wheel-venv target/wheel-run
   # maturin reads python/pyproject.toml ([tool.maturin]) next to the --manifest-path crate.
   maturin build --quiet --release --offline --locked $J -i python3 --manifest-path python/pyo3/Cargo.toml \
@@ -608,6 +620,17 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel, found ${#wheels[@]}"
   wheel_file="$PWD/${wheels[0]}"
   [[ "$(basename "$wheel_file")" =~ ^pyrmathsequences-0\.1\.2-cp311-abi3-[A-Za-z0-9_.]+\.whl$ ]] || fail "wrong wheel name: $wheel_file"
+  python3 -I - "$wheel_file" <<'PY'
+import sys
+import zipfile
+from pathlib import Path
+wheel = zipfile.ZipFile(sys.argv[1])
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    members = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+    assert len(members) == 1, f"wheel has {len(members)} copies of {name}"
+    assert wheel.read(members[0]) == Path(name).read_bytes(), f"wheel {name} differs from {name}"
+print("wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE equal to the root files")
+PY
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$wheel_file"
   mkdir -p target/wheel-run
