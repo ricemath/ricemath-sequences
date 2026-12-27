@@ -620,11 +620,12 @@ PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/nu
 step "Python: maturin wheel build, install, pyrmathsequences._native_pyo3 import and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   command -v maturin >/dev/null || fail "required tool maturin is missing (it builds the pyo3 wheel)"
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  bash tools/python/stage_licences.sh
   rm -rf target/wheels target/wheel-venv target/wheel-run
   # maturin reads python/pyproject.toml ([tool.maturin]) next to the --manifest-path crate.
   maturin build --quiet --release --offline --locked $J -i python3 --manifest-path python/pyo3/Cargo.toml \
     --target-dir target/pyo3 --out target/wheels
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   shopt -s nullglob
   wheels=(target/wheels/*.whl)
   shopt -u nullglob

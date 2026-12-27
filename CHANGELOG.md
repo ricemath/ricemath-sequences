@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every wheel job stages `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` with `tools/python/stage_licences.sh` before `maturin build`, and checks its wheels with `tools/python/check_wheel_licences.py` before the upload. A Rust test (`tests/wheel_licences.rs`) refuses a workflow step that builds a wheel without the stage call, or a wheel job without the check.
+
 - `NOTICE` has the licence texts of the crates that the compiled packages contain (section "Licence texts of the code that compiled packages contain"), written by `tools/third_party_notices.py`; the gate runs it with `--check`. The wheel carries `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (`license-files` in `python/pyproject.toml`); `go/NOTICE` equals the root `NOTICE`.
 
 - The README examples test skips with a printed line when `rustc` builds for another processor or system than the running test program (for example an emulated job). On a native machine, and always when `RICEMATH_REPO_TESTS=1` is set, the examples are built and checked as before.
