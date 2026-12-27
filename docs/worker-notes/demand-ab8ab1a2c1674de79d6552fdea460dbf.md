@@ -1,0 +1,1 @@
+- Plan: gate fact shows ricemath.com/sequences test FAIL (61s) and internal/fixture with no test files. Inspect the failing go test, fix minimal, run focused tests only.
