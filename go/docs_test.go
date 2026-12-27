@@ -340,7 +340,9 @@ func docsRunProgram(t *testing.T, program string) string {
 	if err := os.WriteFile(source, []byte(program), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	// The first go run of a cold build cache under -race (the gate) compiles the standard
+	// library, which takes far longer than 15 s on a loaded machine. 2 minutes still fails a hang.
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	command := exec.CommandContext(ctx, "go", "run")
 	command.Args = append(command.Args, source)
