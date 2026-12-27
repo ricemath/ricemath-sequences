@@ -17,6 +17,8 @@ The speedup depends on the processor: the measurement above gave 145.9× to 150.
 | `primes_into` | 100,000 | 501.070399 ms | 3.329327 ms | 150.5× |
 | `nth_prime` | 100,000 | 493.893570 ms | 3.384366 ms | 145.9× |
 
+Method: processor family x86-64 (the machine is not named); rustc 1.100.1; measured 2026-12-23; release build. The command is the one under "Reproduce" below.
+
 Reproduce the comparison. It prints both times and both ratios, and checks that the outputs are equal. It asserts no time:
 
 ```sh
