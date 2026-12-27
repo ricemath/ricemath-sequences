@@ -1,0 +1,8 @@
+SEQ-PACKAGES-CARRY-LICENCE-TEXTS: source package leaves out the wheel's licence copies
+
+The source package failed with "LICENSE-MIT was already added": the root licence files
+come into the sdist through the root crate, and the python/ copies collide with them.
+python/pyproject.toml now excludes the three copies from the source package; the wheel
+still gets them through license-files.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
