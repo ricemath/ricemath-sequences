@@ -1,7 +1,7 @@
 """Check .github/workflows/nuget.yml and the csproj version against Cargo.toml.
 
 Usage: python3 -I csharp/tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
-Rules: only a v* tag publishes; every `uses:` is pinned to a full commit id and names no
+Rules: the workflow has no publish job, no secret and no permission above contents: read; every `uses:` is pinned to a full commit id and names no
 workflow of another repository; the csproj version equals the Cargo.toml version.
 """
 
@@ -43,18 +43,21 @@ def check_uses(text: str) -> None:
 
 
 def check_publish(text: str) -> None:
-    """Exit when the publish rules of the workflow are broken."""
+    """Exit when the workflow publishes, holds a secret, or lacks the package artifact."""
     if "tags: ['v*']" not in text:
         sys.exit("the trigger does not name the v* tag")
     if len(re.findall(r"^\s+tags:", text, re.MULTILINE)) != 1:
         sys.exit("more than one tag trigger")
-    before, publish = text.split("\n  publish:\n", 1)
-    if "startsWith(github.ref, 'refs/tags/v')" not in publish.split("steps:", 1)[0]:
-        sys.exit("the publish job does not require a v* tag")
-    if "environment: nuget" not in publish:
-        sys.exit("the publish job does not use the environment nuget")
-    if "nuget push" in before:
-        sys.exit("a job other than publish pushes")
+    if re.search(r"^  publish:", text, re.MULTILINE):
+        sys.exit("the workflow has a publish job")
+    if "nuget push" in text or "environment:" in text or "secrets." in text or "NUGET_API_KEY" in text:
+        sys.exit("the workflow publishes or names a secret")
+    if re.search(r"^\s+[\w-]+: write$", text, re.MULTILINE):
+        sys.exit("a permission above contents: read")
+    if "name: nuget-package" not in text:
+        sys.exit("the artifact nuget-package is not uploaded")
+    if "csharp/pack.sh" not in text:
+        sys.exit("the package is not replayed on each platform")
 
 
 def main(cargo: str, workflow: str) -> None:

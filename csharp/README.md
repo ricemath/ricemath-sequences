@@ -42,7 +42,7 @@ Not built: `win-arm64`. The workflow `c-release.yml` builds no Windows ARM64 lib
 
 ## Build from source
 
-The gate packs the package for this platform into `target/nuget/` and runs the replay against it. The workflow `.github/workflows/nuget.yml` builds all platforms, runs the replay on each, and publishes on a `v*` tag.
+`bash csharp/pack.sh` packs the package for this platform into `target/csharp/pkg/`, checks its metadata and replays the reference data against it from that local folder. The gate runs this script. The workflow `.github/workflows/nuget.yml` builds all platforms, runs the same script on each and keeps the package as the artifact `nuget-package`. It publishes nothing.
 
 rm_sequences_error_kind is not wrapped. placeholder
 
