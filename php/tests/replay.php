@@ -224,7 +224,7 @@ foreach (array_unique($m[1]) as $name) {
         $none[] = $name;
     }
 }
-echo 'no replay data (the table has no row for it; its exact results are in the named tests): '
+echo 'no replay data (the table has no row for it; coverage.php checks its results): '
     . implode(', ', $none) . "\n";
 echo "no float replay: the only double result is abc_quality, and the table has no row for it\n";
 finish('replay');
