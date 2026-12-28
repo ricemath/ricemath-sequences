@@ -14,7 +14,7 @@ final class ErrorTests: XCTestCase {
     func testOverflowKind() {
         XCTAssertThrowsError(try factorial(40)) { error in
             XCTAssertEqual((error as? SequencesError)?.kind, .overflow)
-            XCTAssertTrue("\(error)".hasPrefix("OVERFLOW"), "\(error)")
+            XCTAssertTrue("\(error)".hasPrefix("overflow"), "\(error)")
         }
     }
 
