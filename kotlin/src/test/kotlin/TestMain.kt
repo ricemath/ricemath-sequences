@@ -238,17 +238,20 @@ private fun errors() {
     same(ErrorKind.INVALID_INPUT, e?.kind(), "128-bit range")
     e = thrown { Sequences.fibonacciIndex(BigInteger.valueOf(-1)) }
     same(ErrorKind.INVALID_INPUT, e?.kind(), "negative u128")
-    e = thrown { Sequences.eulerTransform(arrayOf(BigInteger.ONE), outLen = 2) }
-    check(e == null, "an IllegalArgumentException is expected, not a library error")
+    val half = try {
+        Sequences.eulerTransform(arrayOf(BigInteger.ONE), outLen = 2)
+        false
+    } catch (_: IllegalArgumentException) {
+        true
+    }
+    check(half, "one buffer size alone must be refused")
     same(2L, Sequences.totient(6), "totient(6) after errors")
     check(Sequences.version().isNotEmpty(), "version text")
-    same(Fraction0, Sequences.bernoulli(0).denominator().toString(), "bernoulli(0) denominator")
+    same("1", Sequences.bernoulli(0).denominator().toString(), "bernoulli(0) denominator")
     same(10L, Sequences.binomial(5, 2), "binomial(5, 2)")
     same(null, Sequences.fibonacciIndex(BigInteger.valueOf(4)), "4 is not Fibonacci")
     println("errors: done")
 }
-
-private const val Fraction0 = "1"
 
 private fun page(args: List<String>) {
     val text = Files.readString(Path.of(args.getOrElse(0) { "kotlin/README.md" }))
@@ -271,10 +274,6 @@ fun main(args: Array<String>) {
         "replay" -> replay(rest)
         "errors" -> errors()
         "page" -> page(rest)
-        "probe" -> {
-            try { Sequences.totient(6) } catch (e: SequencesException) { println("${e.kind()} ${e.message}") }
-            return
-        }
         else -> throw IllegalArgumentException("test name: coverage, replay, errors or page")
     }
     if (failures > 0) {
