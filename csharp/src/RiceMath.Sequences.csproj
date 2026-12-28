@@ -21,6 +21,9 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>false</IncludeSymbols>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(NativeDir)' == '' And '$(NativeStaging)' != ''">
+    <NativeDir>$(NativeStaging)</NativeDir>
+  </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <!-- NativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
