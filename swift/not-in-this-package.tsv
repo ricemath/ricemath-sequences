@@ -1,0 +1,4 @@
+# function	reason
+rm_sequences_is_prime_u128	Swift cannot pass a 128-bit number by value from C.
+rm_sequences_fibonacci_index	Swift cannot pass a 128-bit number by value from C.
+rm_sequences_factor_u128	Swift cannot pass a 128-bit number by value from C.
