@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/sequences",
+    "description": "Exact integer sequences and number theory: PHP package over the C library of ricemath-sequences, with FFI.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Sequences\\": "src/"
+        }
+    }
+}

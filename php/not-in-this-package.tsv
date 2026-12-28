@@ -1,0 +1,2 @@
+rm_sequences_error_kind	The package turns a return code into an ErrorKind inside SequencesException, so a code never reaches your program.
+rm_sequences_error_kind_name	The package gives the name of the kind with ErrorKind::label(), so a code never reaches your program.
