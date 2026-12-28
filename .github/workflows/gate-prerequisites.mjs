@@ -118,7 +118,7 @@ test("Given CI, when its triggers, steps and actions are checked, then both even
 test("Given the gate job, when its container and checkout are checked, then it uses the image by digest with a full checkout", () => {
   const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(workflow, /^    container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
-  assert.match(workflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.match(workflow, /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
   assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/);
   assert.match(workflow, /^ {6}- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
   assert.doesNotMatch(workflow, /uses: actions\/setup-|rustup toolchain install|apt-get|npm install|pip install|go install/);
