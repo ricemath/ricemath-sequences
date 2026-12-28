@@ -1,0 +1,5 @@
+module CRiceMathSequences [system] {
+    header "../../../capi/include/ricemath_sequences.h"
+    link "ricemath_sequences_capi"
+    export *
+}
