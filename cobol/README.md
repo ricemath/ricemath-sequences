@@ -24,6 +24,7 @@ The script `cobol/build.sh` does both builds for the tests and the example of th
 This program calls three functions. Each call passes the number by value, then the place for the result and the place for the error record. The call returns a status in `RETURNING`.
 
 ```cobol
+*> Example of cobol/README.md: Fibonacci, totient and an error status.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. EXAMPLE.
 DATA DIVISION.
@@ -34,19 +35,40 @@ COPY RMSEQDET.
 01 RESULT-U64              USAGE BINARY-DOUBLE UNSIGNED.
 01 RC                      USAGE BINARY-LONG.
 01 KIND                    USAGE BINARY-LONG.
+01 SHOW-VALUE              PIC Z(19)9.
+01 SHOW-RC                 PIC -(9)9.
+01 SHOW-KIND               PIC -(9)9.
 PROCEDURE DIVISION.
+MAIN.
     MOVE 50 TO N32
     CALL "rm_sequences_fibonacci" USING BY VALUE N32
         BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
-    DISPLAY RC " " RESULT-U64
+    MOVE RC TO SHOW-RC
+    MOVE RESULT-U64 TO SHOW-VALUE
+    DISPLAY "fibonacci(50) status " FUNCTION TRIM(SHOW-RC)
+        " value " FUNCTION TRIM(SHOW-VALUE)
+    MOVE 36 TO N64
+    CALL "rm_sequences_totient" USING BY VALUE N64
+        BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
+    MOVE RC TO SHOW-RC
+    MOVE RESULT-U64 TO SHOW-VALUE
+    DISPLAY "totient(36) status " FUNCTION TRIM(SHOW-RC)
+        " value " FUNCTION TRIM(SHOW-VALUE)
     MOVE 0 TO N64
     CALL "rm_sequences_totient" USING BY VALUE N64
         BY REFERENCE RESULT-U64 RM-DETAIL RETURNING RC
     CALL "rm_sequences_error_kind" USING BY VALUE RC RETURNING KIND
+    MOVE RC TO SHOW-RC
+    MOVE KIND TO SHOW-KIND
+*>  The C library pads the field name with NUL bytes.
+    INSPECT RM-D-FIELD REPLACING ALL LOW-VALUE BY SPACE
+    DISPLAY "totient(0) status " FUNCTION TRIM(SHOW-RC)
+        " kind " FUNCTION TRIM(SHOW-KIND)
+        " field " FUNCTION TRIM(RM-D-FIELD)
     STOP RUN.
 ```
 
-The full program is `cobol/examples/example.cob`. It prints this:
+The same program is in `cobol/examples/example.cob`. It prints this:
 
 <!-- expected output of cobol/examples/example.cob -->
 ```text
