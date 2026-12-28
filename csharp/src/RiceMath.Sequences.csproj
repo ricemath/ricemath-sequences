@@ -12,7 +12,8 @@
     <PackageId>RiceMath.Sequences</PackageId>
     <Version>0.1.2</Version>
     <Description>Exact integer sequences (totient, binomial, Fibonacci, Bell, Stirling and more) over a native C library. The package carries the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
+    <PackageTags>sequences;integer-sequences;number-theory;combinatorics;totient;fibonacci</PackageTags>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-sequences</RepositoryUrl>
@@ -22,7 +23,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <!-- NativeStaging holds one folder per runtime id: <rid>/native/<library file>. -->
-    <None Include="$(NativeStaging)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeStaging)' != ''" />
+    <!-- NativeDir holds one folder per runtime id: <rid>/native/<library file>. -->
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>
