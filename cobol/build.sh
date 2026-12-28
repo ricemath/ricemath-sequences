@@ -33,3 +33,19 @@ awk '
 ' cobol/README.md > "$out/example-expected.txt"
 test -s "$out/example-expected.txt"
 diff -u "$out/example-expected.txt" "$out/example-$mode.txt"
+# The program block of the page is a complete program: it compiles, runs and prints the output block.
+awk '
+  /^## Quick start/ { section = 1 }
+  section && $0 == "```cobol" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > "$out/page-program.cob"
+test -s "$out/page-program.cob" || { echo "cobol/build.sh: the page has no COBOL program block" >&2; exit 1; }
+grep -q '^PROCEDURE DIVISION' "$out/page-program.cob" && grep -q 'STOP RUN\.' "$out/page-program.cob" \
+  || { echo "cobol/build.sh: the page program block is not a complete program" >&2; exit 1; }
+cobc -x -fstatic-call -I cobol/copy "$out/page-program.cob" "${link[@]}" -o "$out/page-program-$mode"
+"$out/page-program-$mode" > "$out/page-program-$mode.txt"
+# Byte-by-byte comparison; only trailing spaces at the end of a line are not compared.
+sed 's/[[:space:]]*$//' "$out/example-expected.txt" > "$out/page-expected.txt"
+sed 's/[[:space:]]*$//' "$out/page-program-$mode.txt" > "$out/page-actual.txt"
+diff -u "$out/page-expected.txt" "$out/page-actual.txt"
