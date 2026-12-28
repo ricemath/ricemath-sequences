@@ -123,7 +123,7 @@ final class Sequences
     /** Return the version text of the core library. */
     public static function version(): string
     {
-        return FFI::string(Library::ffi()->rm_sequences_version());
+        return (string) Library::ffi()->rm_sequences_version();
     }
 
     // ---- divisors and multiplicative functions ----
