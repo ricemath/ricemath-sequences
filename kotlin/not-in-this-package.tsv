@@ -1,0 +1,9 @@
+error_kind	The Java package turns a status code into a kind inside SequencesException, so no code reaches the program.
+error_kind_name	The Java package turns a status code into a name inside ErrorKind.
+prime_count	The Java package does not wrap it: its work buffer can reach 2^33 entries and no safe size limit was chosen.
+prime_count_work_len	The Java package does not wrap it, because prime_count is not wrapped.
+is_prime_u128	The Java package has no 128-bit prime test.
+factor	The Java package has no factor call.
+factor_u128	The Java package has no factor call.
+radical	The Java package has no radical call.
+abc_quality	The Java package has no abc quality call.
