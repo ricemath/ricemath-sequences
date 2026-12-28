@@ -870,14 +870,8 @@ dotnet format csharp/tests/RiceMath.Sequences.Tests.csproj --verify-no-changes -
 bash csharp/tools/run_tests.sh
 if git ls-files csharp | grep -E '(^|/)(obj|bin)/' >/dev/null; then fail "csharp obj/ or bin/ files are tracked"; fi
 
-step "C#: dotnet pack for this platform, replay from the local package folder, version check"
-case "$(uname -m)" in aarch64|arm64) CS_RID=linux-arm64 ;; *) CS_RID=linux-x64 ;; esac
-rm -rf target/nuget target/nuget-staging target/nuget-replay
-mkdir -p "target/nuget-staging/$CS_RID/native"
-cp target/release/libricemath_sequences_capi.so "target/nuget-staging/$CS_RID/native/"
-bash csharp/tools/pack.sh target/nuget-staging target/nuget
-bash csharp/tools/replay_package.sh target/nuget target/nuget-replay
-python3 -I csharp/tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
+step "C#: dotnet pack, package checks, replay from the local package folder"
+bash csharp/pack.sh
 if git ls-files csharp | grep -E '(^|/)(obj|bin)/' >/dev/null; then fail "csharp obj/ or bin/ files are tracked"; fi
 step "Kotlin package tests"
 if [ -f kotlin/gate.sh ]; then bash kotlin/gate.sh; else echo "Kotlin: no kotlin/gate.sh, the package is in preparation"; fi
