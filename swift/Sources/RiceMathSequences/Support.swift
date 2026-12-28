@@ -38,4 +38,3 @@ func length(_ n: Int, _ name: String) throws -> Int {
 }
 
 func opaque<T>(_ p: UnsafeMutablePointer<T>) -> OpaquePointer { OpaquePointer(p) }
-func opaque<T>(_ p: UnsafePointer<T>) -> OpaquePointer { OpaquePointer(p) }
