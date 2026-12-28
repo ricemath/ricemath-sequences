@@ -1,0 +1,10 @@
+SEQ-COBOL-PAGE-HAS-A-COMPLETE-PROGRAM: the COBOL page has one complete program
+
+The program block of cobol/README.md is now the whole text of
+cobol/examples/example.cob, and its output block is below it.
+cobol/build.sh takes the program block off the page, compiles it with
+cobc -x -fstatic-call -I cobol/copy, links the static C library, runs it and
+compares the output with the output block (trailing spaces ignored). It fails
+when the page has no complete program. The COBOL step of the gate runs it.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
