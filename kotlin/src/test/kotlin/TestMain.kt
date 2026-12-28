@@ -215,7 +215,7 @@ private fun noReplay(table: Path): String {
     val seen = Files.readAllLines(table).filter { !it.startsWith("#") && it.isNotBlank() }
         .map { it.substringBefore('\t') }.toSet()
     val missing = headerNames(Path.of("capi/include/ricemath_sequences.h")).filter { it !in seen }
-    return missing.joinToString(", ") + " (their exact values are not in the table; the named tests cover the rest)"
+    return missing.joinToString(", ") + " (the table has no rows for them; this is not a failure)"
 }
 
 private fun thrown(block: () -> Unit): SequencesException? {
