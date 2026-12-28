@@ -28,7 +28,11 @@ export RICEMATH_SEQUENCES_LIB="$LIB"
 # of the Java step writes it, so the replay reads the file of the repository.
 for t in coverage replay errors loader page; do
   echo "== php/tests/$t.php"
-  php -d ffi.enable=1 -d error_reporting=-1 "php/tests/$t.php" target/php
+  if [ "$t" = page ]; then
+    php -d ffi.enable=1 -d error_reporting=-1 php/tests/page.php target/php
+  else
+    php -d ffi.enable=1 -d error_reporting=-1 "php/tests/$t.php"
+  fi
 done
 php -l target/php/page_example.php >/dev/null || fail "php -l failed on the example of the page"
 echo "PHP gate: ok (PHP $(php -r 'echo PHP_VERSION;'))"
