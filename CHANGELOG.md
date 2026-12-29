@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The GitHub check runs with corrected tool versions in the shared gate image.
+
 - The COBOL page shows one complete program (the text of `cobol/examples/example.cob`) and its output. `cobol/build.sh` compiles the program block of the page, runs it and compares its output with the output block, so a page without a complete program fails the COBOL step.
 - The R package raises every refused input as an error of class `ricemath_error` that names the input (before, a negative number, a fraction, `NA`, text or a vector of two numbers gave a plain error). The R page gives the complete install steps (`cargo build --release -p ricemath-sequences-capi`, then `R CMD INSTALL r`), and `r/tests/testthat/test-readme-examples.R` runs its examples in order.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that the package is in preparation and name the page to use now; the Languages line links to them, and the gate has a step for each.
