@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A review (with `SKYBUILD_REVIEW_BASE` set) runs only the gate steps of the languages that the change touches, through `tools/gate_scope.py`; a failing step of that shorter gate makes the whole gate run. The merge gate runs every step as before.
+
 - The GitHub check runs with corrected tool versions in the shared gate image.
 
 - The COBOL page shows one complete program (the text of `cobol/examples/example.cob`) and its output. `cobol/build.sh` compiles the program block of the page, runs it and compares its output with the output block, so a page without a complete program fails the COBOL step.
