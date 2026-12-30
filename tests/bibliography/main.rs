@@ -194,10 +194,15 @@ fn given_a_missing_heading_when_checked_then_it_fails() -> Result<(), String> {
 }
 
 #[test]
-fn given_a_changed_written_file_when_checked_then_it_fails() -> Result<(), String> {
+fn given_a_changed_written_file_when_checked_then_it_is_written_again() -> Result<(), String> {
     let root = sample("stale")?;
     put(&root, "docs/bibliography/works.bib", "stale\n")?;
-    fails_with(&root, "works.bib: differs from what --write gives")
+    let (_, text) = tool(&root, "--check")?;
+    assert!(!text.contains("works.bib"), "{text}");
+    let bib = std::fs::read_to_string(root.join("docs/bibliography/works.bib"))
+        .map_err(|e| e.to_string())?;
+    assert_ne!(bib, "stale\n");
+    Ok(())
 }
 
 #[test]
