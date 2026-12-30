@@ -199,7 +199,7 @@ fn given_a_changed_written_file_when_checked_then_it_is_written_again() -> Resul
     put(&root, "docs/bibliography/works.bib", "stale\n")?;
     let (_, text) = tool(&root, "--check")?;
     assert!(!text.contains("works.bib"), "{text}");
-    let bib = std::fs::read_to_string(root.join("docs/bibliography/works.bib"))
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib"))
         .map_err(|e| e.to_string())?;
     assert_ne!(bib, "stale\n");
     Ok(())
