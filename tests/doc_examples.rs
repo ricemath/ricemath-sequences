@@ -59,7 +59,13 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
         }
     }
     assert!(readme.contains("dimensionless"));
-    let provenance = include_str!("../PROVENANCE.md");
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs tools/parts.py");
+    assert!(shown.status.success(), "tools/parts.py --show failed");
+    let provenance = String::from_utf8_lossy(&shown.stdout);
     assert!(provenance.contains("| Source | Locator | Read |"));
 }
 
