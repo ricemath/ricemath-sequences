@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - A review (with `SKYBUILD_REVIEW_BASE` set) runs only the gate steps of the languages that the change touches, through `tools/gate_scope.py`; a failing step of that shorter gate makes the whole gate run. The merge gate runs every step as before.
 
 - The GitHub check runs with corrected tool versions in the shared gate image.
