@@ -226,10 +226,8 @@ def baseline(root: pathlib.Path) -> dict[str, int]:
     """Read tools/lint/baseline.txt."""
     out = {}
     path = root / "tools" / "lint" / "baseline.txt"
-    if path.is_file():
-        text = path.read_text(encoding="utf-8")
-    else:  # a copy where tools/parts.py --write never ran: join the parts at once
-        text = shown_baseline(root)
+    # a copy where tools/parts.py --write never ran: join the parts at once
+    text = path.read_text(encoding="utf-8") if path.is_file() else shown_baseline(root)
     for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
