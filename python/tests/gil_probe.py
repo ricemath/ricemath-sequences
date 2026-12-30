@@ -17,7 +17,7 @@ def main() -> None:
     """Print the two values, `before after`."""
     before = gil_state()
     importlib.import_module("pyrmathsequences")
-    print(before, gil_state())
+    sys.stdout.write(f"{before} {gil_state()}\n")
 
 
 if __name__ == "__main__":
