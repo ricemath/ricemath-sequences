@@ -209,10 +209,28 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
     return faults, found
 
 
+def shown_baseline(root: pathlib.Path) -> str:
+    """Return the joined baseline of a copy where `tools/parts.py --write` never ran."""
+
+    async def go() -> str:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable, "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt",
+            cwd=root, stdout=asyncio.subprocess.PIPE)
+        out, _ = await proc.communicate()
+        return out.decode()
+
+    return asyncio.run(go())
+
+
 def baseline(root: pathlib.Path) -> dict[str, int]:
     """Read tools/lint/baseline.txt."""
     out = {}
-    for ln in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    path = root / "tools" / "lint" / "baseline.txt"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+    else:  # a copy where tools/parts.py --write never ran: join the parts at once
+        text = shown_baseline(root)
+    for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
             out[path] = int(n)
