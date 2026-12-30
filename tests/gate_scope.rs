@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py: the review gate that leaves out the steps of the
+//! Runs the self-test of `tools/gate_scope.py`: the review gate that leaves out the steps of the
 //! languages that a change does not touch must read every language and keep its own steps.
 
 use std::path::Path;
