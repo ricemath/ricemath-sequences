@@ -244,12 +244,15 @@ def check(root: pathlib.Path, modules: list[str]) -> list[str]:
         errors += entry_faults(name, entry, works, funcs, root)
     errors += gap_faults(public, funcs, (gaps, first), works, root)
     errors += spec_faults(root, modules, works, funcs)
-    for rel, text in written(root, works, funcs).items():
-        path = root / rel
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{rel}: differs from what --write gives; "
-                          f"run tools/bibliography.py --write")
+    write_made(root, works, funcs)
     return errors
+
+
+def write_made(root: pathlib.Path, works: dict, funcs: dict) -> None:
+    """Write the generated files; they are not in git, so nothing compares them."""
+    for rel, text in written(root, works, funcs).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8")
 
 
 def written(root: pathlib.Path, works: dict, funcs: dict) -> dict[str, str]:
@@ -274,10 +277,7 @@ def main(argv: list[str]) -> int:
             print("usage: bibliography.py [--root DIR] [--modules a,b] --check|--write")
             return 2
     if mode == "--write":
-        files = written(root, load(root, "works.toml"), load(root, "functions.toml"))
-        for rel, text in files.items():
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            (root / rel).write_text(text, encoding="utf-8")
+        write_made(root, load(root, "works.toml"), load(root, "functions.toml"))
         return 0
     if mode == "--check":
         errors = check(root, modules)

@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Fiduccia, C. M. (1985), An efficient formula for linear recurrences | as published | - | text | the n-th term mod p; not read for the seed (`read: none`) |
 | `math-prime-util` (ricemath Rust port) | 1.2.0 | see its repository | not read | named by the plan row DISC-1 as a base; not a dependency, no code read or copied |
 | oracle venv packages (fluids, ht, gsw, acoustics, miepython, scipy, mpmath, numpy) | - | - | not used | no route of this crate uses them |
+<!-- parts -->
 
 The Rust code is written new from the mathematical definitions: the recurrences and generating
 functions of the sequences, the coin-change products for the partition numbers, the strong

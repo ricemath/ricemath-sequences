@@ -87,7 +87,7 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(
     gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
-    gate.lastIndexOf("printf"),
+    gate.indexOf("# End the Excel block"),
   );
   assert.ok(block.includes('step "Excel: add-in build"'));
   const files = [
