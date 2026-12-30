@@ -117,6 +117,8 @@ jobs:
           for v in JAVA_HOME_25_X64 JAVA_HOME_25_arm64; do
             if [ -n "${!v:-}" ]; then JAVA_HOME="${!v}"; fi
           done
+          # On Git Bash, JAVA_HOME is a Windows path with a colon (C:\...), which breaks PATH; convert it first.
+          if command -v cygpath >/dev/null 2>&1 && [ -n "${JAVA_HOME:-}" ]; then JAVA_HOME="$(cygpath -u "$JAVA_HOME")"; fi
           export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_SEQUENCES_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           main=$(ls jar/ricemath-sequences-*.jar | grep -v -e sources -e javadoc)
