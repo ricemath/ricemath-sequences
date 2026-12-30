@@ -1,7 +1,7 @@
 Package: ricemathsequences
 Type: Package
 Title: Exact Integer Sequences, Primes and Counting Numbers
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre"))
 Description: Exact whole-number answers: Fibonacci, Catalan and Bell numbers, binomial
     and Stirling numbers, primes, divisor functions, sequence transforms and

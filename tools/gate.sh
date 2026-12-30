@@ -587,6 +587,25 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+step "C library: parts list and pkg-config file of the C package"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-sequences-capi "$sbom_dir/capi.cdx.json"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["bomFormat"]=="CycloneDX" and d["components"]' "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/ricemath_sequences.h "$pc_dir/include/"
+cp target/release/libricemath_sequences_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_sequences_capi
+# shellcheck disable=SC2046
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" cc -std=c99 capi/examples/example.c \
+  $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_sequences_capi) \
+  -Wl,-rpath,"$pc_dir/lib" -o "$pc_dir/example"
+"$pc_dir/example" | diff -u target/capi/example-expected.txt -
+
+step "basics: files, versions, workflows, links, words, package (standard-library check)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 # Criterion 3: this step builds r/ and runs testthat. A green gate ends with GATE GREEN.
 step "R: install the package r/ over the C library and run testthat (fixture replay)"
 mkdir -p target/rlib
