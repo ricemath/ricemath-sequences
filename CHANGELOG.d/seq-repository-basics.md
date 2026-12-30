@@ -1,0 +1,1 @@
+- The C archives and the crate file of a release carry a parts list (SBOM) and a build proof, and the C archives hold a pkg-config file. `tools/check_basics.py` checks files, versions, workflows, links and words in the gate.
