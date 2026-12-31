@@ -19,7 +19,8 @@
 4. No upstream code is ported. Write the Rust code new from the definitions and the method in the
    stub doc. The plan row names `math-prime-util` as a base: this crate does not depend on it and
    does not copy it; it has its own small primality test and factorization (`src/arith.rs`).
-5. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
+5. Dependencies of the library: the shared number crate (alias `num_core`), from the checked copy in
+   `vendor/generated/num-core/`. No other dependency, no dev-dependency and no other ricemath crate
    without the owner's approval.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
