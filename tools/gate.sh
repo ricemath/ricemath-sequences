@@ -74,8 +74,8 @@ require_target() { require_tools "target:$1"; }
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 require_tools \
-  bash sh awk basename cat chmod cmp cp cut diff dirname env find git gzip head jar ld make \
-  mkdir mktemp mv readlink rm rmdir sed sort tail tar tee touch tr uname wc \
+  bash sh awk basename cat chmod cmp cp cut diff dirname env find git grep gzip jar ld ls make \
+  mkdir mktemp mv readlink rm rmdir sed sort tail tar tee touch uname \
   c++ cargo cc clang-tidy cobc cppcheck dotnet g++ gcc go gofmt gofumpt goimports java javac javadoc \
   golangci-lint gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
   perlcritic perltidy podchecker prove python3 R Rscript ruff rustc \

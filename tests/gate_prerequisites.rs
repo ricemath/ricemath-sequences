@@ -61,7 +61,7 @@ fn given_present_tools_when_preflight_runs_then_it_succeeds() {
         return;
     };
     assert!(out.status.success());
-    assert!(out.stderr.is_empty());
+    assert_eq!(out.stderr, b"");
 }
 
 #[test]

@@ -13,8 +13,8 @@ const tools = [
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
   "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc",
   "bash", "sh", "awk", "basename", "cat", "chmod", "cmp", "cp", "cut", "diff", "dirname", "env",
-  "find", "git", "gzip", "head", "jar", "ld", "make", "mkdir", "mktemp", "mv", "readlink", "rm",
-  "rmdir", "sed", "sort", "tail", "tar", "tee", "touch", "tr", "uname", "wc", "gofmt", "rustc",
+  "find", "git", "grep", "gzip", "jar", "ld", "ls", "make", "mkdir", "mktemp", "mv", "readlink", "rm",
+  "rmdir", "sed", "sort", "tail", "tar", "tee", "touch", "uname", "gofmt", "rustc",
   "eslint", "prettier", "fpm", "gfortran", "kotlinc", "php", "swift", "swiftc", "maturin", "pkg-config",
   "x86_64-w64-mingw32-gcc", "wine",
 ];
