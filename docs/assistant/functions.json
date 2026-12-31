@@ -1,0 +1,1798 @@
+{
+ "library": "pyrmathsequences",
+ "groups": [
+  {
+   "id": "fibonacci",
+   "title": "Fibonacci and Lucas numbers"
+  },
+  {
+   "id": "counting",
+   "title": "Counting choices and groups"
+  },
+  {
+   "id": "factorials",
+   "title": "Factorials and rearrangements"
+  },
+  {
+   "id": "figurate",
+   "title": "Polygon and pyramid dot patterns"
+  },
+  {
+   "id": "partitions",
+   "title": "Integer partitions"
+  },
+  {
+   "id": "primes",
+   "title": "Prime numbers"
+  },
+  {
+   "id": "factors",
+   "title": "Factors and wide primes"
+  },
+  {
+   "id": "divisors",
+   "title": "Divisors and multiplicative functions"
+  },
+  {
+   "id": "transforms",
+   "title": "Transforms of sequences"
+  },
+  {
+   "id": "recurrences",
+   "title": "Recurrence discovery and terms"
+  }
+ ],
+ "functions": [
+  {
+   "function": "abc_quality",
+   "summary": "Quality of a coprime sum triple, measured against its distinct prime factors",
+   "other_names": [
+    "abc triple quality",
+    "abc conjecture ratio"
+   ],
+   "group": "factors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "First positive summand, coprime to b."
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "Second positive summand."
+    },
+    {
+     "name": "c",
+     "unit": "1",
+     "meaning": "Sum of a and b; must equal a + b."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "ln(c) divided by the sum of the logarithms of the three radicals; approximate floating-point result."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": 2,
+     "b": 6436341,
+     "c": 6436343
+    },
+    "result": 1.629911684127048
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "bell",
+   "summary": "Number of ways to split distinct things into any number of nonempty groups",
+   "other_names": [
+    "set partitions",
+    "grouping count"
+   ],
+   "group": "counting",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of ways to split distinct things into any number of nonempty groups."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 10
+    },
+    "result": 115975
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "berlekamp_massey",
+   "summary": "Shortest rule relating earlier terms of a list of remainders modulo a prime",
+   "other_names": [
+    "modular recurrence discovery",
+    "shortest remainder rule"
+   ],
+   "group": "recurrences",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "seq",
+     "unit": "1",
+     "meaning": "Sequence terms, each nonnegative and strictly below p."
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Prime modulus; at least 2."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least len(seq)."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least 2 * len(seq) + 2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Shortest recurrence coefficients modulo the prime; coefficient of the preceding term first."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "seq": [
+      1,
+      1,
+      2,
+      3,
+      5,
+      8,
+      13,
+      21
+     ],
+     "p": 101,
+     "out": 8,
+     "work": 18
+    },
+    "result": [
+     1,
+     1
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "big_omega",
+   "summary": "Number of prime factors, counting each repeated occurrence",
+   "other_names": [
+    "prime factors with multiplicity",
+    "total prime factor count"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of prime factors, counting each repeated occurrence."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 360
+    },
+    "result": 6
+   },
+   "source": "definition"
+  },
+  {
+   "function": "binomial",
+   "summary": "Number of ways to choose k things from n when order does not matter",
+   "other_names": [
+    "COMBIN",
+    "combinations",
+    "n choose k"
+   ],
+   "group": "counting",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of things to choose; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of ways to choose k things from n when order does not matter."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 12,
+     "k": 5
+    },
+    "result": 792
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "binomial_transform",
+   "summary": "List of sums of input terms weighted by rows of Pascal's triangle",
+   "other_names": [
+    "Pascal weighted sums",
+    "binomial sequence transform"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 0; at most 128 terms."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of sums of input terms weighted by rows of Pascal's triangle."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "out": 4
+    },
+    "result": [
+     1,
+     3,
+     8,
+     20
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "catalan",
+   "summary": "Number of ways to nest n pairs of brackets correctly",
+   "other_names": [
+    "balanced parentheses count",
+    "binary tree count"
+   ],
+   "group": "counting",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of ways to nest n pairs of brackets correctly."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 10
+    },
+    "result": 16796
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "distinct_partitions_into",
+   "summary": "Counts of sums of different positive whole numbers for each total, starting at zero",
+   "other_names": [
+    "distinct integer partitions",
+    "unequal parts counts"
+   ],
+   "group": "partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of partition counts q(0), q(1), ... for sums of different positive integers."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "out": 10
+    },
+    "result": [
+     1,
+     1,
+     1,
+     2,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "divisor_count",
+   "summary": "Number of positive divisors of a whole number",
+   "other_names": [
+    "divisor counting function",
+    "tau function",
+    "number of factors"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of positive divisors of a whole number."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 36
+    },
+    "result": 9
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "divisor_sigma",
+   "summary": "Sum of the k-th powers of all positive divisors of a number",
+   "other_names": [
+    "sum of divisor powers",
+    "sigma function",
+    "sum of factors"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Exponent applied to each positive divisor; nonnegative."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Sum of the k-th powers of all positive divisors of a number."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "k": 1,
+     "n": 36
+    },
+    "result": 91
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "double_factorial",
+   "summary": "Product of every second positive whole number down from n",
+   "other_names": [
+    "FACTDOUBLE",
+    "n double factorial",
+    "alternating factorial product"
+   ],
+   "group": "factorials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Product of every second positive whole number down from n."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 9
+    },
+    "result": 945
+   },
+   "source": "definition"
+  },
+  {
+   "function": "euler_transform",
+   "summary": "Counts of assemblies of each total size from the supplied counts of kinds of parts",
+   "other_names": [
+    "Euler sequence transform",
+    "assembly counts",
+    "multiset counting transform"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 1."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Counts of assemblies of each total size from the supplied counts of kinds of parts."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "out": 6,
+     "work": 6
+    },
+    "result": [
+     1,
+     2,
+     3,
+     5,
+     7,
+     11
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "factor",
+   "summary": "Prime factors of a 64-bit whole number, paired with their exponents",
+   "other_names": [
+    "prime factorization",
+    "prime decomposition"
+   ],
+   "group": "factors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of (prime, exponent) pairs in increasing prime order; empty for 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 360
+    },
+    "result": [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      2
+     ],
+     [
+      5,
+      1
+     ]
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "factor_u128",
+   "summary": "Prime factors of a 128-bit number within a step budget, plus the unsplit remainder",
+   "other_names": [
+    "bounded wide factorization",
+    "128 bit prime decomposition"
+   ],
+   "group": "factors",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    },
+    {
+     "name": "max_steps",
+     "unit": "1",
+     "meaning": "Maximum number of rho steps for splitting the number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Tuple (pairs, rest): prime/exponent pairs and unsplit remainder; rest is 1 when complete. Factors above 64 bits are probable primes."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 91,
+     "max_steps": 1000
+    },
+    "result": [
+     [
+      [
+       7,
+       1
+      ],
+      [
+       13,
+       1
+      ]
+     ],
+     1
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "factorial",
+   "summary": "Number of orders of n distinct things, equal to the product from 1 through n",
+   "other_names": [
+    "FACT",
+    "permutation count",
+    "n factorial"
+   ],
+   "group": "factorials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of orders of n distinct things, equal to the product from 1 through n."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 10
+    },
+    "result": 3628800
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fibonacci",
+   "summary": "Term of the sequence starting 0, 1, with each term the sum of its two predecessors",
+   "other_names": [
+    "Fibonacci number",
+    "two predecessor sum sequence"
+   ],
+   "group": "fibonacci",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Term of the sequence starting 0, 1, with each term the sum of its two predecessors."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 10
+    },
+    "result": 55
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fibonacci_index",
+   "summary": "Position of a value in the sequence starting 0, 1, or no position if it is absent",
+   "other_names": [
+    "Fibonacci membership",
+    "reverse Fibonacci lookup"
+   ],
+   "group": "fibonacci",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Value whose membership and position are sought."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "First index of the value, or null when absent; the value 1 has index 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "x": 55
+    },
+    "result": 10
+   },
+   "source": "definition"
+  },
+  {
+   "function": "fibonacci_into",
+   "summary": "First terms of the sequence starting 0, 1 and adding the two preceding terms",
+   "other_names": [
+    "Fibonacci prefix",
+    "Fibonacci list"
+   ],
+   "group": "fibonacci",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of terms F(0), F(1), ...; length equals out."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "out": 10
+    },
+    "result": [
+     0,
+     1,
+     1,
+     2,
+     3,
+     5,
+     8,
+     13,
+     21,
+     34
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "guess_linear_recurrence",
+   "summary": "Candidate integer rule relating earlier terms of a list, checked against the supplied terms",
+   "other_names": [
+    "integer recurrence discovery",
+    "sequence rule guessing"
+   ],
+   "group": "recurrences",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "seq",
+     "unit": "1",
+     "meaning": "Supplied terms in sequence order."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least len(seq)."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least 5 * len(seq) + 2."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Candidate integer coefficients checked on supplied terms, or null if no eligible rule is found; not a proof about unseen terms."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "seq": [
+      1,
+      1,
+      2,
+      3,
+      5,
+      8,
+      13,
+      21
+     ],
+     "out": 8,
+     "work": 42
+    },
+    "result": [
+     1,
+     1
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "inverse_binomial_transform",
+   "summary": "Original list recovered from sums weighted by rows of Pascal's triangle",
+   "other_names": [
+    "undo Pascal weighted sums",
+    "inverse binomial sequence transform"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 0; at most 128 terms."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Original list recovered from sums weighted by rows of Pascal's triangle."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      3,
+      9,
+      27
+     ],
+     "out": 4
+    },
+    "result": [
+     1,
+     2,
+     4,
+     8
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "inverse_euler_transform",
+   "summary": "Counts of kinds of parts recovered from counts of assemblies at each total size",
+   "other_names": [
+    "undo Euler sequence transform",
+    "recover component counts"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 1."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Counts of kinds of parts recovered from counts of assemblies at each total size."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "b": [
+      1,
+      2,
+      4,
+      8,
+      14,
+      24
+     ],
+     "out": 6,
+     "work": 6
+    },
+    "result": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     3
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "inverse_mobius_transform",
+   "summary": "List of sums of input terms at all positive divisors of each position",
+   "other_names": [
+    "divisor sum transform",
+    "inverse Moebius sequence transform"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 1."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of sums of input terms at all positive divisors of each position."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "out": 6
+    },
+    "result": [
+     1,
+     2,
+     2,
+     3,
+     2,
+     4
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "is_prime",
+   "summary": "Whether a 64-bit whole number has exactly two positive divisors",
+   "other_names": [
+    "primality test",
+    "64 bit prime check"
+   ],
+   "group": "primes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Whole number to test or use as a strict bound; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Boolean: true for a prime, false otherwise; exact throughout the 64-bit range."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 97
+    },
+    "result": true
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "is_prime_u128",
+   "summary": "Primality status of a 128-bit number: composite, prime, or probable prime",
+   "other_names": [
+    "wide primality test",
+    "128 bit probable prime check"
+   ],
+   "group": "factors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Whole number to test or use as a strict bound; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Status integer: 0 composite, 1 prime, 2 probable prime; above 64 bits the test is not a proof."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 170141183460469231731687303715884105727
+    },
+    "result": 2
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "linear_recurrence_nth",
+   "summary": "Exact term at an index from a rule relating earlier terms and supplied starting values",
+   "other_names": [
+    "linear recurrence term",
+    "constant coefficient sequence term"
+   ],
+   "group": "recurrences",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coeffs",
+     "unit": "1",
+     "meaning": "Rule coefficients, with the coefficient of the previous term first."
+    },
+    {
+     "name": "init",
+     "unit": "1",
+     "meaning": "Starting terms in index order, as many as the coefficients."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least len(coeffs)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Exact term at an index from a rule relating earlier terms and supplied starting values."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coeffs": [
+      1,
+      1
+     ],
+     "init": [
+      0,
+      1
+     ],
+     "n": 30,
+     "work": 2
+    },
+    "result": 832040
+   },
+   "source": "definition"
+  },
+  {
+   "function": "linear_recurrence_nth_mod",
+   "summary": "Remainder of a distant term from a rule relating earlier terms and supplied starting values",
+   "other_names": [
+    "modular recurrence term",
+    "distant term remainder"
+   ],
+   "group": "recurrences",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "coeffs",
+     "unit": "1",
+     "meaning": "Rule coefficients, with the coefficient of the previous term first."
+    },
+    {
+     "name": "init",
+     "unit": "1",
+     "meaning": "Starting terms in index order, as many as the coefficients."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    },
+    {
+     "name": "p",
+     "unit": "1",
+     "meaning": "Modulus; at least 2."
+    },
+    {
+     "name": "work",
+     "unit": "1",
+     "meaning": "Number of scratch places to allocate; not returned. At least 4 * len(coeffs)."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Remainder of a distant term from a rule relating earlier terms and supplied starting values."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "coeffs": [
+      1,
+      1
+     ],
+     "init": [
+      0,
+      1
+     ],
+     "n": 1000,
+     "p": 1000003,
+     "work": 8
+    },
+    "result": 369829
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "lucas",
+   "summary": "Term of the sequence starting 2, 1, with each term the sum of its two predecessors",
+   "other_names": [
+    "Lucas number",
+    "two one sum sequence"
+   ],
+   "group": "fibonacci",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Term of the sequence starting 2, 1, with each term the sum of its two predecessors."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 10
+    },
+    "result": 123
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mobius",
+   "summary": "Square-factor indicator: zero for a repeated prime, otherwise a sign from the prime count",
+   "other_names": [
+    "Moebius mu",
+    "Möbius function",
+    "squarefree parity"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Square-factor indicator: zero for a repeated prime, otherwise a sign from the prime count."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 30
+    },
+    "result": -1
+   },
+   "source": "definition"
+  },
+  {
+   "function": "mobius_transform",
+   "summary": "List of signed divisor sums that undo sums over divisors of each position",
+   "other_names": [
+    "Moebius inversion",
+    "Möbius sequence transform",
+    "signed divisor transform"
+   ],
+   "group": "transforms",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "Input sequence of integer terms; indexed from 1."
+    },
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer. At least the input length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of signed divisor sums that undo sums over divisors of each position."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ],
+     "out": 6
+    },
+    "result": [
+     1,
+     1,
+     2,
+     2,
+     4,
+     2
+    ]
+   },
+   "source": "definition"
+  },
+  {
+   "function": "next_prime",
+   "summary": "Smallest prime strictly greater than a supplied number",
+   "other_names": [
+    "next larger prime",
+    "prime above a bound"
+   ],
+   "group": "primes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Whole number to test or use as a strict bound; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Smallest prime strictly greater than a supplied number."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 100
+    },
+    "result": 101
+   },
+   "source": "definition"
+  },
+  {
+   "function": "nth_prime",
+   "summary": "Prime at a one-based position in the increasing list of primes",
+   "other_names": [
+    "indexed prime",
+    "prime by rank"
+   ],
+   "group": "primes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "One-based position of the prime; at least 1."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Prime at a one-based position in the increasing list of primes."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 100
+    },
+    "result": 541
+   },
+   "source": "definition"
+  },
+  {
+   "function": "omega",
+   "summary": "Number of different prime factors, counting each prime once",
+   "other_names": [
+    "distinct prime factor count",
+    "little omega"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of different prime factors, counting each prime once."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 360
+    },
+    "result": 3
+   },
+   "source": "definition"
+  },
+  {
+   "function": "partitions_into",
+   "summary": "Counts of sums of positive whole numbers for each total, allowing repeated parts",
+   "other_names": [
+    "integer partition counts",
+    "unrestricted partitions"
+   ],
+   "group": "partitions",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of partition counts p(0), p(1), ... for sums of positive integers, with repeats allowed."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "out": 10
+    },
+    "result": [
+     1,
+     1,
+     2,
+     3,
+     5,
+     7,
+     11,
+     15,
+     22,
+     30
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "polygonal",
+   "summary": "Number of dots in the n-th polygon pattern with a supplied number of sides",
+   "other_names": [
+    "polygonal number",
+    "triangular number",
+    "square number",
+    "pentagonal number"
+   ],
+   "group": "figurate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "1",
+     "meaning": "Number of polygon sides; at least 3."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Zero-based term index."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of dots in the n-th polygon pattern with a supplied number of sides."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "s": 5,
+     "n": 10
+    },
+    "result": 145
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "polygonal_index",
+   "summary": "Position of a dot count in a polygon family, or no position if it is absent",
+   "other_names": [
+    "polygonal membership",
+    "inverse polygonal number"
+   ],
+   "group": "figurate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "1",
+     "meaning": "Number of polygon sides; at least 3."
+    },
+    {
+     "name": "x",
+     "unit": "1",
+     "meaning": "Value whose membership and position are sought."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Index of the polygonal value, or null when absent."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "s": 5,
+     "x": 35
+    },
+    "result": 5
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "prev_prime",
+   "summary": "Largest prime strictly less than a supplied number",
+   "other_names": [
+    "previous prime",
+    "prime below a bound"
+   ],
+   "group": "primes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Whole number to test or use as a strict bound; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Largest prime strictly less than a supplied number."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 100
+    },
+    "result": 97
+   },
+   "source": "definition"
+  },
+  {
+   "function": "primes_into",
+   "summary": "First primes in increasing order, beginning with 2",
+   "other_names": [
+    "prime list",
+    "prime prefix",
+    "table of primes"
+   ],
+   "group": "primes",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "out",
+     "unit": "1",
+     "meaning": "Number of output places to allocate; not a caller-owned buffer."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "List of the first out primes in increasing order."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "out": 10
+    },
+    "result": [
+     2,
+     3,
+     5,
+     7,
+     11,
+     13,
+     17,
+     19,
+     23,
+     29
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "pyramidal",
+   "summary": "Number of dots in a pyramid built from polygon layers",
+   "other_names": [
+    "pyramidal number",
+    "stacked polygon count",
+    "square pyramid"
+   ],
+   "group": "figurate",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "s",
+     "unit": "1",
+     "meaning": "Number of polygon sides; at least 3."
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of layers; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of dots in a pyramid built from polygon layers."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "s": 4,
+     "n": 5
+    },
+    "result": 55
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "radical",
+   "summary": "Product of the different primes dividing a positive whole number",
+   "other_names": [
+    "integer radical",
+    "squarefree kernel"
+   ],
+   "group": "factors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Product of the different primes dividing a positive whole number."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 360
+    },
+    "result": 30
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stirling1",
+   "summary": "Number of ways to seat n people at k round tables, counting cyclic orders",
+   "other_names": [
+    "unsigned Stirling first kind",
+    "permutations by cycles",
+    "round table seating"
+   ],
+   "group": "counting",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of cycles (round tables); nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of ways to seat n people at k round tables, counting cyclic orders."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 5,
+     "k": 2
+    },
+    "result": 50
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stirling2",
+   "summary": "Number of ways to split n distinct things into exactly k nonempty groups",
+   "other_names": [
+    "Stirling second kind",
+    "fixed group partitions"
+   ],
+   "group": "counting",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    },
+    {
+     "name": "k",
+     "unit": "1",
+     "meaning": "Number of nonempty groups; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of ways to split n distinct things into exactly k nonempty groups."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 5,
+     "k": 2
+    },
+    "result": 15
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "subfactorial",
+   "summary": "Number of rearrangements in which no thing stays in its original place",
+   "other_names": [
+    "derangements",
+    "fixed point free permutations"
+   ],
+   "group": "factorials",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Number of things; nonnegative."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of rearrangements in which no thing stays in its original place."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 5
+    },
+    "result": 44
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "totient",
+   "summary": "Number of positive integers up to n that share no factor with n except 1",
+   "other_names": [
+    "Euler phi",
+    "coprime count",
+    "totient function"
+   ],
+   "group": "divisors",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Positive whole number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Number of positive integers up to n that share no factor with n except 1."
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "n": 36
+    },
+    "result": 12
+   },
+   "source": "derivation"
+  }
+ ]
+}
