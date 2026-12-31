@@ -12,6 +12,7 @@ import re
 import sys
 import tomllib
 import zipfile
+from importlib.resources import files
 from pathlib import Path
 
 import pyrmathsequences
@@ -37,6 +38,7 @@ CTYPES_LAYER = (
     "__init__.py",
     "__init__.pyi",
     "py.typed",
+    "assistant.json",
 )
 
 
@@ -117,3 +119,10 @@ def test_wheels_workflow_no_publish_no_secret() -> None:
     ):
         _expect(word not in lowered, f"wheels.yml contains {word}")
     _expect(re.search(r"permissions:\n\s+contents: read\n", text), "permissions must be read-only")
+
+
+def test_assistant_resource_matches_documentation() -> None:
+    """Given the package, when its resource opens, then it equals the documented catalogue."""
+    actual = files("pyrmathsequences").joinpath("assistant.json").read_bytes()
+    expected = (ROOT / "docs/assistant/functions.json").read_bytes()
+    _expect(actual == expected, "packaged assistant.json differs from the documentation")

@@ -7,3 +7,4 @@ The checker passes strict ruff; the C library builds offline. Initial Rust test 
 - 2026-12-31T14:55:25Z launcher: no commit for 60 s; 250 s elapsed. Files changed so far: docs/worker-notes/demand-c3695e6eea4f4e4d9febb7ec2df65f72.md, tests/assistant.rs, tools/check_assistant.py.
 - 2026-12-31T14:56:37Z launcher: no commit for 71 s; 322 s elapsed. Files changed so far: docs/worker-notes/demand-c3695e6eea4f4e4d9febb7ec2df65f72.md, tests/assistant.rs, tools/check_assistant.py.
 Confirmed Rust test fails for the missing catalogue. Draft examples now execute; four search failures need better aliases, with the original questions kept intact.
+All 43 questions now rank correctly after alias improvements. Added wheel resource equality coverage and gate part; using compact entries to meet the 3000-line task limit.

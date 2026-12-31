@@ -196,7 +196,14 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        # Keep one entry per line so the documentation and package copy stay small.
+        header = {k: v for k, v in data.items() if k != "functions"}
+        text = (
+            json.dumps(header, indent=1, ensure_ascii=False).removesuffix("\n}")
+            + ',\n "functions": [\n'
+            + ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+            + "\n ]\n}\n"
+        )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
