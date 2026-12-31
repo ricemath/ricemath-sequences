@@ -16,7 +16,7 @@ fn assistant_checker_detects_missing_entries_wrong_examples_and_search_misses() 
     if !checker.is_file() {
         return;
     }
-    let driver = r#"
+    let driver = r"
 import runpy
 from types import ModuleType
 check = runpy.run_path('tools/check_assistant.py')
@@ -45,15 +45,17 @@ assert 'identity: no entry' in check['check'](empty, questions, functions)
 assert check['search']([entry], 'unknown words') == []
 assert check['search']([entry], 'unchanged value')[:3] == ['identity']
 print('assistant checker: negative cases and export discovery pass')
-"#;
+";
     let output = Command::new("python3")
         .current_dir(root)
         .args(["-I", "-c", driver])
-        .output()
-        .unwrap_or_else(|error| unreachable!("run assistant checker: {error}"));
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
+        .output();
+    assert!(output.is_ok(), "run assistant checker: {output:?}");
+    if let Ok(output) = output {
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }

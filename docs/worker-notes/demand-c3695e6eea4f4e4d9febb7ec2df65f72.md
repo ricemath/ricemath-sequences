@@ -9,3 +9,4 @@ The checker passes strict ruff; the C library builds offline. Initial Rust test 
 Confirmed Rust test fails for the missing catalogue. Draft examples now execute; four search failures need better aliases, with the original questions kept intact.
 All 43 questions now rank correctly after alias improvements. Added wheel resource equality coverage and gate part; using compact entries to meet the 3000-line task limit.
 Focused checker and Rust test pass. Adjusting Rust negative tests to run before the C library exists, as required by gate order; real API replay remains in the later Python gate part.
+All 43 generated results independently match the printed Python documentation. Native backend compiled; building an offline wheel to test installed resource equality as well as source-tree checks.
