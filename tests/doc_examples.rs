@@ -80,10 +80,7 @@ fn documentation_examples_replay_the_definition() {
     });
 }
 
-fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathBuf {
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-
+fn dependency_artifacts() -> Vec<std::path::PathBuf> {
     let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/debug/build");
     let mut directories = vec![target];
     let mut artifacts = Vec::new();
@@ -102,6 +99,14 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
             }
         }
     }
+    artifacts
+}
+
+fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathBuf {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let artifacts = dependency_artifacts();
     let number_core = artifacts
         .iter()
         .find(|path| {
