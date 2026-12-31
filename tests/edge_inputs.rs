@@ -17,6 +17,7 @@ const I128: [i128; 7] = [0, -1, 1, i128::MIN, i128::MAX, i128::MIN + 1, 2];
 
 /// Runs the call; a panic gives the name of the function and the input.
 fn run<R: Debug, E: Debug>(name: &str, a: &dyn Debug, call: impl FnOnce() -> Result<R, E>) {
+    if std::env::var_os("TRACE").is_some() { eprintln!("{name}{a:?}"); }
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
