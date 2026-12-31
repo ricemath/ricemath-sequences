@@ -138,7 +138,7 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
     mkdirSync(join(root, "tools"));
     writeFileSync(join(root, "tools/gate.sh"), gate);
     for (const tool of tools) {
-      if (tool === missing) continue;
+      if (tool === missing || (Array.isArray(missing) && missing.includes(tool))) continue;
       if (tool === "aunit") continue;
       let body = "exit 0";
       if (tool === "gprls") {
@@ -177,31 +177,31 @@ function assertFailure(options, message) {
   const result = runGate(options);
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(options.workflow ? `gate: ERROR: ${message}` : `MISSING TOOL: ${message}`), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
   test(`Given no ${tool}, when the gate runs, then it fails before builds`, () => {
-    assertFailure({ missing: tool }, `required tool ${tool} is not installed`);
+    assertFailure({ missing: tool }, tool);
   });
 }
 for (const target of targets) {
   test(`Given no ${target}, when the gate runs, then it fails before builds`, () => {
-    assertFailure({ missing: target }, `required Rust target ${target} is not installed (rustup target add ${target})`);
+    assertFailure({ missing: target }, target);
   });
 }
 test("Given failing rustup, when the gate runs, then it reports target discovery failure", () => {
-  assertFailure({ rustupFails: true }, "cannot list installed Rust targets");
+  assertFailure({ rustupFails: true }, "rustup target list");
 });
-for (const [module, message] of [["perl", "required Perl module Test2::V0 is missing"], ["python", "required Python module pytest is missing"]]) {
+for (const [module, message] of [["perl", "Test2::V0"], ["python", "pytest"]]) {
   test(`Given missing ${module} module, when the gate runs, then it fails before builds`, () => {
     assertFailure({ module }, message);
   });
 }
 for (const component of ["fmt", "clippy"]) {
   test(`Given missing ${component}, when the gate runs, then it fails before builds`, () => {
-    assertFailure({ component }, `required Rust component ${component === "fmt" ? "rustfmt" : component} is not installed`);
+    assertFailure({ component }, component === "fmt" ? "rustfmt" : component);
   });
 }
 for (const action of [
@@ -229,8 +229,8 @@ test("Given the gate source, when skip paths are checked, then only repository f
   const lint = readFileSync(new URL("../../tools/lint.sh", import.meta.url), "utf8");
   const sources = `${gate}\n${lint}`;
   const skips = sources.split("\n").filter((line) => line.includes("SKIPPED"));
-  assert.equal(skips.length, 3);
-  assert.ok(skips.every((line) => /SKIPPED: (no (C|JavaScript) files|setuptools or wheel is not installed)/.test(line)));
+  assert.equal(skips.length, 0);
+
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|if.*command -v cc|if.*rustup target list/);
 });
 
@@ -426,4 +426,13 @@ test("Given release-ci.yml, when read, then each job tests the unpacked package"
     assert.match(job, /expected exactly one \.crate file/);
   }
   assert.match(native, /cygpath -u/);
+});
+
+ test("Given several absent tools, when preflight runs, then all are named before builds", () => {
+  const result = runGate({ missing: ["cc", "node", "maturin"] });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  for (const name of ["cc", "node", "maturin"]) {
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
+  }
+  assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation|GATE GREEN/);
 });
