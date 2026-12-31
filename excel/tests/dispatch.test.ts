@@ -96,7 +96,7 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
     ),
   );
   const lint = await readFile(new URL("../../tools/lint.sh", import.meta.url), "utf8");
-  const lintExcel = lint.match(/lint_excel\(\) \{[\s\S]*?\n\}/)?.[0];
+  const lintExcel = /lint_excel\(\) \{[\s\S]*?\n\}/.exec(lint)?.[0];
   assert.ok(lintExcel, "the standalone script must define the Excel lint checks");
   const files = [
     "package.json",
