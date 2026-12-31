@@ -750,6 +750,10 @@ for path in sorted(pathlib.Path('excel').rglob('*')):
         ):
             raise SystemExit(f'{path}:{number}: eslint-disable needs a rule and -- reason')
 PY_EXCEL
+require_tool eslint
+require_tool prettier
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then node excel/tools/addin.mjs check-manifest; fi
 step "Excel: custom functions under Node over the wasm module"
