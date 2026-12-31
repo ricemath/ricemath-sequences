@@ -8,6 +8,7 @@ for place in "$HOME/.local/bin" "$HOME/.local/go/bin" "$HOME/go/bin" "$HOME/.loc
     PATH="$place:$PATH"
 done
 PATH="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/.bin:$PATH"
+PATH="$PATH:$HOME/.local/rlang/bin"
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat:$HOME/.local/share/gpr"

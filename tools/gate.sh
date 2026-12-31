@@ -416,7 +416,8 @@ else
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
 
 fi
-step "JavaScript lint v1"
+step "JavaScript lint v1: tooling"
+for f in $(find tools \( -name '*.js' -o -name '*.mjs' \) | sort); do node --check "$f"; done
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'

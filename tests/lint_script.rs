@@ -1,4 +1,5 @@
 //! `tools/lint.sh` picks the languages of a branch, fails on a finding and on a missing tool.
+mod common;
 //!
 //! The test builds a temporary git repository with the script, two language folders and a small
 //! PATH of its own with fake linters, so that it needs no real tool. The script is read at run
@@ -182,4 +183,62 @@ fn missing_gofmt_fails_even_when_other_go_tools_pass() {
     let (code, out) = f.run(&["go"], false);
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("lint: go has findings"), "{out}");
+}
+
+fn gate_tail() -> Option<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
+    if !dir.is_dir() {
+        eprintln!("no tools folder here: gate integration check skipped");
+        return None;
+    }
+    let gate = fs::read_to_string(dir.join("gate.sh")).unwrap();
+    let (_, tail) = gate.split_once("# A step of a task is a file of its own:").unwrap();
+    let (_, tail) = tail.split_once('\n').unwrap();
+    Some(tail.to_owned())
+}
+
+fn run_gate_tail(f: &Fixture, tail: &str) -> (i32, String) {
+    let out = Command::new("bash")
+        .args(["-euc", tail])
+        .current_dir(&f.root)
+        .env_clear()
+        .env("PATH", &f.bin)
+        .env("HOME", &f.root)
+        .output()
+        .unwrap();
+    (out.status.code().unwrap_or(-1), format!("{}{}",
+        String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+}
+
+#[test]
+fn gate_lints_all_languages_before_green() {
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u128>(case.arg(0))
+    });
+    let Some(text) = script() else { return };
+    let Some(tail) = gate_tail() else { return };
+    let f = fixture("gate_green", &text);
+    f.fake("cc", "exit 0");
+    let part = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh")).unwrap();
+    assert!(part.lines().any(|line| line == "sh tools/lint.sh --all"));
+    f.put("tools/gate.d/60-lint.sh", &part);
+    let (code, out) = run_gate_tail(&f, &tail);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("lint: capi is done"), "{out}");
+    assert!(out.contains("lint: wasm is done"), "{out}");
+    assert_eq!(out.lines().last(), Some("GATE GREEN"), "{out}");
+}
+
+#[test]
+fn gate_lint_failure_prevents_green() {
+    let Some(text) = script() else { return };
+    let Some(tail) = gate_tail() else { return };
+    let f = fixture("gate_red", &text);
+    f.fake("cc", "echo finding; exit 1");
+    let part = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh")).unwrap();
+    f.put("tools/gate.d/60-lint.sh", &part);
+    let (code, out) = run_gate_tail(&f, &tail);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("lint: capi has findings"), "{out}");
+    assert!(!out.contains("GATE GREEN"), "{out}");
 }
