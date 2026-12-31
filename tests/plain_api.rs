@@ -226,3 +226,7 @@ fn a_changed_or_absent_call_is_named() {
 // not here: error_kind: C-only helper of the C header, no Rust function
 // not here: error_kind_name: C-only helper of the C header, no Rust function
 // not here: version: C-only helper; the Rust constant VERSION is tested in src/lib.rs
+// not here: motzkin_u128: C name of the u128 form of motzkin; the generic Rust function motzkin is called with u128 above
+// not here: schroeder_large_u128: C name of the u128 form of schroeder_large; the generic Rust function schroeder_large is called with u128 above
+// not here: schroeder_small_u128: C name of the u128 form of schroeder_small; the generic Rust function schroeder_small is called with u128 above
+// not here: zigzag_u128: C name of the u128 form of zigzag; the generic Rust function zigzag is called with u128 above

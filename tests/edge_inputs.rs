@@ -17,7 +17,6 @@ const I128: [i128; 7] = [0, -1, 1, i128::MIN, i128::MAX, i128::MIN + 1, 2];
 
 /// Runs the call; a panic gives the name of the function and the input.
 fn run<R: Debug, E: Debug>(name: &str, a: &dyn Debug, call: impl FnOnce() -> Result<R, E>) {
-    if std::env::var_os("TRACE").is_some() { eprintln!("{name}{a:?}"); }
     let result = catch_unwind(AssertUnwindSafe(call));
     let result = result.unwrap_or_else(|_| panic!("panic in {name}{a:?}"));
     if let Ok(value) = result {
@@ -253,3 +252,7 @@ fn fill_functions_and_transforms_take_any_length() {
 // not here: error_kind: C-only helper of the C header, no Rust function
 // not here: error_kind_name: C-only helper of the C header, no Rust function
 // not here: version: C-only helper; the Rust constant VERSION has no argument
+// not here: motzkin_u128: C name of the u128 form of motzkin; the generic Rust function motzkin is called with u128 above
+// not here: schroeder_large_u128: C name of the u128 form of schroeder_large; the generic Rust function schroeder_large is called with u128 above
+// not here: schroeder_small_u128: C name of the u128 form of schroeder_small; the generic Rust function schroeder_small is called with u128 above
+// not here: zigzag_u128: C name of the u128 form of zigzag; the generic Rust function zigzag is called with u128 above
