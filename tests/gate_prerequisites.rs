@@ -66,5 +66,7 @@ fn given_present_tools_when_preflight_runs_then_it_succeeds() {
 
 #[test]
 fn fixtures_remain_valid() {
-    common::replay("fibonacci");
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u128>(case.arg(0))
+    });
 }

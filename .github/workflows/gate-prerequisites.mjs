@@ -444,3 +444,27 @@ test("Given several absent tools, when preflight runs, then all are named before
   }
   assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation|GATE GREEN/);
 });
+
+for (const [file, tool] of [["kotlin/gate.sh", "kotlinc"], ["php/gate.sh", "php"],
+  ["swift/gate.sh", "swift"], ["vb/gate.sh", "dotnet"]]) {
+  test(`Given no ${tool}, when ${file} checks prerequisites, then it fails`, () => {
+    const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    const line = source.split("\n").find((line) => line.startsWith(`command -v ${tool} `));
+    assert.ok(line, `${file} needs a prerequisite check`);
+    const result = spawnSync("/bin/bash", ["-euc", line], {
+      env: { PATH: "" }, encoding: "utf8", timeout: 5_000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr, `MISSING TOOL: ${tool}\n`);
+    assert.doesNotMatch(source, /SKIPPED/);
+  });
+}
+
+test("Given maturin only as a program, when prerequisites are read, then its Python module is optional", () => {
+  const preflight = gate.split("\npython3 -I tools/parts.py --write", 1)[0];
+  assert.match(preflight, /\bmaturin\b/);
+  assert.doesNotMatch(preflight, /python:(maturin|build)\b/);
+  const install = readFileSync(new URL("../../tools/python/sdist_install_check.sh", import.meta.url), "utf8");
+  assert.match(install, /else[\s\S]*maturin build/);
+});
