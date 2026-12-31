@@ -113,7 +113,7 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
   );
   const tools = ["tsc", "eslint", "prettier", "node"];
   for (const failed of [undefined, ...tools]) {
-    const checked = spawnSync(
+    const checked: SpawnSyncReturns<string> = spawnSync(
       "bash",
       [
         "-euo",
