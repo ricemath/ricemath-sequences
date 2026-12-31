@@ -174,7 +174,10 @@ lint_excel_xll() {
 }
 
 lint_kotlin() {
-    lint_java || return 1
+    # Reuse the Java classes already checked by --all; Kotlin alone needs only the main API.
+    if [ ! -d "$OUT/java" ]; then
+        javac --release 22 -Xlint:all -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
+    fi
     kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/kotlin-main" $(files kotlin 'src/main/*.kt') || return 1
     kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/kotlin-main" -d "$OUT/kotlin-test" $(files kotlin 'src/test/*.kt')
 }
@@ -216,7 +219,7 @@ for language in $LANGUAGES; do
         perl) required="perl perlcritic perltidy podchecker" ;;
         matlab) required="mh_style mh_lint mh_metric mkoctfile gcc clang-tidy cppcheck" ;;
         excel) required="tsc eslint prettier" ;;
-        kotlin) required="kotlinc javac javadoc" ;;
+        kotlin) required="kotlinc javac" ;;
         php) required="php" ;;
         swift) required="swiftc" ;;
         vb) required="dotnet" ;;

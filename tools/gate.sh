@@ -414,7 +414,6 @@ else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-
 fi
 step "JavaScript lint v1: tooling"
 for f in $(find tools \( -name '*.js' -o -name '*.mjs' \) | sort); do node --check "$f"; done
@@ -738,7 +737,6 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
-step "Excel: tsc --strict --noEmit"
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'PY_EXCEL'
 import pathlib
