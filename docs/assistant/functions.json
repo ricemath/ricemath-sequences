@@ -704,7 +704,9 @@
    "summary": "Position of a value in the sequence starting 0, 1, or no position if it is absent",
    "other_names": [
     "Fibonacci membership",
-    "reverse Fibonacci lookup"
+    "reverse Fibonacci lookup",
+    "occurrence in zero one sequence",
+    "sequence value position"
    ],
    "group": "fibonacci",
    "whole_task": true,
@@ -1357,7 +1359,9 @@
    "summary": "Number of different prime factors, counting each prime once",
    "other_names": [
     "distinct prime factor count",
-    "little omega"
+    "little omega",
+    "different primes divide",
+    "distinct prime divisors"
    ],
    "group": "divisors",
    "whole_task": true,
@@ -1472,7 +1476,9 @@
    "summary": "Position of a dot count in a polygon family, or no position if it is absent",
    "other_names": [
     "polygonal membership",
-    "inverse polygonal number"
+    "inverse polygonal number",
+    "pentagon pattern membership",
+    "dot pattern position"
    ],
    "group": "figurate",
    "whole_task": true,
@@ -1734,7 +1740,9 @@
    "summary": "Number of rearrangements in which no thing stays in its original place",
    "other_names": [
     "derangements",
-    "fixed point free permutations"
+    "fixed point free permutations",
+    "gift swaps",
+    "nobody keeps own gift"
    ],
    "group": "factorials",
    "whole_task": true,
