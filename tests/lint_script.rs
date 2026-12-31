@@ -20,7 +20,9 @@ fn script() -> Option<String> {
         return None;
     }
     let path = dir.join("lint.sh");
-    Some(fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())))
+    Some(
+        fs::read_to_string(&path).unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display())),
+    )
 }
 
 fn find_system(name: &str) -> Option<PathBuf> {
@@ -137,7 +139,10 @@ fn new_file_lints_only_its_language() {
 fn finding_exits_one_and_names_the_language() {
     let Some(text) = script() else { return };
     let f = fixture("finding", &text);
-    f.fake("cc", "[ \"$FAIL_CC\" = 1 ] && { echo finding >&2; exit 1; }; exit 0");
+    f.fake(
+        "cc",
+        "[ \"$FAIL_CC\" = 1 ] && { echo finding >&2; exit 1; }; exit 0",
+    );
     let (code, out) = f.run(&["capi"], true);
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("lint: capi has findings"), "{out}");
