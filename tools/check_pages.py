@@ -132,7 +132,10 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str]) ->
             faults += check_functions(name, text, funcs, plain)
     body = text.split("\n## Technical notes", 1)[0]
     faults += [f"{name}: banned text {b!r}" for b in BANNED if b in body]
-    faults += [f"{name}: registry absence claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(body)]
+    faults += [
+        f"{name}: registry absence claim {match.group(0)!r}"
+        for match in REGISTRY_ABSENCE.finditer(body)
+    ]
     return faults
 
 
