@@ -22,6 +22,13 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!((1, 0).to_f64(), None);
 }
 
+#[test]
+fn fixture_replay_is_available() {
+    common::replay("fibonacci", |case| {
+        ricemath_sequences::fibonacci::<u64>(case.arg(0))
+    });
+}
+
 fn tool(root: &Path, args: &[&str]) -> (bool, String) {
     let path = root.join("tools/gen_number_forms.py");
     let run = Command::new("python3")
