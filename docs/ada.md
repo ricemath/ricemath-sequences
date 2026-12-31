@@ -12,7 +12,13 @@ The Ada package is a native Ada 2022 port. It has no allocation and no dependenc
 
 ## Install
 
-The crate is not in the Alire index yet. Use a copy of this repository. Make the copy:
+Install the package with:
+
+```sh
+alr with ricemath_sequences
+```
+
+If the registry does not have this version, build it from the source. Use a copy of this repository. Make the copy:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sequences

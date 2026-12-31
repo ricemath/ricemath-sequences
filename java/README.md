@@ -8,7 +8,7 @@ The Java package `com.ricemath.sequences` calls the C library of this project. I
 
 ## Install
 
-Until then, build it from the source. Use Java 22 or later and a build of the C library `ricemath_sequences_capi` for your system.
+Use Java 22 or later. If the registry does not have this version, build it from the source and the C library `ricemath_sequences_capi` for your system.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sequences
@@ -29,7 +29,7 @@ The file is `libricemath_sequences_capi.so` on Linux, `libricemath_sequences_cap
 
 ## Maven and Gradle
 
-The package is not on Maven Central yet. Use the steps above. When the package is on Maven Central, this command installs it:
+Install the package with Maven:
 
 The jar will hold the C library for each platform. You will install no library.
 
@@ -40,6 +40,8 @@ The jar will hold the C library for each platform. You will install no library.
   <version>0.1.2</version>
 </dependency>
 ```
+
+Or with Gradle:
 
 ```groovy
 implementation 'com.ricemath:ricemath-sequences:0.1.2'
