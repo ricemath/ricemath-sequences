@@ -5,7 +5,7 @@ use std::process::Command;
 
 #[test]
 fn assistant_catalogue_and_negative_cases() {
-    common::replay("fibonacci");
+    common::replay("fibonacci", |c| ricemath_sequences::fibonacci::<u64>(c.arg(0)));
     for mode in ["--self-test", ""] {
         let mut command = Command::new("python3");
         command
