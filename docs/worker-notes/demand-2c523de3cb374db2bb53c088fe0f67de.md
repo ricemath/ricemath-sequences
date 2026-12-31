@@ -1,3 +1,3 @@
-# Worker notes: demand-2c523de3cb374db2bb53c088fe0f67de
-
-- 2026-12-31T14:17:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+I will inspect the reported Rust documentation test and its assertions.
+I will update only in-scope user-facing text or the test/check that still encodes stale registry wording.
+I will run the focused Rust test and any direct page check, since the whole gate is prohibited for this run.
