@@ -1,0 +1,1 @@
+- start: fix num_core unresolved import (Cargo dep alias + patch). Review fail: gate ran on head; src/number.rs uses num_core; need Cargo.toml dep + patch.
