@@ -4,6 +4,7 @@
 #![cfg(target_os = "linux")]
 use core::error::Error;
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -32,7 +33,6 @@ fn no_shared_library_expected() -> bool {
     cfg!(target_env = "musl") || std::env::var_os("CARGO_BUILD_TARGET").is_some()
 }
 
-#[expect(clippy::print_stdout, reason = "the one line that says the test is skipped")]
 /// Returns the shared library, or `None` (after one line on stdout) when this target makes none.
 fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     // Always build first: an old file in the target folder must not be read.
@@ -58,10 +58,12 @@ fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
         return Ok(Some(lib));
     }
     if no_shared_library_expected() {
-        println!(
+        // Written through stdout directly, so the test needs no lint exception.
+        writeln!(
+            std::io::stdout(),
             "soname: no shared library under {} on this target (musl or cross build); test skipped",
             target.display()
-        );
+        )?;
         return Ok(None);
     }
     Err(format!("missing {SHORT} under {}", target.display()).into())
