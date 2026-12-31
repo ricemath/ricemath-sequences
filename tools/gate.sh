@@ -10,17 +10,6 @@ fi
 export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/lib/gnat:$HOME/.local/share/gpr"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "${BASH_SOURCE[0]%/*}/.."
-# A review names the base commit of the change: the steps of the languages that the change does not
-# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
-if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
-  mkdir -p target
-  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
-    SCOPED=$(cat target/gate-scoped.sh)
-    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
-    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
-  fi
-  unset SKYBUILD_REVIEW_BASE
-fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -35,35 +24,78 @@ fi
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  if [[ "$1" == aunit ]]; then
-    gprls -P aunit >/dev/null 2>&1 || fail "required tool aunit is not installed"
-    return
-  fi
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+# Report every unavailable prerequisite before running a gate step.
+require_tools() {
+  local tool installed='' missing=0
+  for tool in "$@"; do
+    case "$tool" in
+      target:*)
+        command -v rustup >/dev/null 2>&1 || continue
+        if [[ -z "$installed" ]]; then
+          installed=$(rustup target list --installed) || {
+            printf 'MISSING TOOL: rustup target list\n' >&2
+            missing=1
+            continue
+          }
+        fi
+        [[ $'\n'"$installed"$'\n' == *$'\n'"${tool#*:}"$'\n'* ]] && continue
+        ;;
+      python:*)
+        command -v python3 >/dev/null 2>&1 || continue
+        python3 -c "import ${tool#*:}" >/dev/null 2>&1 && continue
+        ;;
+      perl:*)
+        command -v perl >/dev/null 2>&1 || continue
+        perl -M"${tool#*:}" -e1 >/dev/null 2>&1 && continue
+        ;;
+      r:*)
+        command -v Rscript >/dev/null 2>&1 || continue
+        Rscript -e "library(${tool#*:})" >/dev/null 2>&1 && continue
+        ;;
+      cargo:*)
+        command -v cargo >/dev/null 2>&1 || continue
+        cargo "${tool#*:}" --version >/dev/null 2>&1 && continue
+        [[ "$tool" != cargo:fmt ]] || tool=rustfmt
+        ;;
+      aunit)
+        command -v gprls >/dev/null 2>&1 || continue
+        gprls -P aunit >/dev/null 2>&1 && continue
+        ;;
+      *) command -v "$tool" >/dev/null 2>&1 && continue ;;
+    esac
+    printf 'MISSING TOOL: %s\n' "${tool#*:}" >&2
+    missing=1
+  done
+  return "$missing"
 }
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    if [[ "$target" == "$1" ]]; then return 0; fi
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
+require_tool() { require_tools "$@"; }
+require_target() { require_tools "target:$1"; }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck dotnet g++ gcc go gofumpt goimports java javac javadoc \
-  golangci-lint gnat gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
-  perlcritic perltidy podchecker prove python3 R Rscript ruff \
-  rustup staticcheck tsc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
-require_target wasm32-unknown-unknown
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+require_tools \
+  bash sh awk basename cat chmod cmp cp cut diff dirname env find git gzip head jar ld make \
+  mkdir mktemp mv readlink rm rmdir sed sort tail tar tee touch tr uname wc \
+  c++ cargo cc clang-tidy cobc cppcheck dotnet g++ gcc go gofmt gofumpt goimports java javac javadoc \
+  golangci-lint gprbuild gprls gnatformat gnatcheck gnatprove aunit mh_lint mh_metric mh_style mkoctfile nm node octave perl \
+  perlcritic perltidy podchecker prove python3 R Rscript ruff rustc \
+  rustup staticcheck tsc eslint prettier fpm gfortran kotlinc php swift swiftc maturin pkg-config \
+  x86_64-w64-mingw32-gcc wine \
+  target:thumbv7em-none-eabihf target:wasm32-unknown-unknown target:x86_64-pc-windows-gnu \
+  r:testthat r:codetools perl:Test2::V0 python:pytest python:setuptools python:wheel \
+  python:pip python:venv python:ensurepip cargo:fmt cargo:clippy
+
+# A review names the base commit of the change: the steps of the languages that the change does not
+# touch are left out first. When a step of this shorter gate fails, the whole gate decides.
+if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
+  mkdir -p target
+  if python3 -I tools/gate_scope.py target/gate-scoped.sh; then
+    SCOPED=$(cat target/gate-scoped.sh)
+    if env -u SKYBUILD_REVIEW_BASE bash -c "$SCOPED" "$PWD/tools/gate.sh"; then exit 0; fi
+    printf '\n== A step of the shorter gate failed: the whole gate runs now\n'
+  fi
+  unset SKYBUILD_REVIEW_BASE
+fi
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -409,7 +441,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -572,8 +604,8 @@ bash cobol/build.sh shared
 step "Fortran: gfortran and fpm are installed"
 gate_path="$PATH"
 export PATH="$HOME/.local/rlang/bin:$PATH"
-command -v gfortran >/dev/null || fail "gfortran is missing"
-command -v fpm >/dev/null || fail "fpm is missing"
+require_tool gfortran
+require_tool fpm
 step "Fortran: build, replay test and example over the shared library (fortran/)"
 bash fortran/check.sh
 export PATH="$gate_path"
@@ -600,8 +632,7 @@ step "Python: pytest of python/pyo3/tests"
 PYTHONPATH="$PWD/python${PYTHONPATH:+:$PYTHONPATH}" python3 -m pytest -c /dev/null -q -p no:cacheprovider --durations=0 python/pyo3/tests
 
 step "Python: maturin wheel build, install, pyrmathsequences._native_pyo3 import and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  command -v maturin >/dev/null || fail "required tool maturin is missing (it builds the pyo3 wheel)"
+require_tools maturin python:setuptools python:wheel
   bash tools/python/stage_licences.sh
   rm -rf target/wheels target/wheel-venv target/wheel-run
   # maturin reads python/pyproject.toml ([tool.maturin]) next to the --manifest-path crate.
@@ -645,9 +676,6 @@ PY
       --import-mode=importlib --durations=0 \
       "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
   )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
 
 step "Python: keep.rs matches the C header"
 python3 -I tools/gen_keep.py --check

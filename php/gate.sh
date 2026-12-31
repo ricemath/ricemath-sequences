@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: build the C library, check the declarations, lint, run the tests and
-# the example of the page. A missing php is the only reason for SKIPPED; every other fault exits 1.
+# the example of the page. A missing tool and every failed check exit 1.
 set -euo pipefail
 
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
