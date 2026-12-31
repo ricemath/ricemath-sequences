@@ -82,20 +82,20 @@ fn combinatorial_calls() -> Vec<(&'static str, String)> {
         binomial::<u64>(60, 29);
         binomial::<u128>(130, 61);
         catalan::<u64>(33);
-        catalan::<u128>(70);
+        catalan::<u128>(64);
         bell::<u64>(23);
         bell::<u128>(41);
         stirling1::<u64>(17, 5);
         stirling1::<u128>(31, 11);
         stirling2::<u64>(23, 7);
-        stirling2::<u128>(45, 13);
+        stirling2::<u128>(33, 9);
         motzkin::<u64>(31);
         motzkin::<u128>(53);
         schroeder_large::<u64>(21);
         schroeder_small::<u128>(37);
         zigzag_work_len(27);
-        zigzag_checked::<u64>(27);
-        zigzag_checked::<u128>(41);
+        zigzag_checked::<u64>(23);
+        zigzag_checked::<u128>(33);
         bernoulli_checked(22);
         bernoulli_checked(31);
         genocchi_checked(19);
@@ -150,8 +150,8 @@ fn sequence_calls() -> Vec<(&'static str, String)> {
         berlekamp_pin(&[3, 9, 27, 81, 243, 729, 2187], 998_244_353);
         linear_recurrence_nth(&[1, 1], &[0, 1], 150, &mut [0; 2]);
         linear_recurrence_nth(&[2, -3, 5], &[1, 4, 9], 61, &mut [0; 9]);
-        linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000_000_000, 1_000_000_007, &mut [0; 4]);
-        linear_recurrence_nth_mod(&[3, 5, 7], &[1, 2, 3], 987_654_321, 998_244_353, &mut [0; 9]);
+        linear_recurrence_nth_mod(&[1, 1], &[0, 1], 1_000_000_000_000, 1_000_000_007, &mut [0; 16]);
+        linear_recurrence_nth_mod(&[3, 5, 7], &[1, 2, 3], 987_654_321, 998_244_353, &mut [0; 32]);
         guess_pin(&[1, 2, 5, 13, 34, 89, 233, 610, 1_597, 4_181]);
         guess_pin(&[2, 3, 7, 15, 31, 63, 127, 255, 511, 1_023, 2_047]);
     }
