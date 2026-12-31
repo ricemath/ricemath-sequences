@@ -1,4 +1,0 @@
-- start: fix num_core unresolved import (Cargo dep alias + patch). Review fail: gate ran on head; src/number.rs uses num_core; need Cargo.toml dep + patch.
-- added ricemath-core dep line to python/pyo3/Cargo.toml; check lock
-- clippy/fmt/check_lints/doc_examples ok; number unit tests run
-- added pair==Fraction test, committed. Done except final report.
