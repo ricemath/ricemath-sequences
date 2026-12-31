@@ -270,7 +270,7 @@ try:
     run = subprocess.run(
         ['cargo', 'package', '--list', '--allow-dirty', '--offline', '--config',
          f"patch.crates-io.ricemath-core.path='{root / 'vendor/generated/num-core'}'"],
-                         capture_output=True, text=True, check=False)
+        capture_output=True, text=True, check=False)
 except OSError as error:
     fail(f'cargo package --list cannot run: {error}')
 if run.returncode != 0:
