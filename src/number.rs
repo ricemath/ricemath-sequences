@@ -208,6 +208,11 @@ mod tests {
     }
 
     #[test]
+    fn pair_and_fraction_of_one_third_are_equal() {
+        assert_eq!((1_i64, 3_i64).to_fraction(), Fraction::new(1, 3));
+    }
+
+    #[test]
     fn exact_arithmetic_and_its_limits() {
         let of = |n, d| Fraction::new(n, d).unwrap();
         let third = of(1, 3);
