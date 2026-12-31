@@ -90,6 +90,10 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
     gate.indexOf("# End the Excel block"),
   );
   assert.ok(block.includes('step "Excel: add-in build"'));
+  assert.ok(block.includes("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"));
+  const lint = await readFile(new URL("../../tools/lint.sh", import.meta.url), "utf8");
+  const lintExcel = lint.match(/lint_excel\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(lintExcel, "the standalone script must define the Excel lint checks");
   const files = [
     "package.json",
     "tsconfig.json",
@@ -103,7 +107,8 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
       readFile(new URL(`../${file}`, import.meta.url), "utf8"),
     ),
   );
-  for (const status of [0, 73]) {
+  const tools = ["tsc", "eslint", "prettier", "node"];
+  for (const failed of [undefined, ...tools]) {
     const checked = spawnSync(
       "bash",
       [
@@ -113,10 +118,13 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
         `
     step() { printf '\\n== %s\\n' "$*"; }
     require_tool() { command -v "$1" >/dev/null; }
-    tsc() { printf 'CHECK: tsc\\n'; return ${String(status)}; }
-    eslint() { printf 'CHECK: eslint\\n'; }
-    prettier() { printf 'CHECK: prettier\\n'; }
-    node() { printf 'CHECK: node\\n'; }
+    tsc() { printf 'CHECK: tsc\\n'; return ${failed === "tsc" ? "73" : "0"}; }
+    eslint() { printf 'CHECK: eslint\\n'; return ${failed === "eslint" ? "73" : "0"}; }
+    prettier() { printf 'CHECK: prettier\\n'; return ${failed === "prettier" ? "73" : "0"}; }
+    node() { printf 'CHECK: node\\n'; return ${failed === "node" ? "73" : "0"}; }
+    JS=unused
+    ${lintExcel}
+    lint_excel || exit $?
     ${block}
     printf 'GATE GREEN\\n'
   `,
@@ -126,6 +134,7 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
         encoding: "utf8",
       },
     );
+    const status = failed === undefined ? 0 : failed === "tsc" || failed === "eslint" ? 1 : 73;
     assert.equal(checked.status, status, checked.stderr);
     assert.ok(checked.stdout.includes("CHECK: tsc"));
     assert.doesNotMatch(checked.stdout, /SKIPPED/);
@@ -135,7 +144,12 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
       }
       assert.ok(checked.stdout.endsWith("GATE GREEN\n"));
     } else {
-      assert.doesNotMatch(checked.stdout, /CHECK: eslint|CHECK: prettier|GATE GREEN/);
+      assert.doesNotMatch(checked.stdout, /GATE GREEN/);
+      assert.ok(failed);
+      assert.ok(checked.stdout.includes(`CHECK: ${failed}`));
+      for (const later of tools.slice(tools.indexOf(failed) + 1)) {
+        assert.ok(!checked.stdout.includes(`CHECK: ${later}`), later);
+      }
     }
   }
   const after = await Promise.all(

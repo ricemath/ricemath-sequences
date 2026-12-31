@@ -1,2 +1,3 @@
 - `tools/lint.sh` lints each language other than Rust and Python; with no argument it takes the languages that the branch changed. The gate runs it with `--all`.
 - Include untracked files in lint inputs, fail when a required tool is missing, and reuse existing gate lint options. Rust regressions cover findings in new files and the gate's success and failure paths.
+- Keep the Excel ESLint gate command and test the relocated TypeScript checks in the standalone lint function, including failure propagation from each tool.
