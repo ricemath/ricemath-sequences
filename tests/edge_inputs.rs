@@ -165,7 +165,8 @@ fn recurrence_functions() {
     let lists: [&[i128]; 5] = [&[], &[0], &[i128::MAX, i128::MIN], &[-1, 1, -1], &I128];
     for coeffs in lists {
         for init in lists {
-            for n in U64 {
+            // The doc says that it takes n steps, so a huge n stays out of this loop.
+            for n in [0_u64, 1, 2, 3, 1_000] {
                 for len in [0_usize, 2, 9] {
                     run("linear_recurrence_nth", &(coeffs, init, n, len), || {
                         linear_recurrence_nth(coeffs, init, n, &mut vec![0; len])
