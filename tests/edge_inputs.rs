@@ -15,8 +15,18 @@ const U32: [u32; 4] = [0, 1, u32::MAX - 1, u32::MAX];
 #[test]
 fn scalar_u64_functions() {
     for n in U64 {
-        let _ = (totient(n), mobius(n), divisor_count(n), omega(n), big_omega(n), radical(n));
-        let _ = (divisor_sigma::<u64>(0, n), divisor_sigma::<u128>(u32::MAX, n));
+        let _ = (
+            totient(n),
+            mobius(n),
+            divisor_count(n),
+            omega(n),
+            big_omega(n),
+            radical(n),
+        );
+        let _ = (
+            divisor_sigma::<u64>(0, n),
+            divisor_sigma::<u128>(u32::MAX, n),
+        );
         let _ = (is_prime(n), next_prime(n), prev_prime(n));
         let _ = (polygonal::<u64>(0, n), polygonal::<u128>(u32::MAX, n));
         let _ = (pyramidal::<u64>(0, n), pyramidal::<u128>(u32::MAX, n));
@@ -40,10 +50,28 @@ fn scalar_u32_functions() {
         let _ = (factorial::<u64>(n), factorial::<u128>(n));
         let _ = (double_factorial::<u64>(n), double_factorial::<u128>(n));
         let _ = (subfactorial::<u64>(n), subfactorial::<u128>(n));
-        let _ = (fibonacci::<u64>(n), fibonacci::<u128>(n), lucas::<u64>(n), lucas::<u128>(n));
-        let _ = (catalan::<u64>(n), catalan::<u128>(n), bell::<u64>(n), bell::<u128>(n));
-        let _ = (motzkin::<u128>(n), schroeder_large::<u128>(n), schroeder_small::<u128>(n));
-        let _ = (zigzag_work_len(n) > 0, zigzag::<u128>(n, &mut []), bernoulli(n, &mut []));
+        let _ = (
+            fibonacci::<u64>(n),
+            fibonacci::<u128>(n),
+            lucas::<u64>(n),
+            lucas::<u128>(n),
+        );
+        let _ = (
+            catalan::<u64>(n),
+            catalan::<u128>(n),
+            bell::<u64>(n),
+            bell::<u128>(n),
+        );
+        let _ = (
+            motzkin::<u128>(n),
+            schroeder_large::<u128>(n),
+            schroeder_small::<u128>(n),
+        );
+        let _ = (
+            zigzag_work_len(n) > 0,
+            zigzag::<u128>(n, &mut []),
+            bernoulli(n, &mut []),
+        );
         let _ = genocchi(n, &mut []);
         for k in U32 {
             let _ = (stirling1::<u128>(n, k), stirling2::<u128>(n, k));
