@@ -52,13 +52,11 @@ fn two<A: Copy + Debug, B: Copy + Debug, R: Debug, E: Debug>(
 
 type Table<T> = [(&'static str, fn(u32) -> Result<T, Error>); 10];
 
-/// Gives a plain value the shape of the other calls.
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "the sweep helpers take a function that gives a Result"
-)]
-fn ok<R>(value: R) -> Result<R, Error> {
-    Ok(value)
+/// A call that gives a plain value, not a `Result`.
+fn plain<A: Copy + Debug, R: Debug>(name: &str, values: &[A], call: impl Fn(A) -> R) {
+    for &x in values {
+        run(name, &x, || Ok::<R, Error>(call(x)));
+    }
 }
 
 #[test]
@@ -82,22 +80,20 @@ fn arithmetic_functions() {
 
 #[test]
 fn prime_functions() {
-    one("is_prime", &U64, |n| ok(is_prime(n)));
-    one("is_prime_u128", &U128, |n| ok(is_prime_u128(n)));
+    plain("is_prime", &U64, is_prime);
+    plain("is_prime_u128", &U128, is_prime_u128);
     one("next_prime", &U64, next_prime);
     one("prev_prime", &U64, prev_prime);
     // nth_prime(u32::MAX) walks about 10^11 primes: the large index stays out of this test.
     one("nth_prime", &[0_u32, 1, 2, 3, 1_000], nth_prime);
-    one("prime_count_work_len", &U64, |x| {
-        ok(prime_count_work_len(x))
-    });
+    plain("prime_count_work_len", &U64, prime_count_work_len);
     two("prime_count", &U64, &[0_usize, 1, 4], |x, n| {
         prime_count(x, &mut vec![0; n])
     });
     for len in [0_usize, 1, 5] {
         run("primes_into", &len, || {
             primes_into(&mut vec![0; len]);
-            ok(0)
+            Ok::<u8, Error>(0)
         });
     }
     for n in U128 {
@@ -160,10 +156,12 @@ fn combinatorial_and_elementary_functions() {
     two("pyramidal", &U32, &U64, pyramidal::<u64>);
     two("pyramidal", &U32, &U64, pyramidal::<u128>);
     two("polygonal_index", &U32, &U64, polygonal_index);
-    one("fibonacci_index", &U128, |x| ok(fibonacci_index(x)));
+    plain("fibonacci_index", &U128, fibonacci_index);
     // The work length of zigzag is small here, so a large n is refused before any work.
     for n in U32 {
-        run("zigzag_work_len", &n, || ok(zigzag_work_len(n)));
+        run("zigzag_work_len", &n, || {
+            Ok::<usize, Error>(zigzag_work_len(n))
+        });
         for len in [0_usize, 1, 8] {
             run("zigzag", &(n, len), || zigzag::<u64>(n, &mut vec![0; len]));
             run("zigzag", &(n, len), || zigzag::<u128>(n, &mut vec![0; len]));
