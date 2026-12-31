@@ -17,13 +17,20 @@ fn workflows() -> Option<Vec<(String, String)>> {
         return None;
     }
     let mut out = Vec::new();
-    let entries = std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("cannot list {}: {e}", dir.display()));
+    let entries =
+        std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("cannot list {}: {e}", dir.display()));
     for entry in entries {
-        let path = entry.unwrap_or_else(|e| panic!("cannot list entry: {e}")).path();
+        let path = entry
+            .unwrap_or_else(|e| panic!("cannot list entry: {e}"))
+            .path();
         if path.extension().is_some_and(|x| x == "yml") {
             let text = std::fs::read_to_string(&path)
                 .unwrap_or_else(|e| panic!("cannot read {}: {e}", path.display()));
-            out.push((path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned()), text));
+            out.push((
+                path.file_name()
+                    .map_or_else(String::new, |n| n.to_string_lossy().into_owned()),
+                text,
+            ));
         }
     }
     out.sort();
@@ -38,7 +45,8 @@ fn jobs(text: &str) -> Vec<(String, String)> {
         if line == "jobs:" {
             in_jobs = true;
         } else if in_jobs {
-            if line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':') {
+            if line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':')
+            {
                 out.push((line.trim().to_string(), String::new()));
             } else if let Some(last) = out.last_mut() {
                 last.1.push_str(line);
@@ -56,9 +64,14 @@ fn lib_names(text: &str) -> Vec<String> {
     let mut i = 0;
     while let Some(pos) = text[i..].find("LIB_") {
         let start = i + pos;
-        let before_ok = start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
+        let before_ok =
+            start == 0 || !(bytes[start - 1].is_ascii_alphanumeric() || bytes[start - 1] == b'_');
         let mut end = start + 4;
-        while end < bytes.len() && (bytes[end].is_ascii_uppercase() || bytes[end].is_ascii_digit() || bytes[end] == b'_') {
+        while end < bytes.len()
+            && (bytes[end].is_ascii_uppercase()
+                || bytes[end].is_ascii_digit()
+                || bytes[end] == b'_')
+        {
             end += 1;
         }
         if before_ok && end > start + 4 {
@@ -73,7 +86,8 @@ fn lib_names(text: &str) -> Vec<String> {
 fn defines(text: &str, name: &str) -> bool {
     text.lines().any(|l| {
         let t = l.trim_start().trim_start_matches("- ");
-        t.starts_with(&format!("{name}:")) || t.contains(&format!("{name}=")) && t.contains("GITHUB_ENV")
+        t.starts_with(&format!("{name}:"))
+            || t.contains(&format!("{name}=")) && t.contains("GITHUB_ENV")
     })
 }
 
@@ -102,7 +116,8 @@ fn check_installed(tool: &str, installed_by: impl Fn(&str) -> bool) {
         for (job, body) in jobs(text) {
             let call = body.lines().position(|l| {
                 let t = l.trim_start();
-                !t.starts_with('#') && (t.contains(&format!("{tool} ")) || t.starts_with(&format!("run: {tool}")))
+                !t.starts_with('#')
+                    && (t.contains(&format!("{tool} ")) || t.starts_with(&format!("run: {tool}")))
                     && !t.contains("pip install")
                     && !t.contains("apt-get install")
             });
@@ -113,7 +128,10 @@ fn check_installed(tool: &str, installed_by: impl Fn(&str) -> bool) {
             }
         }
     }
-    assert!(bad.is_empty(), "{tool} is called with no earlier install in: {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "{tool} is called with no earlier install in: {bad:?}"
+    );
 }
 
 #[test]
@@ -127,10 +145,18 @@ fn cpanm_is_installed_with_perl5lib_before_use() {
 
 #[test]
 fn pytest_is_installed_before_use() {
-    check_installed("python -m pytest", |b| b.contains("pytest") && b.contains("pip install"));
-    check_installed("\"$py/python\" -m pytest", |b| b.contains("pytest") && b.contains("pip install"));
-    check_installed("\"$python_path\" -m pytest", |b| b.contains("pytest") && b.contains("pip install"));
-    check_installed("\"$venv/python\" -m pytest", |b| b.contains("pytest") && b.contains("pip install"));
+    check_installed("python -m pytest", |b| {
+        b.contains("pytest") && b.contains("pip install")
+    });
+    check_installed("\"$py/python\" -m pytest", |b| {
+        b.contains("pytest") && b.contains("pip install")
+    });
+    check_installed("\"$python_path\" -m pytest", |b| {
+        b.contains("pytest") && b.contains("pip install")
+    });
+    check_installed("\"$venv/python\" -m pytest", |b| {
+        b.contains("pytest") && b.contains("pip install")
+    });
 }
 
 #[test]
@@ -154,7 +180,10 @@ fn java_jobs_have_the_setup_java_step() {
             }
         }
     }
-    assert!(bad.is_empty(), "Java is used without setup-java in: {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "Java is used without setup-java in: {bad:?}"
+    );
 }
 
 #[test]
