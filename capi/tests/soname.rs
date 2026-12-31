@@ -11,7 +11,29 @@ type TestResult = Result<(), Box<dyn Error>>;
 
 const SHORT: &str = "libricemath_sequences_capi.so";
 
-fn built_library() -> Result<PathBuf, Box<dyn Error>> {
+/// The places of the shared library, in the order of the search: the folder of the target
+/// (debug, then release), then the folder of the target triple, when one is named.
+fn candidates(target: &Path) -> Vec<PathBuf> {
+    let mut dirs = vec![target.join("debug")];
+    let triple = std::env::var_os("CARGO_BUILD_TARGET").map(PathBuf::from);
+    if let Some(t) = &triple {
+        dirs.push(target.join(t).join("debug"));
+    }
+    dirs.push(target.join("release"));
+    if let Some(t) = &triple {
+        dirs.push(target.join(t).join("release"));
+    }
+    dirs.into_iter().map(|d| d.join(SHORT)).collect()
+}
+
+/// True when the test runs for musl (Alpine) or for a target other than the build machine,
+/// where Rust may make no shared library with its usual settings.
+fn no_shared_library_expected() -> bool {
+    cfg!(target_env = "musl") || std::env::var_os("CARGO_BUILD_TARGET").is_some()
+}
+
+/// Returns the shared library, or `None` (after one line on stdout) when this target makes none.
+fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     // Always build first: an old file in the target folder must not be read.
     let status = Command::new(env!("CARGO"))
         .args([
@@ -31,11 +53,17 @@ fn built_library() -> Result<PathBuf, Box<dyn Error>> {
             .join("..")
             .join("target"),
     };
-    let lib = target.join("debug").join(SHORT);
-    if !lib.exists() {
-        return Err(format!("missing {}", lib.display()).into());
+    if let Some(lib) = candidates(&target).into_iter().find(|p| p.exists()) {
+        return Ok(Some(lib));
     }
-    Ok(lib)
+    if no_shared_library_expected() {
+        println!(
+            "soname: no shared library under {} on this target (musl or cross build); test skipped",
+            target.display()
+        );
+        return Ok(None);
+    }
+    Err(format!("missing {SHORT} under {}", target.display()).into())
 }
 
 fn readelf_dynamic(lib: &Path) -> Result<String, Box<dyn Error>> {
@@ -62,7 +90,9 @@ fn needed(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn shared_library_has_short_soname() -> TestResult {
-    let lib = built_library()?;
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let dynamic = readelf_dynamic(&lib)?;
     assert_eq!(soname(&dynamic).as_deref(), Some(SHORT), "{dynamic}");
     Ok(())
@@ -70,7 +100,9 @@ fn shared_library_has_short_soname() -> TestResult {
 
 #[test]
 fn program_linked_with_full_path_needs_only_short_name() -> TestResult {
-    let lib = built_library()?;
+    let Some(lib) = built_library()? else {
+        return Ok(());
+    };
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
     fs::create_dir_all(&dir)?;
     let src = dir.join("main.c");
