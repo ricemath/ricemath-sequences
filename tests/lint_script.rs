@@ -1,4 +1,5 @@
 //! `tools/lint.sh` picks the languages of a branch, fails on a finding and on a missing tool.
+#![cfg(unix)]
 mod common;
 //
 // The test builds a temporary git repository with the script, two language folders and a small
@@ -257,4 +258,31 @@ fn gate_lint_failure_prevents_green() {
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("lint: capi has findings"), "{out}");
     assert!(!out.contains("GATE GREEN"), "{out}");
+}
+
+#[test]
+fn committed_change_ignores_own_task_remote() {
+    let Some(text) = script() else { return };
+    let f = fixture("committed", &text);
+    f.fake("cc", "exit 0");
+    f.put("wasm/a.js", "let changed = true;\n");
+    f.git(&["add", "wasm/a.js"]);
+    f.git(&["commit", "-q", "-m", "change JavaScript"]);
+    f.git(&["update-ref", "refs/remotes/origin/task/example", "HEAD"]);
+    let (code, out) = f.run(&[], false);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("lint: wasm is done"), "{out}");
+    assert!(!out.contains("capi"), "{out}");
+}
+
+#[test]
+fn tracked_edit_lints_only_its_language() {
+    let Some(text) = script() else { return };
+    let f = fixture("tracked", &text);
+    f.fake("cc", "exit 0");
+    f.put("capi/a.c", "int changed(void);\n");
+    let (code, out) = f.run(&[], false);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("lint: capi is done"), "{out}");
+    assert!(!out.contains("wasm"), "{out}");
 }
