@@ -34,33 +34,33 @@ There are 792 different teams that can cover the shift.
 
 ## Count usable offsets in a repeating cycle
 
-A repeating 36 hour cycle has one offset for each hour. Count the offsets that share no factor with the cycle length.
+A cycle repeats every 36 hours and has one candidate start offset for each hour. Count offsets that share no factor with the cycle length.
 
 ```rust
 use ricemath_sequences::totient;
 
 fn main() {
     let offsets = totient(36).unwrap();
-    println!("Usable offsets: {offsets} hours");
+    println!("Usable offsets: {offsets}");
 }
 ```
 
 ```text
-Usable offsets: 12 hours
+Usable offsets: 12
 ```
 
 ```python
 from math import gcd
 
 offsets = sum(gcd(hour, 36) == 1 for hour in range(1, 37))
-print(f"Usable offsets: {offsets} hours")
+print(f"Usable offsets: {offsets}")
 ```
 
 ```text
-Usable offsets: 12 hours
+Usable offsets: 12
 ```
 
-Twelve offsets repeat without sharing a divisor with the cycle length.
+Twelve start offsets share no divisor with the cycle length.
 
 ## Estimate a count from two earlier weeks
 
