@@ -62,8 +62,8 @@ to inspect `status`, `code`, `input`, and `reason`.
   results must fit their core type; overflow throws `SequencesError`.
 - A panic traps as a `WebAssembly.RuntimeError`; the wrapper does not turn it
   into a `SequencesError` or retry the call.
-- The package is private and not published. Use the local wrapper and module;
-  no npm installation or runtime dependency is needed.
+- If the registry does not have this version, build the wrapper and module from
+  the source; no npm runtime dependency is needed.
 
 ## Tests and proof of equal bits
 

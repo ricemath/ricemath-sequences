@@ -1,0 +1,1 @@
+- Split missing language functions into independent per-language lists, preserve all 68 existing pairs, and test strict checks and conflict-free merges.

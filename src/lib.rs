@@ -17,7 +17,9 @@
 //! `ricemath_sequences::combinatorial::binomial`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a function
-//! that makes a sequence fills a slice of the caller. It has no dependency.
+//! that makes a sequence fills a slice of the caller.
+//!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_sequences::{fibonacci, lucas};
@@ -58,6 +60,7 @@
 
 mod arith;
 mod error;
+mod number;
 mod uint;
 
 pub mod arithmetic;
@@ -74,6 +77,7 @@ pub mod primes;
 pub mod transform;
 
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use uint::Uint;
 
 pub use arithmetic::{big_omega, divisor_count, divisor_sigma, mobius, omega, totient};

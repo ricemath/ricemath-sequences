@@ -1,0 +1,43 @@
+How good is this coprime sum triple compared with its distinct prime factors?	abc_quality
+How many ways can I split ten different things into groups?	bell
+What is the shortest rule relating earlier terms in this list of remainders?	berlekamp_massey
+How many prime factors does a number have when repetitions count?	big_omega
+How many ways can I pick five players from twelve when order does not matter?	binomial
+How do I weight a list by rows of Pascal's triangle and sum each row?	binomial_transform
+How many ways can I arrange ten pairs of balanced brackets?	catalan
+How many sums of different positive whole numbers make each total?	distinct_partitions_into
+How many positive divisors does thirty six have?	divisor_count
+What is the sum of squares of the positive divisors of a number?	divisor_sigma
+What is the product of nine times seven times five times three times one?	double_factorial
+How many assemblies of each total size can I build from these counts of kinds of parts?	euler_transform
+What are the prime divisors and their exponents for a 64 bit number?	factor
+Can I split a 128 bit number into prime powers with a limit on the work?	factor_u128
+How many orders can ten different things stand in a row?	factorial
+What is the tenth term of the sequence starting zero and one and adding its two predecessors?	fibonacci
+Does fifty five occur in the sequence starting zero and one and where?	fibonacci_index
+Can I get the first ten terms starting zero and one and adding the two preceding terms?	fibonacci_into
+What integer coefficients relate earlier terms in this list?	guess_linear_recurrence
+How do I recover my original list after weighting by rows of Pascal's triangle?	inverse_binomial_transform
+How do I recover the counts of kinds of parts from counts of whole assemblies?	inverse_euler_transform
+How do I add the list terms at all the divisors of each position?	inverse_mobius_transform
+Does this 64 bit number have exactly two positive divisors?	is_prime
+Is a 128 bit number composite or probably prime?	is_prime_u128
+What exact term is at index thirty for this rule and these starting values?	linear_recurrence_nth
+What is the remainder of a distant term from this rule and these starting values?	linear_recurrence_nth_mod
+What is the tenth term of the sequence starting two and one and adding its two predecessors?	lucas
+Is this number squarefree and is its distinct prime count odd or even?	mobius
+How do I undo sums over divisors of each position in my list?	mobius_transform
+What is the first prime strictly above one hundred?	next_prime
+What is the hundredth prime in increasing order?	nth_prime
+How many different primes divide three hundred and sixty?	omega
+How many unordered sums of positive whole numbers make each total with repeats allowed?	partitions_into
+How many dots are in the tenth pentagon pattern?	polygonal
+Can thirty five dots form a pentagon pattern and which position is it?	polygonal_index
+What is the largest prime strictly below one hundred?	prev_prime
+Can I get a list of the first ten primes?	primes_into
+How many balls are stacked in a pyramid with five square layers?	pyramidal
+What is the product of the different primes dividing three hundred and sixty?	radical
+How many ways can I seat five people at two round tables?	stirling1
+How many ways can I split five different things into exactly two nonempty groups?	stirling2
+How many gift swaps leave nobody with their own gift?	subfactorial
+How many positive integers up to thirty six are coprime to it?	totient

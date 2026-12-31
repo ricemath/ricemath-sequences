@@ -1,0 +1,1 @@
+- Add a packaged assistant catalogue for all 43 Python sequence functions, documented examples, and 43 plain-language search questions with validation in the gate.

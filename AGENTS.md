@@ -19,7 +19,8 @@
 4. No upstream code is ported. Write the Rust code new from the definitions and the method in the
    stub doc. The plan row names `math-prime-util` as a base: this crate does not depend on it and
    does not copy it; it has its own small primality test and factorization (`src/arith.rs`).
-5. Dependencies of the library: none. No dependency, no dev-dependency and no other ricemath crate
+5. Dependencies of the library: the shared number crate (alias `num_core`), from the checked copy in
+   `vendor/generated/num-core/`. No other dependency, no dev-dependency and no other ricemath crate
    without the owner's approval.
 6. Code and comments name no build box, no person other than the copyright holder and the authors of
    cited sources, and no development branch.
@@ -137,9 +138,19 @@ Write outputs only on success, before writing the detail and returning the code.
 The field is the core argument name, or the C argument name for a null pointer.
 No error state is stored by the library.
 
+## Number forms
+
+Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio` (integers of 32 and 64 bits and exact ratios). `tools/gen_number_forms.py --write MODULE` writes `name_f32` and `name_ratio` to `src/generated/` and the list to `docs/number-forms/MODULE.tsv`. Edit only the columns formula, example and reason of that list. Never edit a generated file. When you change a public function, run `--write` for its module, then `--join` when `docs/number-forms.tsv` exists.
+
 12. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ## One file for each writer
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`.
+After a merge conflict in `tools/language_gaps.txt` or in this folder: take the version of the base
+(when the base does not have the file, `git rm` it), then run the same command.
+Never join both sides: this brings back lines of finished functions.
 
 Many tasks run side by side, and two tasks never write the same file. The folder NAME.d/ makes the file NAME.EXT:
 `python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
