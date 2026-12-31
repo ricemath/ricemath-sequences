@@ -146,7 +146,9 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
       if (tool === missing || (Array.isArray(missing) && missing.includes(tool))) continue;
       if (tool === "aunit") continue;
       let body = "exit 0";
-      if (tool === "gprls") {
+      if (tool === "grep") {
+        body = 'exec /usr/bin/grep "$@"';
+      } else if (tool === "gprls") {
         body = missing === "aunit" ? "exit 1" : "exit 0";
       } else if (tool === "rustup") {
         body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
