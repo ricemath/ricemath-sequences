@@ -32,6 +32,7 @@ fn no_shared_library_expected() -> bool {
     cfg!(target_env = "musl") || std::env::var_os("CARGO_BUILD_TARGET").is_some()
 }
 
+#[expect(clippy::print_stdout, reason = "the one line that says the test is skipped")]
 /// Returns the shared library, or `None` (after one line on stdout) when this target makes none.
 fn built_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     // Always build first: an old file in the target folder must not be read.
