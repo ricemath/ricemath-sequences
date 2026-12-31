@@ -4,7 +4,7 @@
 # A missing tool is an error. The gate runs it with --all.
 set -u
 cd "$(dirname "$0")/.." || exit 1
-for place in "$HOME/.local/bin" "$HOME/.local/go/bin" "$HOME/go/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.local/rlang/bin" "$HOME/perl5/bin"; do
+for place in "$HOME/.local/bin" "$HOME/.local/go/bin" "$HOME/go/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/perl5/bin"; do
     PATH="$place:$PATH"
 done
 PATH="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules/.bin:$PATH"
@@ -17,7 +17,7 @@ JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
-LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
+LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
@@ -39,9 +39,12 @@ lint_capi() {
     C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"
     C_FILES=$(files capi '*.c')
     W="-Wall -Wextra -Wpedantic -Werror"
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+    for c in $C_FILES; do
+        cc -std=c11 -c -o "$OUT/c.o" -Wall -Wextra -Wpedantic -Werror -Wshadow -Wstrict-prototypes -Wvla -Icapi/include -Icapi/tests "$c" || return 1
+    done
+  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null || return 1; done
+  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c - || return 1; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ - || return 1; done
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC || return 1
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 }
 
@@ -50,12 +53,12 @@ type_check() { # each TypeScript project below the folder
 }
 
 lint_wasm() {
-JS_FILES=$(find wasm tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
+JS_FILES=$(files wasm '*.js' '*.mjs')
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
 else
-  for f in $JS_FILES; do node --check "$f"; done
+  for f in $JS_FILES; do node --check "$f" || return 1; done
 fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json || return 1; fi
     type_check wasm
 
 }
@@ -65,7 +68,7 @@ lint_go() {
     [ -z "$out" ] || { printf '%s\n' "$out"; return 1; }
     (cd go && go vet ./...) || return 1
 for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
+  out=$("$tool" -l go) || return 1
   if [ -n "$out" ]; then printf '%s\n' "$out"; return 1; fi
 done
 (cd go && staticcheck ./...) || return 1
@@ -79,6 +82,7 @@ lint_ada() {
 }
 
 lint_r() {
+    PATH="$HOME/.local/rlang/bin:$PATH"; export PATH
     Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null || return 1
     Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
         x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
@@ -119,15 +123,15 @@ lint_cobol() {
 lint_perl() {
 PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
 PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)
-for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $PERL_FILES; do perl -Iperl/lib -c "$f" || return 1; done
 for f in $PM_FILES; do
   pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; return 1; }
   if printf '%s\n' "$pod_out" | grep -Eq 'WARNING|ERROR'; then printf '%s\n' "$pod_out"; return 1; fi
 done
 bad_nc=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES 2>/dev/null | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)
 if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; return 1; fi
-for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
-for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f" || return 1; done
+for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" >"$OUT/perltidy" || return 1; diff -u "$f" "$OUT/perltidy" || return 1; done
 
 }
 
@@ -148,6 +152,17 @@ tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
 
 }
 
+lint_excel_xll() {
+  XLL_MINGW_INC=$(x86_64-w64-mingw32-gcc -print-file-name=include)/../../../../x86_64-w64-mingw32/include
+  [ -d "$XLL_MINGW_INC" ] || XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
+  if command -v clang-tidy >/dev/null 2>&1; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src || return 1
+  else return 1; fi
+  if command -v cppcheck >/dev/null 2>&1; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c || return 1
+  else return 1; fi
+}
+
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
@@ -156,7 +171,29 @@ esac
 for language in $LANGUAGES; do
     [ -d "$language" ] && printf '%s\n' $selected | grep -qx "$language" || continue
     if [ "${1-}" = --list ]; then echo "$language"; continue; fi
-    (lint_"$language") >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
+    case "$language" in
+        capi) required="cc c++ gcc g++ clang-tidy cppcheck" ;;
+        wasm) required="node tsc" ;;
+        go) required="gofmt go gofumpt goimports staticcheck golangci-lint" ;;
+        ada) required="gnatformat gnatcheck" ;;
+        r) required="Rscript" ;;
+        java) required="javac" ;;
+        csharp) required="dotnet" ;;
+        fortran) required="gfortran" ;;
+        cobol) required="cobc" ;;
+        perl) required="perl perlcritic perltidy podchecker" ;;
+        matlab) required="mh_style mh_lint mh_metric" ;;
+        excel) required="tsc eslint prettier" ;;
+        excel-xll) required="x86_64-w64-mingw32-gcc clang-tidy cppcheck" ;;
+    esac
+    missing=
+    for tool in $required; do
+        command -v "$tool" >/dev/null 2>&1 || { echo "lint: $language needs missing tool $tool"; missing=1; }
+    done
+    if [ -n "$missing" ]; then
+        echo "lint: $language has findings"; touch "$OUT/red"; continue
+    fi
+    (if [ "$language" = excel-xll ]; then lint_excel_xll; else lint_"$language"; fi) >"$OUT/$language.txt" 2>&1 || { cat "$OUT/$language.txt"; echo "lint: $language has findings"; touch "$OUT/red"; }
     echo "lint: $language is done"
 done
 test ! -e "$OUT/red"

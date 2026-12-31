@@ -102,7 +102,9 @@ fn fixture(tag: &str, text: &str) -> Fixture {
     f.put("tools/lint.sh", text);
     f.put("capi/a.c", "int a(void);\n");
     f.put("wasm/a.js", "let a = 1;\n");
-    f.fake("c++", "exit 0");
+    for tool in ["c++", "gcc", "g++", "clang-tidy", "cppcheck"] {
+        f.fake(tool, "exit 0");
+    }
     f.fake("node", "exit 0");
     f.fake("tsc", "exit 0");
     f.git(&["init", "-q"]);
