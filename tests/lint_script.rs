@@ -10,8 +10,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const SYSTEM_TOOLS: [&str; 12] = [
-    "sh", "git", "cut", "sort", "grep", "mktemp", "rm", "dirname", "touch", "cat", "tee", "test",
+const SYSTEM_TOOLS: [&str; 13] = [
+    "sh", "bash", "git", "cut", "sort", "grep", "mktemp", "rm", "dirname", "touch", "cat", "tee",
+    "test",
 ];
 
 fn script() -> Option<String> {

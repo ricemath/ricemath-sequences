@@ -727,13 +727,6 @@ for path in pathlib.Path('matlab').rglob('*.m'):
         if 'pragma Justify' in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"\s*[^"\s][^"]*"\)', line):
             raise SystemExit(f'{path}: metric suppression needs a reason')
 PY
-step "MATLAB: MEX gateway C lint"
-OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
-M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-sequences-capi
 mkdir -p target/matlab

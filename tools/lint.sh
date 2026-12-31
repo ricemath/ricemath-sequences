@@ -18,7 +18,7 @@ JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
-LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll"
+LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll kotlin php swift vb"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
@@ -141,6 +141,13 @@ for tool in mh_style mh_lint mh_metric; do
   if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/ || return 1; else "$tool" matlab/ || return 1; fi
 done
 
+OCT_INC=$(mkoctfile -p OCTINCLUDEDIR) || return 1
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null || return 1
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC" || return 1
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c || return 1
+
 }
 
 lint_excel() {
@@ -164,6 +171,28 @@ lint_excel_xll() {
   else return 1; fi
 }
 
+lint_kotlin() {
+    lint_java || return 1
+    kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/kotlin-main" $(files kotlin 'src/main/*.kt') || return 1
+    kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/kotlin-main" -d "$OUT/kotlin-test" $(files kotlin 'src/test/*.kt')
+}
+
+lint_php() {
+    for f in php/src/*.php php/tests/*.php; do
+        php -l "$f" >/dev/null || return 1
+    done
+}
+
+lint_swift() {
+    for f in $(files swift '*.swift'); do
+        swiftc -frontend -parse "$f" || return 1
+    done
+}
+
+lint_vb() {
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
+}
+
 case "${1-}" in
     --all | --list) selected=$LANGUAGES ;;
     "") selected=$(changed | cut -d/ -f1 | sort -u) ;;
@@ -183,8 +212,12 @@ for language in $LANGUAGES; do
         fortran) required="gfortran" ;;
         cobol) required="cobc" ;;
         perl) required="perl perlcritic perltidy podchecker" ;;
-        matlab) required="mh_style mh_lint mh_metric" ;;
+        matlab) required="mh_style mh_lint mh_metric mkoctfile gcc clang-tidy cppcheck" ;;
         excel) required="tsc eslint prettier" ;;
+        kotlin) required="kotlinc javac" ;;
+        php) required="php" ;;
+        swift) required="swiftc" ;;
+        vb) required="dotnet" ;;
         excel-xll) required="x86_64-w64-mingw32-gcc clang-tidy cppcheck" ;;
     esac
     missing=
