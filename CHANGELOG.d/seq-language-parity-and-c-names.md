@@ -1,0 +1,1 @@
+- `tools/check_language_functions.py` compares each language folder and the C library with the C header; `docs/language-coverage.md` lists the exceptions.
