@@ -3,6 +3,9 @@
 //! file also proves the same bits on all of them. After a wanted change run it with `WRITE_PINS=1`.
 
 use core::fmt::Debug;
+use ricemath_sequences::combinatorial::*;
+use ricemath_sequences::factor::*;
+use ricemath_sequences::primes::*;
 use ricemath_sequences::*;
 use std::collections::BTreeMap;
 
