@@ -249,7 +249,6 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
     assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
 }
 
-
 fn worked_example_blocks(document: &str, language: &str) -> Vec<(String, String)> {
     document
         .split(&format!("```{language}\n"))
@@ -320,7 +319,10 @@ fn given_worked_examples_when_run_then_rust_and_python_print_the_results() {
                 "{}",
                 String::from_utf8_lossy(&output.stderr)
             );
-            assert_eq!(String::from_utf8(output.stdout).unwrap(), format!("{printed}\n"));
+            assert_eq!(
+                String::from_utf8(output.stdout).unwrap(),
+                format!("{printed}\n")
+            );
         }
     }
     std::fs::remove_dir_all(directory).unwrap();
