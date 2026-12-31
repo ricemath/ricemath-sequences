@@ -134,13 +134,13 @@ fn sequence_calls() -> Vec<(&'static str, String)> {
         fibonacci::<u128>(171);
         lucas::<u64>(87);
         lucas::<u128>(167);
-        with(&[0_u64; 9], |out| fibonacci_into(out));
-        with(&[0_u128; 7], |out| fibonacci_into(out));
+        with(&[0_u64; 9], fibonacci_into);
+        with(&[0_u128; 7], fibonacci_into);
         fibonacci_index(12_586_269_025);
         fibonacci_index(12_586_269_026);
-        with(&[0_u64; 25], |out| partitions_into(out));
-        with(&[0_u128; 40], |out| distinct_partitions_into(out));
-        with(&[0_u64; 12], |out| primes_into(out));
+        with(&[0_u64; 25], partitions_into);
+        with(&[0_u128; 40], distinct_partitions_into);
+        with(&[0_u64; 12], primes_into);
         next_prime(1_000_000_000_000);
         prev_prime(1_000_000_000_000);
         nth_prime(12_345);

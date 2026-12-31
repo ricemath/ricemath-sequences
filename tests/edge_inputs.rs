@@ -50,6 +50,13 @@ fn two<A: Copy + Debug, B: Copy + Debug, R: Debug, E: Debug>(
     }
 }
 
+type Table<T> = [(&'static str, fn(u32) -> Result<T, Error>); 10];
+
+/// Gives a plain value the shape of the other calls.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the sweep helpers take a function that gives a Result"
+)]
 fn ok<R>(value: R) -> Result<R, Error> {
     Ok(value)
 }
@@ -68,7 +75,9 @@ fn arithmetic_functions() {
         two("abc_quality", &U64, &U64, |b, c| abc_quality(a, b, c));
     }
     // A sum that is a coprime triple, at the edge of the range.
-    run("abc_quality", &"edge", || abc_quality(1, u64::MAX - 1, u64::MAX));
+    run("abc_quality", &"edge", || {
+        abc_quality(1, u64::MAX - 1, u64::MAX)
+    });
 }
 
 #[test]
@@ -79,12 +88,17 @@ fn prime_functions() {
     one("prev_prime", &U64, prev_prime);
     // nth_prime(u32::MAX) walks about 10^11 primes: the large index stays out of this test.
     one("nth_prime", &[0_u32, 1, 2, 3, 1_000], nth_prime);
-    one("prime_count_work_len", &U64, |x| ok(prime_count_work_len(x)));
+    one("prime_count_work_len", &U64, |x| {
+        ok(prime_count_work_len(x))
+    });
     two("prime_count", &U64, &[0_usize, 1, 4], |x, n| {
         prime_count(x, &mut vec![0; n])
     });
     for len in [0_usize, 1, 5] {
-        run("primes_into", &len, || ok(primes_into(&mut vec![0; len])));
+        run("primes_into", &len, || {
+            primes_into(&mut vec![0; len]);
+            ok(0)
+        });
     }
     for n in U128 {
         for steps in [0_u64, 1, 1_000] {
@@ -109,7 +123,7 @@ fn prime_functions() {
 fn combinatorial_and_elementary_functions() {
     two("binomial", &U64, &U64, binomial::<u64>);
     two("binomial", &U64, &U64, binomial::<u128>);
-    let table: [(&str, fn(u32) -> Result<u64, Error>); 10] = [
+    let table: Table<u64> = [
         ("catalan", catalan::<u64>),
         ("bell", bell::<u64>),
         ("motzkin", motzkin::<u64>),
@@ -124,7 +138,7 @@ fn combinatorial_and_elementary_functions() {
     for (name, f) in table {
         one(name, &U32, f);
     }
-    let table: [(&str, fn(u32) -> Result<u128, Error>); 10] = [
+    let table: Table<u128> = [
         ("catalan", catalan::<u128>),
         ("bell", bell::<u128>),
         ("motzkin", motzkin::<u128>),
@@ -198,7 +212,13 @@ fn recurrence_functions() {
             }
         }
     }
-    let lists: [&[i128]; 5] = [&[], &[0], &[i128::MAX, i128::MIN, i128::MAX], &[1, 2, 4, 8, 16], &I128];
+    let lists: [&[i128]; 5] = [
+        &[],
+        &[0],
+        &[i128::MAX, i128::MIN, i128::MAX],
+        &[1, 2, 4, 8, 16],
+        &I128,
+    ];
     for seq in lists {
         for (a, b) in [(0_usize, 0_usize), (8, 8), (8, 80), (3, 17)] {
             run("guess_linear_recurrence", &(seq, a, b), || {
@@ -211,10 +231,18 @@ fn recurrence_functions() {
 #[test]
 fn fill_functions_and_transforms_take_any_length() {
     for len in [0_usize, 1, 2, 3, 100, 200] {
-        run("fibonacci_into", &len, || fibonacci_into::<u64>(&mut vec![0; len]));
-        run("fibonacci_into", &len, || fibonacci_into::<u128>(&mut vec![0; len]));
-        run("partitions_into", &len, || partitions_into::<u64>(&mut vec![0; len]));
-        run("partitions_into", &len, || partitions_into::<u128>(&mut vec![0; len]));
+        run("fibonacci_into", &len, || {
+            fibonacci_into::<u64>(&mut vec![0; len])
+        });
+        run("fibonacci_into", &len, || {
+            fibonacci_into::<u128>(&mut vec![0; len])
+        });
+        run("partitions_into", &len, || {
+            partitions_into::<u64>(&mut vec![0; len])
+        });
+        run("partitions_into", &len, || {
+            partitions_into::<u128>(&mut vec![0; len])
+        });
         run("distinct_partitions_into", &len, || {
             distinct_partitions_into::<u64>(&mut vec![0; len])
         });
@@ -222,7 +250,13 @@ fn fill_functions_and_transforms_take_any_length() {
             distinct_partitions_into::<u128>(&mut vec![0; len])
         });
     }
-    let lists: [&[i128]; 5] = [&[], &[i128::MIN], &[i128::MAX, i128::MAX], &I128, &[-1; 130]];
+    let lists: [&[i128]; 5] = [
+        &[],
+        &[i128::MIN],
+        &[i128::MAX, i128::MAX],
+        &I128,
+        &[-1; 130],
+    ];
     for a in lists {
         for out_len in [0_usize, 1, 7, 130] {
             for work_len in [0_usize, 7, 130] {
@@ -234,7 +268,9 @@ fn fill_functions_and_transforms_take_any_length() {
                 run("inverse_binomial_transform", &(a, out_len), || {
                     inverse_binomial_transform(a, &mut out())
                 });
-                run("mobius_transform", &(a, out_len), || mobius_transform(a, &mut out()));
+                run("mobius_transform", &(a, out_len), || {
+                    mobius_transform(a, &mut out())
+                });
                 run("inverse_mobius_transform", &(a, out_len), || {
                     inverse_mobius_transform(a, &mut out())
                 });

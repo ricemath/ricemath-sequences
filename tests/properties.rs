@@ -51,7 +51,11 @@ fn totient_and_divisors_follow_the_factorization() {
         assert_eq!(divisor_count(n), Ok(tau), "divisor_count {n}");
         assert_eq!(radical(n), Ok(rad), "radical {n}");
         assert_eq!(omega(n), Ok(u32::try_from(count).unwrap()), "omega {n}");
-        assert_eq!(divisor_sigma::<u128>(0, n), Ok(u128::from(tau)), "sigma0 {n}");
+        assert_eq!(
+            divisor_sigma::<u128>(0, n),
+            Ok(u128::from(tau)),
+            "sigma0 {n}"
+        );
         assert_eq!(mobius(n).unwrap() != 0, rad == n, "mobius {n}");
     });
 }
@@ -61,8 +65,14 @@ fn arithmetic_functions_are_multiplicative() {
     law(17, [(1, 1 << 20), (1, 1 << 20)], |[a, b]| {
         let g = gcd(a, b);
         let (a, b) = (a / g, b / g);
-        assert_eq!(totient(a * b).unwrap(), totient(a).unwrap() * totient(b).unwrap());
-        assert_eq!(mobius(a * b).unwrap(), mobius(a).unwrap() * mobius(b).unwrap());
+        assert_eq!(
+            totient(a * b).unwrap(),
+            totient(a).unwrap() * totient(b).unwrap()
+        );
+        assert_eq!(
+            mobius(a * b).unwrap(),
+            mobius(a).unwrap() * mobius(b).unwrap()
+        );
         assert_eq!(
             divisor_sigma::<u128>(1, a * b).unwrap(),
             divisor_sigma::<u128>(1, a).unwrap() * divisor_sigma::<u128>(1, b).unwrap()
@@ -86,7 +96,10 @@ fn factor_multiplies_back_and_the_factors_are_prime() {
         }
         assert_eq!(product, u128::from(n));
         assert_eq!(is_prime(n), count == 1 && f[0].1 == 1);
-        assert_eq!(is_prime_u128(u128::from(n)) == PrimeTest::Prime, is_prime(n));
+        assert_eq!(
+            is_prime_u128(u128::from(n)) == PrimeTest::Prime,
+            is_prime(n)
+        );
     });
 }
 
@@ -244,10 +257,16 @@ fn recurrences_guess_and_evaluate_each_other() {
     // Berlekamp-Massey finds the Fibonacci recurrence of order 2.
     let mut out = [0_u64; 10];
     let seq = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34];
-    assert_eq!(berlekamp_massey(&seq, 1_000_003, &mut out, &mut [0; 22]), Ok(2));
+    assert_eq!(
+        berlekamp_massey(&seq, 1_000_003, &mut out, &mut [0; 22]),
+        Ok(2)
+    );
     let mut g = [0_i128; 10];
     let seq: Vec<i128> = seq.iter().map(|&v| i128::from(v)).collect();
-    assert_eq!(guess_linear_recurrence(&seq, &mut g, &mut [0; 52]), Ok(Some(2)));
+    assert_eq!(
+        guess_linear_recurrence(&seq, &mut g, &mut [0; 52]),
+        Ok(Some(2))
+    );
 }
 
 #[test]
