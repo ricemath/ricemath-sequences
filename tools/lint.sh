@@ -37,16 +37,16 @@ files() { # files FOLDER PATTERN...: the files of the repository below the folde
 }
 
 lint_capi() {
-    C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"
+    C_INC="-I capi/include"; C_HEADERS=$(files capi 'include/*.h')
     C_FILES=$(files capi '*.c')
     W="-Wall -Wextra -Wpedantic -Werror"
     for c in $C_FILES; do
         cc -std=c11 -c -o "$OUT/c.o" -Wall -Wextra -Wpedantic -Werror -Wshadow -Wstrict-prototypes -Wvla -Icapi/include -Icapi/tests "$c" || return 1
     done
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null || return 1; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c - || return 1; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ - || return 1; done
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC || return 1
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
+      for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null || return 1; done
+      for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c - || return 1; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ - || return 1; done
+      clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC || return 1
+      cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 }
 
 type_check() { # each TypeScript project below the folder
@@ -54,12 +54,12 @@ type_check() { # each TypeScript project below the folder
 }
 
 lint_wasm() {
-JS_FILES=$(files wasm '*.js' '*.mjs')
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f" || return 1; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json || return 1; fi
+    JS_FILES=$(files wasm '*.js' '*.mjs')
+    if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+    else
+      for f in $JS_FILES; do node --check "$f" || return 1; done
+    fi
+    if [ -d wasm/js ]; then tsc -p tools/lint/tsconfig.lint.json || return 1; fi
     type_check wasm
 
 }
@@ -68,12 +68,12 @@ lint_go() {
     out=$(gofmt -l go) || return 1
     [ -z "$out" ] || { printf '%s\n' "$out"; return 1; }
     (cd go && go vet ./...) || return 1
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go) || return 1
-  if [ -n "$out" ]; then printf '%s\n' "$out"; return 1; fi
-done
-(cd go && staticcheck ./...) || return 1
-(cd go && golangci-lint run --allow-serial-runners ./...)
+    for tool in gofumpt goimports; do
+      out=$("$tool" -l go) || return 1
+      if [ -n "$out" ]; then printf '%s\n' "$out"; return 1; fi
+    done
+    (cd go && staticcheck ./...) || return 1
+    (cd go && golangci-lint run --allow-serial-runners ./...)
 
 }
 
@@ -122,53 +122,54 @@ lint_cobol() {
 }
 
 lint_perl() {
-PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
-PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)
-for f in $PERL_FILES; do perl -Iperl/lib -c "$f" || return 1; done
-for f in $PM_FILES; do
-  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; return 1; }
-  if printf '%s\n' "$pod_out" | grep -Eq 'WARNING|ERROR'; then printf '%s\n' "$pod_out"; return 1; fi
-done
-bad_nc=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES 2>/dev/null | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)
-if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; return 1; fi
-for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f" || return 1; done
-for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" >"$OUT/perltidy" || return 1; diff -u "$f" "$OUT/perltidy" || return 1; done
+    PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
+    PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)
+    for f in $PERL_FILES; do perl -Iperl/lib -c "$f" || return 1; done
+    for f in $PM_FILES; do
+      pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; return 1; }
+      if printf '%s\n' "$pod_out" | grep -Eq 'WARNING|ERROR'; then printf '%s\n' "$pod_out"; return 1; fi
+    done
+    bad_nc=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES 2>/dev/null | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)
+    if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; return 1; fi
+    # Load the same policy once for all files to keep the standalone check fast.
+    perlcritic --profile perl/.perlcriticrc $PERL_FILES || return 1
+    for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" >"$OUT/perltidy" || return 1; diff -u "$f" "$OUT/perltidy" || return 1; done
 
 }
 
 lint_matlab() {
-for tool in mh_style mh_lint mh_metric; do
-  if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/ || return 1; else "$tool" matlab/ || return 1; fi
-done
+    for tool in mh_style mh_lint mh_metric; do
+      if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/ || return 1; else "$tool" matlab/ || return 1; fi
+    done
 
-OCT_INC=$(mkoctfile -p OCTINCLUDEDIR) || return 1
-M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null || return 1
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC" || return 1
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c || return 1
+    OCT_INC=$(mkoctfile -p OCTINCLUDEDIR) || return 1
+    M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+    M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
+    gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null || return 1
+    clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC" || return 1
+    cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c || return 1
 
 }
 
 lint_excel() {
-tsc -p excel/tsconfig.json --noEmit || return 1
-tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS/@types" excel/tests/*.ts || return 1
+    tsc -p excel/tsconfig.json --noEmit || return 1
+    tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
+      --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
+      --types node --typeRoots "$JS/@types" excel/tests/*.ts || return 1
     eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests || return 1
     prettier --config excel/package.json --check excel
 
 }
 
 lint_excel_xll() {
-  XLL_MINGW_INC=$(x86_64-w64-mingw32-gcc -print-file-name=include)/../../../../x86_64-w64-mingw32/include
-  [ -d "$XLL_MINGW_INC" ] || XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
-  if command -v clang-tidy >/dev/null 2>&1; then
+      XLL_MINGW_INC=$(x86_64-w64-mingw32-gcc -print-file-name=include)/../../../../x86_64-w64-mingw32/include
+      [ -d "$XLL_MINGW_INC" ] || XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
+      if command -v clang-tidy >/dev/null 2>&1; then
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src || return 1
-  else return 1; fi
-  if command -v cppcheck >/dev/null 2>&1; then
+      else return 1; fi
+      if command -v cppcheck >/dev/null 2>&1; then
     cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c || return 1
-  else return 1; fi
+      else return 1; fi
 }
 
 lint_kotlin() {
