@@ -1,0 +1,13 @@
+# function	reason (a function that is not in docs/validation-report.json)
+is_prime_u128	gives an enum (Composite, Prime or ProbablePrime): compared with exact integer code in tests/factor.rs
+factor	gives a list of prime powers: compared with exact integer code in tests/factor.rs
+factor_u128	gives a list and a rest: compared with exact integer code in tests/factor.rs
+radical	exact whole number: compared with exact integer code in tests/factor.rs
+abc_quality	float from logarithms of exact integers: compared with an independent value in tests/factor.rs
+error_kind	C-only helper that gives the kind of an error as a number
+error_kind_name	C-only helper that gives a text
+version	C-only helper that gives a text
+motzkin_u128	C form of motzkin for u128: the Rust function motzkin is in the report
+schroeder_large_u128	C form of schroeder_large for u128: the Rust function is in the report
+schroeder_small_u128	C form of schroeder_small for u128: the Rust function is in the report
+zigzag_u128	C form of zigzag for u128: the Rust function is in the report
