@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_prime	-	-	-	-	-			no real number
+next_prime	-	-	-	-	-			no real number
+prev_prime	-	-	-	-	-			no real number
+primes_into	-	-	-	-	-			no real number
+nth_prime	-	-	-	-	-			no real number
+prime_count_work_len	-	-	-	-	-			no real number
+prime_count	-	-	-	-	-			no real number

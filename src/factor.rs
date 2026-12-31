@@ -525,3 +525,8 @@ pub fn abc_quality(a: u64, b: u64, c: u64) -> Result<f64, Error> {
     let den = ln_u64(radical(a)?) + ln_u64(radical(b)?) + ln_u64(radical(c)?);
     Ok(ln_u64(c) / den)
 }
+
+#[rustfmt::skip]
+#[path = "generated/factor.rs"]
+mod forms;
+pub use forms::*;
