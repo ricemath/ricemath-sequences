@@ -1,0 +1,1 @@
+- Isolate language prerequisite regression checks from shell startup files so missing tools produce the exact required diagnostic.

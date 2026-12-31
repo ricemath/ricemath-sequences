@@ -455,7 +455,8 @@ for (const [file, tool] of [["kotlin/gate.sh", "kotlinc"], ["php/gate.sh", "php"
     const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
     const line = source.split("\n").find((line) => line.startsWith(`command -v ${tool} `));
     assert.ok(line, `${file} needs a prerequisite check`);
-    const result = spawnSync("/bin/bash", ["-euc", line], {
+    // Only the prerequisite check runs; shell startup files must not affect its PATH or output.
+    const result = spawnSync("/bin/bash", ["--noprofile", "--norc", "-euc", line], {
       env: { PATH: "" }, encoding: "utf8", timeout: 5_000,
     });
     assert.ifError(result.error);
