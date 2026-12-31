@@ -332,6 +332,10 @@ func rustParams(t *testing.T) map[string][]string {
 	params := map[string][]string{}
 	signature := regexp.MustCompile(`(?s)\npub fn ([a-z0-9_]+)(?:<[^(]*>)?\((.*?)\)`)
 	for _, e := range entries {
+		// Generated forms follow their plain functions in separate binding tasks.
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".rs") {
+			continue
+		}
 		source, err := fs.ReadFile(repoDir(t, "src"), e.Name())
 		require(t, err == nil, "read %s: %v", e.Name(), err)
 		for _, m := range signature.FindAllStringSubmatch(string(source), -1) {

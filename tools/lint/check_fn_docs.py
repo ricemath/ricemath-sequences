@@ -103,6 +103,9 @@ def main() -> None:
     """Check every src/**/*.rs file and exit 1 when any required section is absent."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # The tool writes the documentation of src/generated/ from the plain function.
+        if "generated" in path.relative_to(ROOT / "src").parts[:-1]:
+            continue
         faults.extend(check_source(path.relative_to(ROOT), path.read_text(encoding="utf-8")))
     for fault in faults:
         print(fault, file=sys.stderr)

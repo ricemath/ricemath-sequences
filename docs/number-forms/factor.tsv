@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+is_prime_u128	-	-	-	-	-			no real number
+factor	-	-	-	-	-			no real number
+factor_u128	-	-	-	-	-			no real number
+radical	-	-	-	-	-			no real number
+abc_quality	yes	rounded	-	-	-		2, 59_049 * 109, 23_u64.pow(5)	no real parameter

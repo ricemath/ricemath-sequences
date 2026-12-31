@@ -1,0 +1,13 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+binomial	-	-	-	-	-			no real number
+catalan	-	-	-	-	-			no real number
+bell	-	-	-	-	-			no real number
+stirling2	-	-	-	-	-			no real number
+stirling1	-	-	-	-	-			no real number
+motzkin	-	-	-	-	-			no real number
+schroeder_large	-	-	-	-	-			no real number
+schroeder_small	-	-	-	-	-			no real number
+zigzag_work_len	-	-	-	-	-			no real number
+zigzag	-	-	-	-	-			no real number
+bernoulli	-	-	-	-	-			no real number
+genocchi	-	-	-	-	-			no real number

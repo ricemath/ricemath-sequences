@@ -1568,6 +1568,10 @@ fn module_test_files_name_their_functions() {
     let mut checked = 0;
     for e in fs::read_dir(format!("{base}/src")).unwrap() {
         let p = e.unwrap().path();
+        // src/generated/ holds the tool-written number forms; the tool writes their tests.
+        if p.is_dir() {
+            continue;
+        }
         let stem = p.file_stem().unwrap().to_str().unwrap().to_owned();
         let src = fs::read_to_string(&p).unwrap();
         let fns: Vec<&str> = src
@@ -1747,7 +1751,12 @@ fn arith_probe_rows_are_yes() {
 fn rust_params(name: &str) -> Vec<String> {
     let key = format!("pub fn {name}");
     for file in fs::read_dir("src").unwrap() {
-        let text = fs::read_to_string(file.unwrap().path()).unwrap();
+        let path = file.unwrap().path();
+        // src/generated/ holds the tool-written number forms, not the plain functions.
+        if path.is_dir() {
+            continue;
+        }
+        let text = fs::read_to_string(path).unwrap();
         let Some(at) = text.find(&key) else { continue };
         let rest = &text[at + key.len()..];
         if !(rest.starts_with('(') || rest.starts_with('<')) {
