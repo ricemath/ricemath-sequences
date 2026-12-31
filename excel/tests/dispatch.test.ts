@@ -90,7 +90,11 @@ await test("Given required tools, when Excel gate runs, then checks execute and 
     gate.indexOf("# End the Excel block"),
   );
   assert.ok(block.includes('step "Excel: add-in build"'));
-  assert.ok(block.includes("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"));
+  assert.ok(
+    block.includes(
+      "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests",
+    ),
+  );
   const lint = await readFile(new URL("../../tools/lint.sh", import.meta.url), "utf8");
   const lintExcel = lint.match(/lint_excel\(\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(lintExcel, "the standalone script must define the Excel lint checks");
