@@ -84,9 +84,12 @@ jobs:
           pattern: native-*
           path: java/native-staging
           merge-multiple: true
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar, the source jar and the javadoc jar
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
           find java/native-staging -type f | sort
           mvn -B -f java/pom.xml verify
           ls java/target/*.jar
@@ -112,12 +115,12 @@ jobs:
         with:
           name: jar
           path: jar
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Run the Java replay from the jar, with no library property and no path
         run: |
-          for v in JAVA_HOME_25_X64 JAVA_HOME_25_arm64; do
-            if [ -n "${!v:-}" ]; then JAVA_HOME="${!v}"; fi
-          done
-          export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_SEQUENCES_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
           main=$(ls jar/ricemath-sequences-*.jar | grep -v -e sources -e javadoc)
           mkdir -p out
@@ -164,10 +167,14 @@ jobs:
           pattern: native-*
           path: java/native-staging
           merge-multiple: true
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: steps.exists.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Sign and publish
         if: steps.exists.outputs.skip != 'true'
         run: |
-          export JAVA_HOME="$JAVA_HOME_25_X64"
           echo "$GPG_PRIVATE_KEY" | gpg --batch --import
           mkdir -p ~/.m2
           cat > ~/.m2/settings.xml <<'XML'

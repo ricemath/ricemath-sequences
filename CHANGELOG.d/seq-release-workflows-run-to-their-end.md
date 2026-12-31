@@ -1,0 +1,1 @@
+- The release workflows run to their end: `cpan.yml` installs `cpanm` and sets PERL5LIB, `maven.yml` uses the setup-java step in each Java job, and `c-release.yml` defines `LIB_WASM_PACKAGE` and `LIB_REPLAY_EXAMPLE`. `release.yml`, `npm.yml`, `wheels.yml` and `nuget.yml` were read and no further fault was found. `tests/workflows_run_to_end.rs` checks these rules.
