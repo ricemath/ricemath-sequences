@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TOKENS = re.compile(
     r"(?P<base>0[xob][0-9A-Fa-f_]+(?:[ui](?:8|16|32|64|128|size))?)"
     r"|(?P<number>[0-9][0-9_]*(?:\.(?!\.|[^\W\d])[0-9_]*)?"
-    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[fu i](?:8|16|32|64|128|size))?)"
-    r"|(?P<identifier>[^\W\d]\w*)".replace("[fu i]", "[fui]")
+    r"(?:[eE][+-]?[0-9][0-9_]*)?(?:[fui](?:8|16|32|64|128|size))?)"
+    r"|(?P<identifier>[^\W\d]\w*)"
 )
 HIDDEN = re.compile(
     r'(?P<line>//[^\n]*)|(?P<block>/\*)|(?P<raw>(?:br|cr|r)(?P<hashes>\#*)")'
