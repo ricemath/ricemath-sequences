@@ -1,1 +1,2 @@
 - start: fix num_core unresolved import (Cargo dep alias + patch). Review fail: gate ran on head; src/number.rs uses num_core; need Cargo.toml dep + patch.
+- added ricemath-core dep line to python/pyo3/Cargo.toml; check lock
