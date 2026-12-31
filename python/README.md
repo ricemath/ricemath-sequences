@@ -30,8 +30,8 @@ There are wheel builds for these platforms:
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows with Python 3.11 or later | wheels | on PyPI |
-| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | free-threaded wheels | built for each release that ends in .0.0; not on PyPI yet |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | source package | install with `pip install pyrmathsequences`; if the registry does not have this version, build from the source |
+| Free-threaded Python 3.14t | free-threaded wheels | install with `pip install pyrmathsequences`; if the registry does not have this version, build from the source |
 
 A wheel has no runtime dependency. Add this line to your program:
 
