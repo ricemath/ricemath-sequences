@@ -446,7 +446,9 @@ test("Given several absent tools, when preflight runs, then all are named before
 });
 
 for (const [file, tool] of [["kotlin/gate.sh", "kotlinc"], ["php/gate.sh", "php"],
-  ["swift/gate.sh", "swift"], ["vb/gate.sh", "dotnet"]]) {
+  ["swift/gate.sh", "swift"], ["vb/gate.sh", "dotnet"],
+  ["csharp/pack.sh", "dotnet"], ["cobol/build.sh", "cobc"],
+  ["fortran/check.sh", "fpm"], ["fortran/check.sh", "gfortran"]]) {
   test(`Given no ${tool}, when ${file} checks prerequisites, then it fails`, () => {
     const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
     const line = source.split("\n").find((line) => line.startsWith(`command -v ${tool} `));
