@@ -1,0 +1,1 @@
+- Added `tests/edge_inputs.rs`: every public function gets the smallest and largest numbers and empty slices, and must not panic.
