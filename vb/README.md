@@ -9,7 +9,13 @@ This page is for VB.NET with .NET 10 or newer. A Visual Basic program calls the 
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Use the .NET SDK and Rust:
+Install the package with:
+
+```sh
+dotnet add package RiceMath.Sequences
+```
+
+If the registry does not have this version, build it from the source. Use the .NET SDK and Rust:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-sequences

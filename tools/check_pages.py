@@ -36,6 +36,10 @@ BANNED_TEXT = (
     "|not yet published|names no overlap"
 )
 BANNED = re.split(r"[|]", BANNED_TEXT)
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 REFERENCE = ("functions.md", "under-construction.md", "bibliography.md")
 PAGES = re.split(
     r"\s",
@@ -127,7 +131,9 @@ def check_page(name: str, text: str, funcs: list[str], plain: dict[str, str]) ->
         if PREP not in text:
             faults += check_functions(name, text, funcs, plain)
     body = text.split("\n## Technical notes", 1)[0]
-    return faults + [f"{name}: banned text {b!r}" for b in BANNED if b in body]
+    faults += [f"{name}: banned text {b!r}" for b in BANNED if b in body]
+    faults += [f"{name}: registry absence claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(body)]
+    return faults
 
 
 def run(root: pathlib.Path) -> list[str]:
@@ -172,6 +178,7 @@ def self_test() -> bool:
         ("missing languages line", "p.md", page.replace(LANGUAGES, ""), 1),
         ("missing release notes", "p.md", page.replace("## Release notes", "## Other"), 1),
         ("banned text", "p.md", page + "\nSee PLAN.md\n", 1),
+        ("registry absence claim", "p.md", page + "\nThe package is not on NuGet yet.\n", 1),
         ("banned text in technical notes", "p.md", page + "\n## Technical notes\nPLAN.md\n", 0),
         ("function left out", "p.md", page.replace("Not in this language: nextPrime\n", ""), 1),
         ("package in preparation", "kotlin/README.md", prep, 0),

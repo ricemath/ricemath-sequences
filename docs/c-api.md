@@ -12,7 +12,6 @@ Students, teachers, programmers and puzzle fans use it. Anyone who needs exact c
 ## Install
 
 The C library is in this repository. Build it from a checkout.
-It is not in a package registry.
 Use a Rust toolchain that supports edition 2024 and a C99 compiler.
 Eighteen functions need a compiler with 128-bit integers: see [Compilers and 128-bit integers](#compilers-and-128-bit-integers).
 The commands below support Linux with GCC or Clang.
