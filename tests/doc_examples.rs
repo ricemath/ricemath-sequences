@@ -84,23 +84,27 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
     use std::io::Write;
     use std::process::{Command, Stdio};
 
-    let dependencies = std::env::current_exe()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .parent()
-        .unwrap()
-        .join("deps");
-    let number_core = std::fs::read_dir(&dependencies)
-        .unwrap()
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
+    let target = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("target/debug/build");
+    let mut directories = vec![target];
+    let mut artifacts = Vec::new();
+    while let Some(directory) = directories.pop() {
+        if let Ok(entries) = std::fs::read_dir(directory) {
+            for entry in entries.filter_map(Result::ok) {
+                let path = entry.path();
+                if path.is_dir() {
+                    directories.push(path);
+                } else if path.extension().is_some_and(|extension| extension == "rlib") {
+                    artifacts.push(path);
+                }
+            }
+        }
+    }
+    let number_core = artifacts
+        .iter()
         .find(|path| {
             path.file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("libricemath_core-") && name.ends_with(".rlib"))
+                .is_some_and(|name| name.starts_with("libricemath_core-"))
         })
         .expect("Cargo builds ricemath-core as a test dependency");
     let library = directory.join("libricemath_sequences.rlib");
@@ -111,8 +115,7 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
             "--crate-type=rlib",
         ])
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
-        .arg("-L")
-        .arg(format!("dependency={}", dependencies.display()))
+        .args(artifacts.iter().filter_map(|path| path.parent()).map(|parent| format!("-Ldependency={}", parent.display())))
         .arg("--extern")
         .arg(format!("num_core={}", number_core.display()))
         .env("CARGO_PKG_VERSION", env!("CARGO_PKG_VERSION"))
@@ -128,8 +131,7 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
     let binary = directory.join(format!("readme_examples{}", std::env::consts::EXE_SUFFIX));
     let mut compiler = Command::new("rustc")
         .args(["--edition=2024", "--crate-name=readme_examples", "-"])
-        .arg("-L")
-        .arg(format!("dependency={}", dependencies.display()))
+        .args(artifacts.iter().filter_map(|path| path.parent()).map(|parent| format!("-Ldependency={}", parent.display())))
         .arg("--extern")
         .arg(format!("ricemath_sequences={}", library.display()))
         .arg("-o")
