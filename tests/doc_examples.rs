@@ -26,10 +26,10 @@ fn given_readme_when_scanned_then_sections_and_root_functions_are_present() {
     let reference = include_str!("../docs/pages/functions.md");
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap();
-            if declaration.starts_with("error::")
-                || declaration.starts_with("uint::")
-                || declaration.starts_with("number::{ExactNumber, Fraction}")
-            {
+        if declaration.starts_with("error::")
+            || declaration.starts_with("uint::")
+            || declaration.starts_with("number::{ExactNumber, Fraction}")
+        {
             continue;
         }
         let names = declaration.split_once("::{").map_or_else(
@@ -93,7 +93,10 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
                 let path = entry.path();
                 if path.is_dir() {
                     directories.push(path);
-                } else if path.extension().is_some_and(|extension| extension == "rlib") {
+                } else if path
+                    .extension()
+                    .is_some_and(|extension| extension == "rlib")
+                {
                     artifacts.push(path);
                 }
             }
@@ -115,7 +118,12 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
             "--crate-type=rlib",
         ])
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
-        .args(artifacts.iter().filter_map(|path| path.parent()).map(|parent| format!("-Ldependency={}", parent.display())))
+        .args(
+            artifacts
+                .iter()
+                .filter_map(|path| path.parent())
+                .map(|parent| format!("-Ldependency={}", parent.display())),
+        )
         .arg("--extern")
         .arg(format!("num_core={}", number_core.display()))
         .env("CARGO_PKG_VERSION", env!("CARGO_PKG_VERSION"))
@@ -131,7 +139,12 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
     let binary = directory.join(format!("readme_examples{}", std::env::consts::EXE_SUFFIX));
     let mut compiler = Command::new("rustc")
         .args(["--edition=2024", "--crate-name=readme_examples", "-"])
-        .args(artifacts.iter().filter_map(|path| path.parent()).map(|parent| format!("-Ldependency={}", parent.display())))
+        .args(
+            artifacts
+                .iter()
+                .filter_map(|path| path.parent())
+                .map(|parent| format!("-Ldependency={}", parent.display())),
+        )
         .arg("--extern")
         .arg(format!("ricemath_sequences={}", library.display()))
         .arg("-o")
