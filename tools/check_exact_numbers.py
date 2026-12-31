@@ -25,7 +25,6 @@ HIDDEN = re.compile(
 MARKS = re.compile(r"^(cited|exact-ok)(-begin)?:\s*(.*)$")
 
 
-
 def block_end(text: str, start: int) -> int:
     """Find the end of a Rust block comment, including nested comments."""
     depth = 1
@@ -56,11 +55,11 @@ def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
     cursor = 0
     line = 1
     while match := HIDDEN.search(text, cursor):
-        before = text[cursor:match.start()]
+        before = text[cursor : match.start()]
         pieces.append(before)
         line += before.count("\n")
         end = hidden_end(match, text)
-        token = text[match.start():end]
+        token = text[match.start() : end]
         if match.lastgroup == "line":
             comments[line] = token[2:].strip()
         pieces.append(token if match.lastgroup == "identifier" else re.sub(r"[^\n]", " ", token))
@@ -94,7 +93,7 @@ def marked_lines(comments: dict[int, str], stop: int, path: str) -> tuple[set[in
 
 def is_decimal(literal: str) -> bool:
     """Distinguish float syntax from plain and suffixed integers."""
-    return any(char in literal for char in ".eE") or literal.endswith(("f32", "f64"))
+    return re.search(r"\.|[eE][+-]?[0-9]|f(?:32|64)$", literal) is not None
 
 
 def is_exact(literal: str) -> bool:
@@ -111,7 +110,7 @@ def line_errors(code: str, path: str, line: int) -> list[str]:
         if token.lastgroup != "number":
             continue
         start = token.start()
-        if start and code[start - 1] == "." and code[max(0, start - 2):start] != "..":
+        if start and code[start - 1] == "." and code[max(0, start - 2) : start] != "..":
             continue
         literal = token.group()
         if is_decimal(literal) and not is_exact(literal):
@@ -123,10 +122,11 @@ def check_text(text: str, path: str) -> list[str]:
     """Return diagnostics for nonexact decimal literals and empty marks."""
     code, comments = mask_noncode(text)
     lines = code.splitlines()
-    stop = next((n for n, line in enumerate(lines, 1) if line.strip() == "#[cfg(test)]"),
-                len(lines) + 1)
+    stop = next(
+        (n for n, line in enumerate(lines, 1) if line.strip() == "#[cfg(test)]"), len(lines) + 1
+    )
     allowed, errors = marked_lines(comments, stop, path)
-    for number, line in enumerate(lines[:stop - 1], 1):
+    for number, line in enumerate(lines[: stop - 1], 1):
         if number not in allowed:
             errors.extend(line_errors(line, path, number))
     return errors
@@ -142,16 +142,25 @@ def self_test() -> None:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
-        "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
+        "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8; 1usize; 2_isize",
         '"0.1"; // 0.1\n/* 0.1 /* 0.2 */ 0.3 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
     )
     failures = (
-        "0.3333333333333333", "0.1_f64", "0.1f32", "1e-7", "2.5e-3",
-        "3.1_41", "1_000.1", "1.1e0", "0.1; // cited:", "0.1; // exact-ok:",
-        "// cited-begin:", "// cited-begin: source\n0.1\n// cited-end\n0.1",
+        "0.3333333333333333",
+        "0.1_f64",
+        "0.1f32",
+        "1e-7",
+        "2.5e-3",
+        "3.1_41",
+        "1_000.1",
+        "1.1e0",
+        "0.1; // cited:",
+        "0.1; // exact-ok:",
+        "// cited-begin:",
+        "// cited-begin: source\n0.1\n// cited-end\n0.1",
         "0.1; // note: cited: x",
     )
     for source in passes:
