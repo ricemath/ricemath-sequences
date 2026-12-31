@@ -1,10 +1,10 @@
 //! `tools/lint.sh` picks the languages of a branch, fails on a finding and on a missing tool.
 mod common;
-//!
-//! The test builds a temporary git repository with the script, two language folders and a small
-//! PATH of its own with fake linters, so that it needs no real tool. The script is read at run
-//! time from `tools/`; when that folder is absent (the unpacked crate file), the test prints a
-//! message and passes.
+//
+// The test builds a temporary git repository with the script, two language folders and a small
+// PATH of its own with fake linters, so that it needs no real tool. The script is read at run
+// time from `tools/`; when that folder is absent (the unpacked crate file), the test prints a
+// message and passes.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -165,7 +165,10 @@ fn missing_tool_fails() {
 fn finding_in_untracked_file_is_checked() {
     let Some(text) = script() else { return };
     let f = fixture("untracked_finding", &text);
-    f.fake("node", "case \"$*\" in *wasm/new.js*) echo finding; exit 1;; esac; exit 0");
+    f.fake(
+        "node",
+        "case \"$*\" in *wasm/new.js*) echo finding; exit 1;; esac; exit 0",
+    );
     f.put("wasm/new.js", "invalid JavaScript\n");
     let (code, out) = f.run(&[], false);
     assert_eq!(code, 1, "{out}");
@@ -192,7 +195,9 @@ fn gate_tail() -> Option<String> {
         return None;
     }
     let gate = fs::read_to_string(dir.join("gate.sh")).unwrap();
-    let (_, tail) = gate.split_once("# A step of a task is a file of its own:").unwrap();
+    let (_, tail) = gate
+        .split_once("# A step of a task is a file of its own:")
+        .unwrap();
     let (_, tail) = tail.split_once('\n').unwrap();
     Some(tail.to_owned())
 }
@@ -206,8 +211,14 @@ fn run_gate_tail(f: &Fixture, tail: &str) -> (i32, String) {
         .env("HOME", &f.root)
         .output()
         .unwrap();
-    (out.status.code().unwrap_or(-1), format!("{}{}",
-        String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+    (
+        out.status.code().unwrap_or(-1),
+        format!(
+            "{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ),
+    )
 }
 
 #[test]
@@ -219,7 +230,9 @@ fn gate_lints_all_languages_before_green() {
     let Some(tail) = gate_tail() else { return };
     let f = fixture("gate_green", &text);
     f.fake("cc", "exit 0");
-    let part = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh")).unwrap();
+    let part =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh"))
+            .unwrap();
     assert!(part.lines().any(|line| line == "sh tools/lint.sh --all"));
     f.put("tools/gate.d/60-lint.sh", &part);
     let (code, out) = run_gate_tail(&f, &tail);
@@ -235,7 +248,9 @@ fn gate_lint_failure_prevents_green() {
     let Some(tail) = gate_tail() else { return };
     let f = fixture("gate_red", &text);
     f.fake("cc", "echo finding; exit 1");
-    let part = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh")).unwrap();
+    let part =
+        fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate.d/60-lint.sh"))
+            .unwrap();
     f.put("tools/gate.d/60-lint.sh", &part);
     let (code, out) = run_gate_tail(&f, &tail);
     assert_eq!(code, 1, "{out}");
