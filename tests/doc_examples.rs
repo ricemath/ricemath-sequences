@@ -1,6 +1,7 @@
 //! README examples and documentation acceptance checks.
 mod common;
 mod tool_present;
+use core::fmt::Write;
 use tool_present::tool_present;
 
 #[test]
@@ -180,7 +181,6 @@ fn given_rustc_host_when_compared_then_native_runs_and_other_systems_skip() {
 
 #[test]
 fn given_readme_examples_when_run_then_each_prints_its_result() {
-    use core::fmt::Write;
     let verbose = std::process::Command::new("rustc")
         .arg("-vV")
         .output()
@@ -247,6 +247,84 @@ fn given_readme_examples_when_run_then_each_prints_its_result() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+}
+
+fn worked_example_blocks(document: &str, language: &str) -> Vec<(String, String)> {
+    document
+        .split(&format!("```{language}\n"))
+        .skip(1)
+        .map(|block| {
+            let (body, rest) = block.split_once("```").unwrap();
+            let printed = rest
+                .strip_prefix("\n\n```text\n")
+                .unwrap()
+                .split_once("\n```")
+                .unwrap()
+                .0;
+            (body.to_owned(), printed.to_owned())
+        })
+        .collect()
+}
+
+#[test]
+fn given_worked_examples_when_run_then_rust_and_python_print_the_results() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pages = root.join("docs/pages");
+    if !pages.is_dir() {
+        println!("skipped: docs/pages is absent in the unpacked crate");
+        return;
+    }
+    let document = std::fs::read_to_string(pages.join("examples.md")).unwrap();
+    let rust = worked_example_blocks(&document, "rust");
+    let python = worked_example_blocks(&document, "python");
+    assert!(rust.len() >= 3, "at least three Rust examples are required");
+    assert_eq!(rust.len(), python.len(), "each example has both languages");
+    let rust_results: Vec<_> = rust.iter().map(|(_, result)| result).collect();
+    let python_results: Vec<_> = python.iter().map(|(_, result)| result).collect();
+    assert_eq!(rust_results, python_results, "language results differ");
+
+    let mut source = String::new();
+    let mut main = String::from("fn main() {\n");
+    let mut expected = String::new();
+    for (index, (body, printed)) in rust.iter().enumerate() {
+        source.push_str(&body.replacen("fn main()", &format!("fn worked_{index}()"), 1));
+        writeln!(main, "worked_{index}();").unwrap();
+        expected.push_str(printed);
+        expected.push('\n');
+    }
+    source.push_str(&main);
+    source.push_str("}\n");
+    let directory = std::env::temp_dir().join(format!("ricemath-worked-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let binary = compile_readme(&source, &directory);
+    let output = std::process::Command::new(binary).output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
+
+    if tool_present("python3", "--version") {
+        for (body, printed) in python {
+            let output = std::process::Command::new("python3")
+                .arg("-I")
+                .arg("-c")
+                .arg(body)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            assert_eq!(
+                String::from_utf8(output.stdout).unwrap(),
+                format!("{printed}\n")
+            );
+        }
+    }
+    std::fs::remove_dir_all(directory).unwrap();
 }
 
 fn quoted_field<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
