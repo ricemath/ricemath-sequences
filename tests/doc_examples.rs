@@ -88,7 +88,11 @@ fn compile_readme(source: &str, directory: &std::path::Path) -> std::path::PathB
         .unwrap()
         .parent()
         .unwrap()
-        .to_path_buf();
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap()
+        .join("deps");
     let number_core = std::fs::read_dir(&dependencies)
         .unwrap()
         .filter_map(Result::ok)
