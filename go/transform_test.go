@@ -226,7 +226,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	exports := make([]string, 0, len(ports))
 	for _, match := range regexp.MustCompile(`(?s)pub use [a-z_]+::(.*?);`).FindAllStringSubmatch(string(source), -1) {
 		for _, name := range strings.FieldsFunc(match[1], func(r rune) bool { return strings.ContainsRune("{}, \n\t\r", r) }) {
-			if name != "Error" && name != "Uint" {
+			if name != "Error" && name != "Uint" && name != "ExactNumber" && name != "Fraction" {
 				exports = append(exports, name)
 			}
 		}

@@ -1,0 +1,1 @@
+- Rust now accepts exact integers and ratios through `ExactNumber` and `Fraction` for the `_ratio` forms.
