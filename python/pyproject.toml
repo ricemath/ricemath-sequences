@@ -48,4 +48,5 @@ bindings = "pyo3"
 module-name = "pyrmathsequences._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
+include = [{ path = "pyrmathsequences/assistant.json", format = ["sdist", "wheel"] }]
 # abi3-py311 and extension-module are set on pyo3 in pyo3/Cargo.toml.
