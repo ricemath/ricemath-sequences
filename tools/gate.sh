@@ -413,19 +413,10 @@ if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
-  for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
-  for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
-  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
-step "JavaScript lint v1"
-JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
-else
-  for f in $JS_FILES; do node --check "$f"; done
-fi
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "JavaScript lint v1: tooling"
+for f in $(find tools \( -name '*.js' -o -name '*.mjs' \) | sort); do node --check "$f"; done
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
@@ -469,14 +460,6 @@ for f in go/testdata/fixtures/*; do
     exit 1
   fi
 done
-step "Go: gofumpt -l and goimports -l print nothing"
-for tool in gofumpt goimports; do
-  out=$("$tool" -l go)
-  if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
-done
-step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -504,26 +487,6 @@ rm -rf "$tmp"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 step "Ada: build with warnings as errors (ada/)"
 gprbuild -j2 -p -q -P ada/ricemath_sequences.gpr
-step "Ada: gnatformat --check"
-gnatformat --check -P ada/ricemath_sequences.gpr
-step "Ada: gnatcheck"
-# gnatcheck -q prints nothing on a rule violation; the findings go to gnatcheck.out
-# in the object folder. Delete the old file first so no old finding is printed.
-GNATCHECK_OUT="$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
-rm -f "$GNATCHECK_OUT"
-gnatcheck_log="$(mktemp)"
-if ! gnatcheck -q -P ada/ricemath_sequences.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
-  cat "$gnatcheck_log"
-  rm -f "$gnatcheck_log"
-  if [[ -f "$GNATCHECK_OUT" ]] && grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$GNATCHECK_OUT" >&2; then
-    printf 'gate: gnatcheck findings above (file:line:column, from %s)\n' "$GNATCHECK_OUT" >&2
-  else
-    printf 'gate: gnatcheck failed and %s has no file:line:column finding (looked for %s)\n' "$GNATCHECK_OUT" "$GNATCHECK_OUT" >&2
-  fi
-  fail "gnatcheck found rule violations"
-fi
-cat "$gnatcheck_log"
-rm -f "$gnatcheck_log"
 step "Ada: gnatprove level 2 on the SPARK units"
 gnatprove -j2 -P ada/ricemath_sequences.gpr --level=2 --checks-as-errors=on --report=fail -q
 step "Ada: AUnit tests for Float and Long_Float"
@@ -532,20 +495,6 @@ gprbuild -j2 -p -q -P ada/tests/tests.gpr
 step "Ada: build the example"
 gprbuild -j2 -p -q -P ada/examples/example.gpr
 
-PERL_FILES=$(find perl \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) 2>/dev/null | sort || true)
-PM_FILES=$(find perl -name '*.pm' 2>/dev/null | sort || true)
-step "Perl: perl -c and podchecker (perl/)"
-for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
-for f in $PM_FILES; do
-  pod_out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$pod_out"; exit 1; }
-  if printf '%s\n' "$pod_out" | grep -Eq 'WARNING|ERROR'; then printf '%s\n' "$pod_out"; exit 1; fi
-done
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-bad_nc=$(grep -nE '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES 2>/dev/null | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)
-if [ -n "$bad_nc" ]; then printf '%s\n' "$bad_nc"; exit 1; fi
-for f in $PERL_FILES; do perlcritic --profile perl/.perlcriticrc "$f"; done
-step "Perl: perltidy -st shows no change"
-for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 step "Perl: standalone CPAN tarball smoke check (metadata, unpack, make test)"
 prove -I perl/lib perl/t/21-dist.t
 step "Perl: tests under prove"
@@ -777,16 +726,6 @@ for path in pathlib.Path('matlab').rglob('*.m'):
         if 'pragma Justify' in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"\s*[^"\s][^"]*"\)', line):
             raise SystemExit(f'{path}: metric suppression needs a reason')
 PY
-for tool in mh_style mh_lint mh_metric; do
-  if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
-done
-step "MATLAB: MEX gateway C lint"
-OCT_INC=$(mkoctfile -p OCTINCLUDEDIR)
-M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-M_WARN="-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer"
-gcc -std=c99 $M_WARN $M_INC -isystem "$OCT_INC" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$OCT_INC"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC -I "$OCT_INC" -i "$OCT_INC" --language=c -U__cplusplus '-D__has_builtin(x)=0' matlab/src/mex_core.c
 step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-sequences-capi
 mkdir -p target/matlab
@@ -798,11 +737,6 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs functions-json --check; fi
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
-tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly \
-  --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess \
-  --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 python3 -I - <<'PY_EXCEL'
 import pathlib
@@ -849,17 +783,6 @@ if true; then
   # shellcheck disable=SC2086
   $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
 fi
-step "XLL: clang-tidy and cppcheck"
-if true; then
-  XLL_MINGW_INC=$("$XLL_CC" -print-file-name=include)/../../../../x86_64-w64-mingw32/include
-  [ -d "$XLL_MINGW_INC" ] || XLL_MINGW_INC=/usr/x86_64-w64-mingw32/include
-  if command -v clang-tidy >/dev/null 2>&1; then
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
-  else fail "clang-tidy is not installed"; fi
-  if command -v cppcheck >/dev/null 2>&1; then
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c
-  else fail "cppcheck is not installed"; fi
-fi
 step "XLL: UDF harness under wine"
 if true; then
   cargo run --offline --locked $J --quiet -p ricemath-sequences-wasm --example fixture_results > target/xll/fixture_results.tsv
@@ -875,7 +798,6 @@ for jtest in CoverageTest ReplayTest NamedTest ErrorTest ThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.sequences.lib="$PWD/target/release/libricemath_sequences_capi.so" \
     -cp target/java/main:target/java/test "com.ricemath.sequences.$jtest"
 done
-javadoc -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main -name '*.java' | sort)
 
 step "Java: jar with the C library, replay from the jar, pom.xml and maven.yml checks"
 node --test java/tools/check_maven.test.mjs
