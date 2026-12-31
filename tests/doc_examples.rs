@@ -1,6 +1,7 @@
 //! README examples and documentation acceptance checks.
 mod common;
 mod tool_present;
+use core::fmt::Write;
 use tool_present::tool_present;
 
 #[test]
@@ -180,7 +181,6 @@ fn given_rustc_host_when_compared_then_native_runs_and_other_systems_skip() {
 
 #[test]
 fn given_readme_examples_when_run_then_each_prints_its_result() {
-    use core::fmt::Write;
     let verbose = std::process::Command::new("rustc")
         .arg("-vV")
         .output()
@@ -283,7 +283,6 @@ fn given_worked_examples_when_run_then_rust_and_python_print_the_results() {
     let python_results: Vec<_> = python.iter().map(|(_, result)| result).collect();
     assert_eq!(rust_results, python_results, "language results differ");
 
-    use core::fmt::Write;
     let mut source = String::new();
     let mut main = String::from("fn main() {\n");
     let mut expected = String::new();
