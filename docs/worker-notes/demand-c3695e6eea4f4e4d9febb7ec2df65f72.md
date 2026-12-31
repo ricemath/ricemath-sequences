@@ -5,3 +5,4 @@ Run focused tests and gate steps; the factory runs the full gate.
 Found 43 Python API functions and no existing assistant files; preparing catalogue and checker with backend-aware export discovery.
 The checker passes strict ruff; the C library builds offline. Initial Rust test revealed replay needs a closure; correcting it before validating missing catalogue failure.
 - 2026-12-31T14:55:25Z launcher: no commit for 60 s; 250 s elapsed. Files changed so far: docs/worker-notes/demand-c3695e6eea4f4e4d9febb7ec2df65f72.md, tests/assistant.rs, tools/check_assistant.py.
+- 2026-12-31T14:56:37Z launcher: no commit for 71 s; 322 s elapsed. Files changed so far: docs/worker-notes/demand-c3695e6eea4f4e4d9febb7ec2df65f72.md, tests/assistant.rs, tools/check_assistant.py.
