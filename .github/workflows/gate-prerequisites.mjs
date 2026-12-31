@@ -8,12 +8,17 @@ import test from "node:test";
 const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cobc", "cppcheck", "dotnet", "g++", "gcc", "go",
-  "gofumpt", "goimports", "java", "javac", "javadoc", "golangci-lint", "gnat", "gprbuild", "gprls", "aunit",
+  "gofumpt", "goimports", "java", "javac", "javadoc", "golangci-lint", "gprbuild", "gprls", "aunit",
   "gnatformat", "gnatcheck", "gnatprove", "mh_lint", "mh_metric", "mh_style",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic",
   "perltidy", "podchecker", "prove", "python3", "R", "Rscript", "ruff", "rustup", "staticcheck", "tsc",
+  "bash", "sh", "awk", "basename", "cat", "chmod", "cmp", "cp", "cut", "diff", "dirname", "env",
+  "find", "git", "gzip", "head", "jar", "ld", "make", "mkdir", "mktemp", "mv", "readlink", "rm",
+  "rmdir", "sed", "sort", "tail", "tar", "tee", "touch", "tr", "uname", "wc", "gofmt", "rustc",
+  "eslint", "prettier", "fpm", "gfortran", "kotlinc", "php", "swift", "swiftc", "maturin", "pkg-config",
+  "x86_64-w64-mingw32-gcc", "wine",
 ];
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown"];
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 function checkRelease(citation, zenodo) {
   const step = gate.match(/step "release files: CITATION\.cff and \.zenodo\.json"\n([\s\S]*?)\n(?=step ")/);
@@ -146,15 +151,18 @@ function runGate({ missing, rustupFails = false, workflow, module, component } =
       } else if (tool === "rustup") {
         body = rustupFails ? "exit 9" : `printf "%s\\n" ${targets.filter((target) => target !== missing).join(" ")}`;
       } else if (tool === "cargo") {
-        const allowVersions = !missing && !rustupFails && !module;
-        body = `if [[ "$2" == --version && ${allowVersions} == true ]]; then
+        body = `if [[ "$2" == --version ]]; then
   [[ "$1" != "${component ?? "none"}" ]]
   exit $?
 fi
 printf "%s\\n" "unexpected cargo invocation" >&2
 exit 73`;
-      } else if ((tool === "perl" && module === "perl") || (tool === "python3" && module === "python")) {
+      } else if (tool === "perl" && module === "Test2::V0") {
         body = "exit 1";
+      } else if (tool === "python3" && module) {
+        body = `[[ "$*" != *"import ${module}"* ]]`;
+      } else if (tool === "Rscript" && module) {
+        body = `[[ "$*" != *"library(${module})"* ]]`;
       }
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
@@ -194,7 +202,7 @@ for (const target of targets) {
 test("Given failing rustup, when the gate runs, then it reports target discovery failure", () => {
   assertFailure({ rustupFails: true }, "rustup target list");
 });
-for (const [module, message] of [["perl", "Test2::V0"], ["python", "pytest"]]) {
+for (const [module, message] of ["Test2::V0", "pytest", "setuptools", "wheel", "pip", "venv", "ensurepip", "testthat", "codetools"].map((name) => [name, name])) {
   test(`Given missing ${module} module, when the gate runs, then it fails before builds`, () => {
     assertFailure({ module }, message);
   });
@@ -428,7 +436,7 @@ test("Given release-ci.yml, when read, then each job tests the unpacked package"
   assert.match(native, /cygpath -u/);
 });
 
- test("Given several absent tools, when preflight runs, then all are named before builds", () => {
+test("Given several absent tools, when preflight runs, then all are named before builds", () => {
   const result = runGate({ missing: ["cc", "node", "maturin"] });
   assert.equal(result.status, 1, result.stdout + result.stderr);
   for (const name of ["cc", "node", "maturin"]) {
