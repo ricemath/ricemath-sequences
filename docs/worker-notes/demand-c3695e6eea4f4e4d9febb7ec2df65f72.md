@@ -12,3 +12,4 @@ Focused checker and Rust test pass. Adjusting Rust negative tests to run before 
 All 43 generated results independently match the printed Python documentation. Native backend compiled; building an offline wheel to test installed resource equality as well as source-tree checks.
 Offline wheel includes assistant.json explicitly; source resource check and checker gate part pass. Corrected two Rust lint findings and am running installed-wheel/native-backend checks.
 Installed resource equality passed, but the native-backend wheel test selected ctypes in this local invocation; investigating the interpreter/import path before rerunning. Rust test and strict clippy pass.
+The wheel imports its native backend correctly with an absolute interpreter path; rerunning isolated installed-wheel checks avoids the relative-prefix issue. Fixture manifest, basic repository checks, function docs, and wheel licences pass.
