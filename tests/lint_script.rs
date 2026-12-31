@@ -157,3 +157,27 @@ fn missing_tool_fails() {
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("lint: capi has findings"), "{out}");
 }
+
+#[test]
+fn finding_in_untracked_file_is_checked() {
+    let Some(text) = script() else { return };
+    let f = fixture("untracked_finding", &text);
+    f.fake("node", "case \"$*\" in *wasm/new.js*) echo finding; exit 1;; esac; exit 0");
+    f.put("wasm/new.js", "invalid JavaScript\n");
+    let (code, out) = f.run(&[], false);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("lint: wasm has findings"), "{out}");
+}
+
+#[test]
+fn missing_gofmt_fails_even_when_other_go_tools_pass() {
+    let Some(text) = script() else { return };
+    let f = fixture("missing_gofmt", &text);
+    f.put("go/go.mod", "module example.invalid/lint\n");
+    for tool in ["go", "golangci-lint", "gofumpt", "goimports", "staticcheck"] {
+        f.fake(tool, "exit 0");
+    }
+    let (code, out) = f.run(&["go"], false);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("lint: go has findings"), "{out}");
+}
