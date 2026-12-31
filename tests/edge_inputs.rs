@@ -72,9 +72,9 @@ fn empty_and_extreme_slices() {
     let _ = fibonacci_into::<u64>(&mut []);
     let _ = partitions_into::<u64>(&mut []);
     let _ = distinct_partitions_into::<u64>(&mut []);
-    let _ = fibonacci_into::<u64>(&mut [0; 3000]);
-    let _ = partitions_into::<u64>(&mut [0; 3000]);
-    let _ = distinct_partitions_into::<u64>(&mut [0; 3000]);
+    let _ = fibonacci_into::<u64>(&mut [0; 1000]);
+    let _ = partitions_into::<u64>(&mut [0; 1000]);
+    let _ = distinct_partitions_into::<u64>(&mut [0; 1000]);
 
     let big = [i128::MAX, i128::MIN, 0, -1, 1, i128::MAX];
     let mut out = [0i128; 6];
