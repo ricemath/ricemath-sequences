@@ -308,8 +308,10 @@ import tempfile
 root = pathlib.Path.cwd()
 work = pathlib.Path(tempfile.mkdtemp(prefix='package-test-'))
 try:
-    run = subprocess.run(['cargo', 'package', '--no-verify', '--allow-dirty', '--offline'],
-                         capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        ['cargo', 'package', '--no-verify', '--allow-dirty', '--offline', '--config',
+         f"patch.crates-io.ricemath-core.path='{root / 'vendor/generated/num-core'}'"],
+        capture_output=True, text=True, check=False)
     if run.returncode != 0:
         sys.exit(f'package test: cargo package failed: {run.stderr.strip()}')
     crates = sorted((root / 'target' / 'package').glob('ricemath-sequences-*.crate'))
@@ -337,8 +339,10 @@ try:
     env['CARGO_TARGET_DIR'] = str(root / 'target' / 'package-test')
     # A kept build would bake the folder of an older run into the tests (CARGO_MANIFEST_DIR).
     shutil.rmtree(root / 'target' / 'package-test', ignore_errors=True)
-    test = subprocess.run(['cargo', 'test', '--offline'], cwd=folders[0], env=env,
-                          capture_output=True, text=True, check=False)
+    test = subprocess.run(
+        ['cargo', 'test', '--offline', '--config',
+         f"patch.crates-io.ricemath-core.path='{root / 'vendor/generated/num-core'}'"],
+        cwd=folders[0], env=env, capture_output=True, text=True, check=False)
     total = sum(int(n) for n in re.findall(r'test result: ok\. (\d+) passed', test.stdout))
     if test.returncode != 0:
         print(test.stdout)
