@@ -796,7 +796,6 @@ for jtest in CoverageTest ReplayTest NamedTest ErrorTest ThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.sequences.lib="$PWD/target/release/libricemath_sequences_capi.so" \
     -cp target/java/main:target/java/test "com.ricemath.sequences.$jtest"
 done
-javadoc -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main -name '*.java' | sort)
 
 step "Java: jar with the C library, replay from the jar, pom.xml and maven.yml checks"
 node --test java/tools/check_maven.test.mjs

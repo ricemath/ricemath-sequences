@@ -231,7 +231,7 @@ test("Given the gate source, when skip paths are checked, then only repository f
   const skips = sources.split("\n").filter((line) => line.includes("SKIPPED"));
   assert.equal(skips.length, 3);
   assert.ok(skips.every((line) => /SKIPPED: (no (C|JavaScript) files|setuptools or wheel is not installed)/.test(line)));
-  assert.doesNotMatch(sources, /\bhave(?:_go)?\b|if.*command -v cc|if.*rustup target list/);
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|if.*command -v cc|if.*rustup target list/);
 });
 
 test("Given no pytest config, when the gate runs Python tests, then the binding source is importable", () => {

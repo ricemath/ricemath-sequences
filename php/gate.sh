@@ -19,9 +19,7 @@ LIB="$PWD/target/release/libricemath_sequences_capi.so"
 [ -f "$LIB" ] || fail "the build did not make $LIB"
 
 mkdir -p target/php
-for f in php/src/*.php php/tests/*.php; do
-  php -l "$f" >/dev/null || fail "php -l failed on $f"
-done
+
 
 export RICEMATH_SEQUENCES_LIB="$LIB"
 # The replay table is tests/fixtures/values.tsv, the table that the Java replay reads; no command

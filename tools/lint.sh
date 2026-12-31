@@ -94,7 +94,8 @@ lint_java() {
     # shellcheck disable=SC2046
     javac --release 22 -proc:none -Xlint:all -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
     # shellcheck disable=SC2046
-    javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java')
+    javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java') || return 1
+    javadoc -quiet -Xdoclint:all -Werror -d "$OUT/java-doc" $(files java 'src/main/*.java')
 }
 
 lint_csharp() {
@@ -208,14 +209,14 @@ for language in $LANGUAGES; do
         go) required="gofmt go gofumpt goimports staticcheck golangci-lint" ;;
         ada) required="gnatformat gnatcheck" ;;
         r) required="Rscript" ;;
-        java) required="javac" ;;
+        java) required="javac javadoc" ;;
         csharp) required="dotnet" ;;
         fortran) required="gfortran" ;;
         cobol) required="cobc" ;;
         perl) required="perl perlcritic perltidy podchecker" ;;
         matlab) required="mh_style mh_lint mh_metric mkoctfile gcc clang-tidy cppcheck" ;;
         excel) required="tsc eslint prettier" ;;
-        kotlin) required="kotlinc javac" ;;
+        kotlin) required="kotlinc javac javadoc" ;;
         php) required="php" ;;
         swift) required="swiftc" ;;
         vb) required="dotnet" ;;
