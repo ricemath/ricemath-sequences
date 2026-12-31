@@ -1,0 +1,1 @@
+- The number forms generator checks generated `f32` and ratio forms and their module lists in the gate.
