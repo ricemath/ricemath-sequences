@@ -1,0 +1,1 @@
+- Add the lists of number forms for the modules arithmetic to transform, and the form `abc_quality_f32`.
