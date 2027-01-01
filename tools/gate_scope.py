@@ -240,7 +240,7 @@ def self_test() -> int:
             (["capi/a.rs", "perl/a.pm"], None),
             (["tools/gate.d/66-blood.sh"], {"blood"}),
             (["tools/gate.d/64-language-gate-tools.sh"], None),
-            (["tools/language_gaps/wasm.txt"], {"wasm"}),
+            (["tools/language_gaps/wasm.txt"], {"wasm", "excel", "sheets"}),
             (["tools/lint/baseline.d/php.txt"], {"php"}),
             (["tools/lint/ruff.toml"], None),
             (["AGENTS.md", "docs/a.md"], {"#pages"}),
