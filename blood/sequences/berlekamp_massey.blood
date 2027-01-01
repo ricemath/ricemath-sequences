@@ -1,0 +1,50 @@
+namespace ricemath_sequences
+
+// The shortest recurrence over GF(p), with the Rust argument and validation order.
+pub fn berlekamp_massey(seq: [u64], p: u64, mut out: [u64], mut work: [u64]) -> Result<u64, Error> {
+    if !is_prime(p) { return Result.Err(invalid("p", "must be prime")) }
+    for value in seq {
+        if value >= p { return Result.Err(invalid("seq", "elements must be below p")) }
+    }
+    let size = seq.len()
+    if out.len() < size { return Result.Err(invalid("out", "buffer too short")) }
+    if size > 9223372036854775806u64 { return Result.Err(invalid("work", "required length is too large")) }
+    let need = (size + 1u64) * 2u64
+    if work.len() < need { return Result.Err(invalid("work", "buffer too short")) }
+    let half = size + 1u64
+    for i in 0u64..half { work[i] = 0u64 }
+    work[0u64] = 1u64
+    for i in 0u64..out.len() { out[i] = 0u64 }
+    let length = 0u64
+    let shift = 1u64
+    let last = 1u64
+    for n in 0u64..size {
+        let discrepancy = seq[n]
+        for j in 0u64..length {
+            discrepancy = sub_mod(discrepancy, sub_mod(0u64, mul_mod(out[j], seq[n - j - 1u64], p), p), p)
+        }
+        if discrepancy == 0u64 { shift = shift + 1u64 } else {
+            let factor = mul_mod(discrepancy, pow_mod(last, p - 2u64, p), p)
+            work[half] = 1u64
+            for j in 0u64..size { work[half + j + 1u64] = out[j] }
+            for j in 0u64..size {
+                if j + 1u64 >= shift {
+                    let i = j + 1u64 - shift
+                    if i < half { out[j] = sub_mod(out[j], mul_mod(factor, work[i], p), p) }
+                }
+            }
+            if length <= n / 2u64 {
+                length = n + 1u64 - length
+                for i in 0u64..half { work[i] = work[half + i] }
+                last = discrepancy
+                shift = 1u64
+            } else { shift = shift + 1u64 }
+        }
+    }
+    for j in 0u64..length { out[j] = sub_mod(0u64, out[j], p) }
+    Result.Ok(length)
+}
+
+priv fn sub_mod(a: u64, b: u64, p: u64) -> u64 {
+    if a >= b { a - b } else { p - (b - a) }
+}
