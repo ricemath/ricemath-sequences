@@ -105,9 +105,7 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_sequences_primes_into")] internal static partial int PrimesInto(ulong* o, nuint outLen, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_prime_count_work_len")] internal static partial int PrimeCountWorkLen(ulong x, nuint* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_prime_count")] internal static partial int PrimeCount(ulong x, ulong* work, nuint workLen, ulong* o, Detail* d);
-    [LibraryImport(Lib, EntryPoint = "rm_sequences_is_prime_u128")] internal static partial int IsPrimeU128(UInt128 n, int* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_factor")] internal static partial int Factor(ulong n, ulong* primes, uint* exponents, nuint outLen, nuint* written, Detail* d);
-    [LibraryImport(Lib, EntryPoint = "rm_sequences_factor_u128")] internal static partial int FactorU128(UInt128 n, ulong maxSteps, UInt128* primes, uint* exponents, nuint outLen, nuint* written, UInt128* rest, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_radical")] internal static partial int Radical(ulong n, ulong* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_abc_quality")] internal static partial int AbcQuality(ulong a, ulong b, ulong c, double* o, Detail* d);
     [LibraryImport(Lib, EntryPoint = "rm_sequences_is_prime")] internal static partial int IsPrime(ulong n, int* o, Detail* d);

@@ -40,6 +40,8 @@ internal static class Program
     private static readonly string[] Exceptions =
     [
         "error_kind",
+        "is_prime_u128",
+        "factor_u128",
     ];
 
     private static string Root()

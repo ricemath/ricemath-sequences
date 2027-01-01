@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace RiceMath.Sequences.Tests;
 
-/// <summary>Replays the rows of tests/data/plain_api.tsv for radical, abc_quality, is_prime_u128, factor and factor_u128.</summary>
+/// <summary>Replays the rows of tests/data/plain_api.tsv for radical, abc_quality and factor.</summary>
 internal static partial class PlainReplay
 {
     [GeneratedRegex(@"^radical\(([0-9_]+)( \* ([0-9_]+))?\)\tOk\((\d+)\)$")]
@@ -66,13 +66,8 @@ internal static partial class PlainReplay
     /// <summary>Cross-checks between the forms: no value is typed here except the bounds of the types.</summary>
     private static void Own()
     {
-        UInt128 mersenne = (UInt128.One << 127) - 1;
-        Check.Equal(PrimeClass.ProbablePrime, Sequences.IsPrimeU128(mersenne), "2^127-1 is probably prime");
-        Check.Equal(PrimeClass.Composite, Sequences.IsPrimeU128(mersenne - 1), "2^127-2 is composite");
         for (ulong n = 2; n < 300; n++)
         {
-            bool p = Sequences.IsPrime(n);
-            Check.Equal(p ? PrimeClass.Prime : PrimeClass.Composite, Sequences.IsPrimeU128(n), "is_prime_u128(" + n + ")");
             var f = Sequences.Factor(n);
             BigInteger prod = 1;
             BigInteger rad = 1;
@@ -80,11 +75,10 @@ internal static partial class PlainReplay
             {
                 prod *= BigInteger.Pow(pr, (int)e);
                 rad *= pr;
+                Check.IsTrue(Sequences.IsPrime(pr), "factor gives a prime " + pr);
             }
             Check.Equal((BigInteger)n, prod, "factor product " + n);
             Check.Equal((ulong)rad, Sequences.Radical(n), "radical(" + n + ")");
-            var (f2, rest) = Sequences.FactorU128(n, 1000);
-            Check.IsTrue(rest == UInt128.One && f2.Length == f.Length, "factor_u128(" + n + ")");
         }
         Check.Equal(SequencesExceptionKind(() => Sequences.Factor(0)), ErrorKind.InvalidInput, "factor(0)");
         Check.Equal(SequencesExceptionKind(() => Sequences.Radical(0)), ErrorKind.InvalidInput, "radical(0)");

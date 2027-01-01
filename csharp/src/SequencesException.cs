@@ -87,16 +87,3 @@ public sealed class SequencesException : Exception
         return name + ": " + Text(d->Field, 32) + ": " + Text(d->Reason, 128);
     }
 }
-
-/// <summary>The result of the 128-bit prime test.</summary>
-public enum PrimeClass
-{
-    /// <summary>Not prime (exact).</summary>
-    Composite = 0,
-
-    /// <summary>Prime (exact).</summary>
-    Prime = 1,
-
-    /// <summary>Passed the Baillie-PSW test; no proof.</summary>
-    ProbablePrime = 2,
-}
