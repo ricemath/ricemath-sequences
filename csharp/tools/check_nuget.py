@@ -1,8 +1,9 @@
 """Check .github/workflows/nuget.yml and the csproj version against Cargo.toml.
 
 Usage: python3 -I csharp/tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
-Rules: the workflow has no publish job, no secret and no permission above contents: read; every `uses:` is pinned to a full commit id and names no
-workflow of another repository; the csproj version equals the Cargo.toml version.
+Rules: the workflow has no publish job, no secret and no permission above contents: read;
+every `uses:` is pinned to a full commit id and names no workflow of another repository;
+the csproj version equals the Cargo.toml version.
 """
 
 import pathlib
@@ -50,7 +51,8 @@ def check_publish(text: str) -> None:
         sys.exit("more than one tag trigger")
     if re.search(r"^  publish:", text, re.MULTILINE):
         sys.exit("the workflow has a publish job")
-    if "nuget push" in text or "environment:" in text or "secrets." in text or "NUGET_API_KEY" in text:
+    markers = ("nuget push", "environment:", "secrets.", "NUGET_API_KEY")
+    if any(marker in text for marker in markers):
         sys.exit("the workflow publishes or names a secret")
     if re.search(r"^\s+[\w-]+: write$", text, re.MULTILINE):
         sys.exit("a permission above contents: read")

@@ -8,6 +8,25 @@ can never have is in the table below, with the technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | motzkin_u128 | the name is Motzkin; its result type is the 128-bit `U128` |
+| ada | schroeder_large_u128 | the name is Schroeder_Large; its result type is the 128-bit `U128` |
+| ada | schroeder_small_u128 | the name is Schroeder_Small; its result type is the 128-bit `U128` |
+| ada | zigzag_u128 | the name is Zigzag; its result type is the 128-bit `U128` |
+| excel | abc_quality | the add-in calls the WebAssembly interface, which has no operation for the floating-point abc quality result |
+| excel | factor_u128 | the add-in calls the WebAssembly interface, which has no operation for the factor records and unsplit rest |
+| excel | is_prime_u128 | the add-in calls the WebAssembly interface, which has no operation for the composite, prime or probable-prime result |
+| excel | radical | the add-in calls the WebAssembly interface, which has no operation for the radical |
+| go | motzkin_u128 | the name is Motzkin[U128] |
+| go | schroeder_large_u128 | the name is SchroederLarge[U128] |
+| go | schroeder_small_u128 | the name is SchroederSmall[U128] |
+| matlab | factor | the result is two lists of caller buffers (primes and exponents): the gateway has no form for it |
+| matlab | factor_u128 | the result is two lists of caller buffers (primes and exponents): the gateway has no form for it |
+| matlab | prime_count | the C function needs a caller work buffer whose size depends on the input: the gateway has no form for it |
+| perl | motzkin_u128 | the name is motzkin (the default output width is 128 bits) |
+| perl | schroeder_large_u128 | the name is schroeder_large (the default output width is 128 bits) |
+| perl | schroeder_small_u128 | the name is schroeder_small (the default output width is 128 bits) |
+| perl | zigzag_u128 | the name is zigzag (the default output width is 128 bits) |
+| perl | zigzag_work_len | Perl allocates its own zigzag workspace; no caller buffer or buffer length is exposed. |
 | csharp | factor_u128 | the C function takes a 128-bit integer by value; the .NET runtime refuses to marshal `UInt128` by value in a native call, and the by-value layout of `unsigned __int128` differs between the x86-64 System V and Windows ABIs, so no one declaration is correct on all platforms |
 | csharp | is_prime_u128 | the C function takes a 128-bit integer by value; the .NET runtime refuses to marshal `UInt128` by value in a native call, and the by-value layout of `unsigned __int128` differs between the x86-64 System V and Windows ABIs, so no one declaration is correct on all platforms |
 | r | abc_quality | the result is a double from a triple of three 64-bit whole numbers; the R binding passes whole numbers as exact decimal strings and has no entry for a double result |

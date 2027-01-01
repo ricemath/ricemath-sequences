@@ -38,3 +38,5 @@ README.md
 t/fixtures/values.tsv
 t/22-pod.t
 t/23-coverage.t
+lib/Math/RiceMath/Sequences/Factor.pm
+t/24-factor-prime-count.t
