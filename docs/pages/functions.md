@@ -4,6 +4,8 @@
 
 ## In plain words
 
+**Number types:** Each function `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example, `factorial(5.0)` gives `120.0`, `factorial_f32(5.0_f32)` gives `120.0`, `factorial_u(5.0)` gives `120.0`, and `factorial_ratio(5)` gives the exact ratio `120/1`. A ratio result is exact when the function has an exact formula in `docs/number-forms.tsv`; otherwise it is rounded once to `f64`. A 64-bit integer that `f64` cannot hold is an error. The full list is in `docs/number-forms.tsv`.
+
 This library counts things and finds patterns in whole numbers. Every answer is exact: it never rounds, and it gives an error when a result is too big for the number type that you chose.
 
 **What you can do with it:**
