@@ -125,16 +125,18 @@ sub prime_count {
     for my $p ( 2 .. $r ) {
         my $sp = $lo[ $p - 1 ]->copy;
         next if $lo[$p]->bcmp($sp) == 0;
-        my $p2  = $p * $p;
+        my $p2  = Math::BigInt->new($p)->bmul($p);
         my $top = $x->copy->bdiv($p2);
         $top = $top->bcmp($r) < 0 ? $top->numify : $r;
         for my $i ( 1 .. $top ) {
-            my $ip    = $i * $p;
-            my $below = $ip <= $r ? $hi[$ip] : $lo[ $x->copy->bdiv($ip)->numify ];
+            my $ip    = Math::BigInt->new($i)->bmul($p);
+            my $below = $ip <= $r ? $hi[ $ip->numify ] : $lo[ $x->copy->bdiv($ip)->numify ];
             $hi[$i]->bsub( $below->copy->bsub($sp) );
         }
-        for my $v ( reverse $p2 .. $r ) {
-            $lo[$v]->bsub( $lo[ int( $v / $p ) ]->copy->bsub($sp) );
+        if ( $p2->bcmp($r) <= 0 ) {
+            for my $v ( reverse $p2->numify .. $r ) {
+                $lo[$v]->bsub( $lo[ int( $v / $p ) ]->copy->bsub($sp) );
+            }
         }
     }
     return $hi[1]->bstr;
