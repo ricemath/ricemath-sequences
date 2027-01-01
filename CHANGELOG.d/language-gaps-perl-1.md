@@ -1,0 +1,1 @@
+- Add Perl wide primality, bounded factorization, radical, abc quality and prime counting with replay tests; document the existing wide sequence names and internal zigzag workspace.
