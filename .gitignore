@@ -43,3 +43,5 @@ vb/**/obj/
 /docs/pages/bibliography.md
 
 docs/scratch/octave-workspace
+blood/.blood/
+blood/*/.blood/

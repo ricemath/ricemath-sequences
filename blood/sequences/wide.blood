@@ -1,0 +1,141 @@
+namespace ricemath_sequences
+
+// Private two-word unsigned integer: the port of the u128 operations the Rust code needs.
+// hi and lo are the high and low 64-bit words.
+@derive(Copy, Eq)
+priv struct Wide { hi: u64, lo: u64 }
+
+priv fn wide_new(hi: u64, lo: u64) -> Wide { Wide { hi: hi, lo: lo } }
+
+priv fn wide_from_u64(x: u64) -> Wide { Wide { hi: 0u64, lo: x } }
+
+priv fn wide_max() -> Wide { Wide { hi: 18446744073709551615u64, lo: 18446744073709551615u64 } }
+
+priv fn wide_is_zero(a: Wide) -> bool { a.hi == 0u64 && a.lo == 0u64 }
+
+// The value as u64 when the high word is zero.
+priv fn wide_to_u64(a: Wide) -> Option<u64> {
+    if a.hi == 0u64 { Option.Some(a.lo) } else { Option.None }
+}
+
+priv fn wide_lt(a: Wide, b: Wide) -> bool {
+    if a.hi != b.hi { a.hi < b.hi } else { a.lo < b.lo }
+}
+
+priv fn wide_le(a: Wide, b: Wide) -> bool { !wide_lt(b, a) }
+
+@overflow(wrap)
+priv fn wide_wrapping_add(a: Wide, b: Wide) -> Wide {
+    let lo = a.lo + b.lo
+    let carry = if lo < a.lo { 1u64 } else { 0u64 }
+    Wide { hi: a.hi + b.hi + carry, lo: lo }
+}
+
+@overflow(wrap)
+priv fn wide_wrapping_sub(a: Wide, b: Wide) -> Wide {
+    let lo = a.lo - b.lo
+    let borrow = if a.lo < b.lo { 1u64 } else { 0u64 }
+    Wide { hi: a.hi - b.hi - borrow, lo: lo }
+}
+
+// a + b, or None on overflow (Rust checked_add).
+priv fn wide_checked_add(a: Wide, b: Wide) -> Option<Wide> {
+    let s = wide_wrapping_add(a, b)
+    if wide_lt(s, a) { Option.None } else { Option.Some(s) }
+}
+
+// a - b, or None when b > a (Rust checked_sub).
+priv fn wide_checked_sub(a: Wide, b: Wide) -> Option<Wide> {
+    if wide_lt(a, b) { Option.None } else { Option.Some(wide_wrapping_sub(a, b)) }
+}
+
+// Saturating add: the maximum on overflow.
+priv fn wide_saturating_add(a: Wide, b: Wide) -> Wide {
+    match wide_checked_add(a, b) { .Some(s) => s, .None => wide_max() }
+}
+
+// Saturating sub: zero on underflow.
+priv fn wide_saturating_sub(a: Wide, b: Wide) -> Wide {
+    match wide_checked_sub(a, b) { .Some(s) => s, .None => wide_new(0u64, 0u64) }
+}
+
+// The full product of two u64 as a Wide (cannot overflow).
+@overflow(wrap)
+priv fn wide_mul_u64(a: u64, b: u64) -> Wide {
+    let mask = 4294967295u64
+    let a0 = a & mask
+    let a1 = a >> 32u64
+    let b0 = b & mask
+    let b1 = b >> 32u64
+    let p00 = a0 * b0
+    let p01 = a0 * b1
+    let p10 = a1 * b0
+    let p11 = a1 * b1
+    let mid = (p00 >> 32u64) + (p01 & mask) + (p10 & mask)
+    let lo = (mid << 32u64) | (p00 & mask)
+    let hi = p11 + (p01 >> 32u64) + (p10 >> 32u64) + (mid >> 32u64)
+    Wide { hi: hi, lo: lo }
+}
+
+// a * b wrapping modulo 2^128 (Rust wrapping_mul).
+@overflow(wrap)
+priv fn wide_wrapping_mul(a: Wide, b: Wide) -> Wide {
+    let p = wide_mul_u64(a.lo, b.lo)
+    Wide { hi: p.hi + a.hi * b.lo + a.lo * b.hi, lo: p.lo }
+}
+
+// a * b, or None on overflow (Rust checked_mul).
+priv fn wide_checked_mul(a: Wide, b: Wide) -> Option<Wide> {
+    if a.hi != 0u64 && b.hi != 0u64 { return Option.None }
+    if a.hi == 0u64 && b.hi == 0u64 { return Option.Some(wide_mul_u64(a.lo, b.lo)) }
+    // x has a zero high word, y has a nonzero one.
+    let x = if a.hi == 0u64 { a.lo } else { b.lo }
+    let y = if a.hi == 0u64 { b } else { a }
+    let low = wide_mul_u64(x, y.lo)
+    let high = wide_mul_u64(x, y.hi)
+    if high.hi != 0u64 { return Option.None }
+    wide_checked_add(wide_new(high.lo, 0u64), low)
+}
+
+priv fn wide_saturating_mul(a: Wide, b: Wide) -> Wide {
+    match wide_checked_mul(a, b) { .Some(r) => r, .None => wide_max() }
+}
+
+// Shift left by n bits (zero when n >= 128).
+@overflow(wrap)
+priv fn wide_shl(a: Wide, n: u64) -> Wide {
+    if n == 0u64 { return a }
+    if n >= 128u64 { return wide_new(0u64, 0u64) }
+    if n >= 64u64 { return Wide { hi: a.lo << (n - 64u64), lo: 0u64 } }
+    Wide { hi: (a.hi << n) | (a.lo >> (64u64 - n)), lo: a.lo << n }
+}
+
+// Shift right by n bits (zero when n >= 128).
+@overflow(wrap)
+priv fn wide_shr(a: Wide, n: u64) -> Wide {
+    if n == 0u64 { return a }
+    if n >= 128u64 { return wide_new(0u64, 0u64) }
+    if n >= 64u64 { return Wide { hi: 0u64, lo: a.hi >> (n - 64u64) } }
+    Wide { hi: a.hi >> n, lo: (a.lo >> n) | (a.hi << (64u64 - n)) }
+}
+
+priv fn wide_bit(a: Wide, i: u64) -> bool {
+    if i >= 64u64 { ((a.hi >> (i - 64u64)) & 1u64) == 1u64 } else { ((a.lo >> i) & 1u64) == 1u64 }
+}
+
+// The quotient and remainder, or None when the divisor is zero.
+priv fn wide_div_rem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
+    if wide_is_zero(b) { return Option.None }
+    loop (i: u64 = 128u64, q: Wide = wide_new(0u64, 0u64), r: Wide = wide_new(0u64, 0u64)) {
+        if i == 0u64 { break Option.Some((q, r)) }
+        let k = i - 1u64
+        let r2 = wide_shl(r, 1u64)
+        let r3 = if wide_bit(a, k) { wide_new(r2.hi, r2.lo | 1u64) } else { r2 }
+        if wide_le(b, r3) {
+            let qb = wide_shl(wide_new(0u64, 1u64), k)
+            continue(k, wide_new(q.hi | qb.hi, q.lo | qb.lo), wide_wrapping_sub(r3, b))
+        } else {
+            continue(k, q, r3)
+        }
+    }
+}
