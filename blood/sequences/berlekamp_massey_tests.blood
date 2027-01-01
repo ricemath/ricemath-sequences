@@ -1,0 +1,34 @@
+namespace ricemath_sequences
+
+test "Massey normal empty zero and late impulse" {
+    let out = [0u64; 6]
+    let work = [0u64; 14]
+    assert berlekamp_massey([0u64, 1u64, 1u64, 2u64, 3u64, 5u64], 101u64, mut out, mut work) == Result.Ok(2u64)
+    assert out[0u64] == 1u64 && out[1u64] == 1u64
+    assert berlekamp_massey([], 2u64, mut out, mut work) == Result.Ok(0u64)
+    assert berlekamp_massey([0u64, 0u64, 0u64], 2u64, mut out, mut work) == Result.Ok(0u64)
+    assert berlekamp_massey([0u64, 0u64, 1u64], 2u64, mut out, mut work) == Result.Ok(3u64)
+}
+
+test "Massey checks modulus residues output then scratch" {
+    let out = [0u64; 2]
+    let work = [0u64; 6]
+    assert berlekamp_massey([2u64, 0u64], 4u64, mut out, mut work) == Result.Err(invalid("p", "must be prime"))
+    assert berlekamp_massey([2u64, 0u64], 2u64, mut out, mut work) == Result.Err(invalid("seq", "elements must be below p"))
+    let short = [0u64; 1]
+    assert berlekamp_massey([1u64, 0u64], 2u64, mut short, mut work) == Result.Err(invalid("out", "buffer too short"))
+    assert berlekamp_massey([1u64, 0u64], 2u64, mut out, mut short) == Result.Err(invalid("work", "buffer too short"))
+    assert berlekamp_massey([], 2u64, mut out, mut short) == Result.Err(invalid("work", "buffer too short"))
+}
+
+test "Massey subtraction and large prime boundaries" {
+    assert sub_mod(0u64, 0u64, 2u64) == 0u64
+    assert sub_mod(0u64, 1u64, 2u64) == 1u64
+    assert sub_mod(18446744073709551613u64, 18446744073709551612u64, 18446744073709551615u64) == 1u64
+    assert sub_mod(1u64, 18446744073709551614u64, 18446744073709551615u64) == 2u64
+    let p = 18446744073709551557u64
+    let out = [0u64; 4]
+    let work = [0u64; 10]
+    assert berlekamp_massey([p - 1u64, 1u64, p - 1u64, 1u64], p, mut out, mut work) == Result.Ok(1u64)
+    assert out[0u64] == p - 1u64
+}
