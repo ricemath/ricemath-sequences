@@ -1,0 +1,63 @@
+namespace check
+
+// Complete identities of the elementary rows, independent of the runtime reference results.
+priv fn elementary_case_identities() -> Vec<str> {
+    let cases: Vec<str> = Vec.new()
+    for n in [0u64,1u64,2u64,3u64,4u64,5u64,6u64,7u64,8u64,9u64,10u64,11u64,12u64,13u64,14u64,15u64,16u64,17u64,18u64,19u64,20u64,21u64,22u64,23u64,24u64,25u64,26u64,27u64,28u64,29u64,30u64,31u64,32u64,33u64,34u64,35u64,36u64,37u64,38u64,39u64,40u64,41u64,42u64,43u64,44u64,45u64,46u64,47u64,48u64,49u64,50u64,51u64,52u64,53u64,54u64,55u64,56u64,57u64,58u64,59u64,60u64,61u64,62u64,63u64,64u64,65u64,66u64,67u64,68u64,69u64,70u64,1000u64,4294967295u64] {
+        for name in ["factorial", "factorial_u128", "double_factorial", "double_factorial_u128", "subfactorial", "subfactorial_u128"] { cases.push("${name}\t${n}") }
+    }
+    for pair in [(0u64,0u64),(0u64,1u64),(0u64,2u64),(0u64,3u64),(0u64,10u64),(0u64,1000000u64),(0u64,4294967296u64),(0u64,6074000999u64),(0u64,6074001000u64),(0u64,8589934592u64),(0u64,18446744073709551615u64),(1u64,0u64),(1u64,1u64),(1u64,2u64),(1u64,3u64),(1u64,10u64),(1u64,1000000u64),(1u64,4294967296u64),(1u64,6074000999u64),(1u64,6074001000u64),(1u64,8589934592u64),(1u64,18446744073709551615u64),(2u64,0u64),(2u64,1u64),(2u64,2u64),(2u64,3u64),(2u64,10u64),(2u64,1000000u64),(2u64,4294967296u64),(2u64,6074000999u64),(2u64,6074001000u64),(2u64,8589934592u64),(2u64,18446744073709551615u64),(3u64,0u64),(3u64,1u64),(3u64,2u64),(3u64,3u64),(3u64,10u64),(3u64,1000000u64),(3u64,4294967296u64),(3u64,6074000999u64),(3u64,6074001000u64),(3u64,8589934592u64),(3u64,18446744073709551615u64),(4u64,0u64),(4u64,1u64),(4u64,2u64),(4u64,3u64),(4u64,10u64),(4u64,1000000u64),(4u64,4294967296u64),(4u64,6074000999u64),(4u64,6074001000u64),(4u64,8589934592u64),(4u64,18446744073709551615u64),(5u64,0u64),(5u64,1u64),(5u64,2u64),(5u64,3u64),(5u64,10u64),(5u64,1000000u64),(5u64,4294967296u64),(5u64,6074000999u64),(5u64,6074001000u64),(5u64,8589934592u64),(5u64,18446744073709551615u64),(6u64,0u64),(6u64,1u64),(6u64,2u64),(6u64,3u64),(6u64,10u64),(6u64,1000000u64),(6u64,4294967296u64),(6u64,6074000999u64),(6u64,6074001000u64),(6u64,8589934592u64),(6u64,18446744073709551615u64),(10u64,0u64),(10u64,1u64),(10u64,2u64),(10u64,3u64),(10u64,10u64),(10u64,1000000u64),(10u64,4294967296u64),(10u64,6074000999u64),(10u64,6074001000u64),(10u64,8589934592u64),(10u64,18446744073709551615u64),(1000u64,0u64),(1000u64,1u64),(1000u64,2u64),(1000u64,3u64),(1000u64,10u64),(1000u64,1000000u64),(1000u64,4294967296u64),(1000u64,6074000999u64),(1000u64,6074001000u64),(1000u64,8589934592u64),(1000u64,18446744073709551615u64),(4294967295u64,0u64),(4294967295u64,1u64),(4294967295u64,2u64),(4294967295u64,3u64),(4294967295u64,10u64),(4294967295u64,1000000u64),(4294967295u64,4294967296u64),(4294967295u64,6074000999u64),(4294967295u64,6074001000u64),(4294967295u64,8589934592u64),(4294967295u64,18446744073709551615u64)] {
+        for name in ["polygonal", "polygonal_u128", "pyramidal", "pyramidal_u128"] { cases.push("${name}\t${pair.0}\t${pair.1}") }
+    }
+    for pair in [(0u64,0u64),(0u64,1u64),(0u64,2u64),(0u64,18446744073709551615u64),(1u64,0u64),(1u64,1u64),(1u64,2u64),(1u64,18446744073709551615u64),(2u64,0u64),(2u64,1u64),(2u64,2u64),(2u64,18446744073709551615u64),(3u64,0u64),(3u64,1u64),(3u64,2u64),(3u64,3u64),(3u64,4u64),(3u64,5u64),(3u64,6u64),(3u64,7u64),(3u64,54u64),(3u64,55u64),(3u64,56u64),(3u64,500499u64),(3u64,500500u64),(3u64,500501u64),(3u64,500000499999u64),(3u64,500000500000u64),(3u64,500000500001u64),(3u64,18446744073709551615u64),(4u64,0u64),(4u64,1u64),(4u64,2u64),(4u64,3u64),(4u64,4u64),(4u64,5u64),(4u64,8u64),(4u64,9u64),(4u64,10u64),(4u64,99u64),(4u64,100u64),(4u64,101u64),(4u64,999999u64),(4u64,1000000u64),(4u64,1000001u64),(4u64,999999999999u64),(4u64,1000000000000u64),(4u64,1000000000001u64),(4u64,18446744073709551615u64),(5u64,0u64),(5u64,1u64),(5u64,2u64),(5u64,4u64),(5u64,5u64),(5u64,6u64),(5u64,11u64),(5u64,12u64),(5u64,13u64),(5u64,144u64),(5u64,145u64),(5u64,146u64),(5u64,1499499u64),(5u64,1499500u64),(5u64,1499501u64),(5u64,1499999499999u64),(5u64,1499999500000u64),(5u64,1499999500001u64),(5u64,18446744073709551615u64),(6u64,0u64),(6u64,1u64),(6u64,2u64),(6u64,5u64),(6u64,6u64),(6u64,7u64),(6u64,14u64),(6u64,15u64),(6u64,16u64),(6u64,189u64),(6u64,190u64),(6u64,191u64),(6u64,1998999u64),(6u64,1999000u64),(6u64,1999001u64),(6u64,1999998999999u64),(6u64,1999999000000u64),(6u64,1999999000001u64),(6u64,18446744073709551615u64),(10u64,0u64),(10u64,1u64),(10u64,2u64),(10u64,9u64),(10u64,10u64),(10u64,11u64),(10u64,26u64),(10u64,27u64),(10u64,28u64),(10u64,369u64),(10u64,370u64),(10u64,371u64),(10u64,3996999u64),(10u64,3997000u64),(10u64,3997001u64),(10u64,3999996999999u64),(10u64,3999997000000u64),(10u64,3999997000001u64),(10u64,18446744073709551615u64),(1000u64,0u64),(1000u64,1u64),(1000u64,2u64),(1000u64,999u64),(1000u64,1000u64),(1000u64,1001u64),(1000u64,2996u64),(1000u64,2997u64),(1000u64,2998u64),(1000u64,44919u64),(1000u64,44920u64),(1000u64,44921u64),(1000u64,498501999u64),(1000u64,498502000u64),(1000u64,498502001u64),(1000u64,498999501999999u64),(1000u64,498999502000000u64),(1000u64,498999502000001u64),(1000u64,18446744073709551615u64),(4294967295u64,0u64),(4294967295u64,1u64),(4294967295u64,2u64),(4294967295u64,4294967294u64),(4294967295u64,4294967295u64),(4294967295u64,4294967296u64),(4294967295u64,12884901881u64),(4294967295u64,12884901882u64),(4294967295u64,12884901883u64),(4294967295u64,193273528194u64),(4294967295u64,193273528195u64),(4294967295u64,193273528196u64),(4294967295u64,2145336162854499u64),(4294967295u64,2145336162854500u64),(4294967295u64,2145336162854501u64),(4294967295u64,18446744073709551615u64),(3u64,10u64),(3u64,11u64)] { cases.push("polygonal_index\t${pair.0}\t${pair.1}") }
+    cases
+}
+
+priv fn elementary_wide(name: str, result: Result<(u64, u64), ricemath_sequences.Error>) -> str {
+    match result { .Ok(v) => pair_text(v), .Err(e) => ricemath_sequences.error_message(e) }
+}
+
+priv fn elementary_small(result: Result<u64, ricemath_sequences.Error>) -> str {
+    match result { .Ok(v) => "${v}", .Err(e) => ricemath_sequences.error_message(e) }
+}
+
+priv fn elementary_evaluate(fields: Vec<str>) -> str fails { ReplayError } {
+    let name = fields[0u64]
+    if name == "polygonal_index" {
+        if fields.len() != 4u64 { fail ReplayError.Mismatch }
+        let s = number(fields[1u64])?
+        let x = number(fields[2u64])?
+        if s > 4294967295u64 { fail ReplayError.Mismatch }
+        return match (try ricemath_sequences.polygonal_index(s.to_u32(), x)) {
+            .Ok(found) => match found { .Some(n) => "${n}", .None => "none" },
+            .Err(e) => ricemath_sequences.error_message(e),
+        }
+    }
+    if name.starts_with("polygonal") || name.starts_with("pyramidal") {
+        if fields.len() != 4u64 { fail ReplayError.Mismatch }
+        let s = number(fields[1u64])?
+        let n = number(fields[2u64])?
+        if s > 4294967295u64 { fail ReplayError.Mismatch }
+        let k = s.to_u32()
+        return match name {
+            "polygonal" => elementary_small(try ricemath_sequences.polygonal(k, n)),
+            "polygonal_u128" => elementary_wide(name, try ricemath_sequences.polygonal_u128(k, n)),
+            "pyramidal" => elementary_small(try ricemath_sequences.pyramidal(k, n)),
+            "pyramidal_u128" => elementary_wide(name, try ricemath_sequences.pyramidal_u128(k, n)),
+            _ => fail ReplayError.Mismatch,
+        }
+    }
+    if fields.len() != 3u64 { fail ReplayError.Mismatch }
+    let n = number(fields[1u64])?
+    if n > 4294967295u64 { fail ReplayError.Mismatch }
+    let k = n.to_u32()
+    match name {
+        "factorial" => elementary_small(try ricemath_sequences.factorial(k)),
+        "factorial_u128" => elementary_wide(name, try ricemath_sequences.factorial_u128(k)),
+        "double_factorial" => elementary_small(try ricemath_sequences.double_factorial(k)),
+        "double_factorial_u128" => elementary_wide(name, try ricemath_sequences.double_factorial_u128(k)),
+        "subfactorial" => elementary_small(try ricemath_sequences.subfactorial(k)),
+        "subfactorial_u128" => elementary_wide(name, try ricemath_sequences.subfactorial_u128(k)),
+        _ => fail ReplayError.Mismatch,
+    }
+}

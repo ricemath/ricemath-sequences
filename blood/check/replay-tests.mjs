@@ -41,6 +41,12 @@ if (existsSync(fixtures)) {
       assert(identities.has(`${name}\t${args}`), `missing fixture input ${name} ${args}`);
     } else if (name === 'divisor_sigma') {
       for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args.split(';').join('\t')}`));
+    } else if (['factorial', 'double_factorial', 'subfactorial'].includes(name)) {
+      for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args}`), `missing fixture input ${name} ${args}`);
+    } else if (name === 'polygonal' || name === 'pyramidal') {
+      for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args.split(';').join('\t')}`), `missing fixture input ${name} ${args}`);
+    } else if (name === 'polygonal_index') {
+      assert(identities.has(`${name}\t${args.split(';').join('\t')}`), `missing fixture input ${name} ${args}`);
     } else if (name === 'fibonacci_index') {
       assert(identities.has(`${name}\t${args}`));
     }

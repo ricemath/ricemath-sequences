@@ -1,0 +1,57 @@
+namespace ricemath_sequences
+
+test "Elementary factorials normal and overflow edges" {
+    assert (try factorial(0u32)) == Result.Ok(1u64)
+    assert (try factorial(5u32)) == Result.Ok(120u64)
+    assert (try factorial(20u32)) == Result.Ok(2432902008176640000u64)
+    assert (try factorial(21u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try factorial_u128(21u32)).is_ok()
+    assert (try factorial_u128(34u32)).is_ok()
+    assert (try factorial_u128(35u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try double_factorial(0u32)) == Result.Ok(1u64)
+    assert (try double_factorial(1u32)) == Result.Ok(1u64)
+    assert (try double_factorial(6u32)) == Result.Ok(48u64)
+    assert (try double_factorial(7u32)) == Result.Ok(105u64)
+    assert (try double_factorial(4294967295u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try double_factorial_u128(4294967295u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try subfactorial(0u32)) == Result.Ok(1u64)
+    assert (try subfactorial(1u32)) == Result.Ok(0u64)
+    assert (try subfactorial(4u32)) == Result.Ok(9u64)
+    assert (try subfactorial(20u32)) == Result.Ok(895014631192902121u64)
+    assert (try subfactorial(21u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try subfactorial_u128(21u32)).is_ok()
+    assert (try subfactorial_u128(4294967295u32)) == Result.Err(overflow("the term does not fit the output type"))
+}
+
+test "Elementary polygonal and pyramidal normal, error and largest cases" {
+    let bad = invalid("s", "must be at least 3")
+    assert (try polygonal(4u32, 5u64)) == Result.Ok(25u64)
+    assert (try polygonal(3u32, 10u64)) == Result.Ok(55u64)
+    assert (try polygonal(3u32, 0u64)) == Result.Ok(0u64)
+    assert (try polygonal(2u32, 0u64)) == Result.Err(bad.clone())
+    assert (try polygonal_u128(0u32, 8589934592u64)) == Result.Err(bad.clone())
+    assert (try polygonal(6u32, 18446744073709551615u64)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try polygonal_u128(3u32, 18446744073709551615u64)).is_ok()
+    assert (try polygonal_u128(6u32, 18446744073709551615u64)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try polygonal(3u32, 6074000999u64)) == Result.Ok(18446744070963499500u64)
+    assert (try pyramidal(4u32, 3u64)) == Result.Ok(14u64)
+    assert (try pyramidal(3u32, 0u64)) == Result.Ok(0u64)
+    assert (try pyramidal(3u32, 1u64)) == Result.Ok(1u64)
+    assert (try pyramidal(1u32, 3u64)) == Result.Err(bad.clone())
+    assert (try pyramidal_u128(2u32, 0u64)) == Result.Err(bad)
+    assert (try pyramidal(4u32, 18446744073709551615u64)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try pyramidal_u128(3u32, 18446744073709551615u64)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try pyramidal_u128(4u32, 4294967296u64)).is_ok()
+}
+
+test "Elementary polygonal index members, nonmembers and errors" {
+    assert (try polygonal_index(3u32, 10u64)) == Result.Ok(Option.Some(4u64))
+    assert (try polygonal_index(3u32, 11u64)) == Result.Ok(Option.None)
+    assert (try polygonal_index(3u32, 0u64)) == Result.Ok(Option.Some(0u64))
+    assert (try polygonal_index(4u32, 1000000000000u64)) == Result.Ok(Option.Some(1000000u64))
+    assert (try polygonal_index(5u32, 12u64)) == Result.Ok(Option.Some(3u64))
+    assert (try polygonal_index(1000u32, 498502000u64)) == Result.Ok(Option.Some(1000u64))
+    assert (try polygonal_index(3u32, 18446744073709551615u64)) == Result.Ok(Option.None)
+    assert (try polygonal_index(2u32, 0u64)) == Result.Err(invalid("s", "must be at least 3"))
+    assert (try polygonal_index(4294967295u32, 4294967294u64)) == Result.Ok(Option.None)
+}

@@ -1,0 +1,1 @@
+- Add the Blood port of the module elementary (factorials, derangements, polygonal and pyramidal numbers, polygonal index) with table replay of all five sequence modules.
