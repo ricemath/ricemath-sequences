@@ -720,6 +720,30 @@ fn report_covers_each_statement_and_names_grade() {
     assert_eq!(footer[3].len(), 40);
 }
 
+/// Given open findings, when the report footer is read, then it gives their lowest grade.
+#[test]
+fn report_grade_equals_lowest_open_finding() {
+    let report = include_str!("../docs/sverif/report.md");
+    let grades = ["A", "B", "C", "D", "F"];
+    let worst = report
+        .lines()
+        .filter(|line| line.starts_with('F') && line.contains(" — open (grade "))
+        .map(|line| {
+            let grade = line.split(" — open (grade ").nth(1).unwrap();
+            let grade = grade.split(')').next().unwrap();
+            grades.iter().position(|g| *g == grade).unwrap()
+        })
+        .max()
+        .unwrap_or(0);
+    let footer: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(footer[1], grades[worst]);
+    for line in report.lines().filter(|line| line.starts_with("| D")) {
+        if line.contains("| no |") || line.contains("| SKIPPED |") {
+            assert!(worst > 0, "unchecked statement without an open finding: {line}");
+        }
+    }
+}
+
 fn rust_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {
         let p = e.unwrap().path();
