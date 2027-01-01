@@ -1,0 +1,77 @@
+namespace ricemath_sequences
+
+test "wide add carries and saturates" {
+    let m64 = 18446744073709551615u64
+    let s = wide_wrapping_add(wide_from_u64(m64), wide_from_u64(1u64))
+    assert s == wide_new(1u64, 0u64)
+    assert wide_checked_add(wide_max(), wide_from_u64(1u64)) is .None
+    assert wide_checked_add(wide_from_u64(m64), wide_from_u64(1u64)) == Option.Some(wide_new(1u64, 0u64))
+    assert wide_saturating_add(wide_max(), wide_from_u64(1u64)) == wide_max()
+    assert wide_wrapping_add(wide_max(), wide_from_u64(1u64)) == wide_new(0u64, 0u64)
+    assert wide_wrapping_add(wide_max(), wide_max()) == wide_new(m64, m64 - 1u64)
+}
+
+test "wide sub borrows and saturates" {
+    let m64 = 18446744073709551615u64
+    assert wide_wrapping_sub(wide_new(1u64, 0u64), wide_from_u64(1u64)) == wide_from_u64(m64)
+    assert wide_wrapping_sub(wide_new(0u64, 0u64), wide_from_u64(1u64)) == wide_max()
+    assert wide_checked_sub(wide_from_u64(1u64), wide_from_u64(2u64)) is .None
+    assert wide_checked_sub(wide_max(), wide_max()) == Option.Some(wide_new(0u64, 0u64))
+    assert wide_saturating_sub(wide_from_u64(1u64), wide_from_u64(2u64)) == wide_new(0u64, 0u64)
+    assert wide_saturating_sub(wide_max(), wide_from_u64(1u64)) == wide_new(m64, m64 - 1u64)
+}
+
+test "wide multiplication of words" {
+    let m64 = 18446744073709551615u64
+    // (2^64-1)^2 = (2^64-2) 2^64 + 1
+    assert wide_mul_u64(m64, m64) == wide_new(m64 - 1u64, 1u64)
+    assert wide_mul_u64(0u64, m64) == wide_new(0u64, 0u64)
+    assert wide_mul_u64(1u64, m64) == wide_from_u64(m64)
+    assert wide_mul_u64(4294967296u64, 4294967296u64) == wide_new(1u64, 0u64)
+}
+
+test "wide checked multiplication" {
+    let m64 = 18446744073709551615u64
+    assert wide_checked_mul(wide_max(), wide_from_u64(2u64)) is .None
+    assert wide_checked_mul(wide_max(), wide_from_u64(1u64)) == Option.Some(wide_max())
+    assert wide_checked_mul(wide_max(), wide_from_u64(0u64)) == Option.Some(wide_new(0u64, 0u64))
+    assert wide_checked_mul(wide_new(1u64, 0u64), wide_new(1u64, 0u64)) is .None
+    assert wide_checked_mul(wide_from_u64(m64), wide_from_u64(m64)) == Option.Some(wide_new(m64 - 1u64, 1u64))
+    // 2^127 * 2 overflows, 2^127 * 1 does not
+    assert wide_checked_mul(wide_new(9223372036854775808u64, 0u64), wide_from_u64(2u64)) is .None
+    assert wide_checked_mul(wide_from_u64(2u64), wide_new(4611686018427387904u64, 0u64)) == Option.Some(wide_new(9223372036854775808u64, 0u64))
+    assert wide_saturating_mul(wide_max(), wide_max()) == wide_max()
+    assert wide_wrapping_mul(wide_max(), wide_max()) == wide_from_u64(1u64)
+    assert wide_wrapping_mul(wide_new(1u64, 0u64), wide_new(1u64, 0u64)) == wide_new(0u64, 0u64)
+}
+
+test "wide shifts" {
+    assert wide_shl(wide_from_u64(1u64), 64u64) == wide_new(1u64, 0u64)
+    assert wide_shl(wide_from_u64(1u64), 127u64) == wide_new(9223372036854775808u64, 0u64)
+    assert wide_shl(wide_from_u64(1u64), 128u64) == wide_new(0u64, 0u64)
+    assert wide_shr(wide_new(1u64, 0u64), 64u64) == wide_from_u64(1u64)
+    assert wide_shr(wide_max(), 127u64) == wide_from_u64(1u64)
+    assert wide_shr(wide_max(), 1u64) == wide_new(9223372036854775807u64, 18446744073709551615u64)
+    assert wide_shl(wide_from_u64(3u64), 63u64) == wide_new(1u64, 9223372036854775808u64)
+}
+
+test "wide division" {
+    let m64 = 18446744073709551615u64
+    assert wide_div_rem(wide_max(), wide_new(0u64, 0u64)) is .None
+    assert wide_div_rem(wide_max(), wide_from_u64(1u64)) == Option.Some((wide_max(), wide_new(0u64, 0u64)))
+    assert wide_div_rem(wide_max(), wide_max()) == Option.Some((wide_from_u64(1u64), wide_new(0u64, 0u64)))
+    assert wide_div_rem(wide_from_u64(5u64), wide_max()) == Option.Some((wide_new(0u64, 0u64), wide_from_u64(5u64)))
+    assert wide_div_rem(wide_max(), wide_from_u64(3u64)) == Option.Some((wide_new(6148914691236517205u64, 6148914691236517205u64), wide_new(0u64, 0u64)))
+    assert wide_div_rem(wide_new(1u64, 0u64), wide_from_u64(m64)) == Option.Some((wide_from_u64(1u64), wide_from_u64(1u64)))
+    assert wide_div_rem(wide_from_u64(7u64), wide_from_u64(2u64)) == Option.Some((wide_from_u64(3u64), wide_from_u64(1u64)))
+}
+
+test "wide comparison and conversion" {
+    assert wide_lt(wide_from_u64(5u64), wide_new(1u64, 0u64))
+    assert !wide_lt(wide_max(), wide_max())
+    assert wide_le(wide_max(), wide_max())
+    assert wide_to_u64(wide_new(1u64, 0u64)) is .None
+    assert wide_to_u64(wide_from_u64(9u64)) == Option.Some(9u64)
+    assert wide_is_zero(wide_new(0u64, 0u64))
+    assert !wide_is_zero(wide_new(0u64, 1u64))
+}

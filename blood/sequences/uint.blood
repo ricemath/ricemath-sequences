@@ -1,0 +1,28 @@
+namespace ricemath_sequences
+
+// The output types of the generic functions: u64 and the two-word u128 (Wide).
+// Every generic function computes in Wide with checked arithmetic and converts the result
+// with fit_u64 or fit_u128. A result that does not fit is Error.Overflow.
+
+priv fn uint_bits_u64() -> u64 { 64u64 }
+
+priv fn uint_bits_u128() -> u64 { 128u64 }
+
+// The largest u64, as Wide.
+priv fn uint_max_u64() -> Wide { wide_from_u64(18446744073709551615u64) }
+
+// The largest u128, as Wide.
+priv fn uint_max_u128() -> Wide { wide_max() }
+
+// v as u64, or Error.Overflow with the reason.
+priv fn fit_u64(v: Wide, reason: str) -> Result<u64, Error> {
+    match wide_to_u64(v) {
+        .Some(x) => Result.Ok(x),
+        .None => Result.Err(overflow(reason.clone())),
+    }
+}
+
+// v as u128 (always fits).
+priv fn fit_u128(v: Wide, reason: str) -> Result<Wide, Error> {
+    Result.Ok(v)
+}

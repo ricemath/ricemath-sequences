@@ -1,0 +1,24 @@
+namespace ricemath_sequences
+
+test "helpers make the variants" {
+    assert invalid("n", "r") == Error.InvalidInput { name: "n", reason: "r" }
+    assert overflow("r") == Error.Overflow { reason: "r" }
+    assert no_value("r") == Error.NoValue { reason: "r" }
+}
+
+test "check_len refuses a short buffer" {
+    assert check_len("out", 2u64, 3u64) == Result.Err(invalid("out", "buffer too short"))
+    assert check_len("out", 3u64, 3u64) == Result.Ok(())
+    assert check_len("out", 0u64, 0u64) == Result.Ok(())
+}
+
+test "display texts" {
+    assert error_message(invalid("n", "r")) == "invalid input n: r"
+    assert error_message(overflow("r")) == "overflow: r"
+    assert error_message(no_value("r")) == "no value: r"
+}
+
+test "variants differ" {
+    assert overflow("r") != no_value("r")
+    assert overflow("a") != overflow("b")
+}
