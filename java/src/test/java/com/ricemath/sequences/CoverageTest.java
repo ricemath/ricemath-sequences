@@ -19,14 +19,7 @@ import java.util.regex.Pattern;
 public final class CoverageTest {
     /** Functions with no Java method. The reason of each is in java/README.md. */
     private static final Set<String> EXCEPTIONS = Set.of(
-            "error_kind", "error_kind_name",
-            "prime_count",
-            "prime_count_work_len",
-            "is_prime_u128",
-            "factor",
-            "factor_u128",
-            "radical",
-            "abc_quality");
+            "error_kind", "error_kind_name");
 
     private CoverageTest() {
     }
