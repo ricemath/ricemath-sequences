@@ -90,6 +90,8 @@ priv fn replay(text: str) -> u64 fails { ReplayError } {
     let expected = case_identities()
     let seen: Vec<str> = Vec.new()
     let lines = text.split("\n")
+    let count = if text.ends_with("\n") { lines.len() - 1u64 } else { lines.len() }
+    if count != expected.len() { fail ReplayError.Mismatch }
     for i in 0u64..lines.len() {
         let line = lines[i]
         if i + 1u64 == lines.len() && line == "" { break }
