@@ -58,6 +58,13 @@ TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages that no language step reads: the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# Parts that a language owns when its name is a word of the file name.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+# Marks in the result of owner(): not languages.
+CORE_MARK = "#core"
+MARKS = {CORE_MARK, "#pages"}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -75,6 +82,14 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(PARTS):
+        words = set(re.split(r"[-_./]+", name.split("/", 2)[2].lower()))
+        found = [k for k, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        return found[0] if len(found) == 1 else None
+    if name.startswith("tests/"):
+        return CORE_MARK
+    if name.startswith(PAGES):
+        return "#pages"
     return None
 
 
@@ -84,10 +99,12 @@ def kept(changed: list[str]) -> set[str] | None:
     if None in owners or not any(owners):
         return None
     langs = {str(x) for x in owners if x}
+    marks = langs & MARKS
+    langs -= MARKS
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
-    return langs
+    return langs | marks
 
 
 def language(title: str) -> str | None:
@@ -164,7 +181,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and CORE_MARK not in langs) or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -217,6 +234,19 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["php/a.php", "README.md"], {"php", "#pages"}),
+            (["tests/a.rs"], {CORE_MARK}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.rs", "perl/a.pm"], None),
+            (["tools/gate.d/66-blood.sh"], {"blood"}),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/language_gaps/wasm.txt"], {"wasm"}),
+            (["tools/lint/baseline.d/php.txt"], {"php"}),
+            (["tools/lint/ruff.toml"], None),
+            (["AGENTS.md", "docs/a.md"], {"#pages"}),
+            (["docs/a.md", "perl/a.pm"], {"perl", "#pages"}),
+            (["tools/unknown.py"], None),
+            (["zzz.bin"], None),
         )
         if kept(files) != want
     ]
