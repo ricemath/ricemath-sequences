@@ -7,10 +7,9 @@ pub fn berlekamp_massey(seq: [u64], p: u64, mut out: [u64], mut work: [u64]) -> 
         if value >= p { fail invalid("seq", "elements must be below p") }
     }
     let size = seq.len()
-    if out.len() < size { fail invalid("out", "buffer too short") }
-    if size > 9223372036854775806u64 { fail invalid("work", "required length is too large") }
-    let need = (size + 1u64) * 2u64
-    if work.len() < need { fail invalid("work", "buffer too short") }
+    check_len("out", out.len(), size)?
+    let need = massey_work_length(size)?
+    check_len("work", work.len(), need)?
     let half = size + 1u64
     for i in 0u64..half { work[i] = 0u64 }
     work[0u64] = 1u64
@@ -47,4 +46,11 @@ pub fn berlekamp_massey(seq: [u64], p: u64, mut out: [u64], mut work: [u64]) -> 
 
 priv fn sub_mod(a: u64, b: u64, p: u64) -> u64 {
     if a >= b { a - b } else { p - (b - a) }
+}
+
+// The checked usize arithmetic is u64 on the Blood target. Separate for boundary tests
+// that do not need to create an impossibly large slice.
+priv fn massey_work_length(size: u64) -> u64 fails { Error } {
+    if size > 9223372036854775806u64 { fail invalid("work", "required length is too large") }
+    (size + 1u64) * 2u64
 }

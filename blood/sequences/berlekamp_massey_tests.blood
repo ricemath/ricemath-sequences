@@ -32,3 +32,37 @@ test "Massey subtraction and large prime boundaries" {
     assert (try berlekamp_massey([p - 1u64, 1u64, p - 1u64, 1u64], p, mut out, mut work)) == Result.Ok(1u64)
     assert out[0u64] == p - 1u64
 }
+
+
+test "Massey required scratch length overflow" {
+    assert (try massey_work_length(0u64)) == Result.Ok(2u64)
+    assert (try massey_work_length(9223372036854775806u64)) == Result.Ok(18446744073709551614u64)
+    assert (try massey_work_length(9223372036854775807u64)) == Result.Err(invalid("work", "required length is too large"))
+    assert (try massey_work_length(18446744073709551615u64)) == Result.Err(invalid("work", "required length is too large"))
+}
+
+test "Massey Rust recurrence and LCG edges" {
+    let fib = Vec.filled(30u64, 0u64)
+    fib[1u64] = 1u64
+    for i in 2u64..30u64 { fib[i] = (fib[i - 1u64] + fib[i - 2u64]) % 1000000007u64 }
+    let out = Vec.filled(30u64, 0u64)
+    let work = Vec.filled(62u64, 0u64)
+    assert (try berlekamp_massey(fib, 1000000007u64, mut out, mut work)) == Result.Ok(2u64)
+    assert out[0u64] == 1u64 && out[1u64] == 1u64
+    let powers = Vec.filled(20u64, 1u64)
+    for i in 1u64..20u64 { powers[i] = powers[i - 1u64] * 2u64 % 101u64 }
+    assert (try berlekamp_massey(powers, 101u64, mut out, mut work)) == Result.Ok(1u64)
+    assert out[0u64] == 2u64
+    let zeros = Vec.filled(20u64, 0u64)
+    assert (try berlekamp_massey(zeros, 2u64, mut out, mut work)) == Result.Ok(0u64)
+    let random = Vec.filled(20u64, 0u64)
+    let x = 7u64
+    for i in 0u64..20u64 { x = (x * 17u64 + 13u64) % 97u64; random[i] = x }
+    let length = berlekamp_massey(random, 97u64, mut out, mut work) catch { Error.InvalidInput { .. } => 21u64, Error.Overflow { .. } => 21u64, Error.NoValue { .. } => 21u64 }
+    assert length <= 10u64
+    for n in length..20u64 {
+        let sum = 0u64
+        for j in 0u64..length { sum = (sum + out[j] * random[n - j - 1u64]) % 97u64 }
+        assert sum == random[n]
+    }
+}

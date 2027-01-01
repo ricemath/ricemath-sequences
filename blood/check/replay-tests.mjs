@@ -1,7 +1,7 @@
 // Exercise the compiled replay against runtime Rust results and corrupted copies.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
@@ -26,6 +26,23 @@ function run(name, contents, success = false) {
   }
 }
 assert(lines.length > 0);
+const identities = new Set(lines.map(line => line.slice(0, line.lastIndexOf('\t'))));
+assert.equal(identities.size, lines.length, 'Rust table duplicates a case');
+// Read fixture inputs only; reference results still come exclusively from Rust at runtime.
+const fixtures = resolve('tests/fixtures/values.tsv');
+if (existsSync(fixtures)) {
+  for (const row of readFileSync(fixtures, 'utf8').split('\n')) {
+    const [name, args] = row.split('\t');
+    if (name === 'berlekamp_massey') {
+      assert(identities.has(`${name}\t${args.split(';').join('\t')}`), `missing fixture input ${args}`);
+    } else if (name === 'partitions_into' || name === 'distinct_partitions_into') {
+      for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args}`));
+    }
+  }
+}
+for (const name of ['berlekamp_massey', 'partitions_into', 'distinct_partitions_into', 'partitions_into_u128', 'distinct_partitions_into_u128']) {
+  assert(lines.filter(line => line.startsWith(`${name}\t`)).length >= 3, name);
+}
 run('exact runtime table', `${lines.join('\n')}\n`, true);
 run('reordered complete table', [...lines].reverse().join('\n'), true);
 for (let i = 0; i < lines.length; i++) {
