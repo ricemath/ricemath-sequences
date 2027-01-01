@@ -56,3 +56,29 @@ test "Recurrence modular normal composite largest modulus and largest index" {
         assert (try linear_recurrence_nth_mod([1u64, 1u64], [0u64, 1u64], n, 2u64, mut work)) == Result.Ok(if n % 3u64 == 0u64 { 0u64 } else { 1u64 })
     }
 }
+
+
+test "Recurrence polynomial reduction matches Rust high degree and order one edges" {
+    let work = [0u64; 8]
+    work[3u64] = 1u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 1000u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 1u64 && work[3u64] == 1u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 1000u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 2u64 && work[3u64] == 3u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 2u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 1u64 && work[3u64] == 1u64
+    let one = [0u64; 4]
+    one[1u64] = 5u64
+    recurrence_mul_reduce(mut one, [5u64], 7u64, 1u64, 1u64, 1u64)
+    assert one[1u64] == 4u64
+}
+
+test "Recurrence exact Fibonacci through last fitting signed value" {
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let work = [zero; 2]
+    for n in 0u64..185u64 {
+        assert (try linear_recurrence_nth([one, one], [zero, one], n, mut work)) == (try fibonacci_u128(n.to_u32()))
+    }
+    assert (try linear_recurrence_nth([one, one], [zero, one], 185u64, mut work)) == Result.Err(overflow("a product or a partial sum does not fit i128"))
+}
