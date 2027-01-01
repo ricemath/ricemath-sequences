@@ -48,6 +48,7 @@ priv fn wide_list(values: [(u64, u64)]) -> str {
 
 priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     let name = fields[0u64]
+    if name == "linear_recurrence_nth" || name == "linear_recurrence_nth_mod" { return recurrence_evaluate(fields)? }
     if name == "euler_transform" || name == "inverse_euler_transform" || name == "totient" || name == "mobius" || name == "divisor_count" || name == "divisor_sigma" || name == "divisor_sigma_u128" || name == "omega" || name == "big_omega" { return transform_evaluate(fields)? }
     if name.ends_with("factorial") || name.ends_with("factorial_u128") || name.starts_with("polygonal") || name.starts_with("pyramidal") { return elementary_evaluate(fields)? }
     if name == "error" {

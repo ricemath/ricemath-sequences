@@ -1,0 +1,98 @@
+namespace ricemath_sequences
+
+// Signed values use two's-complement (high word, low word) pairs.
+priv fn recurrence_checked(value: Option<Wide>) -> Wide fails { Error } {
+    match value { .Some(v) => v, .None => fail overflow("a product or a partial sum does not fit i128") }
+}
+
+priv fn recurrence_step(coeffs: [(u64, u64)], window: [(u64, u64)], start: u64) -> Wide fails { Error } {
+    if coeffs.len() == 0u64 { fail invalid("coeffs", "empty") }
+    let total = wide_from_u64(0u64)
+    for j in 0u64..coeffs.len() {
+        let index = (start + coeffs.len() - (j + 1u64)) % coeffs.len()
+        let c = coeffs[j]
+        let t = window[index]
+        let product = recurrence_checked(signed_checked_mul(wide_new(c.0, c.1), wide_new(t.0, t.1)))?
+        total = recurrence_checked(signed_checked_add(total, product))?
+    }
+    total
+}
+
+/// Exact recurrence term, checking each product and ascending partial sum in i128.
+pub fn linear_recurrence_nth(coeffs: [(u64, u64)], init: [(u64, u64)], n: u64, mut work: [(u64, u64)]) -> (u64, u64) fails { Error } {
+    if coeffs.len() == 0u64 { fail invalid("coeffs", "empty") }
+    let order = coeffs.len()
+    if init.len() != order { fail invalid("init", "length differs from the coefficients") }
+    check_len("work", work.len(), order)?
+    if n < order { return init[n] }
+    for i in 0u64..order { work[i] = init[i] }
+    let start = 0u64
+    let i = order
+    loop {
+        let next = recurrence_step(coeffs, work, start)?
+        work[start] = (next.hi, next.lo)
+        start = start + 1u64
+        if start == order { start = 0u64 }
+        if i == n { break }
+        i = i + 1u64
+    }
+    work[if start == 0u64 { order - 1u64 } else { start - 1u64 }]
+}
+
+priv fn recurrence_add_mod(a: u64, b: u64, p: u64) -> u64 {
+    if a >= p - b { a - (p - b) } else { a + b }
+}
+
+// The final two blocks hold the product. Read operands before overwriting either.
+priv fn recurrence_mul_reduce(mut work: [u64], coeffs: [u64], p: u64, left: u64, right: u64, dest: u64) {
+    let order = coeffs.len()
+    let prod = 2u64 * order
+    for i in 0u64..prod { work[prod + i] = 0u64 }
+    for i in 0u64..order {
+        let x = work[left + i]
+        for j in 0u64..order {
+            let y = work[right + j]
+            let index = prod + i + j
+            work[index] = recurrence_add_mod(work[index], mul_mod(x, y, p), p)
+        }
+    }
+    if order > 1u64 {
+        let degree = prod - 2u64
+        loop {
+            let t = work[prod + degree]
+            if t != 0u64 {
+                for j in 0u64..order {
+                    let index = prod + degree - (j + 1u64)
+                    work[index] = recurrence_add_mod(work[index], mul_mod(t, coeffs[j], p), p)
+                }
+            }
+            if degree == order { break }
+            degree = degree - 1u64
+        }
+    }
+    for i in 0u64..order { work[dest + i] = work[prod + i] }
+}
+
+/// Fiduccia polynomial square and multiply; composite moduli are accepted.
+pub fn linear_recurrence_nth_mod(coeffs: [u64], init: [u64], n: u64, p: u64, mut work: [u64]) -> u64 fails { Error } {
+    if p < 2u64 { fail invalid("p", "below 2") }
+    if coeffs.len() == 0u64 { fail invalid("coeffs", "empty or not below the modulus") }
+    for c in coeffs { if c >= p { fail invalid("coeffs", "empty or not below the modulus") } }
+    let order = coeffs.len()
+    if init.len() != order { fail invalid("init", "length differs from the coefficients or not below the modulus") }
+    for value in init { if value >= p { fail invalid("init", "length differs from the coefficients or not below the modulus") } }
+    if order > 4611686018427387903u64 { fail invalid("work", "buffer too short") }
+    check_len("work", work.len(), 4u64 * order)?
+    for i in 0u64..2u64 * order { work[i] = 0u64 }
+    work[0u64] = 1u64
+    if order == 1u64 { work[order] = coeffs[0u64] } else { work[order + 1u64] = 1u64 }
+    let exponent = n
+    while exponent > 0u64 {
+        if exponent & 1u64 == 1u64 { recurrence_mul_reduce(mut work, coeffs, p, 0u64, order, 0u64) }
+        recurrence_mul_reduce(mut work, coeffs, p, order, order, order)
+        exponent = exponent >> 1u64
+    }
+    let total = 0u64
+    for i in 0u64..order { total = recurrence_add_mod(total, mul_mod(work[i], init[i], p), p) }
+    total
+}

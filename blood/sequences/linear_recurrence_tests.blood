@@ -1,0 +1,84 @@
+namespace ricemath_sequences
+
+test "Recurrence exact normal initial terms and signed boundaries" {
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let work = [zero; 4]
+    assert (try linear_recurrence_nth([one, one], [zero, one], 10u64, mut work)) == Result.Ok((0u64, 55u64))
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    let min = (9223372036854775808u64, 0u64)
+    for value in [max, min, zero] {
+        assert (try linear_recurrence_nth([one], [value], 0u64, mut work)) == Result.Ok(value)
+        assert (try linear_recurrence_nth([one], [value], 2u64, mut work)) == Result.Ok(value)
+    }
+    let minus = (18446744073709551615u64, 18446744073709551615u64)
+    assert (try linear_recurrence_nth([minus], [(0u64, 5u64)], 7u64, mut work)) == Result.Ok((18446744073709551615u64, 18446744073709551611u64))
+}
+
+test "Recurrence exact validation order and checked ascending partial sums" {
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let work = [zero; 3]
+    assert (try linear_recurrence_nth([], [one], 0u64, mut work[0u64..0u64])) == Result.Err(invalid("coeffs", "empty"))
+    assert (try linear_recurrence_nth([one], [], 0u64, mut work[0u64..0u64])) == Result.Err(invalid("init", "length differs from the coefficients"))
+    assert (try linear_recurrence_nth([one], [one], 0u64, mut work[0u64..0u64])) == Result.Err(invalid("work", "buffer too short"))
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    let minus = (18446744073709551615u64, 18446744073709551615u64)
+    let error = overflow("a product or a partial sum does not fit i128")
+    assert (try linear_recurrence_nth([max, one, minus], [one, one, one], 3u64, mut work)) == Result.Err(error.clone())
+    assert (try linear_recurrence_nth([(0u64, 2u64), minus], [(4611686018427387904u64, 0u64), (4611686018427387904u64, 1u64)], 2u64, mut work)) == Result.Err(error.clone())
+    assert (try linear_recurrence_nth([minus], [(9223372036854775808u64, 0u64)], 1u64, mut work)) == Result.Err(error)
+}
+
+test "Recurrence modular validation every branch and check order" {
+    let work = [0u64; 8]
+    assert (try linear_recurrence_nth_mod([], [], 0u64, 1u64, mut work[0u64..0u64])) == Result.Err(invalid("p", "below 2"))
+    let invalid_lists: Vec<Vec<u64>> = [[], [7u64]]
+    for coeffs in invalid_lists {
+        assert (try linear_recurrence_nth_mod(coeffs, [], 0u64, 7u64, mut work)) == Result.Err(invalid("coeffs", "empty or not below the modulus"))
+    }
+    for init in invalid_lists {
+        assert (try linear_recurrence_nth_mod([1u64], init, 0u64, 7u64, mut work[0u64..0u64])) == Result.Err(invalid("init", "length differs from the coefficients or not below the modulus"))
+    }
+    assert (try linear_recurrence_nth_mod([1u64, 1u64], [0u64, 1u64], 0u64, 7u64, mut work[0u64..7u64])) == Result.Err(invalid("work", "buffer too short"))
+}
+
+test "Recurrence modular normal composite largest modulus and largest index" {
+    let work = [0u64; 12]
+    assert (try linear_recurrence_nth_mod([1u64, 1u64], [0u64, 1u64], 10u64, 1000000007u64, mut work)) == Result.Ok(55u64)
+    assert (try linear_recurrence_nth_mod([2u64], [1u64], 10u64, 1000u64, mut work)) == Result.Ok(24u64)
+    assert (try linear_recurrence_nth_mod([5u64], [3u64], 0u64, 7u64, mut work)) == Result.Ok(3u64)
+    let max = 18446744073709551615u64
+    assert recurrence_add_mod(max - 1u64, max - 1u64, max) == max - 2u64
+    assert recurrence_add_mod(max - 1u64, 1u64, max) == 0u64
+    assert (try linear_recurrence_nth_mod([1u64], [max - 1u64], max, max, mut work)) == Result.Ok(max - 1u64)
+    for n in 0u64..24u64 {
+        assert (try linear_recurrence_nth_mod([1u64, 1u64], [0u64, 1u64], n, 2u64, mut work)) == Result.Ok(if n % 3u64 == 0u64 { 0u64 } else { 1u64 })
+    }
+}
+
+
+test "Recurrence polynomial reduction matches Rust high degree and order one edges" {
+    let work = [0u64; 8]
+    work[3u64] = 1u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 1000u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 1u64 && work[3u64] == 1u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 1000u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 2u64 && work[3u64] == 3u64
+    recurrence_mul_reduce(mut work, [1u64, 1u64], 2u64, 2u64, 2u64, 2u64)
+    assert work[2u64] == 1u64 && work[3u64] == 1u64
+    let one = [0u64; 4]
+    one[1u64] = 5u64
+    recurrence_mul_reduce(mut one, [5u64], 7u64, 1u64, 1u64, 1u64)
+    assert one[1u64] == 4u64
+}
+
+test "Recurrence exact Fibonacci through last fitting signed value" {
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let work = [zero; 2]
+    for n in 0u64..185u64 {
+        assert (try linear_recurrence_nth([one, one], [zero, one], n, mut work)) == (try fibonacci_u128(n.to_u32()))
+    }
+    assert (try linear_recurrence_nth([one, one], [zero, one], 185u64, mut work)) == Result.Err(overflow("a product or a partial sum does not fit i128"))
+}
