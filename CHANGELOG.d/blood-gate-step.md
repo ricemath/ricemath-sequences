@@ -1,0 +1,1 @@
+- The gate has a Blood step (`tools/gate.d/66-blood.sh`): it checks the native package rules of `blood/`, runs check, test, lint and build offline in a fresh copy, and replays the Rust table; a missing `blood` fails the gate.
