@@ -43,6 +43,7 @@ Inspection of the five Rust modules establishes these arithmetic needs:
 - Elementary: unsigned checked products, sums and differences, division and
   remainder, square root and conversions between signed and unsigned values.
 
-Only operations needed by this port are added. The unsigned foundation was
-already present; Euler-specific signed division and negation checks and the
-other future module helpers are left to the modules that need them.
+Only operations needed by this port are added. Euler now uses checked signed
+subtraction and negation, and truncating division by a positive index. Arithmetic
+uses unsigned checked exponentiation. Both reuse the private two-word foundation.
+No function from these modules was omitted, and neither has floating-point forms.
