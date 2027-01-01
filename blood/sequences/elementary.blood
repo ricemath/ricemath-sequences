@@ -42,7 +42,7 @@ priv fn elementary_subfactorial(n: u32) -> Wide fails { Error } {
     value
 }
 
-priv fn elementary_check_sides(s: u32) -> () fails { Error } {
+priv fn elementary_check_sides(s: u32) fails { Error } {
     if s < 3u32 { fail invalid("s", "must be at least 3") }
 }
 
