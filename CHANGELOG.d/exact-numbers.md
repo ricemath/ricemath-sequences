@@ -1,0 +1,2 @@
+- Add an exact-number gate check and in-memory lexer self-tests for all 17 hand-written Rust source files, preserving existing library values.
+- Document integer fractions, constant and tolerance marks, and the requirement to extend the scope for new source files.
