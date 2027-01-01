@@ -1,6 +1,6 @@
 namespace check
 
-priv fn transform_case_identities() -> Vec<str> {
+priv fn binomial_case_identities() -> Vec<str> {
     let cases: Vec<str> = Vec.new()
     cases.push("binomial_transform\t[]\t0")
     cases.push("binomial_transform\t[1]\t1")

@@ -2391,7 +2391,7 @@ const TRANSFORM_INPUTS: &[(&[i128], usize)] = &[
     (&[85070591730234615865843651857942052864, 0, 0, 0], 4),
 ];
 
-type TransformFn = fn(&[i128], &mut [i128]) -> Result<(), ricemath_sequences::Error>;
+type TransformFn = fn(&[i128], &mut [i128]) -> Result<(), Error>;
 
 fn transform_rows(output: &mut impl Write) -> io::Result<()> {
     let functions: [(&str, TransformFn); 4] = [
