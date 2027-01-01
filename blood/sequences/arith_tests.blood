@@ -40,26 +40,26 @@ test "mont reduce of the form returns the value" {
     assert mont_reduce(c, wide_from_u64(mont_to_form(c, 12345u64))) == 12345u64
 }
 
-test "is_prime small values" {
-    assert !is_prime(0u64)
-    assert !is_prime(1u64)
-    assert is_prime(2u64)
-    assert is_prime(3u64)
-    assert !is_prime(4u64)
-    assert is_prime(47u64)
-    assert !is_prime(49u64)
-    assert is_prime(53u64)
-    assert is_prime(2399u64)
-    assert !is_prime(2401u64)
+test "arith_is_prime small values" {
+    assert !arith_is_prime(0u64)
+    assert !arith_is_prime(1u64)
+    assert arith_is_prime(2u64)
+    assert arith_is_prime(3u64)
+    assert !arith_is_prime(4u64)
+    assert arith_is_prime(47u64)
+    assert !arith_is_prime(49u64)
+    assert arith_is_prime(53u64)
+    assert arith_is_prime(2399u64)
+    assert !arith_is_prime(2401u64)
 }
 
-test "is_prime large values" {
-    assert is_prime(2305843009213693951u64)
-    assert is_prime(18446744073709551557u64)
-    assert !is_prime(18446744073709551615u64)
-    assert !is_prime(561u64)
+test "arith_is_prime large values" {
+    assert arith_is_prime(2305843009213693951u64)
+    assert arith_is_prime(18446744073709551557u64)
+    assert !arith_is_prime(18446744073709551615u64)
+    assert !arith_is_prime(561u64)
     // strong pseudoprime to the bases 2, 3, 5 and 7
-    assert !is_prime(3215031751u64)
-    assert is_prime(1000000007u64)
-    assert !is_prime(4294967297u64)
+    assert !arith_is_prime(3215031751u64)
+    assert arith_is_prime(1000000007u64)
+    assert !arith_is_prime(4294967297u64)
 }

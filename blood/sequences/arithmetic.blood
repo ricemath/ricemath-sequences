@@ -96,7 +96,7 @@ priv fn arithmetic_factors(n: u64) -> [(u64, u32); 15] fails { Error } {
         top = top - 1u64
         let m = stack[top]
         if m == 1u64 { continue }
-        if is_prime(m) { length = arithmetic_push(mut out, length, m, 1u32); continue }
+        if arith_is_prime(m) { length = arithmetic_push(mut out, length, m, 1u32); continue }
         let root = arithmetic_sqrt(m)
         let g = if root * root == m { root } else { arithmetic_rho(m) }
         stack[top] = g

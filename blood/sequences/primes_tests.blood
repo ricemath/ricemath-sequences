@@ -1,0 +1,62 @@
+namespace ricemath_sequences
+
+test "is_prime normal and edge values" {
+    assert is_prime(17u64)
+    assert !is_prime(0u64)
+    assert !is_prime(1u64)
+    assert is_prime(2u64)
+    assert !is_prime(3215031751u64)
+    assert is_prime(18446744073709551557u64)
+    assert !is_prime(18446744073709551615u64)
+}
+
+test "next_prime and prev_prime normal and error cases" {
+    assert (try next_prime(7u64)) == Result.Ok(11u64)
+    assert (try next_prime(0u64)) == Result.Ok(2u64)
+    assert (try next_prime(8193u64)) == Result.Ok(8209u64)
+    assert (try next_prime(18446744073709551556u64)) == Result.Ok(18446744073709551557u64)
+    assert (try next_prime(18446744073709551557u64)) == Result.Err(overflow("no greater prime fits u64"))
+    assert (try next_prime(18446744073709551615u64)) is .Err(_)
+    assert (try prev_prime(7u64)) == Result.Ok(5u64)
+    assert (try prev_prime(3u64)) == Result.Ok(2u64)
+    assert (try prev_prime(2u64)) == Result.Err(no_value("no prime below n"))
+    assert (try prev_prime(0u64)) is .Err(_)
+}
+
+test "primes_into lists the first primes" {
+    let out = Vec.filled(6u64, 0u64)
+    primes_into(mut out)
+    assert out == [2u64, 3u64, 5u64, 7u64, 11u64, 13u64]
+    let empty: Vec<u64> = Vec.new()
+    primes_into(mut empty)
+    assert empty.len() == 0u64
+    let big = Vec.filled(4000u64, 0u64)
+    primes_into(mut big)
+    assert big[3999u64] == 37813u64
+    for i in 0u64..4000u64 {
+        assert is_prime(big[i])
+        if i > 0u64 { assert (try next_prime(big[i - 1u64])) == Result.Ok(big[i]) }
+    }
+}
+
+test "nth_prime normal and error cases" {
+    assert (try nth_prime(1u32)) == Result.Ok(2u64)
+    assert (try nth_prime(4u32)) == Result.Ok(7u64)
+    assert (try nth_prime(1229u32)) == Result.Ok(9973u64)
+    assert (try nth_prime(0u32)) == Result.Err(invalid("n", "prime indices start at 1"))
+}
+
+test "prime_count and work length" {
+    assert prime_count_work_len(100u64) == 22u64
+    assert prime_count_work_len(0u64) == 2u64
+    let work = Vec.filled(22u64, 0u64)
+    assert (try prime_count(100u64, mut work)) == Result.Ok(25u64)
+    let big = Vec.filled(prime_count_work_len(1000000u64), 0u64)
+    assert (try prime_count(1000000u64, mut big)) == Result.Ok(78498u64)
+    assert (try prime_count(1u64, mut work)) == Result.Ok(0u64)
+    assert (try prime_count(2u64, mut work)) == Result.Ok(1u64)
+    let short = Vec.filled(21u64, 0u64)
+    assert (try prime_count(100u64, mut short)) == Result.Err(invalid("work", "work needs prime_count_work_len(x) entries"))
+    let empty: Vec<u64> = Vec.new()
+    assert (try prime_count(0u64, mut empty)) == Result.Ok(0u64)
+}
