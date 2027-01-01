@@ -23,3 +23,34 @@ test "Guess validation order and scratch boundary" {
     assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
     assert (try guess_work_length(3689348814741910323u64)) == Result.Err(invalid("work", "required length is too large"))
 }
+
+test "Guess CRT symmetric boundaries and modular degeneracies" {
+    let p1 = 2305843009213693951u64
+    let p2 = 2147483647u64
+    let inverse = pow_mod(p1 % p2, p2 - 2u64, p2)
+    let half = wide_shr(wide_mul_u64(p1, p2), 1u64)
+    for value in [wide_from_u64(0u64), wide_from_u64(1u64), signed_neg_bits(wide_from_u64(1u64)), half, signed_neg_bits(half)] {
+        assert guess_lift(signed_rem_euclid(value, p1), signed_rem_euclid(value, p2), inverse) == value
+    }
+    let out = [(0u64, 99u64); 4]
+    let work = [0u64; 22]
+    let product = wide_mul_u64(p1, p2)
+    for value in [(0u64, p1), (0u64, p2), (product.hi, product.lo)] {
+        assert (try guess_linear_recurrence([value; 4], mut out, mut work)) == Result.Ok(Option.None)
+    }
+    assert (try guess_linear_recurrence([(9223372036854775808u64, 0u64); 4], mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert out[0u64] == (0u64, 1u64)
+}
+
+test "Guess verification checks each product and partial sum before mismatch" {
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let negative_one = (18446744073709551615u64, 18446744073709551615u64)
+    let error = overflow("recurrence check product or partial sum does not fit i128")
+    assert (try guess_verify([max, zero], [(0u64, 2u64)])) == Result.Err(error.clone())
+    assert (try guess_verify([max, one, max, zero], [one, one, negative_one])) == Result.Err(error)
+    assert (try guess_verify([one, zero, max], [(0u64, 2u64)])) == Result.Ok(false)
+    assert (try guess_verify([], [])) == Result.Ok(true)
+    assert (try guess_work_length(3689348814741910322u64)) == Result.Ok(18446744073709551612u64)
+}
