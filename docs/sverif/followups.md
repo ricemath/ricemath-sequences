@@ -25,3 +25,8 @@ TEXT: Finding F2 (D5.5 is no; no ignored test). The header uses native `__int128
 CRITERIA:
 1. Given docs/sverif/dod.md, when D5.5 is read, then it states the type form of the 128-bit C values that the header has.
 2. Given `capi/tests/replay.rs::wide_integers_round_trip`, when it runs, then it passes and D5.5 is yes in the report.
+
+STATUS (fix row SEQ-SVERIF-FIX-OPEN-FINDINGS):
+- SVERIF-FIX-R4-1-PYTHON-SIGNATURES-LIMITS: repaired. Proof: `python3 -m pytest python/tests/test_sverif_fresh.py` (test_runtime_parameter_names_equal_rust_names_in_rust_order, test_python_overflow_limit_equals_exact_limit); D5.20 and D5.21 are yes in report.md.
+- SVERIF-FIX-R4-2-WASM-BINOMIAL-LIMITS: repaired. Proof: `node wasm/tests/fresh-replay.mjs <wasm>` runs the BigInt sweep of binomial, stirling2 and stirling1 in `checkBoundaries`.
+- SVERIF-FIX-R4-3-C-WIDE-STRUCTS: repaired. Proof: the native `__int128` typedef form is the accepted design, stated in dod.md D5.5; `capi/tests/replay.rs::wide_integers_round_trip` passes and D5.5 is yes in report.md.

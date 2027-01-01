@@ -8,6 +8,7 @@ Every comparison is exact: the library is integer-only.
 
 from __future__ import annotations
 
+import inspect
 import re
 from pathlib import Path
 
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 HEADER = "function\targs\terror\to\tx"
 U64 = 2**64
+STUB_FUNCTIONS = 43
 I128 = 2**127
 # The error kinds of the TSV and the class that the Python module raises for each.
 KINDS = {
@@ -173,3 +175,150 @@ def test_int_out_of_range_raises_overflow_error(function: object, args: tuple[ob
     with pytest.raises(OverflowError) as caught:
         function(*args)  # type: ignore[operator]
     _expect(not isinstance(caught.value, rs.SequencesError), "a Python range error, not C")
+
+
+def _bracket_step(char: str) -> int:
+    """Return the change of bracket depth for one character."""
+    if char in "(<[":
+        return 1
+    return -1 if char in ")>]" else 0
+
+
+def _rust_params(name: str) -> list[str]:
+    """Read the argument names of ``pub fn name`` in src/*.rs, in the Rust order."""
+    key = f"pub fn {name}"
+    for path in sorted((ROOT / "src").glob("*.rs")):
+        text = path.read_text(encoding="utf-8")
+        at = text.find(key)
+        rest = ""
+        while at != -1:
+            rest = text[at + len(key) :]
+            if rest[:1] in ("(", "<"):
+                break
+            at = text.find(key, at + 1)
+        if at == -1:
+            continue
+        start = rest.index("(")
+        depth, end = 0, start
+        for i, char in enumerate(rest[start:], start):
+            depth += _bracket_step(char)
+            if depth == 0 and char == ")":
+                end = i
+                break
+        parts, level, current = [], 0, ""
+        for char in rest[start + 1 : end]:
+            level += _bracket_step(char)
+            if char == "," and level == 0:
+                parts.append(current)
+                current = ""
+            else:
+                current += char
+        parts.append(current)
+        return [p.split(":")[0].strip() for p in parts if ":" in p]
+    msg = f"no pub fn {name} in src/"
+    raise AssertionError(msg)
+
+
+def test_runtime_parameter_names_equal_rust_names_in_rust_order() -> None:
+    """Given the Python functions, when signatures are read, names follow the Rust order (D5.21).
+
+    Python-visible arguments are the Rust ones without output slices; a Python name that is
+    not a Rust name, or in another order, fails.
+    """
+    stub = (ROOT / "python" / "pyrmathsequences" / "__init__.pyi").read_text(encoding="utf-8")
+    names = re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
+    _expect(len(names) == STUB_FUNCTIONS, f"{len(names)} functions in the stub")
+    for name in names:
+        py = list(inspect.signature(getattr(rs, name)).parameters)
+        rust = _rust_params(name)
+        _expect([r for r in rust if r in py] == py, f"{name}: python {py}, rust {rust}")
+
+
+def _last_without_overflow(function: object, start: int = 0) -> int:
+    """Find the largest n at or after start with no overflow, by doubling then bisection."""
+
+    def fits(n: int) -> bool:
+        try:
+            function(n)  # type: ignore[operator]
+        except rs.SequencesOverflowError:
+            return False
+        return True
+
+    lo, hi = start, max(start, 1)
+    while fits(hi):
+        lo, hi = hi, hi * 2
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (mid, hi) if fits(mid) else (lo, mid)
+    return lo
+
+
+def _rust_limit(value: object) -> int:
+    """Largest n whose exact value (independent recurrence) is below 2**64."""
+    n = 0
+    while value(n + 1) < U64:  # type: ignore[operator]
+        n += 1
+    return n
+
+
+def _pair(a: int, b: int, step: object) -> object:
+    def value(n: int) -> int:
+        x, y = a, b
+        for i in range(n):
+            x, y = y, step(x, y, i)  # type: ignore[operator]
+        return x
+
+    return value
+
+
+def _fact(n: int) -> int:
+    return __import__("math").factorial(n)
+
+
+def _dfact(n: int) -> int:
+    x = 1
+    for i in range(n, 1, -2):
+        x *= i
+    return x
+
+
+def _cat(n: int) -> int:
+    x = 1
+    for i in range(n):
+        x = x * 2 * (2 * i + 1) // (i + 2)
+    return x
+
+
+def _bell(n: int) -> int:
+    row = [1]
+    for _ in range(n):
+        nxt = [row[-1]]
+        for v in row:
+            nxt.append(nxt[-1] + v)
+        row = nxt
+    return row[0]
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("fibonacci", _pair(0, 1, lambda x, y, _i: x + y)),
+        ("lucas", _pair(2, 1, lambda x, y, _i: x + y)),
+        ("catalan", _cat),
+        ("bell", _bell),
+        ("factorial", _fact),
+        ("double_factorial", _dfact),
+        ("subfactorial", _pair(1, 0, lambda x, y, i: (i + 1) * (x + y))),
+    ],
+)
+def test_python_overflow_limit_equals_exact_limit(name: str, value: object) -> None:
+    """Given a one-arg family, the last n without Overflow is exact, n + 1 overflows (D5.20).
+
+    The limit equals the exact limit for a u64 result, which is the Rust limit of the C type.
+    """
+    function = getattr(rs, name)
+    limit = _rust_limit(value)
+    _expect(_last_without_overflow(function) == limit, f"{name} limit {limit}")
+    _expect(function(limit) == value(limit), f"{name}({limit}) exact")  # type: ignore[operator]
+    with pytest.raises(rs.SequencesOverflowError):
+        function(limit + 1)

@@ -152,7 +152,7 @@ Python ctypes (python/pyrmathsequences/). A binding that is absent from the base
 | D5.2 | C status codes map the Rust variants: OK 0, INVALID_INPUT 1 = InvalidInput, OVERFLOW 2 = Overflow, NO_VALUE 3 = NoValue, plus NULL_POINTER 4, PANIC 5, UNKNOWN_ERROR 6; `rm_sequences_error_kind_name` gives a name for each code | header `#define` | CMD C test for each code |
 | D5.3 | C functions return NULL_POINTER (not a crash) for a null pointer argument; no panic crosses the boundary (PANIC code) | header, D5.2 | CMD C test |
 | D5.4 | C error detail (EXPECTED, FOUND, INDEX flags) is filled for InvalidInput and Overflow where the doc says so | header `DETAIL_*` | CMD C test |
-| D5.5 | C widths are right: u128 and i128 pass as `rm_sequences_u128` / `rm_sequences_i128` structs and round-trip at 0, 1, 2^64, 2^127 - 1, -2^127 | header types | CMD C test |
+| D5.5 | C widths are right: u128 and i128 pass as `rm_sequences_u128` / `rm_sequences_i128`, which the header defines as typedefs of the native `__int128` types, and round-trip at 0, 1, 2^64, 2^127 - 1, -2^127 | header types | CMD C test |
 | D5.6 | C replay of the fixtures gives the Rust result, exact | PLAN.md fixture format | CMD `cargo test -p` capi + C test |
 | D5.7 | C results at fresh oracle points equal the oracle (types u64 for the generic functions: u128 results above u64 give Overflow, as the header says) | D2 points | ORA through C |
 | D5.8 | wasm exposes 38 functions (`rm_sequences_wasm_function_count` = 38) with a name for each (`rm_sequences_wasm_function_name`), and the names equal the Rust names | wasm/src/lib.rs | CMD node script over wasm/js |
