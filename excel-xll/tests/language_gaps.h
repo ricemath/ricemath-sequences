@@ -110,13 +110,13 @@ static void replay_gap_plain(HMODULE xll) {
   char line[4096];
   unsigned rows = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
-    char *value = strchr(line, '\t');
+    const char *value = strchr(line, '\t');
     if (value == NULL) {
       continue;
     }
     value++;
     double want = strtod(strncmp(value, "Ok(", 3U) == 0 ? value + 3 : value, NULL);
-    XLOPER12 *got = NULL;
+    const XLOPER12 *got = NULL;
     if (strncmp(line, "radical(735_134_400)", sizeof "radical(735_134_400)" - 1U) == 0) {
       got = radical(735134400.0);
     } else if (strncmp(line, "radical(999_999_937 * 4)", sizeof "radical(999_999_937 * 4)" - 1U) == 0) {
