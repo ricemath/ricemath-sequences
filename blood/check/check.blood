@@ -48,6 +48,7 @@ priv fn wide_list(values: [(u64, u64)]) -> str {
 
 priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     let name = fields[0u64]
+    if name == "euler_transform" || name == "inverse_euler_transform" || name == "totient" || name == "mobius" || name == "divisor_count" || name == "divisor_sigma" || name == "divisor_sigma_u128" || name == "omega" || name == "big_omega" { return transform_evaluate(fields)? }
     if name == "error" {
         if fields.len() != 3u64 { fail ReplayError.Mismatch }
         let error = match fields[1u64] {
