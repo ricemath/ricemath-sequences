@@ -49,8 +49,8 @@ test "is_prime small values" {
     assert is_prime(47u64)
     assert !is_prime(49u64)
     assert is_prime(53u64)
-    assert !is_prime(2399u64)
-    assert is_prime(2401u64 + 10u64) == false
+    assert is_prime(2399u64)
+    assert !is_prime(2401u64)
 }
 
 test "is_prime large values" {

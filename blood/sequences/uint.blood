@@ -18,7 +18,7 @@ priv fn uint_max_u128() -> Wide { wide_max() }
 priv fn fit_u64(v: Wide, reason: str) -> Result<u64, Error> {
     match wide_to_u64(v) {
         .Some(x) => Result.Ok(x),
-        .None => Result.Err(overflow(reason)),
+        .None => Result.Err(overflow(reason.clone())),
     }
 }
 
