@@ -15,3 +15,4 @@ DEPENDS_ON: none
 TEXT: F5 is grade B. D1.15 excludes named sequences and prime counting now present in src/; D1.20 prohibits the shared num_core dependency now approved by AGENTS.md 1.5. Reconcile the verification criteria with those accepted design changes without changing implementation code or task plans.
 CRITERIA:
 1. Given the approved scope and dependency rules, when D1.15 and D1.20 are read against src/, Cargo.toml and AGENTS.md, then their wording accurately describes the current assessed release and the report records the corresponding evidence. Evidence: tests/sverif.rs::report_covers_each_statement_and_names_grade and a new criterion consistency test in tests/sverif.rs.
+2. Given the reconciled criteria, when the report-grade test runs, then every remaining no or SKIPPED statement retains an open finding and the footer gives the lowest remaining grade. Evidence: tests/sverif.rs::report_grade_equals_lowest_open_finding.
