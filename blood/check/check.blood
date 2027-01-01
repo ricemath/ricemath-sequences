@@ -1,7 +1,7 @@
 namespace check
 
-@derive(Copy, Eq, Show)
-priv enum ReplayError { Mismatch }
+@derive(Eq, Show)
+priv enum ReplayError { Mismatch, Difference { actual: str, expected: str } }
 
 priv fn number(text: str) -> u64 fails { ReplayError } {
     std.num.parse_u64(text) catch { std.Malformed { .. } => fail ReplayError.Mismatch, std.Overflow { .. } => fail ReplayError.Mismatch }
@@ -95,9 +95,12 @@ priv fn replay(text: str) -> u64 fails { ReplayError } {
         let fields = line.split("\t")
         if fields.len() < 3u64 { fail ReplayError.Mismatch }
         let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
-        if !expected.contains(identity) || seen.contains(identity) { fail ReplayError.Mismatch }
-        let actual = evaluate(fields)?
-        if actual != fields[fields.len() - 1u64] { fail ReplayError.Mismatch }
+        if !expected.contains(identity) || seen.contains(identity) { fail ReplayError.Difference { actual: identity.clone(), expected: "unique known identity" } }
+        let actual = evaluate(fields) catch {
+            ReplayError.Mismatch => fail ReplayError.Difference { actual: "evaluation refused", expected: identity.clone() },
+            ReplayError.Difference { actual, expected } => fail ReplayError.Difference { actual: actual.clone(), expected: expected.clone() },
+        }
+        if actual != fields[fields.len() - 1u64] { fail ReplayError.Difference { actual: "${identity}: ${actual}", expected: fields[fields.len() - 1u64].clone() } }
         seen.push(identity.clone())
     }
     if seen.len() != expected.len() { fail ReplayError.Mismatch }
@@ -118,6 +121,10 @@ pub fn main() fails { std.sys.IoError, ReplayError } {
             },
         }
         let count = replay(text) catch {
+            ReplayError.Difference { actual, expected } => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ: ${actual}; expected ${expected}\n"))?
+                fail ReplayError.Mismatch
+            },
             ReplayError.Mismatch => {
                 std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ or cases are incomplete\n"))?
                 fail ReplayError.Mismatch
