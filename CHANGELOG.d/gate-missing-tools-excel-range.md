@@ -1,0 +1,1 @@
+- Limit the standalone Excel gate test to the Excel section so the global prerequisite check does not run without its helper definitions.

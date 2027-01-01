@@ -55,7 +55,7 @@ type_check() { # each TypeScript project below the folder
 
 lint_wasm() {
     JS_FILES=$(files wasm '*.js' '*.mjs')
-    if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+    if [ -z "$JS_FILES" ]; then echo "no JavaScript files"
     else
       for f in $JS_FILES; do node --check "$f" || return 1; done
     fi
@@ -227,7 +227,7 @@ for language in $LANGUAGES; do
     esac
     missing=
     for tool in $required; do
-        command -v "$tool" >/dev/null 2>&1 || { echo "lint: $language needs missing tool $tool"; missing=1; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; missing=1; }
     done
     if [ -n "$missing" ]; then
         echo "lint: $language has findings"; touch "$OUT/red"; continue

@@ -7,8 +7,8 @@
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$PATH"
 root="$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)"
-command -v fpm >/dev/null || { echo "fortran: fpm is missing" >&2; exit 1; }
-command -v gfortran >/dev/null || { echo "fortran: gfortran is missing" >&2; exit 1; }
+command -v fpm >/dev/null || { echo "MISSING TOOL: fpm" >&2; exit 1; }
+command -v gfortran >/dev/null || { echo "MISSING TOOL: gfortran" >&2; exit 1; }
 [[ -f "$root/target/release/libricemath_sequences_capi.so" ]] || { echo "fortran: libricemath_sequences_capi.so is missing" >&2; exit 1; }
 export LIBRARY_PATH="$root/target/release" LD_LIBRARY_PATH="$root/target/release"
 export RICEMATH_FIXTURES="$root/tests/fixtures"

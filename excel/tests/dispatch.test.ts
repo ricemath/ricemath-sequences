@@ -86,7 +86,7 @@ await test("Given wrapper faults, when mapped, then Excel codes and factory are 
 await test("Given required tools, when Excel gate runs, then checks execute and failures stop it", async (): Promise<void> => {
   const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
   const block = gate.slice(
-    gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
+    gate.lastIndexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'),
     gate.indexOf("# End the Excel block"),
   );
   assert.ok(block.includes('step "Excel: add-in build"'));

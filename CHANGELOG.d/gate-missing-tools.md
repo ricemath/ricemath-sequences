@@ -1,0 +1,1 @@
+- The gate reports all missing programs, modules and Rust targets before running checks. Language gates and wheel checks fail when prerequisites are absent.

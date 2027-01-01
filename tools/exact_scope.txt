@@ -1,0 +1,17 @@
+src/arith.rs
+src/arithmetic.rs
+src/berlekamp_massey.rs
+src/combinatorial.rs
+src/elementary.rs
+src/error.rs
+src/euler_transform.rs
+src/factor.rs
+src/fibonacci.rs
+src/guess.rs
+src/lib.rs
+src/linear_recurrence.rs
+src/number.rs
+src/partitions.rs
+src/primes.rs
+src/transform.rs
+src/uint.rs

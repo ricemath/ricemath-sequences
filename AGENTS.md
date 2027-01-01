@@ -99,8 +99,8 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 4. Every public function has a spec in `spec/` with the routes O and P (and X where sympy has the
    function), all tested through `tests/common/` and the test file of the spec.
 5. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo
-   `--offline --locked` and needs only cargo and python3 (standard library); ruff, gcc and node
-   steps print SKIPPED where the tool is missing.
+   `--offline --locked` and checks all required programs, modules and Rust targets before
+   running its steps. Missing prerequisites print `MISSING TOOL: name` and exit 1.
 6. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other
    project's tests.
 7. Do not publish, push, or create remote repositories. The owner does the first publish.
@@ -176,3 +176,5 @@ After a merge of the base that stops in a joined file or in a `_frame` file: tak
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 
 A Rust test that reads a joined file gets the text at run time from `python3 -I tools/parts.py --show NAME` (`std::process::Command`, `current_dir` is `CARGO_MANIFEST_DIR`); it uses no `include_str!` and no `read_to_string` of a joined file, because `cargo test --offline` must pass in a fresh clone where `tools/parts.py --write` never ran.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
+A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
