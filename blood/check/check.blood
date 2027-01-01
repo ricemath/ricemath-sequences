@@ -1,6 +1,6 @@
 namespace check
 
-@derive(Eq, Show)
+@derive(Copy, Eq, Show)
 priv enum ReplayError { Mismatch }
 
 priv fn number(text: str) -> u64 fails { ReplayError } {
@@ -64,7 +64,7 @@ priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
         let p = number(fields[2u64])?
         let out = Vec.filled(number(fields[3u64])?, 0u64)
         let work = Vec.filled(number(fields[4u64])?, 0u64)
-        return match ricemath_sequences.berlekamp_massey(seq, p, mut out, mut work) {
+        return match (try ricemath_sequences.berlekamp_massey(seq, p, mut out, mut work)) {
             .Ok(length) => "${length};${list(out.slice(0u64, length))}",
             .Err(error) => ricemath_sequences.error_message(error),
         }
@@ -73,12 +73,12 @@ priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     let n = number(fields[1u64])?
     if name == "partitions_into" || name == "distinct_partitions_into" {
         let out = Vec.filled(n, 0u64)
-        let result = if name == "partitions_into" { ricemath_sequences.partitions_into(mut out) } else { ricemath_sequences.distinct_partitions_into(mut out) }
+        let result = if name == "partitions_into" { (try ricemath_sequences.partitions_into(mut out)) } else { (try ricemath_sequences.distinct_partitions_into(mut out)) }
         return match result { .Ok(_) => list(out), .Err(error) => ricemath_sequences.error_message(error) }
     }
     if name == "partitions_into_u128" || name == "distinct_partitions_into_u128" {
         let out = Vec.filled(n, (0u64, 0u64))
-        let result = if name == "partitions_into_u128" { ricemath_sequences.partitions_into_u128(mut out) } else { ricemath_sequences.distinct_partitions_into_u128(mut out) }
+        let result = if name == "partitions_into_u128" { (try ricemath_sequences.partitions_into_u128(mut out)) } else { (try ricemath_sequences.distinct_partitions_into_u128(mut out)) }
         return match result { .Ok(_) => wide_list(out), .Err(error) => ricemath_sequences.error_message(error) }
     }
     fail ReplayError.Mismatch
@@ -107,8 +107,14 @@ pub fn main() fails { std.sys.IoError, ReplayError } {
     provide { std.sys.Host } {
         let path = std.sys.Env.arg(0u64) ?? "../table.tsv"
         let text = std.sys.Fs.read_text(path) catch {
-            std.sys.IoError { .. } => "",
-            std.Malformed { .. } => "",
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table cannot be compared: read failed\n"))?
+                fail ReplayError.Mismatch
+            },
+            std.Malformed { .. } => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table cannot be compared: invalid text\n"))?
+                fail ReplayError.Mismatch
+            },
         }
         let count = replay(text) catch {
             ReplayError.Mismatch => {

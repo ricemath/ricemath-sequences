@@ -1,84 +1,68 @@
 namespace ricemath_sequences
 
-// Blood has no arithmetic over generic types. These are the u64 specializations;
-// the u128 specializations use the existing private two-word representation.
-pub fn partitions_into(mut out: [u64]) -> Result<(), Error> {
-    partition_initialize_u64(mut out)
+// Blood has no arithmetic over generic types. The unsuffixed forms specialize u64;
+// the u128 forms use (high word, low word) pairs and the existing private Wide helpers.
+pub fn partitions_into(mut out: [u64]) fails { Error } {
+    partition_initialize_u64(mut out)?
     for k in 1u64..out.len() {
-        for i in k..out.len() {
-            match partition_add_u64(mut out, i, k) { .Err(e) => return Result.Err(move e), .Ok(_) => {} }
-        }
+        for i in k..out.len() { partition_add_u64(mut out, i, k)? }
     }
-    Result.Ok(())
 }
 
-pub fn distinct_partitions_into(mut out: [u64]) -> Result<(), Error> {
-    partition_initialize_u64(mut out)
+pub fn distinct_partitions_into(mut out: [u64]) fails { Error } {
+    partition_initialize_u64(mut out)?
     for k in 1u64..out.len() {
         let i = out.len()
         while i > k {
             i = i - 1u64
-            match partition_add_u64(mut out, i, k) { .Err(e) => return Result.Err(move e), .Ok(_) => {} }
+            partition_add_u64(mut out, i, k)?
         }
     }
-    Result.Ok(())
 }
 
-priv fn partition_initialize_u64(mut out: [u64]) {
+priv fn partition_initialize_u64(mut out: [u64]) fails { Error } {
     for i in 0u64..out.len() { out[i] = 0u64 }
-    if out.len() > 0u64 { out[0u64] = 1u64 }
+    if out.len() > 0u64 { out[0u64] = fit_u64(wide_from_u64(1u64), "partition seed")? }
 }
 
-priv fn partition_add_u64(mut out: [u64], i: u64, k: u64) -> Result<(), Error> {
-    let sum = wide_wrapping_add(wide_from_u64(out[i]), wide_from_u64(out[i - k]))
-    match fit_u64(sum, "partition term") {
-        .Ok(value) => { out[i] = value; Result.Ok(()) },
-        .Err(e) => Result.Err(move e),
+priv fn partition_add_u64(mut out: [u64], i: u64, k: u64) fails { Error } {
+    let sum = match wide_checked_add(wide_from_u64(out[i]), wide_from_u64(out[i - k])) {
+        .Some(value) => value,
+        .None => fail overflow("partition sum"),
     }
+    out[i] = fit_u64(sum, "partition term")?
 }
 
-priv fn partition_add_u128(mut out: [Wide], i: u64, k: u64) -> Result<(), Error> {
-    match wide_checked_add(out[i], out[i - k]) {
-        .Some(value) => { out[i] = value; Result.Ok(()) },
-        .None => Result.Err(overflow("partition sum")),
+priv fn partition_add_u128(mut out: [(u64, u64)], i: u64, k: u64) fails { Error } {
+    let a = out[i]
+    let b = out[i - k]
+    let sum = match wide_checked_add(wide_new(a.0, a.1), wide_new(b.0, b.1)) {
+        .Some(value) => value,
+        .None => fail overflow("partition sum"),
     }
-}
-
-priv fn partition_fill_u128(mut out: [Wide], distinct: bool) -> Result<(), Error> {
-    for i in 0u64..out.len() { out[i] = wide_from_u64(0u64) }
-    if out.len() > 0u64 { out[0u64] = wide_from_u64(1u64) }
-    for k in 1u64..out.len() {
-        for j in k..out.len() {
-            let i = if distinct { out.len() - 1u64 - (j - k) } else { j }
-            match partition_add_u128(mut out, i, k) { .Err(e) => return Result.Err(move e), .Ok(_) => {} }
-        }
-    }
-    Result.Ok(())
+    let value = fit_u128(sum, "partition term")?
+    out[i] = (value.hi, value.lo)
 }
 
 // Word-pair buffers expose exact u128 values without exporting the private Wide type.
-// Each pair is (high word, low word); checked sums preserve Rust's u128 operation order.
-pub fn partitions_into_u128(mut out: [(u64, u64)]) -> Result<(), Error> {
-    partition_fill_pairs(mut out, false)
+pub fn partitions_into_u128(mut out: [(u64, u64)]) fails { Error } {
+    partition_fill_pairs(mut out, false)?
 }
 
-pub fn distinct_partitions_into_u128(mut out: [(u64, u64)]) -> Result<(), Error> {
-    partition_fill_pairs(mut out, true)
+pub fn distinct_partitions_into_u128(mut out: [(u64, u64)]) fails { Error } {
+    partition_fill_pairs(mut out, true)?
 }
 
-priv fn partition_fill_pairs(mut out: [(u64, u64)], distinct: bool) -> Result<(), Error> {
+priv fn partition_fill_pairs(mut out: [(u64, u64)], distinct: bool) fails { Error } {
     for i in 0u64..out.len() { out[i] = (0u64, 0u64) }
-    if out.len() > 0u64 { out[0u64] = (0u64, 1u64) }
+    if out.len() > 0u64 {
+        let seed = fit_u128(wide_from_u64(1u64), "partition seed")?
+        out[0u64] = (seed.hi, seed.lo)
+    }
     for k in 1u64..out.len() {
         for j in k..out.len() {
             let i = if distinct { out.len() - 1u64 - (j - k) } else { j }
-            let a = out[i]
-            let b = out[i - k]
-            match wide_checked_add(wide_new(a.0, a.1), wide_new(b.0, b.1)) {
-                .Some(value) => { out[i] = (value.hi, value.lo) },
-                .None => return Result.Err(overflow("partition sum")),
-            }
+            partition_add_u128(mut out, i, k)?
         }
     }
-    Result.Ok(())
 }
