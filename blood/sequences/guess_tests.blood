@@ -17,9 +17,9 @@ test "Guess validation order and scratch boundary" {
     let seq = [(0u64, 1u64); 4]
     let out = [(0u64, 99u64); 5]
     let work = [99u64; 23]
-    assert (try guess_linear_recurrence(seq, mut out.slice(0u64, 3u64), mut work.slice(0u64, 0u64))) == Result.Err(invalid("out", "buffer too short"))
-    assert (try guess_linear_recurrence(seq, mut out, mut work.slice(0u64, 21u64))) == Result.Err(invalid("work", "buffer too short"))
-    assert (try guess_linear_recurrence([], mut out, mut work.slice(0u64, 1u64))) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out[0u64..3u64], mut work[0u64..0u64])) == Result.Err(invalid("out", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out, mut work[0u64..21u64])) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence([], mut out, mut work[0u64..1u64])) == Result.Err(invalid("work", "buffer too short"))
     assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
     assert (try guess_work_length(3689348814741910323u64)) == Result.Err(invalid("work", "required length is too large"))
 }

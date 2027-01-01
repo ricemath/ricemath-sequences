@@ -40,7 +40,7 @@ pub fn fibonacci_into(mut out: [u64]) fails { Error } {
     for i in 0u64..out.len() {
         let value = match a { .Some(value) => value, .None => fail overflow("the term does not fit the output type") }
         out[i] = fit_u64(value, "the term does not fit the output type")?
-        let c = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
+        let c: Option<Wide> = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
         a = b
         b = c
     }
@@ -52,7 +52,7 @@ pub fn fibonacci_into_u128(mut out: [(u64, u64)]) fails { Error } {
     for i in 0u64..out.len() {
         let value = match a { .Some(value) => value, .None => fail overflow("the term does not fit the output type") }
         out[i] = (value.hi, value.lo)
-        let c = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
+        let c: Option<Wide> = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
         a = b
         b = c
     }

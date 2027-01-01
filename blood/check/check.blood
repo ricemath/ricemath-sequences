@@ -69,6 +69,7 @@ priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
             .Err(error) => ricemath_sequences.error_message(error),
         }
     }
+    if name.starts_with("fibonacci") || name.starts_with("lucas") || name == "guess_linear_recurrence" { return foundation_evaluate(fields)? }
     if fields.len() != 3u64 { fail ReplayError.Mismatch }
     let n = number(fields[1u64])?
     if name == "partitions_into" || name == "distinct_partitions_into" {
