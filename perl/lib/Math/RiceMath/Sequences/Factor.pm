@@ -5,29 +5,35 @@ use warnings;
 use Exporter 'import';
 use Math::BigInt;
 use Math::RiceMath::Sequences::Arithmetic ();
-use Math::RiceMath::Sequences::Primes ();
-use Math::RiceMath::Sequences::Uint ();
-use Math::RiceMath::Sequences::Error ();
+use Math::RiceMath::Sequences::Primes     ();
+use Math::RiceMath::Sequences::Uint       ();
+use Math::RiceMath::Sequences::Error      ();
 
-our $VERSION = 'v0.1.2';
+our $VERSION   = 'v0.1.2';
 our @EXPORT_OK = qw(is_prime_u128 factor_u128 radical abc_quality);
-my @SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97);
+my @SMALL = (
+    2,  3,  5,  7,  11, 13, 17, 19, 23, 29, 31, 37, 41, 43,
+    47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+);
 my $U64 = Math::RiceMath::Sequences::Uint->u64;
 
 sub _arg {
     my ( $value, $bits, $name, $positive ) = @_;
-    my $n = defined $value && "$value" =~ /\A\+?[0-9]+\z/xms
-        ? Math::RiceMath::Sequences::Uint->new($bits)->from_u128($value) : undef;
+    my $n
+        = defined $value && "$value" =~ /\A\+?[0-9]+\z/xms
+        ? Math::RiceMath::Sequences::Uint->new($bits)->from_u128($value)
+        : undef;
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
-        name => $name, reason => 'integer outside its unsigned range'
+        name   => $name,
+        reason => 'integer outside its unsigned range'
     ) if !defined $n || ( $positive && $n->is_zero );
     return $n;
 }
 
 sub _jacobi {
     my ( $a, $n ) = @_;
-    my $x = Math::BigInt->new($a)->bmod($n);
-    my $m = $n->copy;
+    my $x    = Math::BigInt->new($a)->bmod($n);
+    my $m    = $n->copy;
     my $sign = 1;
     while ( !$x->is_zero ) {
         while ( $x->is_even ) {
@@ -36,7 +42,8 @@ sub _jacobi {
             $sign = -$sign if $mod == 3 || $mod == 5;
         }
         ( $x, $m ) = ( $m, $x );
-        $sign = -$sign if $x->copy->bmod(4)->bcmp(3) == 0
+        $sign = -$sign
+            if $x->copy->bmod(4)->bcmp(3) == 0
             && $m->copy->bmod(4)->bcmp(3) == 0;
         $x->bmod($m);
     }
@@ -45,8 +52,8 @@ sub _jacobi {
 
 sub _odd_part {
     my ($n) = @_;
-    my $d = $n->copy;
-    my $s = 0;
+    my $d   = $n->copy;
+    my $s   = 0;
     while ( $d->is_even ) { $d->brsft(1); $s++ }
     return ( $d, $s );
 }
@@ -77,7 +84,7 @@ sub _lucas {
     my $d = 5;
     while (1) {
         my $j = _jacobi( $d, $n );
-        last if $j == -1;
+        last     if $j == -1;
         return 0 if $j == 0 && $n->bcmp( abs $d ) != 0;
         $d = $d > 0 ? -( $d + 2 ) : -$d + 2;
     }
@@ -182,7 +189,7 @@ sub factor_u128 {
             next;
         }
         if ( is_prime_u128($m) eq 'ProbablePrime' ) { $count{ $m->bstr }++; next }
-        my $root = $m->copy->bsqrt;
+        my $root    = $m->copy->bsqrt;
         my $divisor = $root->copy->bmul($root)->bcmp($m) == 0 ? $root : _rho( $m, \$steps );
         if ( defined $divisor ) {
             my $quotient = $m->copy->bdiv($divisor);
@@ -210,10 +217,12 @@ sub abc_quality {
     $c = _arg( $c, 64, 'c', 0 );
     my $sum = $U64->fit( $a->copy->badd($b), 'a + b does not fit a u64' );
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
-        name => 'c', reason => 'c must equal a + b'
+        name   => 'c',
+        reason => 'c must equal a + b'
     ) if $sum->bcmp($c) != 0;
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
-        name => 'b', reason => 'a and b must be coprime'
+        name   => 'b',
+        reason => 'a and b must be coprime'
     ) if !Math::BigInt::bgcd( $a, $b )->is_one;
     return log( $c->numify ) / ( log( radical($a) ) + log( radical($b) ) + log( radical($c) ) );
 }
