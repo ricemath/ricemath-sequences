@@ -33,10 +33,11 @@ test "Recurrence exact validation order and checked ascending partial sums" {
 test "Recurrence modular validation every branch and check order" {
     let work = [0u64; 8]
     assert (try linear_recurrence_nth_mod([], [], 0u64, 1u64, mut work[0u64..0u64])) == Result.Err(invalid("p", "below 2"))
-    for coeffs in [[], [7u64]] {
+    let invalid_lists: Vec<Vec<u64>> = [[], [7u64]]
+    for coeffs in invalid_lists {
         assert (try linear_recurrence_nth_mod(coeffs, [], 0u64, 7u64, mut work)) == Result.Err(invalid("coeffs", "empty or not below the modulus"))
     }
-    for init in [[], [7u64]] {
+    for init in invalid_lists {
         assert (try linear_recurrence_nth_mod([1u64], init, 0u64, 7u64, mut work[0u64..0u64])) == Result.Err(invalid("init", "length differs from the coefficients or not below the modulus"))
     }
     assert (try linear_recurrence_nth_mod([1u64, 1u64], [0u64, 1u64], 0u64, 7u64, mut work[0u64..7u64])) == Result.Err(invalid("work", "buffer too short"))
