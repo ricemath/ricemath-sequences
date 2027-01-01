@@ -4,6 +4,8 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.math.BigInteger;
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
@@ -46,6 +48,168 @@ public final class Sequences {
      */
     public static String version() {
         return Native.version();
+    }
+
+    /** The C primality result; a probable prime is not a proof of primality. */
+    public enum PrimeTest {
+        /** Definitely composite. */
+        COMPOSITE,
+        /** Proven prime. */
+        PRIME,
+        /** Passed the probable-prime test without a proof. */
+        PROBABLE_PRIME
+    }
+
+    /**
+     * One distinct prime and its multiplicity, in ascending prime order.
+     * @param prime the unsigned prime, represented exactly
+     * @param exponent its positive multiplicity
+     */
+    public record PrimeFactor(BigInteger prime, int exponent) { }
+
+    /**
+     * A bounded factorization, including the part that has not been split.
+     * @param factors the factors found, in ascending order
+     * @param rest the unsplit part; one means the factorization is complete
+     */
+    public record Factorization(List<PrimeFactor> factors, BigInteger rest) {
+        /**
+         * Copies the factor list to keep the result immutable.
+         * @param factors the factors found
+         * @param rest the unsplit part
+         */
+        public Factorization {
+            factors = List.copyOf(factors);
+        }
+    }
+
+    /**
+     * Returns the number of unsigned 64-bit work entries needed to count primes up to x.
+     * @param x the unsigned upper bound
+     * @return the work length, which fits a positive Java long
+     */
+    public static long primeCountWorkLen(long x) {
+        return u64("rm_sequences_prime_count_work_len", "J", x);
+    }
+
+    /**
+     * Counts primes at most x, allocating the required native work buffer.
+     * @param x the unsigned upper bound
+     * @return the count, unsigned
+     * @throws OutOfMemoryError when the native work buffer cannot be allocated
+     */
+    public static long primeCount(long x) {
+        return primeCount(x, primeCountWorkLen(x));
+    }
+
+    /**
+     * Counts primes at most x with an explicit native work capacity.
+     * @param x the unsigned upper bound
+     * @param workLen the nonnegative number of unsigned 64-bit work entries
+     * @return the count, unsigned
+     * @throws IllegalArgumentException when workLen is negative
+     * @throws SequencesException when the work buffer is too short
+     * @throws OutOfMemoryError when the native work buffer cannot be allocated
+     */
+    public static long primeCount(long x, long workLen) {
+        if (workLen < 0) {
+            throw new IllegalArgumentException("workLen must be nonnegative");
+        }
+        try (Arena a = Arena.ofConfined()) {
+            return run(a, "rm_sequences_prime_count", "JPJ", x,
+                    Native.buffer64(a, workLen), workLen).get(ValueLayout.JAVA_LONG, 0);
+        }
+    }
+
+    /**
+     * Tests an unsigned 128-bit integer, preserving all three C outcomes.
+     * @param n the integer from zero through 2^128 - 1
+     * @return the primality classification
+     * @throws SequencesException when n is outside the unsigned 128-bit range
+     */
+    public static PrimeTest isPrimeU128(BigInteger n) {
+        try (Arena a = Arena.ofConfined()) {
+            int code = run(a, "rm_sequences_is_prime_u128", "Q", Native.u128Value(a, n))
+                    .get(ValueLayout.JAVA_INT, 0);
+            return switch (code) {
+                case 0 -> PrimeTest.COMPOSITE;
+                case 1 -> PrimeTest.PRIME;
+                case 2 -> PrimeTest.PROBABLE_PRIME;
+                default -> throw new IllegalStateException("unknown primality result " + code);
+            };
+        }
+    }
+
+    /**
+     * Factors an unsigned 64-bit integer into distinct primes and multiplicities.
+     * @param n the unsigned integer, at least one
+     * @return the factors in ascending order; empty for one
+     * @throws SequencesException when n is zero
+     */
+    public static List<PrimeFactor> factor(long n) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment primes = Native.buffer64(a, 15);
+            MemorySegment exponents = a.allocate(15L * 4, 4);
+            MemorySegment count = run(a, "rm_sequences_factor", "JPPJ", n, primes, exponents, 15L);
+            int length = Math.toIntExact(count.get(ValueLayout.JAVA_LONG, 0));
+            List<PrimeFactor> factors = new ArrayList<>();
+            for (int i = 0; i < length; i++) {
+                factors.add(new PrimeFactor(new BigInteger(Long.toUnsignedString(
+                        primes.get(ValueLayout.JAVA_LONG, 8L * i))),
+                        exponents.get(ValueLayout.JAVA_INT, 4L * i)));
+            }
+            return List.copyOf(factors);
+        }
+    }
+
+    /**
+     * Factors an unsigned 128-bit integer within the C step budget.
+     * @param n the integer from one through 2^128 - 1
+     * @param maxSteps the unsigned 64-bit step budget
+     * @return the factors found and the unsplit remainder
+     * @throws SequencesException when n is zero or outside the unsigned 128-bit range
+     */
+    public static Factorization factorU128(BigInteger n, long maxSteps) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment primes = Native.buffer128(a, 40);
+            MemorySegment exponents = a.allocate(40L * 4, 4);
+            MemorySegment count = a.allocate(8, 8);
+            MemorySegment rest = a.allocate(16, 16);
+            Native.call(a, "rm_sequences_factor_u128", "QJPPJPP", Native.u128Value(a, n),
+                    maxSteps, primes, exponents, 40L, count, rest);
+            int length = Math.toIntExact(count.get(ValueLayout.JAVA_LONG, 0));
+            List<PrimeFactor> factors = new ArrayList<>();
+            for (int i = 0; i < length; i++) {
+                factors.add(new PrimeFactor(Native.getU128(primes, 16L * i),
+                        exponents.get(ValueLayout.JAVA_INT, 4L * i)));
+            }
+            return new Factorization(factors, Native.getU128(rest, 0));
+        }
+    }
+
+    /**
+     * Returns the product of the distinct prime divisors of n.
+     * @param n the unsigned integer, at least one
+     * @return the radical, unsigned
+     * @throws SequencesException when n is zero
+     */
+    public static long radical(long n) {
+        return u64("rm_sequences_radical", "J", n);
+    }
+
+    /**
+     * Returns the C library's double precision quality of an abc triple.
+     * @param a the first positive unsigned addend
+     * @param b the second positive unsigned addend, coprime to a
+     * @param c the unsigned sum of a and b
+     * @return ln(c) divided by ln(radical(a b c))
+     * @throws SequencesException when the triple is invalid or an intermediate overflows
+     */
+    public static double abcQuality(long a, long b, long c) {
+        try (Arena arena = Arena.ofConfined()) {
+            return run(arena, "rm_sequences_abc_quality", "JJJ", a, b, c)
+                    .get(ValueLayout.JAVA_DOUBLE, 0);
+        }
     }
 
     /**
