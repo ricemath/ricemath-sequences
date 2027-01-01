@@ -312,7 +312,7 @@ def _bell(n: int) -> int:
     ],
 )
 def test_python_overflow_limit_equals_exact_limit(name: str, value: object) -> None:
-    """Given a one-argument family, the last n without Overflow is exact and n + 1 overflows (D5.20).
+    """Given a one-arg family, the last n without Overflow is exact, n + 1 overflows (D5.20).
 
     The limit equals the exact limit for a u64 result, which is the Rust limit of the C type.
     """
