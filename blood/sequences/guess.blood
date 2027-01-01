@@ -1,0 +1,66 @@
+namespace ricemath_sequences
+
+// Public signed i128 inputs and outputs are two's-complement (high, low) word pairs.
+// Scratch layout and operation order match the Rust implementation.
+pub fn guess_linear_recurrence(seq: [(u64, u64)], mut out: [(u64, u64)], mut work: [u64]) -> Option<u64> fails { Error } {
+    let size = seq.len()
+    check_len("out", out.len(), size)?
+    let need = guess_work_length(size)?
+    check_len("work", work.len(), need)?
+    let start = 2u64 * size
+    let end = 4u64 * size + 2u64
+    guess_reduce(seq, 2305843009213693951u64, mut work.slice(0u64, size))
+    let length = berlekamp_massey(work.slice(0u64, size), 2305843009213693951u64, mut work.slice(size, start), mut work.slice(start, end))?
+    if length > size / 2u64 { return Option.None }
+    for i in 0u64..length { work[end + i] = work[size + i] }
+    guess_reduce(seq, 2147483647u64, mut work.slice(0u64, size))
+    if berlekamp_massey(work.slice(0u64, size), 2147483647u64, mut work.slice(size, start), mut work.slice(start, end))? != length { return Option.None }
+    let inverse = pow_mod(2305843009213693951u64 % 2147483647u64, 2147483645u64, 2147483647u64)
+    for i in 0u64..length {
+        let value = guess_lift(work[end + i], work[size + i], inverse)
+        out[i] = (value.hi, value.lo)
+    }
+    if guess_verify(seq, out.slice(0u64, length))? { Option.Some(length) } else { Option.None }
+}
+
+priv fn guess_work_length(size: u64) -> u64 fails { Error } {
+    if size > 3689348814741910322u64 { fail invalid("work", "required length is too large") }
+    5u64 * size + 2u64
+}
+
+priv fn guess_reduce(seq: [(u64, u64)], prime: u64, mut reduced: [u64]) {
+    for i in 0u64..seq.len() {
+        let value = seq[i]
+        reduced[i] = signed_rem_euclid(wide_new(value.0, value.1), prime)
+    }
+}
+
+priv fn guess_lift(r1: u64, r2: u64, inverse: u64) -> Wide {
+    let p1 = 2305843009213693951u64
+    let p2 = 2147483647u64
+    let difference = sub_mod(r2, r1 % p2, p2)
+    let modulus = wide_mul_u64(p1, p2)
+    let value = wide_wrapping_add(wide_from_u64(r1), wide_mul_u64(p1, mul_mod(difference, inverse, p2)))
+    if wide_lt(wide_shr(modulus, 1u64), value) { wide_wrapping_sub(value, modulus) } else { value }
+}
+
+priv fn guess_verify(seq: [(u64, u64)], coefficients: [(u64, u64)]) -> bool fails { Error } {
+    for i in coefficients.len()..seq.len() {
+        let sum = wide_from_u64(0u64)
+        for j in 0u64..coefficients.len() {
+            let coefficient = coefficients[j]
+            let term = seq[i - j - 1u64]
+            let product = match signed_checked_mul(wide_new(coefficient.0, coefficient.1), wide_new(term.0, term.1)) {
+                .Some(value) => value,
+                .None => fail overflow("recurrence check product or partial sum does not fit i128"),
+            }
+            sum = match signed_checked_add(sum, product) {
+                .Some(value) => value,
+                .None => fail overflow("recurrence check product or partial sum does not fit i128"),
+            }
+        }
+        let value = seq[i]
+        if sum != wide_new(value.0, value.1) { return false }
+    }
+    true
+}

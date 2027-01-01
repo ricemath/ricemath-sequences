@@ -139,3 +139,38 @@ priv fn wide_div_rem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
         }
     }
 }
+
+// Signed i128 values use the same two words in two's-complement form. Neither type
+// escapes the package; public signed buffers use (high bits, low bits) pairs.
+priv fn signed_negative(a: Wide) -> bool { a.hi >= 9223372036854775808u64 }
+
+priv fn signed_neg_bits(a: Wide) -> Wide { wide_wrapping_sub(wide_from_u64(0u64), a) }
+
+priv fn signed_abs(a: Wide) -> Wide { if signed_negative(a) { signed_neg_bits(a) } else { a } }
+
+priv fn signed_checked_add(a: Wide, b: Wide) -> Option<Wide> {
+    let sum = wide_wrapping_add(a, b)
+    if signed_negative(a) == signed_negative(b) && signed_negative(sum) != signed_negative(a) {
+        Option.None
+    } else { Option.Some(sum) }
+}
+
+priv fn signed_checked_mul(a: Wide, b: Wide) -> Option<Wide> {
+    let negative = signed_negative(a) != signed_negative(b)
+    let magnitude = match wide_checked_mul(signed_abs(a), signed_abs(b)) {
+        .Some(value) => value,
+        .None => return Option.None,
+    }
+    let limit = if negative { wide_new(9223372036854775808u64, 0u64) } else { wide_new(9223372036854775807u64, 18446744073709551615u64) }
+    if wide_lt(limit, magnitude) { return Option.None }
+    Option.Some(if negative { signed_neg_bits(magnitude) } else { magnitude })
+}
+
+// rem_euclid for a signed i128 and a positive u64 prime.
+priv fn signed_rem_euclid(a: Wide, prime: u64) -> u64 {
+    let remainder = match wide_div_rem(signed_abs(a), wide_from_u64(prime)) {
+        .Some(pair) => pair.1.lo,
+        .None => 0u64,
+    }
+    if signed_negative(a) && remainder != 0u64 { prime - remainder } else { remainder }
+}
