@@ -1,0 +1,34 @@
+namespace ricemath_sequences
+
+// The error of every fallible function of the library. The input checks come first, in the
+// order of the signature. A result that does not fit the output type is Overflow; the
+// library never returns a wrapped or saturated value.
+@derive(Copy, Eq, Show)
+pub enum Error {
+    // An argument is outside the domain of the function, or a buffer is too short.
+    InvalidInput { name: str, reason: str },
+    // The exact result does not fit the output type.
+    Overflow { reason: str },
+    // The function has no value for these arguments.
+    NoValue { reason: str },
+}
+
+// The text of an error, as the Rust Display text.
+pub fn error_message(e: Error) -> str {
+    match e {
+        .InvalidInput { name, reason } => "invalid input ${name}: ${reason}",
+        .Overflow { reason } => "overflow: ${reason}",
+        .NoValue { reason } => "no value: ${reason}",
+    }
+}
+
+priv fn invalid(name: str, reason: str) -> Error { Error.InvalidInput { name: name, reason: reason } }
+
+priv fn overflow(reason: str) -> Error { Error.Overflow { reason: reason } }
+
+priv fn no_value(reason: str) -> Error { Error.NoValue { reason: reason } }
+
+// Refuses a buffer name shorter than need.
+priv fn check_len(name: str, len: u64, need: u64) -> Result<(), Error> {
+    if len < need { Result.Err(invalid(name, "buffer too short")) } else { Result.Ok(()) }
+}

@@ -1,0 +1,65 @@
+namespace ricemath_sequences
+
+test "mul_mod of small and large values" {
+    assert mul_mod(3u64, 4u64, 5u64) == 2u64
+    assert mul_mod(0u64, 9u64, 7u64) == 0u64
+    assert mul_mod(5u64, 5u64, 1u64) == 0u64
+    // (2^64-1)^2 = 1 mod 2^64-2 ... (m-1)^2 mod m is 1 for m = 2^64-1 - 1
+    let m = 18446744073709551614u64
+    assert mul_mod(m - 1u64, m - 1u64, m) == 1u64
+    // (2^64-1)^2 mod (2^64-1) = 0
+    assert mul_mod(18446744073709551615u64, 18446744073709551615u64, 18446744073709551615u64) == 0u64
+}
+
+test "pow_mod edges" {
+    assert pow_mod(0u64, 0u64, 7u64) == 1u64
+    assert pow_mod(0u64, 0u64, 1u64) == 0u64
+    assert pow_mod(5u64, 3u64, 1u64) == 0u64
+    assert pow_mod(2u64, 10u64, 1000u64) == 24u64
+    assert pow_mod(2u64, 10u64, 1025u64) == 1024u64
+    assert pow_mod(7u64, 0u64, 13u64) == 1u64
+    assert pow_mod(10u64, 5u64, 7u64) == 5u64
+}
+
+test "pow_mod Fermat on a large prime" {
+    // 2^61-1 is prime; a^(p-1) = 1 mod p, and the odd path equals the plain path.
+    let p = 2305843009213693951u64
+    assert pow_mod(3u64, p - 1u64, p) == 1u64
+    assert pow_mod(123456789u64, p - 1u64, p) == 1u64
+    // 2^61 = 1 mod (2^61-1)
+    assert pow_mod(2u64, 61u64, p) == 1u64
+}
+
+test "pow_mod even modulus uses the plain method" {
+    assert pow_mod(3u64, 4u64, 16u64) == 1u64
+    assert pow_mod(2u64, 64u64, 18446744073709551614u64) == 2u64
+}
+
+test "mont reduce of the form returns the value" {
+    let c = mont_new(1000000007u64)
+    assert mont_reduce(c, wide_from_u64(mont_to_form(c, 12345u64))) == 12345u64
+}
+
+test "is_prime small values" {
+    assert !is_prime(0u64)
+    assert !is_prime(1u64)
+    assert is_prime(2u64)
+    assert is_prime(3u64)
+    assert !is_prime(4u64)
+    assert is_prime(47u64)
+    assert !is_prime(49u64)
+    assert is_prime(53u64)
+    assert !is_prime(2399u64)
+    assert is_prime(2401u64 + 10u64) == false
+}
+
+test "is_prime large values" {
+    assert is_prime(2305843009213693951u64)
+    assert is_prime(18446744073709551557u64)
+    assert !is_prime(18446744073709551615u64)
+    assert !is_prime(561u64)
+    // strong pseudoprime to the bases 2, 3, 5 and 7
+    assert !is_prime(3215031751u64)
+    assert is_prime(1000000007u64)
+    assert !is_prime(4294967297u64)
+}

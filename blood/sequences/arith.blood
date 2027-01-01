@@ -1,0 +1,114 @@
+namespace ricemath_sequences
+
+// Crate-internal integer helpers: mul_mod, pow_mod and is_prime, with the Montgomery form
+// they need. Not ported: gcd, isqrt, factor, checked_mul_div: the first public modules
+// (berlekamp_massey, partitions) do not call them.
+
+// The prime numbers below 50.
+priv fn small_primes() -> [u64; 15] {
+    [2u64, 3u64, 5u64, 7u64, 11u64, 13u64, 17u64, 19u64, 23u64, 29u64, 31u64, 37u64, 41u64, 43u64, 47u64]
+}
+
+// a b mod m (m > 0), through the full two-word product.
+priv fn mul_mod(a: u64, b: u64, m: u64) -> u64
+    requires m > 0u64
+{
+    match wide_div_rem(wide_mul_u64(a, b), wide_from_u64(m)) {
+        .Some((q, r)) => r.lo,
+        .None => 0u64,
+    }
+}
+
+// Montgomery form of one odd modulus m > 1, with R = 2^64.
+@derive(Copy, Eq)
+priv struct Mont { m: u64, inv: u64, r2: u64 }
+
+// The Montgomery data of an odd m > 1: inv = m^-1 mod 2^64 and r2 = R^2 mod m.
+@overflow(wrap)
+priv fn mont_new(m: u64) -> Mont {
+    // Newton's step x <- x (2 - m x) doubles the correct low bits; m is correct to 3 bits,
+    // so five steps give 96 bits.
+    let inv = loop (k: u64 = 0u64, x: u64 = m) {
+        if k == 5u64 { break x }
+        continue(k + 1u64, x * (2u64 - m * x))
+    }
+    let r1 = (18446744073709551615u64 % m + 1u64) % m
+    Mont { m: m, inv: inv, r2: mul_mod(r1, r1, m) }
+}
+
+// t R^-1 mod m for t < m R.
+@overflow(wrap)
+priv fn mont_reduce(c: Mont, t: Wide) -> u64 {
+    let q = t.lo * c.inv
+    let qm_hi = wide_mul_u64(q, c.m).hi
+    if t.hi >= qm_hi { t.hi - qm_hi } else { t.hi - qm_hi + c.m }
+}
+
+// The Montgomery form x R mod m of x < m.
+priv fn mont_to_form(c: Mont, x: u64) -> u64 { mont_reduce(c, wide_mul_u64(x, c.r2)) }
+
+// The product of two values in the form.
+priv fn mont_mul(c: Mont, a: u64, b: u64) -> u64 { mont_reduce(c, wide_mul_u64(a, b)) }
+
+// b^e mod m for an odd m > 1, computed in the Montgomery form.
+priv fn pow_mod_odd(b: u64, e: u64, m: u64) -> u64 {
+    let c = mont_new(m)
+    loop (e: u64 = e, base: u64 = mont_to_form(c, b % m), r: u64 = mont_to_form(c, 1u64)) {
+        if e == 0u64 { break mont_reduce(c, wide_from_u64(r)) }
+        let r2 = if (e & 1u64) == 1u64 { mont_mul(c, r, base) } else { r }
+        continue(e >> 1u64, mont_mul(c, base, base), r2)
+    }
+}
+
+// b^e mod m (m > 0; 0^0 = 1 mod m). An odd m > 1 uses the Montgomery form.
+priv fn pow_mod(b: u64, e: u64, m: u64) -> u64
+    requires m > 0u64
+{
+    if m > 1u64 && m % 2u64 == 1u64 { return pow_mod_odd(b, e, m) }
+    loop (e: u64 = e, base: u64 = b % m, r: u64 = 1u64 % m) {
+        if e == 0u64 { break r }
+        let r2 = if (e & 1u64) == 1u64 { mul_mod(r, base, m) } else { r }
+        continue(e >> 1u64, mul_mod(base, base, m), r2)
+    }
+}
+
+// The strong probable-prime test of the odd n > 2 to the base a.
+priv fn strong_probable_prime(n: u64, a: u64) -> bool {
+    let d0 = n - 1u64
+    let s = trailing_zeros_u64(d0)
+    let d = d0 >> s
+    let x0 = pow_mod(a, d, n)
+    if x0 == 1u64 || x0 == n - 1u64 { return true }
+    loop (i: u64 = 1u64, x: u64 = x0) {
+        if i >= s { break false }
+        let y = mul_mod(x, x, n)
+        if y == n - 1u64 { break true }
+        continue(i + 1u64, y)
+    }
+}
+
+// The number of trailing zero bits of n (64 for zero).
+priv fn trailing_zeros_u64(n: u64) -> u64 {
+    if n == 0u64 { return 64u64 }
+    loop (k: u64 = 0u64) {
+        if ((n >> k) & 1u64) == 1u64 { break k }
+        continue(k + 1u64)
+    }
+}
+
+// True when n is a prime number (deterministic for every u64): trial division by the
+// primes below 50, then the strong test to the 12 prime bases 2 to 37.
+priv fn is_prime(n: u64) -> bool {
+    if n < 2u64 { return false }
+    let sp = small_primes()
+    for p in sp {
+        if n == p { return true }
+        if n % p == 0u64 { return false }
+    }
+    if n < 2401u64 { return true }
+    loop (i: u64 = 0u64) {
+        if i == 12u64 { break true }
+        if !strong_probable_prime(n, sp[i]) { break false }
+        continue(i + 1u64)
+    }
+}
