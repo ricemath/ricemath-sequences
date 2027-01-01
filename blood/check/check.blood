@@ -133,3 +133,85 @@ pub fn main() fails { std.sys.IoError, ReplayError } {
         std.sys.Stdio.write_out(std.bytes.of_str("Compared ${count} lines\n"))?
     }
 }
+
+
+// Parse decimal u128 as two words without exposing the library's private Wide.
+priv fn pair_number(text: str) -> (u64, u64) fails { ReplayError } {
+    let hi = 0u64
+    let lo = 0u64
+    if text == "" { fail ReplayError.Mismatch }
+    for i in 0u64..text.len() {
+        let d = number(text[i..i + 1u64])?
+        if d > 9u64 { fail ReplayError.Mismatch }
+        let low = (lo & 4294967295u64) * 10u64 + d
+        let mid = (lo >> 32u64) * 10u64 + (low >> 32u64)
+        let high_low = (hi & 4294967295u64) * 10u64 + (mid >> 32u64)
+        let high_high = (hi >> 32u64) * 10u64 + (high_low >> 32u64)
+        if high_high > 4294967295u64 { fail ReplayError.Mismatch }
+        lo = ((mid & 4294967295u64) << 32u64) | (low & 4294967295u64)
+        hi = (high_high << 32u64) | (high_low & 4294967295u64)
+    }
+    (hi, lo)
+}
+
+@overflow(wrap)
+priv fn negate_pair(value: (u64, u64)) -> (u64, u64) {
+    (0u64 - value.0 - (if value.1 != 0u64 { 1u64 } else { 0u64 }), 0u64 - value.1)
+}
+
+priv fn signed_number(text: str) -> (u64, u64) fails { ReplayError } {
+    if text.starts_with("-") { negate_pair(pair_number(text.replace("-", ""))?) } else { pair_number(text)? }
+}
+
+priv fn signed_values(text: str) -> Vec<(u64, u64)> fails { ReplayError } {
+    if !text.starts_with("[") || !text.ends_with("]") { fail ReplayError.Mismatch }
+    let values: Vec<(u64, u64)> = Vec.new()
+    if text == "[]" { return values }
+    for item in text.replace("[", "").replace("]", "").split(",") { values.push(signed_number(item)?) }
+    values
+}
+
+priv fn signed_list(values: [(u64, u64)]) -> str {
+    let parts: Vec<str> = Vec.new()
+    for value in values {
+        parts.push(if value.0 >= 9223372036854775808u64 { "-${pair_text(negate_pair(value))}" } else { pair_text(value) })
+    }
+    "[${std.text.join(parts, ",")}]"
+}
+
+priv fn foundation_evaluate(fields: Vec<str>) -> str fails { ReplayError } {
+    let name = fields[0u64]
+    if name == "guess_linear_recurrence" {
+        if fields.len() != 5u64 { fail ReplayError.Mismatch }
+        let seq = signed_values(fields[1u64])?
+        let out = Vec.filled(number(fields[2u64])?, (0u64, 0u64))
+        let work = Vec.filled(number(fields[3u64])?, 0u64)
+        return match (try ricemath_sequences.guess_linear_recurrence(seq, mut out, mut work)) {
+            .Ok(found) => match found { .Some(n) => "${n};${signed_list(out.slice(0u64, n))}", .None => "none" },
+            .Err(error) => ricemath_sequences.error_message(error),
+        }
+    }
+    if fields.len() != 3u64 { fail ReplayError.Mismatch }
+    if name == "fibonacci_index" {
+        return match ricemath_sequences.fibonacci_index(pair_number(fields[1u64])?) { .Some(n) => "${n}", .None => "none" }
+    }
+    let n = number(fields[1u64])?
+    if name == "fibonacci_into" {
+        let out = Vec.filled(n, 0u64)
+        return match (try ricemath_sequences.fibonacci_into(mut out)) { .Ok(_) => list(out), .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    if name == "fibonacci_into_u128" {
+        let out = Vec.filled(n, (0u64, 0u64))
+        return match (try ricemath_sequences.fibonacci_into_u128(mut out)) { .Ok(_) => wide_list(out), .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    if n > 4294967295u64 { fail ReplayError.Mismatch }
+    if name == "fibonacci" || name == "lucas" {
+        let result = if name == "fibonacci" { (try ricemath_sequences.fibonacci(n.to_u32())) } else { (try ricemath_sequences.lucas(n.to_u32())) }
+        return match result { .Ok(value) => "${value}", .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    if name == "fibonacci_u128" || name == "lucas_u128" {
+        let result = if name == "fibonacci_u128" { (try ricemath_sequences.fibonacci_u128(n.to_u32())) } else { (try ricemath_sequences.lucas_u128(n.to_u32())) }
+        return match result { .Ok(value) => pair_text(value), .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    fail ReplayError.Mismatch
+}

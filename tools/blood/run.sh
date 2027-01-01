@@ -25,8 +25,10 @@ case "$want" in '' | *[!0-9]*) echo "Blood: bad test count: $want" >&2; exit 1 ;
 nice -n 10 cargo run --offline --locked --quiet -j 2 --example blood_table > target/blood/table.tsv
 blood_run() { (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood "$@"); }
 blood_run check
+test_start=$SECONDS
 summary=$(blood_run test 2>&1) || { printf '%s\n' "$summary" >&2; exit 1; }
 printf '%s\n' "$summary"
+printf 'Blood native tests: %s seconds\n' "$((SECONDS - test_start))"
 line=$(grep -E 'picked=[0-9]+ executed=[0-9]+ passed=[0-9]+ failed=0 skipped=0 refused=0' <<<"$summary" | tail -n 1 || true)
 exact="picked=$want executed=$want passed=$want failed=0 skipped=0 refused=0"
 if [[ "$line" != *"$exact"* ]] || grep -q 'cached' <<<"$summary"; then
