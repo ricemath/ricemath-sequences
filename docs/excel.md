@@ -1784,7 +1784,7 @@ one-based terms, while binomial transforms use zero-based terms.
 
 The core results are exact whole numbers. Tests compare them with independent exact reference values. They allow no tolerance. The Office add-in returns exact digit text when the magnitude exceeds 2^53. Its largest result error is 0. Input rounding can change the problem before the call. The XLL converts results to double, so a large result can round.
 
-Not in this language yet: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`. The add-in calls the WebAssembly module, which calls the C library, and the C library does not have these five functions yet. They follow in the task for `capi/`.
+The add-in cannot call `is_prime_u128`, `factor`, `factor_u128`, `radical` or `abc_quality`: its WebAssembly interface has no operations for these functions. The C library exposes them, but the add-in has no direct C connection. In particular, `is_prime_u128` distinguishes composite, prime and probable prime; `factor_u128` returns factor records and an unsplit rest. The coverage table in `docs/language-coverage.md` records this interface boundary.
 
 ## Release notes
 
