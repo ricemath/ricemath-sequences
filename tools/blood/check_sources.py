@@ -9,10 +9,31 @@ import sys
 import tempfile
 from pathlib import Path
 
-MATH = (
-    "exp exp2 expm1 ln log1p log2 log10 pow sin cos sin_cos tan asin acos atan atan2 sinh cosh "
-    "tanh cbrt hypot erf erfc"
-).split()
+MATH = [
+    "exp",
+    "exp2",
+    "expm1",
+    "ln",
+    "log1p",
+    "log2",
+    "log10",
+    "pow",
+    "sin",
+    "cos",
+    "sin_cos",
+    "tan",
+    "asin",
+    "acos",
+    "atan",
+    "atan2",
+    "sinh",
+    "cosh",
+    "tanh",
+    "cbrt",
+    "hypot",
+    "erf",
+    "erfc",
+]
 CALL = re.compile(r"\b(?:std\.)?(?:\w+\.)*(" + "|".join(MATH) + r")\s*\(")
 WORKSPACE = 'Workspace { members: ["sequences", "check"], toolchain: "0.0.25" }'
 
@@ -35,7 +56,7 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
         faults.append(f"{ws.relative_to(root)}: missing or wrong compiler pin (toolchain 0.0.25)")
     lib = blood / "sequences" / "package.blood"
     text = lib.read_text() if lib.is_file() else ""
-    version = re.search(r'^version = "([^"]+)"', cargo.read_text(), re.M)
+    version = re.search(r'^version = "([^"]+)"', cargo.read_text(), re.MULTILINE)
     want = version[1] if version else "?"
     if f'version: "{want}"' not in text:
         faults.append(f"{lib.relative_to(root)}: version differs from Cargo.toml ({want})")
@@ -48,20 +69,21 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
         if ".blood" in path.parts or not path.is_file():
             continue
         name = str(path.relative_to(root))
-        if path.name == "package.blood":
-            if re.search(r"\bffi\b", code(path.read_text())):
-                faults.append(f"{name}: ffi entry")
+        if path.name == "package.blood" and re.search(r"\bffi\b", code(path.read_text())):
+            faults.append(f"{name}: ffi entry")
         if path.suffix != ".blood":
             continue
         body = code(path.read_text())
-        tests += len(re.findall(r'^\s*test "', path.read_text(), re.M))
+        tests += len(re.findall(r'^\s*test "', path.read_text(), re.MULTILINE))
         if re.search(r"\bextern\b", body):
             faults.append(f"{name}: extern")
-        if path.parent.name == "sequences" and path.parent.parent == blood:
-            if "std.sys." in body and not path.stem.endswith("_tests"):
-                faults.append(f"{name}: std.sys. in a non-test file")
-            for hit in CALL.findall(body):
-                faults.append(f"{name}: forbidden standard-library math call {hit}")
+        if path.parent != blood / "sequences":
+            continue
+        if "std.sys." in body and not path.stem.endswith("_tests"):
+            faults.append(f"{name}: std.sys. in a non-test file")
+        faults.extend(
+            f"{name}: forbidden standard-library math call {hit}" for hit in CALL.findall(body)
+        )
     return faults, tests
 
 
@@ -69,12 +91,18 @@ def self_test(root: Path) -> int:
     """Copy the workspace, break it in 8 ways and require each fault to name its file."""
     cargo = root / "Cargo.toml"
     cases = {
-        "sequences/package.blood": ['Package { name: "ricemath_sequences", version: "0.1.2", caps: [], ffi: [] }',
-                                    'Package { name: "ricemath_sequences", version: "0.1.3", caps: [] }',
-                                    'Package { name: "ricemath_sequences", version: "0.1.2", caps: [.Fs] }',
-                                    'Package { name: "ricemath_sequences", version: "0.1.2", caps: [], deps: [] }'],
+        "sequences/package.blood": [
+            'Package { name: "ricemath_sequences", version: "0.1.2", caps: [], ffi: [] }',
+            'Package { name: "ricemath_sequences", version: "0.1.3", caps: [] }',
+            'Package { name: "ricemath_sequences", version: "0.1.2", caps: [.Fs] }',
+            'Package { name: "ricemath_sequences", version: "0.1.2", caps: [], deps: [] }',
+        ],
         "workspace.blood": ['Workspace { members: ["sequences", "check"] }'],
-        "sequences/uint.blood": ["extern fn f()\n", "fn g() { std.sys.Fs.x() }\n", "fn h() { std.math.sin(1) }\n"],
+        "sequences/uint.blood": [
+            "extern fn f()\n",
+            "fn g() { std.sys.Fs.x() }\n",
+            "fn h() { std.math.sin(1) }\n",
+        ],
     }
     bad = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -87,7 +115,9 @@ def self_test(root: Path) -> int:
                 copy = Path(tmp) / "copy"
                 shutil.copytree(base, copy)
                 target = copy / "blood" / rel
-                target.write_text(text if rel != "sequences/uint.blood" else target.read_text() + text)
+                target.write_text(
+                    text if rel != "sequences/uint.blood" else target.read_text() + text
+                )
                 faults = check(copy, cargo)[0]
                 if not any(f"blood/{rel}" in fault for fault in faults):
                     bad.append(f"{rel}: not caught: {text.strip()[:30]}")
