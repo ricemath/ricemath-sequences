@@ -220,7 +220,34 @@ function checkBoundaries(m) {
       `${member}(${len + 1}) is Overflow`);
     assert.deepEqual(m.f64[member](0), [], `${member}(0) is Ok`);
   }
-  return scalars.length + 3;
+  // binomial, stirling2 and stirling1: the largest n for which every k fits u64, found by BigInt
+  // recurrences. The largest value of row n is the central one, so row n fits when that one fits.
+  const isOverflow = e => e instanceof SequencesError && e.code === 'overflow';
+  const rows = first => {
+    const out = [[1n]];
+    for (let n = 1; n < 120; n++) {
+      const prev = out[n - 1];
+      out.push(Array.from({ length: n + 1 }, (_, k) =>
+        (k === 0 ? 0n : (first ? BigInt(n - 1) : BigInt(k)) * (prev[k] ?? 0n) + prev[k - 1])));
+    }
+    return out;
+  };
+  const pascal = [[1n]];
+  for (let n = 1; n < 120; n++) pascal.push(Array.from({ length: n + 1 }, (_, k) => (pascal[n - 1][k] ?? 0n) + (pascal[n - 1][k - 1] ?? 0n)));
+  const families = [
+    ['binomial', pascal, (n, k) => m.f64.binomial(BigInt(n), BigInt(k))],
+    ['stirling2', rows(false), (n, k) => m.f64.stirling2(n, k)],
+    ['stirling1', rows(true), (n, k) => m.f64.stirling1(n, k)],
+  ];
+  for (const [member, table, call] of families) {
+    const peak = n => table[n].reduce((a, b) => (b > a ? b : a), 0n);
+    let n = 0;
+    while (peak(n + 1) <= MAX) n++;
+    for (let k = 0; k <= n; k++) assert.equal(call(n, k), table[n][k], `${member}(${n}, ${k}) fits u64`);
+    const at = table[n + 1].indexOf(peak(n + 1));
+    assert.throws(() => call(n + 1, at), isOverflow, `${member}(${n + 1}, ${at}) is Overflow`);
+  }
+  return scalars.length + 3 + families.length;
 }
 
 /** Runs every check on a loaded module; returns a summary line. */
