@@ -14,20 +14,26 @@ fn read(name: &str) -> Option<String> {
 
 #[test]
 fn workspace_pins_the_compiler() {
-    let Some(text) = read("blood/workspace.blood") else { return };
+    let Some(text) = read("blood/workspace.blood") else {
+        return;
+    };
     assert!(text.contains("toolchain: \"0.0.25\""));
 }
 
 #[test]
 fn library_has_no_capabilities_or_dependencies() {
-    let Some(text) = read("blood/sequences/package.blood") else { return };
+    let Some(text) = read("blood/sequences/package.blood") else {
+        return;
+    };
     assert!(text.contains("caps: []"));
     assert!(!text.contains("deps"));
 }
 
 #[test]
 fn fault_document_has_its_parts() {
-    let Some(text) = read("blood/COMPILER-BUGS.md") else { return };
+    let Some(text) = read("blood/COMPILER-BUGS.md") else {
+        return;
+    };
     assert!(text.starts_with("# "));
     assert!(!text.contains("<!-- user-page -->"));
     assert!(text.contains("blood --version"));
@@ -35,6 +41,8 @@ fn fault_document_has_its_parts() {
 
 #[test]
 fn stores_are_ignored() {
-    let Some(text) = read(".gitignore") else { return };
+    let Some(text) = read(".gitignore") else {
+        return;
+    };
     assert!(text.contains("blood/.blood/") && text.contains("blood/*/.blood/"));
 }
