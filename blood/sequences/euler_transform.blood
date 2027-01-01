@@ -1,0 +1,75 @@
+namespace ricemath_sequences
+
+// Signed buffers use two's-complement (high word, low word) pairs.
+priv fn euler_value(pair: (u64, u64)) -> Wide { wide_new(pair.0, pair.1) }
+
+priv fn euler_checked(value: Option<Wide>) -> Wide fails { Error } {
+    match value { .Some(v) => v, .None => fail overflow("Euler transform intermediate does not fit i128") }
+}
+
+priv fn euler_mu(value: u64) -> i8 {
+    let n = value
+    let sign = 1i8
+    let p = 2u64
+    while p <= n / p {
+        if n % p == 0u64 {
+            n = n / p
+            sign = -sign
+            if n % p == 0u64 { return 0i8 }
+        }
+        p = p + 1u64
+    }
+    if n > 1u64 { -sign } else { sign }
+}
+
+pub fn euler_transform(a: [(u64, u64)], mut out: [(u64, u64)], mut work: [(u64, u64)]) fails { Error } {
+    check_len("out", out.len(), a.len())?
+    check_len("work", work.len(), a.len())?
+    for k in 1u64..a.len() + 1u64 {
+        let sum = wide_from_u64(0u64)
+        for d in 1u64..k + 1u64 {
+            if k % d == 0u64 {
+                let product = euler_checked(signed_checked_mul(wide_from_u64(d), euler_value(a[d - 1u64])))?
+                sum = euler_checked(signed_checked_add(sum, product))?
+            }
+        }
+        work[k - 1u64] = (sum.hi, sum.lo)
+    }
+    for n in 1u64..a.len() + 1u64 {
+        let sum = euler_value(work[n - 1u64])
+        for k in 1u64..n {
+            let product = euler_checked(signed_checked_mul(euler_value(work[k - 1u64]), euler_value(out[n - k - 1u64])))?
+            sum = euler_checked(signed_checked_add(sum, product))?
+        }
+        let value = signed_div_index(sum, n)
+        out[n - 1u64] = (value.hi, value.lo)
+    }
+}
+
+pub fn inverse_euler_transform(b: [(u64, u64)], mut out: [(u64, u64)], mut work: [(u64, u64)]) fails { Error } {
+    check_len("out", out.len(), b.len())?
+    check_len("work", work.len(), b.len())?
+    for n in 1u64..b.len() + 1u64 {
+        let sum = euler_checked(signed_checked_mul(wide_from_u64(n), euler_value(b[n - 1u64])))?
+        for k in 1u64..n {
+            let product = euler_checked(signed_checked_mul(euler_value(work[k - 1u64]), euler_value(b[n - k - 1u64])))?
+            sum = euler_checked(signed_checked_sub(sum, product))?
+        }
+        work[n - 1u64] = (sum.hi, sum.lo)
+    }
+    for n in 1u64..b.len() + 1u64 {
+        let sum = wide_from_u64(0u64)
+        for d in 1u64..n + 1u64 {
+            if n % d == 0u64 {
+                let sign = euler_mu(n / d)
+                if sign != 0i8 {
+                    let value = euler_value(work[d - 1u64])
+                    let term = if sign == -1i8 { euler_checked(signed_checked_neg(value))? } else { value }
+                    sum = euler_checked(signed_checked_add(sum, term))?
+                }
+            }
+        }
+        let value = signed_div_index(sum, n)
+        out[n - 1u64] = (value.hi, value.lo)
+    }
+}
