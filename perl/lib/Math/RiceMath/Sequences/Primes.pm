@@ -172,8 +172,8 @@ Results are exact decimal strings; invalid unsigned arguments are refused.
 =head2 prime_count(x)
 
 Returns the number of primes at most the u64 integer C<x>, as an exact
- decimal string. The quotient sieve allocates its own workspace, proportional
- to sqrt(x). Time grows as x^(3/4); choose inputs appropriate for available memory.
+decimal string. The quotient sieve allocates its own workspace, proportional
+to sqrt(x). Time grows as x^(3/4); choose inputs appropriate for available memory.
 
 =head2 prime_count_work_len(x)
 

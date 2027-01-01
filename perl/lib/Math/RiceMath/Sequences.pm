@@ -62,8 +62,8 @@ Version v0.1.2.
 =head1 DESCRIPTION
 
 This library calculates integer sequences, counting functions and prime numbers. It also
-transforms sequences and finds or evaluates linear recurrences. Every successful result is
-exact. Results have fixed integer ranges. The library is pure Perl. It has no runtime dependency
+transforms sequences and finds or evaluates linear recurrences. Integer and fraction results are
+exact; C<abc_quality> returns a floating point logarithm ratio. Results have fixed integer ranges. The library is pure Perl. It has no runtime dependency
 outside the Perl core.
 
 =head1 INSTALLATION
@@ -1131,8 +1131,8 @@ C<u32>, C<u64> and C<u128> are unsigned integers below C<2**32>, C<2**64> and C<
 is C<-2**127> through C<2**127-1>. Unsigned sequence results use u128. Prime results use u64.
 Quote large input integers as decimal strings to prevent rounding by Perl. Keep large results as
 decimal strings. Use core L<Math::BigInt> for later arithmetic. Results are bounded integers.
-They are not unbounded big integers. No function uses floating point. There are no float
-precision variants.
+They are not unbounded big integers. C<abc_quality> uses native floating point
+logarithms. There are no float precision variants.
 
 Arrays are references. Allocate output and scratch lengths before the call. Keep input, output
 and scratch arrays separate. Empty prefix arrays are valid. Fills return no value. Transforms
@@ -1144,7 +1144,9 @@ C<2*L E<lt>= N>. An integer guess must pass this length check and match all term
 transforms start at index zero. Moebius and Euler transforms start at mathematical index one,
 stored at offset zero. Euler division truncates toward zero.
 
-Every successful result is exact. There is no rounding tolerance. Products and partial sums have
+Integer and fraction results are exact. C<abc_quality> tests allow a relative
+rounding error of 1e-14. C<ProbablePrime> above 2^64 reports a passed
+Baillie-PSW test rather than a proof of primality. Products and partial sums have
 range checks. An intermediate step can overflow before cancellation, even when the final
 mathematical result would fit. Tests compare exact values, identities, inverse pairs, membership
 and boundary errors.
@@ -1156,7 +1158,7 @@ L<Math::RiceMath::Sequences::Combinatorial>; L<Math::RiceMath::Sequences::Elemen
 L<Math::RiceMath::Sequences::Error::InvalidInput>; L<Math::RiceMath::Sequences::Error::NoValue>;
 L<Math::RiceMath::Sequences::Error::Overflow>; L<Math::RiceMath::Sequences::Error>;
 L<Math::RiceMath::Sequences::EulerTransform>; L<Math::RiceMath::Sequences::Fibonacci>;
-L<Math::RiceMath::Sequences::Guess>; L<Math::RiceMath::Sequences::LinearRecurrence>;
+L<Math::RiceMath::Sequences::Factor>; L<Math::RiceMath::Sequences::Guess>; L<Math::RiceMath::Sequences::LinearRecurrence>;
 L<Math::RiceMath::Sequences::Partitions>; L<Math::RiceMath::Sequences::Primes>;
 L<Math::RiceMath::Sequences::Transform>; L<Math::RiceMath::Sequences::Uint>.
 

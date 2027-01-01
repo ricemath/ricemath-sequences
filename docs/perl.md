@@ -1900,18 +1900,24 @@ where zero is valid, or `undef` for an unsuccessful integer guess.
 The public sequence functions return decimal strings for large exact integers.
 Use `Math::BigInt` for later arithmetic. They do not return an unbounded result.
 
-No function uses floating point. There is no single-precision or double-precision variant.
+`abc_quality` returns a floating point logarithm ratio. Other numeric results
+are integers or exact fractions. No precision variants are exposed.
 
 ## Accuracy
 
-Every successful result is exact. The largest error in a successful comparison is zero.
+Integer and fraction results are exact and are compared for equality.
+`abc_quality` uses native floating point logarithms; its replay tests allow
+a relative rounding error of 1e-14. A `ProbablePrime` classification above
+2^64 reports a passed Baillie-PSW test, not a proof of primality.
 The tests compare integer results for equality with values computed from the definitions.
 Independent exact calculations and sympy supply reference values where available.
 The tests also check identities, inverse pairs, membership and boundary errors.
 Products and partial sums have range checks. An intermediate step can overflow before
 cancellation, even when the final mathematical result would fit.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+The u64 factor list is also available from
+`Math::RiceMath::Sequences::Arithmetic::factor(n)`. The main package exposes
+`factor_u128(n, max_steps)` for both u64 and u128 inputs.
 
 ## Release notes
 
