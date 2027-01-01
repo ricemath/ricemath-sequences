@@ -2,7 +2,8 @@
 
 Usage: python3 -I csharp/tools/check_nuget.py Cargo.toml .github/workflows/nuget.yml
 Rules: the workflow has no publish job, no secret and no permission above contents: read;
-every `uses:` is pinned to a full commit id and names no workflow of another repository; the csproj version equals the Cargo.toml version.
+every `uses:` is pinned to a full commit id and names no workflow of another repository;
+the csproj version equals the Cargo.toml version.
 """
 
 import pathlib
