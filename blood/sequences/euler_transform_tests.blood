@@ -23,3 +23,46 @@ test "Euler validation order preserves buffers" {
     assert (try inverse_euler_transform(a, mut out, mut work[0u64..1u64])) == Result.Err(invalid("work", "buffer too short"))
     assert out == [(0u64, 99u64); 2] && work == [(0u64, 99u64); 2]
 }
+
+test "Euler signed limits each checked step and inverse properties" {
+    let min = (9223372036854775808u64, 0u64)
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    let zero = (0u64, 0u64)
+    let out = [zero; 50]
+    let work = [zero; 50]
+    let error = overflow("Euler transform intermediate does not fit i128")
+    for value in [min, max] {
+        assert (try euler_transform([value], mut out, mut work)) == Result.Ok(())
+        assert out[0u64] == value
+        assert (try inverse_euler_transform([value], mut out, mut work)) == Result.Ok(())
+        assert out[0u64] == value
+        assert (try euler_transform([value, zero], mut out, mut work)) == Result.Err(error.clone())
+        assert (try inverse_euler_transform([value, zero], mut out, mut work)) == Result.Err(error.clone())
+        assert (try euler_transform([zero, value], mut out, mut work)) == Result.Err(error.clone())
+        assert (try inverse_euler_transform([zero, value], mut out, mut work)) == Result.Err(error.clone())
+    }
+    let recovered = [zero; 50]
+    for seed in 0u64..3u64 {
+        let a = [zero; 25]
+        for n in 0u64..25u64 {
+            let bits = wide_wrapping_sub(wide_from_u64((n * n + seed * n + seed) % 7u64), wide_from_u64(3u64))
+            a[n] = (bits.hi, bits.lo)
+        }
+        assert (try euler_transform(a, mut out, mut work)) == Result.Ok(())
+        assert (try inverse_euler_transform(out[0u64..25u64], mut recovered, mut work)) == Result.Ok(())
+        for n in 0u64..25u64 { assert recovered[n] == a[n] }
+    }
+    for step in [1u64, 2u64] {
+        let a = [zero; 50]
+        let partitions = [0u64; 51]
+        partitions[0u64] = 1u64
+        for n in 1u64..51u64 {
+            if n % step == 0u64 {
+                a[n - 1u64] = (0u64, 1u64)
+                for k in n..51u64 { partitions[k] = partitions[k] + partitions[k - n] }
+            }
+        }
+        assert (try euler_transform(a, mut out, mut work)) == Result.Ok(())
+        for n in 1u64..51u64 { assert out[n - 1u64] == (0u64, partitions[n]) }
+    }
+}

@@ -97,14 +97,19 @@ priv fn replay(text: str) -> u64 fails { ReplayError } {
         if fields.len() < 3u64 { fail ReplayError.Mismatch }
         let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
         if !expected.contains(identity) || seen.contains(identity) { fail ReplayError.Difference { actual: identity.clone(), expected: "unique known identity" } }
+        seen.push(identity.clone())
+    }
+    if seen.len() != expected.len() { fail ReplayError.Mismatch }
+    for line in lines {
+        if line == "" { continue }
+        let fields = line.split("\t")
+        let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
         let actual = evaluate(fields) catch {
             ReplayError.Mismatch => fail ReplayError.Difference { actual: "evaluation refused", expected: identity.clone() },
             ReplayError.Difference { actual, expected } => fail ReplayError.Difference { actual: actual.clone(), expected: expected.clone() },
         }
         if actual != fields[fields.len() - 1u64] { fail ReplayError.Difference { actual: "${identity}: ${actual}", expected: fields[fields.len() - 1u64].clone() } }
-        seen.push(identity.clone())
     }
-    if seen.len() != expected.len() { fail ReplayError.Mismatch }
     seen.len()
 }
 
