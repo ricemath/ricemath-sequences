@@ -47,6 +47,13 @@ static void check_gap_work(HMODULE xll, const char *name, int zigzag) {
   check_error(udf(arg, 0.5), "fractional work buffer");
   check_error(udf(-1.0, 128.0), "negative sequence input");
   check_error(udf(0.5, 128.0), "fractional sequence input");
+  check_error(udf(18446744073709551616.0, 128.0), "sequence input outside u64");
+  if (zigzag != 0) {
+    const XLOPER12 *got = udf(25.0, 128.0);
+    check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrValue,
+          "zigzag overflow maps to VALUE");
+    check_error(udf(4294967296.0, 128.0), "zigzag input outside u32");
+  }
 }
 
 static void check_gap_abc(HMODULE xll) {
@@ -152,12 +159,19 @@ static void replay_gap_numbers(HMODULE xll) {
   unsigned zigzag_rows = 0;
   unsigned prime_rows = 0;
   while (fgets(line, (int)sizeof line, file) != NULL) {
-    char fn[64];
-    unsigned long long n = 0;
-    char value[2048];
-    if (sscanf(line, "%63s\t%llu\t%2047s", fn, &n, value) != 3) {
+    char *input = strchr(line, '\t');
+    char *value = input == NULL ? NULL : strchr(input + 1, '\t');
+    if (value == NULL) {
       continue;
     }
+    *input = '\0';
+    *value++ = '\0';
+    char *end = NULL;
+    unsigned long long n = strtoull(input + 1, &end, 10);
+    if (end == input + 1 || *end != '\0') {
+      continue;
+    }
+    const char *fn = line;
     if (strcmp(fn, "zigzag") == 0 && n <= 24U) {
       /* Parse as u64 first: its conversion has the same rounding as the UDF. */
       check_value(zigzag((double)n, 128.0), (double)strtoull(value, NULL, 10), "zigzag replay");
