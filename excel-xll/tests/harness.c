@@ -418,11 +418,10 @@ static void check_exports(const char *dir, const char *const *procs, size_t rows
     for (size_t i = 0; i < rows; i++) {
       found |= strcmp(procs[i], proc) == 0;
     }
-    /* Named on docs/excel-xll.md: a wide result or a caller work buffer has no UDF form. */
+    /* Named on docs/excel-xll.md: wide inputs/results have no exact numeric cell form. */
     static const char *const not_offered[] = {
-        "motzkin_u128", "schroeder_large_u128", "schroeder_small_u128", "zigzag", "zigzag_u128",
-        "zigzag_work_len", "bernoulli", "genocchi", "prime_count", "prime_count_work_len",
-        "is_prime_u128", "factor", "factor_u128", "radical", "abc_quality"};
+        "motzkin_u128", "schroeder_large_u128", "schroeder_small_u128", "zigzag_u128",
+        "bernoulli", "genocchi", "is_prime_u128", "factor", "factor_u128"};
     for (size_t i = 0; i < sizeof not_offered / sizeof not_offered[0]; i++) {
       found |= strcmp(proc + 4, not_offered[i]) == 0;
     }
@@ -720,6 +719,8 @@ static void check_registration(const char *dir) {
   }
 }
 
+#include "language_gaps.h"
+
 /* Keep each generated UDF check independent, including its branches and loops. */
 #define X(name, NAME, shape, types, args, help) \
   static void check_##name(HMODULE xll) { CALL_##shape(name, xll) }
@@ -740,10 +741,13 @@ int main(int argc, char **argv) {
   }
   int (*open_proc)(void) = NULL;
   check(load_proc(xll, "xlAutoOpen", (void *)&open_proc) && open_proc() == 1, "xlAutoOpen");
+  check_gap_exports(xll);
   check_registration(argv[3]);
 #define X(name, NAME, shape, types, args, help) check_##name(xll);
 #include "udf_list.h"
 #undef X
+  replay_gap_plain(xll);
+  replay_gap_numbers(xll);
   g_failures += replay_results(xll, argv[2]);
   g_failures += docs_check(xll);
   printf("harness: %u rows registered, %d failures\n", (unsigned)g_count, g_failures);

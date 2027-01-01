@@ -3,7 +3,7 @@
 ## Install
 
 The XLL is a native add-in for 64-bit Excel for Windows only. It is not signed and not
-published. It exposes all 38 sequence functions in the `SEQUENCES` namespace, over the
+published. It exposes sequence functions and library metadata in the `SEQUENCES` namespace, over the
 C library in [c-api.md](https://github.com/ricemath/ricemath-sequences/blob/main/docs/c-api.md).
 
 The page with every function, with plain words and an example for each, is [the Excel page](https://github.com/ricemath/ricemath-sequences/blob/main/docs/excel.md). This page keeps the install and technical text of the XLL.
@@ -20,7 +20,7 @@ Both routes use the same names `SEQUENCES.<ID>`. Load only one of them in a work
 Enter formulas as `=SEQUENCES.FIBONACCI(10)`. Every argument and result is dimensionless:
 an index, a count, a term, a coefficient, a residue or a buffer length in cells.
 Excel passes each number as a double (IEEE 754 binary64). A scalar result is a number;
-an array result fills a row. The C function in the table is called with the same arguments.
+an array result fills a row. The C function in the table receives the numeric arguments and bounded local scratch storage when needed. `VERSION` returns text.
 The enum numbers of the C status values are 0 `RM_SEQUENCES_OK`, 1 `RM_SEQUENCES_INVALID_INPUT`,
 2 `RM_SEQUENCES_OVERFLOW`, 3 `RM_SEQUENCES_NO_VALUE`, 4 `RM_SEQUENCES_NULL_POINTER`,
 5 `RM_SEQUENCES_PANIC` and 6 `RM_SEQUENCES_UNKNOWN_ERROR`.
@@ -69,6 +69,14 @@ The enum numbers of the C status values are 0 `RM_SEQUENCES_OK`, 1 `RM_SEQUENCES
 | `SEQUENCES.MOBIUS_TRANSFORM` | a, out | `rm_sequences_mobius_transform` | row of integers |
 | `SEQUENCES.INVERSE_MOBIUS_TRANSFORM` | a, out | `rm_sequences_inverse_mobius_transform` | row of integers |
 
+| `SEQUENCES.RADICAL` | n | `rm_sequences_radical` | integer product |
+| `SEQUENCES.ABC_QUALITY` | a, b, c | `rm_sequences_abc_quality` | dimensionless quality |
+| `SEQUENCES.ZIGZAG` | n, work | `rm_sequences_zigzag` | integer count |
+| `SEQUENCES.ZIGZAG_WORK_LEN` | n | `rm_sequences_zigzag_work_len` | required scratch length |
+| `SEQUENCES.PRIME_COUNT` | x, work | `rm_sequences_prime_count` | integer count |
+| `SEQUENCES.PRIME_COUNT_WORK_LEN` | x | `rm_sequences_prime_count_work_len` | required scratch length |
+| `SEQUENCES.VERSION` | none | `rm_sequences_version` | version text |
+
 ## Number types and range limits
 
 All numeric inputs and outputs use double precision. There is no single precision
@@ -82,6 +90,10 @@ Use the Office add-in when you need all result digits.
 - `FIBONACCI_INDEX` accepts at most 2^64 - 2048.
 - Array results fill one row. A result with no cells gives `#NUM!`.
 - `IS_PRIME` returns numeric 1 or 0.
+- `ZIGZAG(n, work)` and `PRIME_COUNT(x, work)` take a scratch length from 0 through 128.
+  Use the matching `WORK_LEN` function to find the minimum; a required length above 128
+  cannot be supplied to these bounded wrappers. Work-length helpers can return larger lengths.
+- `ABC_QUALITY(a, b, c)` requires positive coprime integers with `a + b = c`.
 
 ## Errors
 
@@ -138,7 +150,14 @@ The harness prints these lines with 12 significant digits. The check compares th
 
 ## Functions not offered
 
-`MOTZKIN`, `SCHROEDER_LARGE` and `SCHROEDER_SMALL` give the 64-bit forms. An index whose number does not fit 64 bits gives `#NUM!`. These functions have no UDF, for the reason given: `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small_u128` and `rm_sequences_zigzag_u128` give a wide result that a cell cannot hold; `rm_sequences_zigzag`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count` and `rm_sequences_prime_count_work_len` need a caller work buffer or give a fraction. Use the C library for them.
+`MOTZKIN`, `SCHROEDER_LARGE`, `SCHROEDER_SMALL` and `ZIGZAG` offer the
+64-bit forms. Overflow gives `#VALUE!`. Their unsigned 128-bit forms and the signed
+128-bit `GENOCCHI` result have no exact digit-text representation in this numeric-cell
+interface. `BERNOULLI` returns an exact pair of wide integers, while `FACTOR_U128`
+returns wide factors, exponents and a remainder; neither has an exact record form here.
+`IS_PRIME_U128` needs an exact wide-integer input that a numeric cell cannot preserve.
+The 64-bit `factor` record also has no UDF. The per-function reasons are in
+[language-coverage.md](language-coverage.md).
 
 ## Technical notes
 

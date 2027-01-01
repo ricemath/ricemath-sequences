@@ -1,0 +1,2 @@
+- Excel XLL adds radical, ABC quality, zigzag, prime counting, scratch-length helpers and version text, with fixture replay and explicit wide-number coverage exclusions.
+- XLL fixture replay uses const pointers for read-only data and results, passing the strict C style check.
