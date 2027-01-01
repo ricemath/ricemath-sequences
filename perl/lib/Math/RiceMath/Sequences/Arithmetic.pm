@@ -8,7 +8,7 @@ use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
 
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega);
+our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega factor);
 
 my $REASON  = 'the divisor sum does not fit the output type';
 my $U64_MAX = Math::BigInt->new('18446744073709551615');
@@ -84,7 +84,7 @@ sub _split {
 }
 
 # Ascending list of [prime (string), exponent] pairs for a positive u64.
-sub _factors {
+sub factor {
     my ($n) = @_;
     _invalid() if !defined $n || $n !~ /\A\+?[0-9]+\z/xms;
     my $m = Math::BigInt->new($n);
@@ -100,7 +100,7 @@ sub _factors {
 sub totient {
     my ($n) = @_;
     my $r = Math::BigInt->bone;
-    for my $f ( @{ _factors($n) } ) {
+    for my $f ( @{ factor($n) } ) {
         my $p = Math::BigInt->new( $f->[0] );
         $r->bmul( $p->copy->bpow( $f->[1] - 1 )->bmul( $p->copy->bdec ) );
     }
@@ -110,7 +110,7 @@ sub totient {
 sub mobius {
     my ($n) = @_;
     my $r = 1;
-    for my $f ( @{ _factors($n) } ) {
+    for my $f ( @{ factor($n) } ) {
         return 0 if $f->[1] > 1;
         $r = -$r;
     }
@@ -120,7 +120,7 @@ sub mobius {
 sub divisor_count {
     my ($n) = @_;
     my $r = Math::BigInt->bone;
-    $r->bmul( $_->[1] + 1 ) for @{ _factors($n) };
+    $r->bmul( $_->[1] + 1 ) for @{ factor($n) };
     return $r->bstr;
 }
 
@@ -128,7 +128,7 @@ sub divisor_sigma {
     my ( $k, $n ) = @_;
     my $r   = Math::BigInt->bone;
     my $max = Math::RiceMath::Sequences::Uint->u128->max_u128;
-    for my $f ( @{ _factors($n) } ) {
+    for my $f ( @{ factor($n) } ) {
         my $power = Math::BigInt->new( $f->[0] );
         _overflow() if $k > 128;    # every prime is at least 2
         $power->bpow($k);
@@ -147,13 +147,13 @@ sub divisor_sigma {
 
 sub omega {
     my ($n) = @_;
-    return scalar @{ _factors($n) };
+    return scalar @{ factor($n) };
 }
 
 sub big_omega {
     my ($n) = @_;
     my $r = 0;
-    $r += $_->[1] for @{ _factors($n) };
+    $r += $_->[1] for @{ factor($n) };
     return $r;
 }
 
@@ -202,6 +202,12 @@ The number of distinct prime factors of C<n>.
 =head2 big_omega
 
 The number of prime factors of C<n> with multiplicity.
+
+=head2 factor(n)
+
+For positive u64 C<n>, returns ascending [prime string, exponent] pairs as
+an array reference. One returns an empty array; invalid inputs throw
+C<InvalidInput> naming C<n>.
 
 =head1 AUTHOR
 

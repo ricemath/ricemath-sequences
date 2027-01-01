@@ -701,17 +701,69 @@ Not in this language: `error_kind` and `error_kind_name`. They turn a status cod
 
 **It fails when:** The exact answer does not fit the output type.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+### `primeCountWorkLen`
+
+**Java:** `long primeCountWorkLen(long x)`
+
+Returns the number of unsigned 64-bit work entries needed for primes at most unsigned `x`.
+The length fits a positive Java `long`, including for the largest unsigned input.
+
+### `primeCount`
+
+**Java:** `long primeCount(long x)` and `long primeCount(long x, long workLen)`
+
+Counts primes at most unsigned `x`. The short form allocates the native work buffer of
+`primeCountWorkLen(x)` entries. The other form takes a nonnegative capacity; a short buffer
+raises `SequencesException` with `INVALID_INPUT`. A negative capacity raises
+`IllegalArgumentException`. Native memory grows with the square root of `x`, up to 2^33 entries;
+allocation can raise `OutOfMemoryError`. The count is an unsigned `long`.
+
+### `isPrimeU128`
+
+**Java:** `Sequences.PrimeTest isPrimeU128(BigInteger n)`
+
+Tests `n` from zero through 2^128 - 1. Returns `COMPOSITE`, `PRIME` or `PROBABLE_PRIME`.
+The last outcome passes the C probable-prime test but is not a proof. Out-of-range inputs
+raise `SequencesException` with `INVALID_INPUT`.
+
+### `factor`
+
+**Java:** `List<Sequences.PrimeFactor> factor(long n)`
+
+Factors unsigned `n`, at least one. Each `PrimeFactor` has an exact `BigInteger prime()` and
+an `int exponent()`. The immutable list holds distinct primes in ascending order; one gives
+an empty list. Zero raises `SequencesException` with `INVALID_INPUT`.
+
+### `factorU128`
+
+**Java:** `Sequences.Factorization factorU128(BigInteger n, long maxSteps)`
+
+Factors `n` from one through 2^128 - 1 with an unsigned 64-bit step budget. The immutable
+result has `factors()`, a list of `PrimeFactor` records, and `rest()`, the exact unsplit part.
+A remainder of one means complete. Exhausting the budget returns the factors found and the
+remainder. Zero and out-of-range inputs raise `SequencesException` with `INVALID_INPUT`.
+
+### `radical`
+
+**Java:** `long radical(long n)`
+
+Returns the product of the distinct prime divisors of unsigned `n`, at least one. The result
+is unsigned. Zero raises `SequencesException` with `INVALID_INPUT`.
+
+### `abcQuality`
+
+**Java:** `double abcQuality(long a, long b, long c)`
+
+Returns the C library's double precision value ln(c) / ln(radical(a b c)). The unsigned inputs
+must be positive, `a` and `b` must be coprime, and their sum must equal `c`. Invalid triples
+raise `SequencesException` with `INVALID_INPUT`; a checked intermediate that does not fit raises
+`OVERFLOW`. This logarithmic result is approximate.
 
 ## Release notes
 
 Version 0.1.2: the first Java package. It has one method for each function of the C library, except the two named above.
 
 More: [the Java directory on GitHub](https://github.com/ricemath/ricemath-sequences/tree/main/java).
-
-## Functions not offered yet
-
-The C library has the prime count: `prime_count` and `prime_count_work_len`. This package does not wrap them. The work buffer of `prime_count` grows with the square root of x, up to 2^33 entries, and no safe size limit for a Java method was chosen. Use the C library for them.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -296,6 +296,12 @@ Each function is called by the name below.
 
 **Call:** `stirling1(n, k)`
 
+### `radical`
+
+**In plain words:** Tells you the product of the different primes that divide n. For 12 the answer is 6.
+
+**Call:** `radical(n)`
+
 ### `stirling2`
 
 **In plain words:** Tells you how many ways exist to split n things into exactly k non-empty groups. Use it when the number of groups is fixed.
@@ -315,7 +321,7 @@ Each function is called by the name below.
 **Call:** `totient(n)`
 
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `abc_quality`. See docs/language-coverage.md.
 
 ## Release notes
 

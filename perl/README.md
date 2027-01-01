@@ -38,6 +38,26 @@ Copyright (c) 2026 Kevin J. Rice.
 Licensed under MIT OR Apache-2.0, at your option.
 See `LICENSE` for both license texts and notices.
 
-## Functions not offered yet
+## Wide sequences, factors and prime counting
 
-The C library has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers and the prime count. This package does not wrap them yet, because each one needs a caller work buffer of wide integers. Use the C library for them. The functions are: `rm_sequences_motzkin`, `rm_sequences_motzkin_u128`, `rm_sequences_schroeder_large`, `rm_sequences_schroeder_large_u128`, `rm_sequences_schroeder_small`, `rm_sequences_schroeder_small_u128`, `rm_sequences_zigzag`, `rm_sequences_zigzag_u128`, `rm_sequences_zigzag_work_len`, `rm_sequences_bernoulli`, `rm_sequences_genocchi`, `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+`motzkin(n)`, `schroeder_large(n)`, `schroeder_small(n)` and `zigzag(n)`
+return u128 decimal strings by default; pass `64` as the second argument for u64.
+These are the Perl names of the corresponding C functions ending in `_u128`.
+`bernoulli(n)` returns a fraction and `genocchi(n)` returns an exact integer.
+Perl allocates the zigzag workspace internally, so no `zigzag_work_len` is exposed.
+
+`prime_count(x)` counts primes at most the u64 integer x, using an internally
+allocated quotient sieve. `prime_count_work_len(x)` reports its number of count
+entries, `2*(floor(sqrt(x))+1)`. Memory grows with sqrt(x); time grows as x^(3/4).
+
+`is_prime_u128(n)` returns `Composite`, `Prime` for a prime below 2^64, or
+`ProbablePrime` for a larger number that passes Baillie-PSW. Probable primes
+are not certified primes.
+`factor_u128(n, max_steps)` returns a hash reference with `factors` (ascending
+`[prime string, exponent]` pairs), `count`, and `rest` (the unsplit composite
+part as a decimal string; 1 when complete). Its shared Brent search budget
+excludes trial division, prime tests, square splitting and u64 factoring.
+`radical(n)` returns the exact product of the distinct primes of positive u64 n.
+`abc_quality(a,b,c)` returns the floating point logarithm ratio for positive,
+coprime u64 a and b with a+b=c; the sum is checked for u64 overflow.
+Invalid arguments throw `Error::InvalidInput` naming the argument.

@@ -1717,6 +1717,150 @@ print Math::RiceMath::Sequences::genocchi(10), "\n";
 
 **Method:** It takes the zigzag number of n - 1, multiplies it by n and shifts it right by n - 1 bits.
 
+### `is_prime_u128`
+
+**In plain words:** Classifies a u128 integer as composite, prime or probable prime.
+
+**Call:** `Math::RiceMath::Sequences::is_prime_u128(n)`.
+
+**Inputs:** n is an unsigned integer below 2^128.
+
+**Result:** Composite, Prime below 2^64, or ProbablePrime above that range; the latter is not a proof.
+
+**Errors:** InvalidInput names n outside the u128 range.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::is_prime_u128(97), "\n";
+```
+
+```text
+Prime
+```
+
+**Method:** Baillie-PSW: small divisors, square rejection, strong base-2 and Selfridge Lucas tests; the u64 test is deterministic.
+
+### `factor_u128`
+
+**In plain words:** Finds prime factors within a fixed search budget.
+
+**Call:** `Math::RiceMath::Sequences::factor_u128(n, max_steps)`.
+
+**Inputs:** n is positive u128; max_steps is a u64 count.
+
+**Result:** A hash reference with factors (ascending [prime string, exponent] pairs), count, and rest (the unsplit composite part, 1 when complete). Wide factors are probable primes.
+
+**Errors:** InvalidInput names n or max_steps when outside its domain.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::factor_u128(360, 1000)->{count}, "\n";
+```
+
+```text
+3
+```
+
+**Method:** Small-prime division, u64 factorization, square splitting and bounded Brent search. Trial division, prime tests, squares and u64 factoring do not consume the shared budget.
+
+### `radical`
+
+**In plain words:** Multiplies the distinct primes of a positive number.
+
+**Call:** `Math::RiceMath::Sequences::radical(n)`.
+
+**Inputs:** n is a positive u64 integer.
+
+**Result:** An exact decimal string containing the product of distinct primes.
+
+**Errors:** InvalidInput names n when it is not a positive u64.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::radical(735134400), "\n";
+```
+
+```text
+510510
+```
+
+**Method:** Factor n, then multiply each distinct prime once.
+
+### `abc_quality`
+
+**In plain words:** Measures the logarithm ratio of a coprime abc triple.
+
+**Call:** `Math::RiceMath::Sequences::abc_quality(a, b, c)`.
+
+**Inputs:** a and b are positive u64 integers, c is u64, a+b=c, and gcd(a,b)=1.
+
+**Result:** A floating point number: log(c)/(log(rad(a))+log(rad(b))+log(rad(c))).
+
+**Errors:** InvalidInput names a, b or c for an invalid argument or triple; Overflow if a+b exceeds u64.
+
+**Example:**
+
+```perl
+printf "%.6f\n", Math::RiceMath::Sequences::abc_quality(1, 8, 9);
+```
+
+```text
+1.226294
+```
+
+**Method:** Compute the three radicals and their natural logarithms.
+
+### `prime_count`
+
+**In plain words:** Counts primes at most x.
+
+**Call:** `Math::RiceMath::Sequences::prime_count(x)`.
+
+**Inputs:** x is a u64 integer. Workspace grows with sqrt(x); choose x to fit available memory and time.
+
+**Result:** An exact decimal string containing the number of primes at most x.
+
+**Errors:** InvalidInput names x when it is outside u64.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::prime_count(1234567), "\n";
+```
+
+```text
+95360
+```
+
+**Method:** A quotient sieve subtracts prime contributions from counts at floor(x/i); Perl allocates its own work.
+
+### `prime_count_work_len`
+
+**In plain words:** Reports the number of quotient-sieve count entries.
+
+**Call:** `Math::RiceMath::Sequences::prime_count_work_len(x)`.
+
+**Inputs:** x is a u64 integer.
+
+**Result:** An exact decimal string: 2*(floor(sqrt(x))+1). The Perl count function manages its own memory.
+
+**Errors:** InvalidInput names x when it is outside u64.
+
+**Example:**
+
+```perl
+print Math::RiceMath::Sequences::prime_count_work_len(1234567), "\n";
+```
+
+```text
+2224
+```
+
+**Method:** Exact integer square root followed by addition and doubling.
+
 ## Errors
 
 Calls throw objects derived from `Math::RiceMath::Sequences::Error`:
@@ -1756,18 +1900,24 @@ where zero is valid, or `undef` for an unsuccessful integer guess.
 The public sequence functions return decimal strings for large exact integers.
 Use `Math::BigInt` for later arithmetic. They do not return an unbounded result.
 
-No function uses floating point. There is no single-precision or double-precision variant.
+`abc_quality` returns a floating point logarithm ratio. Other numeric results
+are integers or exact fractions. No precision variants are exposed.
 
 ## Accuracy
 
-Every successful result is exact. The largest error in a successful comparison is zero.
+Integer and fraction results are exact and are compared for equality.
+`abc_quality` uses native floating point logarithms; its replay tests allow
+a relative rounding error of 1e-14. A `ProbablePrime` classification above
+2^64 reports a passed Baillie-PSW test, not a proof of primality.
 The tests compare integer results for equality with values computed from the definitions.
 Independent exact calculations and sympy supply reference values where available.
 The tests also check identities, inverse pairs, membership and boundary errors.
 Products and partial sums have range checks. An intermediate step can overflow before
 cancellation, even when the final mathematical result would fit.
 
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
+The u64 factor list is also available from
+`Math::RiceMath::Sequences::Arithmetic::factor(n)`. The main package exposes
+`factor_u128(n, max_steps)` for both u64 and u128 inputs.
 
 ## Release notes
 

@@ -33,8 +33,18 @@ internal static class NamedReplay
                 continue;
             }
             string[] c = line.Split('\t');
-            if (c[0].StartsWith("prime_count"))
+            if (c[0] == "prime_count" || c[0] == "prime_count_work_len")
             {
+                ulong x = ulong.Parse(c[1]);
+                rows++;
+                if (c[0] == "prime_count")
+                {
+                    Check.Equal(ulong.Parse(c[2]), Sequences.PrimeCount(x), "prime_count(" + x + ")");
+                }
+                else
+                {
+                    Check.Equal(int.Parse(c[2]), Sequences.PrimeCountWorkLen(x), "prime_count_work_len(" + x + ")");
+                }
                 continue;
             }
             uint n = uint.Parse(c[1]);
