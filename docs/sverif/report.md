@@ -1,6 +1,6 @@
 # SVERIF verification report
 
-Assessment date: 2027-01-01. Assessed base: `680532924ca27aaa43a2f1e38d17e1c4092e9239`, with the repair changes already present in the assigned checkout. Grade **B**: F2 remains open because D5.20's four-surface boundary claim exceeds the checks supplied. D5.5 and D5.21 are independently confirmed. No implementation was changed. This finite assessment covers the original 38-function slice; later API additions are outside that slice.
+Assessment date: 2027-01-01. Assessed base: `680532924ca27aaa43a2f1e38d17e1c4092e9239`, with the repair changes already present in the assigned checkout. Grade **B**: F2 remains open because D5.20's four-surface boundary claim exceeds the checks supplied; F5 records two criteria superseded by the expanded base. D5.5 and D5.21 are independently confirmed. No implementation was changed. This finite assessment covers the original 38-function slice; later API additions are outside that slice.
 
 Evidence abbreviations: `sverif::` names a test in `tests/sverif.rs`. The retained generator output has 272 rows over the original 38 functions. Its header records the generator's package versions; the local mpmath import succeeds (1.3.0). No oracle value was transcribed or regenerated for this recheck. Commands below ran offline with Cargo `--offline --locked -j 2` and `nice -n 10` for builds and tests.
 
@@ -32,14 +32,14 @@ The table retains earlier evidence for statements outside the open-finding reche
 | D1.12 | yes | Recheck 2: compile-fail probe in a scratch crate under target/ that depends on the crate by path: `impl Uint for W` (W derives every supertrait) fails with E0277 "the trait bound `W: ...sealed::Sealed` is not satisfied"; naming the `Sealed` path fails with E0603 "module `uint` is private". src/uint.rs:7-10 implements Sealed for u64 and u128 only. |
 | D1.13 | yes | `sverif::fresh_width_boundary_neighbours` and `sverif::property_type_independence` exercise both widths. The seven families that had only Overflow rows (F3) have no fresh success point: see F3, closed. |
 | D1.14 | yes | Spec signatures and `tests/sverif.rs` adapters use Uint, u64 and i128 as specified. |
-| D1.15 | yes | Recheck 2: `grep -rniE 'fn [a-z_]*(motzkin\|holonomic\|genocchi\|schroeder\|zigzag\|bernoulli\|prime_pi\|primepi)' src` finds no function (exit 1); root exports read in D1.11. |
+| D1.15 | no | The original exclusion statement is no longer true on this expanded base: src/named.rs provides Motzkin, Schroeder, zigzag, Bernoulli and Genocchi functions, and src/prime_count.rs provides prime_count. These later additions are outside the original assessment slice; F5 records criterion drift, not a numerical defect. |
 | D1.16 | yes | Recheck 2: upstream call with sympy 1.14.0 (the version of the fixture header): `sympy.ntheory.__all__` has 73 names and contains totient, mobius, divisor_count, divisor_sigma, nextprime, prevprime, isprime, prime (primepi present and excluded); `sympy.functions.combinatorial.numbers` has fibonacci, lucas, catalan, bell, stirling, subfactorial, partition. Every other upstream function is out of scope by this statement. |
 | D1.17 | yes | `rg -n "todo!\|unimplemented!\|panic!" src/`: no matches (exit 1). |
 | D1.18 | yes | Same `check_specs.py` run. |
 | D1.19 | yes | Read `src/error.rs`: the three variants, non_exhaustive, Display and core::error::Error. |
-| D1.20 | yes | Read Cargo.toml and src/lib.rs: no dependencies, std default, no_std conditional, publish false, forbid unsafe. |
+| D1.20 | no | Cargo.toml now has the approved num_core dependency, patched to vendor/generated/num-core; AGENTS.md 1.5 permits that shared crate. Thus the old no-dependency statement is false. std default, conditional no_std, publish = false and forbidden unsafe remain visible in Cargo.toml and src/lib.rs. F5 records criterion drift. |
 | D1.21 | yes | Recheck 2: `grep -rnE '\balloc\b\|Vec<\|Box<\|vec!' src` outside comments: no match; the gate builds `--no-default-features --target thumbv7em-none-eabihf` (tools/gate.sh:212-213). |
-| D1.22 | yes | `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (see the Gate paragraph below). |
+| D1.22 | yes | Historical gate evidence retained from the prior report; no new full gate was run in this recheck because the session instructions reserve it for factory validation. This row does not certify the current head. |
 | D2.1 | yes | The fixture holds every Ok index 0..=186 for fibonacci and lucas (`fixture_exhausts_successes`); `sverif::fresh_fibonacci_family` replays the fresh Overflow rows; `sverif::property_fibonacci_lucas` checks identities on every index. No non-fixture success index exists. |
 | D2.2 | yes | `sverif::fresh_fibonacci_family` (fibonacci_index 6 rows, fibonacci_into 6 Ok rows) and `sverif::property_fibonacci_lucas` (smallest-index rule for F(1)=F(2)=1). |
 | D2.3 | yes | Recheck 2: fix row R2-2: 29 fresh binomial rows; `sverif::fresh_sample_sizes` asserts at least 20 distinct pairs absent from the fixture, and `sverif::fresh_combinatorial_and_elementary` replays them. |
@@ -175,6 +175,8 @@ F2 — open (grade B). The repair witnesses now pass: D5.5 matches the accepted 
 F3 — closed. Cause of the first finding: the generated sample had zero successful rows for fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial. Evidence now: for these seven families the fixture already holds every successful input 0..=max (`fixture_exhausts_successes` in tests/sverif.rs), so no successful input absent from the fixture exists. The other 31 functions have successful fresh rows (`replay_fresh` asserts at least one success or exhaustion). The oracle values of the fixture cover the successes; the fresh rows cover the Overflow side of these families.
 
 F4 — closed. Recheck 3: D6.5 is yes (D45 sentence in each module), D7.9 and D7.11 are yes (SEQ-SVERIF-FIX-R3-6: mutation run and independent references in the unit tests of src/arith.rs, rows above; `sverif::arith_probe_rows_are_yes` passes). No ignored test.
+
+F5 — open (grade B). The original D1.15 exclusions and D1.20 no-dependency rule no longer describe the assigned base. Cargo.toml and AGENTS.md explicitly permit the shared num_core dependency, and the named-number and prime-count expansion is present in src/. These are accepted-design changes rather than demonstrated implementation defects. The old criteria remain unmodified in this recheck and are marked no. A documentation follow-up must reconcile them with the authorized design before they can truthfully become yes.
 
 Gate: the earlier report recorded a successful full gate. This session does not claim to reproduce it: the task's execution rules prohibit a whole-gate run and reserve it for the factory. D1.22 retains that historical evidence only. Focused commands and their results are listed above; full-head gate validation remains pending factory execution.
 
