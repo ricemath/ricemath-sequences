@@ -86,11 +86,7 @@ def owner(name: str) -> str | None:
         words = set(re.split(r"[-_./]+", name.split("/", 2)[2].lower()))
         found = [k for k, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
         return found[0] if len(found) == 1 else None
-    if name.startswith("tests/"):
-        return CORE_MARK
-    if name.startswith(PAGES):
-        return "#pages"
-    return None
+    return {"tests/": CORE_MARK}.get(name[:6]) or ("#pages" if name.startswith(PAGES) else None)
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -181,7 +177,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or (CORE.match(title) and CORE_MARK not in langs) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and CORE_MARK not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
