@@ -376,6 +376,79 @@ public static unsafe class Sequences
         return o != 0;
     }
 
+    /// <summary>The number of ulong work entries that PrimeCount needs for x.</summary>
+    public static int PrimeCountWorkLen(ulong x)
+    {
+        Detail d = default;
+        nuint o;
+        Check(Native.PrimeCountWorkLen(x, &o, &d), &d);
+        return checked((int)o);
+    }
+
+    /// <summary>The number of primes at most x. The method makes the work buffer.</summary>
+    public static ulong PrimeCount(ulong x)
+    {
+        using var w = new Buf<ulong>(x < 2 ? 0 : PrimeCountWorkLen(x));
+        Detail d = default;
+        ulong o;
+        Check(Native.PrimeCount(x, w.P, (nuint)w.Length, &o, &d), &d);
+        return o;
+    }
+
+    /// <summary>The prime test of a 128-bit number: Composite and Prime are exact; ProbablePrime is Baillie-PSW with no proof.</summary>
+    public static PrimeClass IsPrimeU128(UInt128 n)
+    {
+        Detail d = default;
+        int o;
+        Check(Native.IsPrimeU128(n, &o, &d), &d);
+        return (PrimeClass)o;
+    }
+
+    /// <summary>The prime factors of n (at least 1) in ascending order, each with its exponent.</summary>
+    public static (ulong Prime, uint Exponent)[] Factor(ulong n)
+    {
+        using var p = new Buf<ulong>(15);
+        using var e = new Buf<uint>(15);
+        Detail d = default;
+        nuint w;
+        Check(Native.Factor(n, p.P, e.P, 15, &w, &d), &d);
+        var r = new (ulong, uint)[(int)w];
+        for (int i = 0; i < r.Length; i++)
+        {
+            r[i] = (p.P[i], e.P[i]);
+        }
+        return r;
+    }
+
+    /// <summary>The prime factors of a 128-bit n (at least 1) found within maxSteps rho steps. Unsplit is the part not split (1 when complete).</summary>
+    public static ((UInt128 Prime, uint Exponent)[] Factors, UInt128 Unsplit) FactorU128(UInt128 n, ulong maxSteps)
+    {
+        using var p = new Buf<UInt128>(40);
+        using var e = new Buf<uint>(40);
+        using var rest = new Buf<UInt128>(1);
+        Detail d = default;
+        nuint w;
+        Check(Native.FactorU128(n, maxSteps, p.P, e.P, 40, &w, rest.P, &d), &d);
+        var r = new (UInt128, uint)[(int)w];
+        for (int i = 0; i < r.Length; i++)
+        {
+            r[i] = (p.P[i], e.P[i]);
+        }
+        return (r, *rest.P);
+    }
+
+    /// <summary>The radical of n (at least 1): the product of its distinct primes.</summary>
+    public static ulong Radical(ulong n) => U64(&Native.Radical, n);
+
+    /// <summary>The quality of the abc triple: ln(c) / ln(radical(a b c)).</summary>
+    public static double AbcQuality(ulong a, ulong b, ulong c)
+    {
+        Detail d = default;
+        double o;
+        Check(Native.AbcQuality(a, b, c, &o, &d), &d);
+        return o;
+    }
+
     /// <summary>The smallest prime above n.</summary>
     public static ulong NextPrime(ulong n) => U64(&Native.NextPrime, n);
 

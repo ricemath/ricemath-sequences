@@ -40,13 +40,6 @@ internal static class Program
     private static readonly string[] Exceptions =
     [
         "error_kind",
-        "prime_count",
-        "prime_count_work_len",
-        "is_prime_u128",
-        "factor",
-        "factor_u128",
-        "radical",
-        "abc_quality",
     ];
 
     private static string Root()
@@ -147,6 +140,7 @@ internal static class Program
         Check.Equal(sizeof(char), 2, "sanity");
         Check.IsTrue(Sequences.Version().Length > 0, "version");
         NamedReplay.Run(Path.Combine(root, "tests", "generated", "named_numbers.tsv"));
+        PlainReplay.Run(Path.Combine(root, "tests", "data", "plain_api.tsv"));
         Replay.Run(args.Length > 0 ? args[0] : Path.Combine(root, "tests", "fixtures", "values.tsv"));
         if (Check.Failures > 0)
         {
