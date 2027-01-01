@@ -1,6 +1,5 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 mod common;
-mod tool_present;
 
 use ricemath_sequences::{ExactNumber, Fraction};
 use std::fs;
@@ -44,7 +43,12 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
+    if !here.join("tools").is_dir()
+        || !Command::new("python3")
+            .arg("--version")
+            .output()
+            .is_ok_and(|output| output.status.success())
+    {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
