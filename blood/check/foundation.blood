@@ -4,9 +4,9 @@ namespace check
 priv fn pair_number(text: str) -> (u64, u64) fails { ReplayError } {
     let hi = 0u64
     let lo = 0u64
-    for digit in text.split("") {
-        if digit == "" { continue }
-        let d = number(digit)?
+    if text == "" { fail ReplayError.Mismatch }
+    for i in 0u64..text.len() {
+        let d = number(text[i..i + 1u64])?
         if d > 9u64 { fail ReplayError.Mismatch }
         let low = (lo & 4294967295u64) * 10u64 + d
         let mid = (lo >> 32u64) * 10u64 + (low >> 32u64)

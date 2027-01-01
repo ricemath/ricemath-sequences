@@ -54,3 +54,45 @@ test "Guess verification checks each product and partial sum before mismatch" {
     assert (try guess_verify([], [])) == Result.Ok(true)
     assert (try guess_work_length(3689348814741910322u64)) == Result.Ok(18446744073709551612u64)
 }
+
+priv fn guess_known_order(coefficients: [Wide]) {
+    for scale in [1u64, 3u64] {
+        let seq = Vec.filled(20u64, (0u64, 0u64))
+        seq[coefficients.len() - 1u64] = (0u64, scale)
+        for i in coefficients.len()..20u64 {
+            let sum = wide_from_u64(0u64)
+            for j in 0u64..coefficients.len() {
+                let term = seq[i - j - 1u64]
+                sum = wide_wrapping_add(sum, wide_wrapping_mul(coefficients[j], wide_new(term.0, term.1)))
+            }
+            seq[i] = (sum.hi, sum.lo)
+        }
+        let out = Vec.filled(20u64, (0u64, 0u64))
+        let work = Vec.filled(102u64, 0u64)
+        assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(coefficients.len()))
+        for j in 0u64..coefficients.len() { assert out[j] == (coefficients[j].hi, coefficients[j].lo) }
+        for size in 0u64..2u64 * coefficients.len() {
+            let found = (try guess_linear_recurrence(seq.slice(0u64, size), mut out, mut work))
+            assert found is .Ok(_)
+            if found is .Ok(length) { if length is .Some(n) { assert n < coefficients.len() } }
+        }
+    }
+}
+
+test "Guess known orders scaling short prefixes and large signed coefficients" {
+    let one = wide_from_u64(1u64)
+    let zero = wide_from_u64(0u64)
+    guess_known_order([signed_neg_bits(wide_from_u64(2u64))])
+    guess_known_order([one, one])
+    guess_known_order([wide_from_u64(2u64), signed_neg_bits(one), one])
+    guess_known_order([one, zero, signed_neg_bits(one), one])
+    let out = [(0u64, 0u64); 4]
+    let work = [0u64; 22]
+    for c in [wide_from_u64(2147483649u64), signed_neg_bits(wide_from_u64(2147483649u64))] {
+        let square = wide_wrapping_mul(c, c)
+        let cube = wide_wrapping_mul(square, c)
+        let seq = [(0u64, 1u64), (c.hi, c.lo), (square.hi, square.lo), (cube.hi, cube.lo)]
+        assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+        assert out[0u64] == (c.hi, c.lo)
+    }
+}

@@ -1,0 +1,13 @@
+namespace check
+
+test "decimal pair parsing checks multi digit carry and largest values" {
+    assert (try pair_number("13")) == Result.Ok((0u64, 13u64))
+    assert (try pair_number("18446744073709551616")) == Result.Ok((1u64, 0u64))
+    assert (try pair_number("340282366920938463463374607431768211455")) == Result.Ok((18446744073709551615u64, 18446744073709551615u64))
+    assert (try pair_number("340282366920938463463374607431768211456")) is .Err(_)
+    assert (try pair_number("")) is .Err(_)
+    assert (try pair_number("1x")) is .Err(_)
+    assert pair_text((1u64, 0u64)) == "18446744073709551616"
+    assert (try signed_number("-170141183460469231731687303715884105728")) == Result.Ok((9223372036854775808u64, 0u64))
+    assert signed_list([(9223372036854775808u64, 0u64)]) == "[-170141183460469231731687303715884105728]"
+}
