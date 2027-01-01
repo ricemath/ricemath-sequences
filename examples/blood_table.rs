@@ -217,6 +217,7 @@ fn main() -> io::Result<()> {
     elementary_rows(&mut output)?;
     recurrence_rows(&mut output)?;
     transform_rows(&mut output)?;
+    primes_rows(&mut output)?;
     output.flush()
 }
 
@@ -2426,6 +2427,103 @@ fn transform_rows(output: &mut impl Write) -> io::Result<()> {
                 Err(e) => e.to_string(),
             };
             writeln!(output, "{name}\t{}\t{out_len}\t{text}", list(a))?;
+        }
+    }
+    Ok(())
+}
+
+const PRIME_TESTS: &[u64] = &[
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    9,
+    25,
+    561,
+    2_399,
+    2_401,
+    3_215_031_751,
+    4_294_967_291,
+    4_294_967_297,
+    2_147_483_647,
+    3_825_123_056_546_413_051,
+    18_446_744_030_759_878_681,
+    2_305_843_009_213_693_951,
+    1_000_000_000_000_000_007,
+    1_000_000_000_000_000_009,
+    999_999_999_999_999_989,
+    4_611_686_018_427_388_039,
+    18_446_744_073_709_551_557,
+    18_446_744_073_709_551_615,
+];
+
+const SEARCH_STARTS: &[u64] = &[
+    0,
+    1,
+    2,
+    3,
+    4,
+    7,
+    100,
+    8_192,
+    8_193,
+    4_294_967_296,
+    2_305_843_009_213_693_950,
+    2_305_843_009_213_693_952,
+    18_446_744_073_709_551_556,
+    18_446_744_073_709_551_557,
+    18_446_744_073_709_551_615,
+];
+
+fn primes_rows(output: &mut impl Write) -> io::Result<()> {
+    for n in 0..=200_u64 {
+        writeln!(output, "is_prime\t{n}\t{}", ricemath_sequences::is_prime(n))?;
+    }
+    for &n in PRIME_TESTS {
+        if n > 200 {
+            writeln!(output, "is_prime\t{n}\t{}", ricemath_sequences::is_prime(n))?;
+        }
+    }
+    for &n in SEARCH_STARTS {
+        let text = match ricemath_sequences::next_prime(n) {
+            Ok(p) => p.to_string(),
+            Err(e) => e.to_string(),
+        };
+        writeln!(output, "next_prime\t{n}\t{text}")?;
+        let text = match ricemath_sequences::prev_prime(n) {
+            Ok(p) => p.to_string(),
+            Err(e) => e.to_string(),
+        };
+        writeln!(output, "prev_prime\t{n}\t{text}")?;
+    }
+    for n in [0_usize, 1, 2, 10, 100, 1000] {
+        let mut out = vec![0_u64; n];
+        ricemath_sequences::primes_into(&mut out);
+        writeln!(output, "primes_into\t{n}\t{}", list(&out))?;
+    }
+    for n in [0_u32, 1, 2, 3, 10, 100, 1000, 10_000] {
+        let text = match ricemath_sequences::nth_prime(n) {
+            Ok(p) => p.to_string(),
+            Err(e) => e.to_string(),
+        };
+        writeln!(output, "nth_prime\t{n}\t{text}")?;
+    }
+    for x in [0_u64, 1, 2, 3, 4, 10, 99, 100, 101, 1_000, 65_535, 65_536, 1_000_000] {
+        writeln!(
+            output,
+            "prime_count_work_len\t{x}\t{}",
+            ricemath_sequences::primes::prime_count_work_len(x)
+        )?;
+        let need = ricemath_sequences::primes::prime_count_work_len(x);
+        for len in [need, need.saturating_sub(1), need + 3, 0] {
+            let mut work = vec![0_u64; len];
+            let text = match ricemath_sequences::primes::prime_count(x, &mut work) {
+                Ok(c) => c.to_string(),
+                Err(e) => e.to_string(),
+            };
+            writeln!(output, "prime_count\t{x}\t{len}\t{text}")?;
         }
     }
     Ok(())
