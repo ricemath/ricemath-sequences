@@ -127,6 +127,10 @@ is( factor_u128( $probable, 0 )->{factors},
     [ [ $probable->bstr, 1 ] ],
     'probable prime requires no search budget'
 );
+my $u64_limit = Math::BigInt->bone->blsft(64);
+is( prime_count_work_len( $u64_limit->copy->bdec ),
+    Math::BigInt->bone->blsft(33)->bstr, 'work length at the u64 maximum is exact' );
+is( is_prime_u128($u64_limit), 'Composite', 'u64 boundary is composite' );
 my $square = Math::BigInt->new('4294967311')->bpow(2);
 is( is_prime_u128($square), 'Composite', 'wide square is composite' );
 is( factor_u128( $square, 0 )->{factors},
