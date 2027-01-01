@@ -31,9 +31,10 @@ use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_
 
 use Math::RiceMath::Sequences::NamedNumbers
     qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
-use Math::RiceMath::Sequences::Factor qw(is_prime_u128 factor_u128 radical abc_quality);
+use Math::RiceMath::Sequences::Factor     qw(is_prime_u128 factor_u128 radical abc_quality);
 use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
-use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime prime_count prime_count_work_len);
+use Math::RiceMath::Sequences::Primes
+    qw(is_prime next_prime prev_prime primes_into nth_prime prime_count prime_count_work_len);
 use Math::RiceMath::Sequences::Transform
     qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 

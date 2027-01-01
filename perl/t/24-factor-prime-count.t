@@ -3,12 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 use Math::BigInt;
 use lib File::Spec->catdir( $FindBin::Bin, 'lib' );
-use Fixture qw(read_rows error_matches within_rel);
+use Fixture                   qw(read_rows error_matches within_rel);
 use Math::RiceMath::Sequences qw(factor_u128 is_prime_u128 radical abc_quality
     prime_count prime_count_work_len);
 
@@ -66,7 +66,7 @@ if ( -f $path ) {
         elsif ( $call =~ /\Aprime_count_work_len\((.*)\)\z/xms ) {
             is( prime_count_work_len( _integer($1) ), $want, $call );
         }
-        else { next }
+        else {next}
         $checked++;
     }
     close $fh or croak "close: $!";
@@ -78,8 +78,10 @@ else { note 'plain API replay requires the repository; standalone properties sti
 my $rows = read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' ) );
 for my $row ( @{$rows} ) {
     next if $row->{function} ne 'is_prime' || $row->{error};
-    is( is_prime_u128( $row->{args} ), $row->{o} eq 'true' ? 'Prime' : 'Composite',
-        "wide primality $row->{args}" );
+    is( is_prime_u128( $row->{args} ),
+        $row->{o} eq 'true' ? 'Prime' : 'Composite',
+        "wide primality $row->{args}"
+    );
 }
 
 # Given small numbers, when counted, then prime_count changes exactly at primes.
@@ -93,29 +95,31 @@ for my $n ( 0 .. 80 ) {
 
 # Given a factorization, when reconstructed, then factors times rest equal the input.
 for my $n ( '1', '360', Math::BigInt->bone->blsft(100)->bstr,
-    Math::BigInt->new(101)->bpow(16)->bstr ) {
-    my $got = factor_u128( $n, 0 );
+    Math::BigInt->new(101)->bpow(16)->bstr )
+{
+    my $got     = factor_u128( $n, 0 );
     my $product = Math::BigInt->new( $got->{rest} );
     for my $pair ( @{ $got->{factors} } ) {
         $product->bmul( Math::BigInt->new( $pair->[0] )->bpow( $pair->[1] ) );
     }
-    is( $product->bstr, $n, "factor reconstruction $n" );
-    is( $got->{count}, scalar @{ $got->{factors} }, 'factor count' );
+    is( $product->bstr, $n,                          "factor reconstruction $n" );
+    is( $got->{count},  scalar @{ $got->{factors} }, 'factor count' );
 }
 
 # Given invalid inputs, when called, then typed exceptions identify the argument.
 for my $bad ( undef, '-1', '1.5', 'NaN', Math::BigInt->bone->blsft(128)->bstr ) {
     ok( error_matches( 'InvalidInput:n', dies { is_prime_u128($bad) } ), 'invalid wide input' );
 }
-ok( error_matches( 'InvalidInput:n', dies { factor_u128( 0, 0 ) } ), 'zero factors' );
+ok( error_matches( 'InvalidInput:n',         dies { factor_u128( 0, 0 ) } ),  'zero factors' );
 ok( error_matches( 'InvalidInput:max_steps', dies { factor_u128( 1, -1 ) } ), 'negative budget' );
-ok( error_matches( 'InvalidInput:x', dies { prime_count(-1) } ), 'negative count input' );
+ok( error_matches( 'InvalidInput:x', dies { prime_count(-1) } ),           'negative count input' );
 ok( error_matches( 'InvalidInput:x', dies { prime_count_work_len('x') } ), 'invalid work input' );
-ok( error_matches( 'InvalidInput:c', dies { abc_quality( 1, 1, 3 ) } ), 'wrong sum' );
-ok( error_matches( 'InvalidInput:b', dies { abc_quality( 2, 2, 4 ) } ), 'not coprime' );
-ok( error_matches( 'InvalidInput:a', dies { abc_quality( 0, 1, 1 ) } ), 'zero a' );
+ok( error_matches( 'InvalidInput:c', dies { abc_quality( 1, 1, 3 ) } ),    'wrong sum' );
+ok( error_matches( 'InvalidInput:b', dies { abc_quality( 2, 2, 4 ) } ),    'not coprime' );
+ok( error_matches( 'InvalidInput:a', dies { abc_quality( 0, 1, 1 ) } ),    'zero a' );
 ok( error_matches( 'Overflow', dies { abc_quality( Math::BigInt->bone->blsft(64)->bdec, 1, 0 ) } ),
-    'sum overflow precedes sum comparison' );
+    'sum overflow precedes sum comparison'
+);
 
 done_testing;
 1;

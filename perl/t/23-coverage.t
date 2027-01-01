@@ -23,7 +23,7 @@ my %except = (
     schroeder_small_u128 => 'the default width of schroeder_small',
     zigzag_u128          => 'the default width of zigzag',
     zigzag_work_len      => 'internal: the Perl functions allocate their own work',
-    factor => 'the u64 factors are available as factor_u128(n, max_steps)->{factors}',
+    factor               => 'the u64 factors are available as factor_u128(n, max_steps)->{factors}',
 );
 my %have = map { $_ => 1 } @Math::RiceMath::Sequences::EXPORT_OK;
 
