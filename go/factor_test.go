@@ -69,7 +69,10 @@ func TestFactor(t *testing.T) {
 			t.Errorf("entry %d = %v", i, out[i])
 		}
 	}
-	k, _ = Factor(360, out[:])
+	k, err = Factor(360, out[:])
+	if err != nil {
+		t.Fatalf("Factor(360): %v", err)
+	}
 	if k != 3 || out[0] != (PrimePower{2, 3}) || out[1] != (PrimePower{3, 2}) || out[2] != (PrimePower{5, 1}) {
 		t.Errorf("Factor(360) = %d %v", k, out[:3])
 	}
@@ -165,7 +168,8 @@ func TestAbcQuality(t *testing.T) {
 	if err != nil || math.Abs(q-1.62991168413) > 1e-10 {
 		t.Errorf("AbcQuality = %v, %v", q, err)
 	}
-	if q, _ = AbcQuality(1, 1, 2); math.Abs(q-1) > 1e-15 {
+	q, err = AbcQuality(1, 1, 2)
+	if err != nil || math.Abs(q-1) > 1e-15 {
 		t.Errorf("AbcQuality(1,1,2) = %v", q)
 	}
 	for _, c := range []struct {

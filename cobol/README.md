@@ -629,6 +629,20 @@ Call: `CALL "rm_sequences_subfactorial"`
 
 Call: `CALL "rm_sequences_totient"`
 
+### `version`
+
+**In plain words:** Tells you the version of the library as text. Use it to check which build your program loads.
+
+**Inputs:** None.
+
+**Result:** A pointer to a static text that ends with a zero byte, for example `0.1.0`. Do not free it. Declare `01 PTR-VERSION USAGE POINTER.` and `01 VERSION-TEXT PIC X(32) BASED.`, then `SET ADDRESS OF VERSION-TEXT TO PTR-VERSION`.
+
+**It fails when:** It never fails.
+
+**Method:** It returns the version of the core crate, fixed at build time. The test `cobol/tests/test_arrays.cob` checks that the first character is a digit.
+
+Call: `CALL "rm_sequences_version" RETURNING PTR-VERSION`
+
 
 Not in this language: fibonacci_index
 

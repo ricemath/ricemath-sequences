@@ -8,8 +8,16 @@ can never have is in the table below, with the technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | motzkin_u128 | the name is Motzkin; its result type is the 128-bit `U128` |
+| ada | schroeder_large_u128 | the name is Schroeder_Large; its result type is the 128-bit `U128` |
+| ada | schroeder_small_u128 | the name is Schroeder_Small; its result type is the 128-bit `U128` |
+| ada | zigzag_u128 | the name is Zigzag; its result type is the 128-bit `U128` |
 | csharp | factor_u128 | the C function takes a 128-bit integer by value; the .NET runtime refuses to marshal `UInt128` by value in a native call, and the by-value layout of `unsigned __int128` differs between the x86-64 System V and Windows ABIs, so no one declaration is correct on all platforms |
 | csharp | is_prime_u128 | the C function takes a 128-bit integer by value; the .NET runtime refuses to marshal `UInt128` by value in a native call, and the by-value layout of `unsigned __int128` differs between the x86-64 System V and Windows ABIs, so no one declaration is correct on all platforms |
+| excel | abc_quality | the add-in calls the WebAssembly interface, which has no operation for the floating-point abc quality result |
+| excel | factor_u128 | the add-in calls the WebAssembly interface, which has no operation for the factor records and unsplit rest |
+| excel | is_prime_u128 | the add-in calls the WebAssembly interface, which has no operation for the composite, prime or probable-prime result |
+| excel | radical | the add-in calls the WebAssembly interface, which has no operation for the radical |
 | excel-xll | bernoulli | The C result is an exact signed 128-bit numerator and unsigned 128-bit denominator; the numeric-cell interface has no exact rational pair type. |
 | excel-xll | factor_u128 | The C result combines 128-bit prime factors, exponents and an unfactored remainder; the numeric-cell interface has no exact factorization record type. |
 | excel-xll | genocchi | The C result is a signed 128-bit integer; binary64 numeric cells cannot preserve all integer digits and the XLL has no exact digit-text form. |
@@ -18,6 +26,12 @@ can never have is in the table below, with the technical reason.
 | excel-xll | schroeder_large_u128 | The C result is an unsigned 128-bit integer; binary64 numeric cells cannot preserve all integer digits and the XLL offers the 64-bit SCHROEDER_LARGE form. |
 | excel-xll | schroeder_small_u128 | The C result is an unsigned 128-bit integer; binary64 numeric cells cannot preserve all integer digits and the XLL offers the 64-bit SCHROEDER_SMALL form. |
 | excel-xll | zigzag_u128 | The C result is an unsigned 128-bit integer; binary64 numeric cells cannot preserve all integer digits and the XLL offers the 64-bit ZIGZAG form. |
+| go | motzkin_u128 | the name is Motzkin[U128] |
+| go | schroeder_large_u128 | the name is SchroederLarge[U128] |
+| go | schroeder_small_u128 | the name is SchroederSmall[U128] |
+| matlab | factor | the result is two lists of caller buffers (primes and exponents): the gateway has no form for it |
+| matlab | factor_u128 | the result is two lists of caller buffers (primes and exponents): the gateway has no form for it |
+| matlab | prime_count | the C function needs a caller work buffer whose size depends on the input: the gateway has no form for it |
 | perl | motzkin_u128 | the name is motzkin (the default output width is 128 bits) |
 | perl | schroeder_large_u128 | the name is schroeder_large (the default output width is 128 bits) |
 | perl | schroeder_small_u128 | the name is schroeder_small (the default output width is 128 bits) |
