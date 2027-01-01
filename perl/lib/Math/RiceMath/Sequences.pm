@@ -80,22 +80,6 @@ To build from a source distribution, run:
 
 Tests require L<Test2::V0>. Runtime use needs no compiler or native library.
 
-=head1 ADDITIONAL COUNTING AND FACTOR FUNCTIONS
-
-C<prime_count(x)> counts primes at most u64 C<x>, allocating its own work.
-C<prime_count_work_len(x)> returns the number of quotient-sieve work entries.
-C<radical(n)> returns the product of distinct primes of positive u64 C<n>.
-C<abc_quality(a,b,c)> returns a floating point logarithm ratio for positive
-coprime u64 C<a,b> with C<a+b=c>; sum overflow throws C<Error::Overflow>.
-C<is_prime_u128(n)> returns C<Composite>, C<Prime> (below 2^64), or
-C<ProbablePrime> (Baillie-PSW above that range).
-C<factor_u128(n,max_steps)> returns a hash with C<factors> (ascending
-[prime string, exponent] pairs), C<count>, and C<rest> (unsplit composite
-part). Wide factors are probable primes. The u64 budget bounds the Brent
-search; trial division, prime tests, squares and u64 factoring are excluded.
-All integer results are exact decimal strings. Invalid inputs throw
-C<Error::InvalidInput> naming the argument.
-
 =head1 EXPORTS
 
 Nothing is exported by default. Request names from C<@EXPORT_OK>:
@@ -1006,6 +990,102 @@ Use p >= 2, L >= 1, residues below p, init length L, and work length >= 4*L.
     print Math::RiceMath::Sequences::linear_recurrence_nth_mod( [ 1, 1 ], [ 0, 1 ], 20, 101, \@work ), "\n";
 
 Output: C<< 99 >>.
+
+=head2 is_prime_u128
+
+Classifies a u128 integer as composite, prime or probable prime.
+
+B<Call:> C<< Math::RiceMath::Sequences::is_prime_u128(n) >>.
+
+B<Inputs:> n is an unsigned integer below 2^128.
+
+B<Result:> Composite, Prime below 2^64, or ProbablePrime above that range; the latter is not a proof.
+
+B<Errors:> InvalidInput names n outside the u128 range.
+
+    print Math::RiceMath::Sequences::is_prime_u128(97), "\n";
+
+Output: C<< Prime >>.
+
+=head2 factor_u128
+
+Finds prime factors within a fixed search budget.
+
+B<Call:> C<< Math::RiceMath::Sequences::factor_u128(n, max_steps) >>.
+
+B<Inputs:> n is positive u128; max_steps is a u64 count.
+
+B<Result:> A hash reference with factors (ascending [prime string, exponent] pairs), count, and rest (the unsplit composite part, 1 when complete). Wide factors are probable primes.
+
+B<Errors:> InvalidInput names n or max_steps when outside its domain.
+
+    print Math::RiceMath::Sequences::factor_u128(360, 1000)->{count}, "\n";
+
+Output: C<< 3 >>.
+
+=head2 radical
+
+Multiplies the distinct primes of a positive number.
+
+B<Call:> C<< Math::RiceMath::Sequences::radical(n) >>.
+
+B<Inputs:> n is a positive u64 integer.
+
+B<Result:> An exact decimal string containing the product of distinct primes.
+
+B<Errors:> InvalidInput names n when it is not a positive u64.
+
+    print Math::RiceMath::Sequences::radical(735134400), "\n";
+
+Output: C<< 510510 >>.
+
+=head2 abc_quality
+
+Measures the logarithm ratio of a coprime abc triple.
+
+B<Call:> C<< Math::RiceMath::Sequences::abc_quality(a, b, c) >>.
+
+B<Inputs:> a and b are positive u64 integers, c is u64, a+b=c, and gcd(a,b)=1.
+
+B<Result:> A floating point number: log(c)/(log(rad(a))+log(rad(b))+log(rad(c))).
+
+B<Errors:> InvalidInput names a, b or c for an invalid argument or triple; Overflow if a+b exceeds u64.
+
+    printf "%.6f\n", Math::RiceMath::Sequences::abc_quality(1, 8, 9);
+
+Output: C<< 1.226294 >>.
+
+=head2 prime_count
+
+Counts primes at most x.
+
+B<Call:> C<< Math::RiceMath::Sequences::prime_count(x) >>.
+
+B<Inputs:> x is a u64 integer. Workspace grows with sqrt(x); choose x to fit available memory and time.
+
+B<Result:> An exact decimal string containing the number of primes at most x.
+
+B<Errors:> InvalidInput names x when it is outside u64.
+
+    print Math::RiceMath::Sequences::prime_count(1234567), "\n";
+
+Output: C<< 95360 >>.
+
+=head2 prime_count_work_len
+
+Reports the number of quotient-sieve count entries.
+
+B<Call:> C<< Math::RiceMath::Sequences::prime_count_work_len(x) >>.
+
+B<Inputs:> x is a u64 integer.
+
+B<Result:> An exact decimal string: 2*(floor(sqrt(x))+1). The Perl count function manages its own memory.
+
+B<Errors:> InvalidInput names x when it is outside u64.
+
+    print Math::RiceMath::Sequences::prime_count_work_len(1234567), "\n";
+
+Output: C<< 2224 >>.
 
 =head1 ERRORS
 

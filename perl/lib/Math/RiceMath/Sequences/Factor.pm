@@ -231,6 +231,11 @@ Math::RiceMath::Sequences::Factor - bounded factorization and wide primality
     use Math::RiceMath::Sequences::Factor qw(factor_u128);
     my $result = factor_u128('360', 1000);
 
+=head1 DESCRIPTION
+
+Exact factors and prime classifications use the methods of the core API.
+The implementation uses only core Perl modules.
+
 =head1 FUNCTIONS
 
 =head2 is_prime_u128(n)

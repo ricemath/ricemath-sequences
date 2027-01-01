@@ -51,9 +51,10 @@ if ( -f $path ) {
         elsif ( $call =~ /\Afactor_u128_from\((.*),\s*([0-9_]+)\)\z/xms ) {
             my ( $n, $steps ) = ( _integer($1), _integer($2) );
             my ($rest) = $want =~ /rest:\s*([0-9]+)/xms;
-            my @pairs = map { [ "$1", 0 + $2 ] }
-                grep { /\(([1-9][0-9]*),\s*([1-9][0-9]*)\)/xms }
-                $want =~ /(\([0-9]+,\s*[0-9]+\))/gxms;
+            my @pairs;
+            while ( $want =~ /\(([1-9][0-9]*),\s*([1-9][0-9]*)\)/gxms ) {
+                push @pairs, [ "$1", 0 + $2 ];
+            }
             my $got = factor_u128( $n, $steps );
             is( $got, { factors => \@pairs, rest => $rest, count => scalar @pairs }, $call );
         }
@@ -92,7 +93,7 @@ for my $n ( 0 .. 80 ) {
 
 # Given a factorization, when reconstructed, then factors times rest equal the input.
 for my $n ( '1', '360', Math::BigInt->bone->blsft(100)->bstr,
-    Math::BigInt->new(101)->bpow(20)->bstr ) {
+    Math::BigInt->new(101)->bpow(16)->bstr ) {
     my $got = factor_u128( $n, 0 );
     my $product = Math::BigInt->new( $got->{rest} );
     for my $pair ( @{ $got->{factors} } ) {
