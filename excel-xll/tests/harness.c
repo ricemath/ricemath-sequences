@@ -692,6 +692,8 @@ static int replay_results(HMODULE xll, const char *path) {
 }
 
 
+#include "language_gaps.h"
+
 int docs_check(HMODULE xll);
 
 static void check_registration(const char *dir) {
@@ -740,6 +742,7 @@ int main(int argc, char **argv) {
   }
   int (*open_proc)(void) = NULL;
   check(load_proc(xll, "xlAutoOpen", (void *)&open_proc) && open_proc() == 1, "xlAutoOpen");
+  check_gap_exports(xll);
   check_registration(argv[3]);
 #define X(name, NAME, shape, types, args, help) check_##name(xll);
 #include "udf_list.h"
