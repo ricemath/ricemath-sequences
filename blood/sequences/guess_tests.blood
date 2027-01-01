@@ -1,0 +1,25 @@
+namespace ricemath_sequences
+
+test "Guess normal negative empty and zero sequences" {
+    let seq = [(0u64, 0u64), (0u64, 1u64), (0u64, 1u64), (0u64, 2u64), (0u64, 3u64), (0u64, 5u64)]
+    let out = [(0u64, 99u64); 6]
+    let work = [99u64; 32]
+    assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(2u64))
+    assert out[0u64] == (0u64, 1u64) && out[1u64] == (0u64, 1u64)
+    assert (try guess_linear_recurrence([], mut out, mut work)) == Result.Ok(Option.Some(0u64))
+    assert (try guess_linear_recurrence([(0u64, 0u64); 4], mut out, mut work)) == Result.Ok(Option.Some(0u64))
+    let negative = [(0u64, 1u64), (18446744073709551615u64, 18446744073709551614u64), (0u64, 4u64), (18446744073709551615u64, 18446744073709551608u64)]
+    assert (try guess_linear_recurrence(negative, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert out[0u64] == negative[1u64]
+}
+
+test "Guess validation order and scratch boundary" {
+    let seq = [(0u64, 1u64); 4]
+    let out = [(0u64, 99u64); 5]
+    let work = [99u64; 23]
+    assert (try guess_linear_recurrence(seq, mut out.slice(0u64, 3u64), mut work.slice(0u64, 0u64))) == Result.Err(invalid("out", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out, mut work.slice(0u64, 21u64))) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence([], mut out, mut work.slice(0u64, 1u64))) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert (try guess_work_length(3689348814741910323u64)) == Result.Err(invalid("work", "required length is too large"))
+}
