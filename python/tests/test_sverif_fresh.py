@@ -8,6 +8,7 @@ Every comparison is exact: the library is integer-only.
 
 from __future__ import annotations
 
+import inspect
 import re
 from pathlib import Path
 
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FRESH = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 HEADER = "function\targs\terror\to\tx"
 U64 = 2**64
+STUB_FUNCTIONS = 43
 I128 = 2**127
 # The error kinds of the TSV and the class that the Python module raises for each.
 KINDS = {
@@ -175,6 +177,13 @@ def test_int_out_of_range_raises_overflow_error(function: object, args: tuple[ob
     _expect(not isinstance(caught.value, rs.SequencesError), "a Python range error, not C")
 
 
+def _bracket_step(char: str) -> int:
+    """Return the change of bracket depth for one character."""
+    if char in "(<[":
+        return 1
+    return -1 if char in ")>]" else 0
+
+
 def _rust_params(name: str) -> list[str]:
     """Read the argument names of ``pub fn name`` in src/*.rs, in the Rust order."""
     key = f"pub fn {name}"
@@ -192,13 +201,13 @@ def _rust_params(name: str) -> list[str]:
         start = rest.index("(")
         depth, end = 0, start
         for i, char in enumerate(rest[start:], start):
-            depth += char in "(<[" and 1 or char in ")>]" and -1 or 0
+            depth += _bracket_step(char)
             if depth == 0 and char == ")":
                 end = i
                 break
         parts, level, current = [], 0, ""
         for char in rest[start + 1 : end]:
-            level += char in "(<[" and 1 or char in ")>]" and -1 or 0
+            level += _bracket_step(char)
             if char == "," and level == 0:
                 parts.append(current)
                 current = ""
@@ -206,20 +215,19 @@ def _rust_params(name: str) -> list[str]:
                 current += char
         parts.append(current)
         return [p.split(":")[0].strip() for p in parts if ":" in p]
-    raise AssertionError(f"no pub fn {name} in src/")
+    msg = f"no pub fn {name} in src/"
+    raise AssertionError(msg)
 
 
 def test_runtime_parameter_names_equal_rust_names_in_rust_order() -> None:
-    """Given the Python functions, when inspect.signature is read, then names follow the Rust order (D5.21).
+    """Given the Python functions, when signatures are read, names follow the Rust order (D5.21).
 
     Python-visible arguments are the Rust ones without output slices; a Python name that is
     not a Rust name, or in another order, fails.
     """
-    import inspect
-
     stub = (ROOT / "python" / "pyrmathsequences" / "__init__.pyi").read_text(encoding="utf-8")
     names = re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
-    _expect(len(names) == 43, f"{len(names)} functions in the stub")
+    _expect(len(names) == STUB_FUNCTIONS, f"{len(names)} functions in the stub")
     for name in names:
         py = list(inspect.signature(getattr(rs, name)).parameters)
         rust = _rust_params(name)
@@ -228,6 +236,7 @@ def test_runtime_parameter_names_equal_rust_names_in_rust_order() -> None:
 
 def _last_without_overflow(function: object, start: int = 0) -> int:
     """Find the largest n at or after start with no overflow, by doubling then bisection."""
+
     def fits(n: int) -> bool:
         try:
             function(n)  # type: ignore[operator]
@@ -293,8 +302,8 @@ def _bell(n: int) -> int:
 @pytest.mark.parametrize(
     ("name", "value"),
     [
-        ("fibonacci", _pair(0, 1, lambda x, y, i: x + y)),
-        ("lucas", _pair(2, 1, lambda x, y, i: x + y)),
+        ("fibonacci", _pair(0, 1, lambda x, y, _i: x + y)),
+        ("lucas", _pair(2, 1, lambda x, y, _i: x + y)),
         ("catalan", _cat),
         ("bell", _bell),
         ("factorial", _fact),
@@ -303,7 +312,7 @@ def _bell(n: int) -> int:
     ],
 )
 def test_python_overflow_limit_equals_exact_limit(name: str, value: object) -> None:
-    """Given a one-argument family, when Python finds the last n without Overflow, then n + 1 overflows (D5.20).
+    """Given a one-argument family, the last n without Overflow is exact and n + 1 overflows (D5.20).
 
     The limit equals the exact limit for a u64 result, which is the Rust limit of the C type.
     """
