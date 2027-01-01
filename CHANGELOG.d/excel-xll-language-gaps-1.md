@@ -1,0 +1,1 @@
+- Excel XLL adds radical, ABC quality, zigzag, prime counting, scratch-length helpers and version text, with fixture replay and explicit wide-number coverage exclusions.

@@ -110,19 +110,19 @@ static void replay_gap_plain(HMODULE xll) {
     value++;
     double want = strtod(strncmp(value, "Ok(", 3U) == 0 ? value + 3 : value, NULL);
     XLOPER12 *got = NULL;
-    if (strncmp(line, "radical(735_134_400)", 20U) == 0) {
+    if (strncmp(line, "radical(735_134_400)", sizeof "radical(735_134_400)" - 1U) == 0) {
       got = radical(735134400.0);
-    } else if (strncmp(line, "radical(999_999_937 * 4)", 24U) == 0) {
+    } else if (strncmp(line, "radical(999_999_937 * 4)", sizeof "radical(999_999_937 * 4)" - 1U) == 0) {
       got = radical(999999937.0 * 4.0);
-    } else if (strncmp(line, "abc_quality(2,", 14U) == 0) {
+    } else if (strncmp(line, "abc_quality(2,", sizeof "abc_quality(2," - 1U) == 0) {
       got = abc(2.0, 59049.0 * 109.0, 23.0 * 23.0 * 23.0 * 23.0 * 23.0);
-    } else if (strncmp(line, "abc_quality(3,", 14U) == 0) {
+    } else if (strncmp(line, "abc_quality(3,", sizeof "abc_quality(3," - 1U) == 0) {
       got = abc(3.0, 125.0, 128.0);
-    } else if (strncmp(line, "abc_quality(1,", 14U) == 0) {
+    } else if (strncmp(line, "abc_quality(1,", sizeof "abc_quality(1," - 1U) == 0) {
       got = abc(1.0, 8.0, 9.0);
-    } else if (strncmp(line, "zigzag_work_len(27)", 19U) == 0) {
+    } else if (strncmp(line, "zigzag_work_len(27)", sizeof "zigzag_work_len(27)" - 1U) == 0) {
       got = zigzag_len(27.0);
-    } else if (strncmp(line, "prime_count_work_len(1_234_567)", 31U) == 0) {
+    } else if (strncmp(line, "prime_count_work_len(1_234_567)", sizeof "prime_count_work_len(1_234_567)" - 1U) == 0) {
       got = prime_len(1234567.0);
     } else {
       continue;
