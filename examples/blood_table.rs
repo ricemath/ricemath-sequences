@@ -2510,7 +2510,9 @@ fn primes_rows(output: &mut impl Write) -> io::Result<()> {
         };
         writeln!(output, "nth_prime\t{n}\t{text}")?;
     }
-    for x in [0_u64, 1, 2, 3, 4, 10, 99, 100, 101, 1_000, 65_535, 65_536, 1_000_000] {
+    for x in [
+        0_u64, 1, 2, 3, 4, 10, 99, 100, 101, 1_000, 65_535, 65_536, 1_000_000,
+    ] {
         writeln!(
             output,
             "prime_count_work_len\t{x}\t{}",
