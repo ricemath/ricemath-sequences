@@ -1,4 +1,127 @@
 namespace check
 
-pub fn main() {
+@derive(Copy, Eq, Show)
+priv enum ReplayError { Mismatch }
+
+priv fn number(text: str) -> u64 fails { ReplayError } {
+    std.num.parse_u64(text) catch { std.Malformed { .. } => fail ReplayError.Mismatch, std.Overflow { .. } => fail ReplayError.Mismatch }
+}
+
+priv fn residues(text: str) -> Vec<u64> fails { ReplayError } {
+    if !text.starts_with("[") || !text.ends_with("]") { fail ReplayError.Mismatch }
+    let result: Vec<u64> = Vec.new()
+    if text == "[]" { return result }
+    let inner = text.replace("[", "").replace("]", "")
+    for item in inner.split(",") { result.push(number(item)?) }
+    result
+}
+
+priv fn list(values: [u64]) -> str {
+    let parts: Vec<str> = Vec.new()
+    for value in values { parts.push("${value}") }
+    "[${std.text.join(parts, ",")}]"
+}
+
+// Decimal conversion by long division of four base-2^32 limbs; no float rounding.
+priv fn pair_text(pair: (u64, u64)) -> str {
+    if pair.0 == 0u64 { return "${pair.1}" }
+    let limbs = [pair.0 >> 32u64, pair.0 & 4294967295u64, pair.1 >> 32u64, pair.1 & 4294967295u64]
+    let digits: Vec<str> = Vec.new()
+    while limbs[0u64] != 0u64 || limbs[1u64] != 0u64 || limbs[2u64] != 0u64 || limbs[3u64] != 0u64 {
+        let remainder = 0u64
+        for i in 0u64..4u64 {
+            let value = remainder * 4294967296u64 + limbs[i]
+            limbs[i] = value / 10u64
+            remainder = value % 10u64
+        }
+        digits.push("${remainder}")
+    }
+    digits.reverse()
+    std.text.join(digits, "")
+}
+
+priv fn wide_list(values: [(u64, u64)]) -> str {
+    let parts: Vec<str> = Vec.new()
+    for value in values { parts.push(pair_text(value)) }
+    "[${std.text.join(parts, ",")}]"
+}
+
+priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
+    let name = fields[0u64]
+    if name == "error" {
+        if fields.len() != 3u64 { fail ReplayError.Mismatch }
+        let error = match fields[1u64] {
+            "InvalidInput" => ricemath_sequences.Error.InvalidInput { name: "n", reason: "r" },
+            "Overflow" => ricemath_sequences.Error.Overflow { reason: "r" },
+            "NoValue" => ricemath_sequences.Error.NoValue { reason: "r" },
+            _ => fail ReplayError.Mismatch,
+        }
+        return ricemath_sequences.error_message(error)
+    }
+    if name == "berlekamp_massey" {
+        if fields.len() != 6u64 { fail ReplayError.Mismatch }
+        let seq = residues(fields[1u64])?
+        let p = number(fields[2u64])?
+        let out = Vec.filled(number(fields[3u64])?, 0u64)
+        let work = Vec.filled(number(fields[4u64])?, 0u64)
+        return match (try ricemath_sequences.berlekamp_massey(seq, p, mut out, mut work)) {
+            .Ok(length) => "${length};${list(out.slice(0u64, length))}",
+            .Err(error) => ricemath_sequences.error_message(error),
+        }
+    }
+    if fields.len() != 3u64 { fail ReplayError.Mismatch }
+    let n = number(fields[1u64])?
+    if name == "partitions_into" || name == "distinct_partitions_into" {
+        let out = Vec.filled(n, 0u64)
+        let result = if name == "partitions_into" { (try ricemath_sequences.partitions_into(mut out)) } else { (try ricemath_sequences.distinct_partitions_into(mut out)) }
+        return match result { .Ok(_) => list(out), .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    if name == "partitions_into_u128" || name == "distinct_partitions_into_u128" {
+        let out = Vec.filled(n, (0u64, 0u64))
+        let result = if name == "partitions_into_u128" { (try ricemath_sequences.partitions_into_u128(mut out)) } else { (try ricemath_sequences.distinct_partitions_into_u128(mut out)) }
+        return match result { .Ok(_) => wide_list(out), .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    fail ReplayError.Mismatch
+}
+
+priv fn replay(text: str) -> u64 fails { ReplayError } {
+    let expected = case_identities()
+    let seen: Vec<str> = Vec.new()
+    let lines = text.split("\n")
+    for i in 0u64..lines.len() {
+        let line = lines[i]
+        if i + 1u64 == lines.len() && line == "" { break }
+        let fields = line.split("\t")
+        if fields.len() < 3u64 { fail ReplayError.Mismatch }
+        let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
+        if !expected.contains(identity) || seen.contains(identity) { fail ReplayError.Mismatch }
+        let actual = evaluate(fields)?
+        if actual != fields[fields.len() - 1u64] { fail ReplayError.Mismatch }
+        seen.push(identity.clone())
+    }
+    if seen.len() != expected.len() { fail ReplayError.Mismatch }
+    seen.len()
+}
+
+pub fn main() fails { std.sys.IoError, ReplayError } {
+    provide { std.sys.Host } {
+        let path = std.sys.Env.arg(0u64) ?? "../table.tsv"
+        let text = std.sys.Fs.read_text(path) catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table cannot be compared: read failed\n"))?
+                fail ReplayError.Mismatch
+            },
+            std.Malformed { .. } => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table cannot be compared: invalid text\n"))?
+                fail ReplayError.Mismatch
+            },
+        }
+        let count = replay(text) catch {
+            ReplayError.Mismatch => {
+                std.sys.Stdio.write_out(std.bytes.of_str("ERROR: the Blood functions and the table differ or cases are incomplete\n"))?
+                fail ReplayError.Mismatch
+            },
+        }
+        std.sys.Stdio.write_out(std.bytes.of_str("Compared ${count} lines\n"))?
+    }
 }

@@ -1,0 +1,50 @@
+namespace ricemath_sequences
+
+test "partition normal empty and initialization" {
+    let out = [9u64; 6]
+    assert (try partitions_into(mut out)) == Result.Ok(())
+    assert out == [1u64, 1u64, 2u64, 3u64, 5u64, 7u64]
+    assert (try distinct_partitions_into(mut out)) == Result.Ok(())
+    assert out == [1u64, 1u64, 1u64, 2u64, 2u64, 3u64]
+    let empty: Vec<u64> = Vec.new()
+    assert (try partitions_into(mut empty)) == Result.Ok(())
+    assert (try distinct_partitions_into(mut empty)) == Result.Ok(())
+}
+
+test "partition checked addition widths" {
+    let small = [1u64, 18446744073709551615u64]
+    assert (try partition_add_u64(mut small, 1u64, 1u64)) == Result.Err(overflow("partition term"))
+    let large = [(0u64, 1u64), (18446744073709551615u64, 18446744073709551615u64)]
+    assert (try partition_add_u128(mut large, 1u64, 1u64)) == Result.Err(overflow("partition sum"))
+    let exact = [(0u64, 2u64), (0u64, 3u64)]
+    assert (try partition_add_u128(mut exact, 1u64, 1u64)) == Result.Ok(())
+    assert exact[1u64] == (0u64, 5u64)
+}
+
+
+test "partition width boundaries and Rust prefix edges" {
+    for n in [0u64, 1u64, 2u64, 17u64, 100u64, 400u64, 416u64, 417u64] {
+        let narrow = Vec.filled(n, 99u64)
+        let wide = Vec.filled(n, (0u64, 99u64))
+        assert (try partitions_into(mut narrow)) == Result.Ok(())
+        assert (try partitions_into_u128(mut wide)) == Result.Ok(())
+        for i in 0u64..n { assert wide[i] == (0u64, narrow[i]) }
+        assert (try distinct_partitions_into(mut narrow)) == Result.Ok(())
+        assert (try distinct_partitions_into_u128(mut wide)) == Result.Ok(())
+        for i in 0u64..n { assert wide[i] == (0u64, narrow[i]) }
+    }
+    let p64 = Vec.filled(418u64, 0u64)
+    assert (try partitions_into(mut p64)) == Result.Err(overflow("partition term"))
+    let q64 = Vec.filled(792u64, 0u64)
+    assert (try distinct_partitions_into(mut q64)) == Result.Ok(())
+    q64.push(0u64)
+    assert (try distinct_partitions_into(mut q64)) == Result.Err(overflow("partition term"))
+    let p128 = Vec.filled(1459u64, (0u64, 0u64))
+    assert (try partitions_into_u128(mut p128)) == Result.Ok(())
+    p128.push((0u64, 0u64))
+    assert (try partitions_into_u128(mut p128)) == Result.Err(overflow("partition sum"))
+    let q128 = Vec.filled(2822u64, (0u64, 0u64))
+    assert (try distinct_partitions_into_u128(mut q128)) == Result.Ok(())
+    q128.push((0u64, 0u64))
+    assert (try distinct_partitions_into_u128(mut q128)) == Result.Err(overflow("partition sum"))
+}
