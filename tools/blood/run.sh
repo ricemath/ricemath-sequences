@@ -36,7 +36,7 @@ fi
 blood_run lint
 blood_run build check.main -o ../replay
 lines=$(grep -c '' target/blood/table.tsv)
-out=$(target/blood/replay target/blood/table.tsv)
+out=$(target/blood/replay target/blood/table.tsv) || { printf '%s\n' "$out" >&2; exit 1; }
 printf '%s\n' "$out"
 [ "$out" = "Compared $lines lines" ] || { echo "Blood: replay count differs from $lines" >&2; exit 1; }
 node blood/check/replay-tests.mjs target/blood/replay target/blood/table.tsv
