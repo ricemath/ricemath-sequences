@@ -28,51 +28,50 @@ sub _integer {
 # Given generated plain API rows, when Perl runs them, then the outcomes agree.
 my $path = File::Spec->catfile( $FindBin::Bin, File::Spec->updir,
     File::Spec->updir, 'tests', 'data', 'plain_api.tsv' );
-if ( -f $path ) {
+sub _replay_plain {
+    my ($path) = @_;
+    if ( !-f $path ) {
+        note 'plain API replay requires the repository; standalone properties still run';
+        return;
+    }
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
+    my %call = (
+        is_prime_u128 => sub { return is_prime_u128( _integer($_[0]) ) },
+        radical => sub { return radical( _integer($_[0]) ) },
+        prime_count_pin => sub { return prime_count( _integer($_[0]) ) },
+        prime_count_work_len => sub { return prime_count_work_len( _integer($_[0]) ) },
+        abc_quality => sub { return abc_quality( map { _integer($_) } split /,\s*/xms, $_[0] ) },
+        factor_u128_from => sub {
+            return factor_u128( map { _integer($_) } split /,\s*/xms, $_[0] );
+        },
+    );
     my $checked = 0;
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
-        my ( $call, $want ) = split /\t/xms, $line;
-        next if !defined $want;
-        if ( $call =~ /\Ais_prime_u128\((.*)\)\z/xms ) {
-            is( is_prime_u128( _integer($1) ), $want, $call );
-        }
-        elsif ( $call =~ /\Aradical\((.*)\)\z/xms ) {
-            my $n = _integer($1);
-            $want =~ s/\AOk\((.*)\)\z/$1/xms;
-            is( radical($n), $want, $call );
-        }
-        elsif ( $call =~ /\Aabc_quality\((.*)\)\z/xms ) {
-            my @args = map { _integer($_) } split /,\s*/xms, $1;
-            $want =~ s/\AOk\((.*)\)\z/$1/xms;
-            ok( within_rel( abc_quality(@args), $want, 1e-14 ), $call );
-        }
-        elsif ( $call =~ /\Afactor_u128_from\((.*),\s*([0-9_]+)\)\z/xms ) {
-            my ( $n, $steps ) = ( _integer($1), _integer($2) );
+        my ( $text, $want ) = split /\t/xms, $line;
+        next if !defined $want || $text !~ /\A(\w+)\((.*)\)\z/xms;
+        my ( $name, $args ) = ( $1, $2 );
+        my $code = $call{$name} or next;
+        my $got = $code->($args);
+        $want =~ s/\AOk\((.*)\)\z/$1/xms;
+        if ( $name eq 'factor_u128_from' ) {
             my ($rest) = $want =~ /rest:\s*([0-9]+)/xms;
             my @pairs;
             while ( $want =~ /\(([1-9][0-9]*),\s*([1-9][0-9]*)\)/gxms ) {
                 push @pairs, [ "$1", 0 + $2 ];
             }
-            my $got = factor_u128( $n, $steps );
-            is( $got, { factors => \@pairs, rest => $rest, count => scalar @pairs }, $call );
+            $want = { factors => \@pairs, rest => $rest, count => scalar @pairs };
         }
-        elsif ( $call =~ /\Aprime_count_pin\((.*)\)\z/xms ) {
-            my $x = _integer($1);
-            $want =~ s/\AOk\((.*)\)\z/$1/xms;
-            is( prime_count($x), $want, $call );
-        }
-        elsif ( $call =~ /\Aprime_count_work_len\((.*)\)\z/xms ) {
-            is( prime_count_work_len( _integer($1) ), $want, $call );
-        }
-        else {next}
+        if ( $name eq 'abc_quality' ) { ok( within_rel( $got, $want, 1e-14 ), $text ) }
+        else { is( $got, $want, $text ) }
         $checked++;
     }
-    close $fh or croak "close: $!";
     ok( $checked >= 10, 'all requested factor and prime-count data rows replayed' );
+    return;
 }
-else { note 'plain API replay requires the repository; standalone properties still run' }
+_replay_plain($path);
 
 # Given shipped exact primality rows, when the wide test runs, then the u64 result is exact.
 my $rows = read_rows( File::Spec->catfile( $FindBin::Bin, 'fixtures', 'values.tsv' ) );
@@ -106,6 +105,26 @@ for my $n ( '1', '360', Math::BigInt->bone->blsft(100)->bstr,
     is( $got->{count},  scalar @{ $got->{factors} }, 'factor count' );
 }
 
+# Given a wide composite, when the budget is exhausted, then rest preserves it.
+my @primes = (101, 103, 107, 109, 113, 127, 131, 137, 139, 149);
+my $wide = Math::BigInt->bone;
+$wide->bmul($_) for @primes;
+my $limited = factor_u128( $wide, 0 );
+is( $limited->{rest}, $wide->bstr, 'zero budget preserves unsplit composite' );
+is( $limited->{factors}, [], 'zero budget finds no factor above the trial primes' );
+# Given enough work, when the same input is factored, then its complete prime pairs return.
+my $complete = factor_u128( $wide, 1000 );
+is( $complete->{rest}, '1', 'Brent search completes' );
+is( $complete->{factors}, [ map { [ "$_", 1 ] } @primes ], 'ascending factors' );
+my $probable = Math::BigInt->bone->blsft(127)->bdec;
+is( factor_u128( $probable, 0 )->{factors}, [ [ $probable->bstr, 1 ] ],
+    'probable prime requires no search budget' );
+my $square = Math::BigInt->new('4294967311')->bpow(2);
+is( is_prime_u128($square), 'Composite', 'wide square is composite' );
+is( factor_u128( $square, 0 )->{factors}, [ [ '4294967311', 2 ] ],
+    'wide square splits without a search budget' );
+
+sub _invalid_inputs {
 # Given invalid inputs, when called, then typed exceptions identify the argument.
 for my $bad ( undef, '-1', '1.5', 'NaN', Math::BigInt->bone->blsft(128)->bstr ) {
     ok( error_matches( 'InvalidInput:n', dies { is_prime_u128($bad) } ), 'invalid wide input' );
@@ -120,6 +139,10 @@ ok( error_matches( 'InvalidInput:a', dies { abc_quality( 0, 1, 1 ) } ),    'zero
 ok( error_matches( 'Overflow', dies { abc_quality( Math::BigInt->bone->blsft(64)->bdec, 1, 0 ) } ),
     'sum overflow precedes sum comparison'
 );
+
+return;
+}
+_invalid_inputs();
 
 done_testing;
 1;

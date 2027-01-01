@@ -183,7 +183,7 @@ sub factor_u128 {
         }
         next if $m->is_one;
         if ( $m->bcmp( $U64->max_u128 ) <= 0 ) {
-            for my $pair ( @{ Math::RiceMath::Sequences::Arithmetic::_factors( $m->bstr ) } ) {
+            for my $pair ( @{ Math::RiceMath::Sequences::Arithmetic::factor( $m->bstr ) } ) {
                 $count{ $pair->[0] } += $pair->[1];
             }
             next;
@@ -206,16 +206,16 @@ sub radical {
     my ($n) = @_;
     $n = _arg( $n, 64, 'n', 1 );
     my $r = Math::BigInt->bone;
-    $r->bmul( $_->[0] ) for @{ Math::RiceMath::Sequences::Arithmetic::_factors( $n->bstr ) };
+    $r->bmul( $_->[0] ) for @{ Math::RiceMath::Sequences::Arithmetic::factor( $n->bstr ) };
     return $r->bstr;
 }
 
 sub abc_quality {
-    my ( $a, $b, $c ) = @_;
-    $a = _arg( $a, 64, 'a', 1 );
-    $b = _arg( $b, 64, 'b', 1 );
+    my ( $left, $right, $c ) = @_;
+    $left = _arg( $left, 64, 'a', 1 );
+    $right = _arg( $right, 64, 'b', 1 );
     $c = _arg( $c, 64, 'c', 0 );
-    my $sum = $U64->fit( $a->copy->badd($b), 'a + b does not fit a u64' );
+    my $sum = $U64->fit( $left->copy->badd($right), 'a + b does not fit a u64' );
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
         name   => 'c',
         reason => 'c must equal a + b'
@@ -223,8 +223,8 @@ sub abc_quality {
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
         name   => 'b',
         reason => 'a and b must be coprime'
-    ) if !Math::BigInt::bgcd( $a, $b )->is_one;
-    return log( $c->numify ) / ( log( radical($a) ) + log( radical($b) ) + log( radical($c) ) );
+    ) if !Math::BigInt::bgcd( $left, $right )->is_one;
+    return log( $c->numify ) / ( log( radical($left) ) + log( radical($right) ) + log( radical($c) ) );
 }
 
 1;
