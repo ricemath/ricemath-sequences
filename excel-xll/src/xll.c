@@ -449,6 +449,71 @@ static XLOPER12 *run_lrnm(FnLRNM fn, XLOPER12 *coeffs, XLOPER12 *init, double n,
   XLL_EXPORT XLOPER12 *xll_##name(double k, double n) { \
     return run_kn_u64(rm_sequences_##name, k, n); \
   }
+/* The new sequence calls keep caller-selected scratch lengths bounded by CAP. */
+static XLOPER12 *run_zigzag(double n, double work_len) {
+  uint64_t arg = 0;
+  uint64_t len = 0;
+  uint64_t out = 0;
+  rm_sequences_u128 work[CAP] = {0};
+  if (!to_u64(n, UINT32_MAX, &arg) || !to_u64(work_len, CAP, &len)) {
+    return set_err(xlerrNum);
+  }
+  int32_t status = rm_sequences_zigzag((uint32_t)arg, work, (size_t)len, &out, NULL);
+  return num_or(status, (double)out);
+}
+
+static XLOPER12 *run_prime_count(double x, double work_len) {
+  uint64_t arg = 0;
+  uint64_t len = 0;
+  uint64_t out = 0;
+  uint64_t work[CAP] = {0};
+  if (!to_u64(x, UINT64_MAX, &arg) || !to_u64(work_len, CAP, &len)) {
+    return set_err(xlerrNum);
+  }
+  int32_t status = rm_sequences_prime_count(arg, work, (size_t)len, &out, NULL);
+  return num_or(status, (double)out);
+}
+
+static XLOPER12 *run_zigzag_len(double n) {
+  uint64_t arg = 0;
+  size_t out = 0;
+  if (!to_u64(n, UINT32_MAX, &arg)) {
+    return set_err(xlerrNum);
+  }
+  int32_t status = rm_sequences_zigzag_work_len((uint32_t)arg, &out, NULL);
+  return num_or(status, (double)out);
+}
+
+static XLOPER12 *run_prime_count_len(double x) {
+  uint64_t arg = 0;
+  size_t out = 0;
+  if (!to_u64(x, UINT64_MAX, &arg)) {
+    return set_err(xlerrNum);
+  }
+  int32_t status = rm_sequences_prime_count_work_len(arg, &out, NULL);
+  return num_or(status, (double)out);
+}
+
+static XLOPER12 *run_abc_quality(double a, double b, double c) {
+  uint64_t aarg = 0;
+  uint64_t barg = 0;
+  uint64_t carg = 0;
+  double out = 0.0;
+  if (!to_u64(a, UINT64_MAX, &aarg) || !to_u64(b, UINT64_MAX, &barg) ||
+      !to_u64(c, UINT64_MAX, &carg)) {
+    return set_err(xlerrNum);
+  }
+  int32_t status = rm_sequences_abc_quality(aarg, barg, carg, &out, NULL);
+  return num_or(status, out);
+}
+
+static int set_text(XLOPER12 *op, XCHAR *buffer, const char *text);
+
+static XLOPER12 *run_version(void) {
+  static _Thread_local XCHAR text[STR_CAP];
+  return set_text(&g_result, text, rm_sequences_version()) ? &g_result : set_err(xlerrValue);
+}
+
 /* One UDF of a shape: signature text (parameters) and the call of the helper. */
 #define DEFINE_UDF(name, params, call) \
   XLL_EXPORT XLOPER12 *xll_##name params; \
@@ -482,6 +547,12 @@ static XLOPER12 *run_lrnm(FnLRNM fn, XLOPER12 *coeffs, XLOPER12 *init, double n,
 #define DEFINE_LRNM(name) \
   DEFINE_UDF(name, (XLOPER12 * coeffs, XLOPER12 * init, double n, double p, double work), \
              run_lrnm(rm_sequences_##name, coeffs, init, n, p, work))
+#define DEFINE_ZIGZAG(name) DEFINE_UDF(name, (double n, double work), run_zigzag(n, work))
+#define DEFINE_PRIME_COUNT(name) DEFINE_UDF(name, (double x, double work), run_prime_count(x, work))
+#define DEFINE_ZIGZAG_LEN(name) DEFINE_UDF(name, (double n), run_zigzag_len(n))
+#define DEFINE_PRIME_COUNT_LEN(name) DEFINE_UDF(name, (double x), run_prime_count_len(x))
+#define DEFINE_ABC(name) DEFINE_UDF(name, (double a, double b, double c), run_abc_quality(a, b, c))
+#define DEFINE_VERSION(name) DEFINE_UDF(name, (void), run_version())
 #define X(name, NAME, shape, types, args, help) DEFINE_##shape(name)
 #include "udf_list.h"
 #undef X

@@ -83,3 +83,17 @@ X(mobius_transform, MOBIUS_TRANSFORM, AO_I128, "QQB$", "a,out",
   "Mobius transform of the integer row a. out: length of the result in cells. Result: row of integers.")
 X(inverse_mobius_transform, INVERSE_MOBIUS_TRANSFORM, AO_I128, "QQB$", "a,out",
   "Inverse Mobius transform of the integer row a. out: length of the result in cells. Result: row of integers.")
+X(radical, RADICAL, N_U64, "QB$", "n",
+  "Product of the distinct prime factors of n. Result: integer.")
+X(abc_quality, ABC_QUALITY, ABC, "QBBB$", "a,b,c",
+  "ABC quality of coprime positive integers a+b=c. Result: dimensionless number.")
+X(zigzag, ZIGZAG, ZIGZAG, "QBB$", "n,work",
+  "Euler zigzag number of index n. work: scratch length from 0 through 128. Result: integer count.")
+X(zigzag_work_len, ZIGZAG_WORK_LEN, ZIGZAG_LEN, "QB$", "n",
+  "Required scratch length for the zigzag number of index n. Result: integer length.")
+X(prime_count, PRIME_COUNT, PRIME_COUNT, "QBB$", "x,work",
+  "Count primes at most x. work: scratch length from 0 through 128. Result: integer count.")
+X(prime_count_work_len, PRIME_COUNT_WORK_LEN, PRIME_COUNT_LEN, "QB$", "x",
+  "Required scratch length for counting primes at most x. Result: integer length.")
+X(version, VERSION, VERSION, "Q$", "",
+  "Version of the linked sequences C library. Result: text.")
