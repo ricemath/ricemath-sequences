@@ -66,7 +66,7 @@ plan skip_all => 'repository checkout required'
     if !-f File::Spec->catfile( $root, File::Spec->updir, 'docs', 'perl.md' );
 
 my ($make) = grep { -f $_ && -x _ } map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
-plan skip_all => 'make is not installed' if !defined $make;
+croak "MISSING TOOL: make" if !defined $make;
 $make = File::Spec->rel2abs($make);
 my $tmp  = File::Temp->newdir( 'sequences-dist-XXXXXX', TMPDIR => 1, CLEANUP => 1 );
 my $dest = File::Spec->catdir( "$tmp", 'perl' );

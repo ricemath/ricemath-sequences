@@ -4,7 +4,7 @@ set -euo pipefail
 d="${BASH_SOURCE[0]%/*}"; [ "$d" = "${BASH_SOURCE[0]}" ] && d=.
 cd "$d/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 OUT="$PWD/target/swift"
 cargo build --release --offline --locked -p ricemath-sequences-capi
