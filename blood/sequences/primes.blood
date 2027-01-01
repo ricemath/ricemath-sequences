@@ -74,7 +74,7 @@ priv fn prime_strike(mut segment: [bool], low: u64, high: u64, p: u64) {
 }
 
 pub fn primes_into(mut out: [u64]) {
-    let none = prime_walk(out.len(), mut out)
+    let _none = prime_walk(out.len(), mut out)
 }
 
 pub fn nth_prime(n: u32) -> u64 fails { Error } {
