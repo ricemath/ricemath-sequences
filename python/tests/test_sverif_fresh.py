@@ -181,6 +181,7 @@ def _rust_params(name: str) -> list[str]:
     for path in sorted((ROOT / "src").glob("*.rs")):
         text = path.read_text(encoding="utf-8")
         at = text.find(key)
+        rest = ""
         while at != -1:
             rest = text[at + len(key) :]
             if rest[:1] in ("(", "<"):
