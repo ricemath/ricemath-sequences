@@ -1,0 +1,38 @@
+namespace ricemath_sequences
+
+test "Fibonacci normal and word width boundaries" {
+    assert (try fibonacci(0u32)) == Result.Ok(0u64)
+    assert (try fibonacci(10u32)) == Result.Ok(55u64)
+    assert (try lucas(0u32)) == Result.Ok(2u64)
+    assert (try lucas(1u32)) == Result.Ok(1u64)
+    assert (try lucas(10u32)) == Result.Ok(123u64)
+    assert (try fibonacci(93u32)) is .Ok(_)
+    assert (try fibonacci(94u32)) == Result.Err(overflow("the term does not fit the output type"))
+    assert (try lucas(92u32)) is .Ok(_)
+    assert (try lucas(93u32)) is .Err(_)
+    assert (try fibonacci_u128(186u32)) is .Ok(_)
+    assert (try fibonacci_u128(187u32)) is .Err(_)
+    assert (try fibonacci_u128(4294967295u32)) is .Err(_)
+    assert (try lucas_u128(184u32)) is .Ok(_)
+    assert (try lucas_u128(185u32)) is .Err(_)
+}
+
+test "Fibonacci prefix and membership agree including last term" {
+    let out = Vec.filled(187u64, (0u64, 0u64))
+    assert (try fibonacci_into_u128(mut out)) == Result.Ok(())
+    for i in 0u64..187u64 {
+        assert (try fibonacci_u128(i.to_u32())) == Result.Ok(out[i])
+        assert fibonacci_index(out[i]) == Option.Some(if i == 2u64 { 1u32 } else { i.to_u32() })
+    }
+    assert fibonacci_index((0u64, 4u64)) is .None
+    assert fibonacci_index((18446744073709551615u64, 18446744073709551615u64)) is .None
+    out.push((0u64, 0u64))
+    assert (try fibonacci_into_u128(mut out)) is .Err(_)
+    let small = Vec.filled(94u64, 0u64)
+    assert (try fibonacci_into(mut small)) == Result.Ok(())
+    for i in 0u64..94u64 { assert (try fibonacci(i.to_u32())) == Result.Ok(small[i]) }
+    small.push(0u64)
+    assert (try fibonacci_into(mut small)) is .Err(_)
+    let empty: Vec<u64> = Vec.new()
+    assert (try fibonacci_into(mut empty)) == Result.Ok(())
+}

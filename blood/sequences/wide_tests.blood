@@ -75,3 +75,42 @@ test "wide comparison and conversion" {
     assert wide_is_zero(wide_new(0u64, 0u64))
     assert !wide_is_zero(wide_new(0u64, 1u64))
 }
+
+test "signed limits products sums and Euclidean remainders" {
+    let zero = wide_from_u64(0u64)
+    let one = wide_from_u64(1u64)
+    let min = wide_new(9223372036854775808u64, 0u64)
+    let max = wide_new(9223372036854775807u64, 18446744073709551615u64)
+    assert signed_abs(min) == min
+    assert signed_neg_bits(min) == min
+    assert signed_checked_add(max, one) is .None
+    assert signed_checked_add(min, signed_neg_bits(one)) is .None
+    assert signed_checked_add(min, max) == Option.Some(signed_neg_bits(one))
+    assert signed_checked_add(min, one) == Option.Some(wide_new(9223372036854775808u64, 1u64))
+    assert signed_checked_mul(min, signed_neg_bits(one)) is .None
+    assert signed_checked_mul(min, one) == Option.Some(min)
+    assert signed_checked_mul(min, zero) == Option.Some(zero)
+    assert signed_checked_mul(max, wide_from_u64(2u64)) is .None
+    assert signed_checked_mul(signed_neg_bits(wide_from_u64(2u64)), signed_neg_bits(wide_from_u64(3u64))) == Option.Some(wide_from_u64(6u64))
+    assert signed_rem_euclid(signed_neg_bits(one), 7u64) == 6u64
+    assert signed_rem_euclid(signed_neg_bits(wide_from_u64(14u64)), 7u64) == 0u64
+    assert signed_rem_euclid(min, 3u64) == 1u64
+}
+
+test "division full width divisors and quotient reconstruction" {
+    let one = wide_from_u64(1u64)
+    let high = wide_shl(one, 127u64)
+    let high_plus_one = wide_wrapping_add(high, one)
+    assert wide_div_rem(wide_max(), high) == Option.Some((one, wide_wrapping_sub(high, one)))
+    assert wide_div_rem(wide_max(), high_plus_one) == Option.Some((one, wide_wrapping_sub(high, wide_from_u64(2u64))))
+    for a in [wide_from_u64(0u64), one, high, high_plus_one, wide_max()] {
+        for b in [one, wide_from_u64(7u64), wide_new(1u64, 1u64), high, high_plus_one, wide_max()] {
+            let result = wide_div_rem(a, b)
+            assert result is .Some(_)
+            if result is .Some(pair) {
+                assert wide_lt(pair.1, b)
+                assert wide_checked_add(wide_wrapping_mul(pair.0, b), pair.1) == Option.Some(a)
+            }
+        }
+    }
+}

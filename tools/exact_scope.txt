@@ -15,3 +15,5 @@ src/partitions.rs
 src/primes.rs
 src/transform.rs
 src/uint.rs
+blood/sequences/fibonacci.blood
+blood/sequences/guess.blood

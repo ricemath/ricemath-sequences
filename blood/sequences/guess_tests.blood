@@ -1,0 +1,98 @@
+namespace ricemath_sequences
+
+test "Guess normal negative empty and zero sequences" {
+    let seq = [(0u64, 0u64), (0u64, 1u64), (0u64, 1u64), (0u64, 2u64), (0u64, 3u64), (0u64, 5u64)]
+    let out = [(0u64, 99u64); 6]
+    let work = [99u64; 32]
+    assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(2u64))
+    assert out[0u64] == (0u64, 1u64) && out[1u64] == (0u64, 1u64)
+    assert (try guess_linear_recurrence([], mut out, mut work)) == Result.Ok(Option.Some(0u64))
+    assert (try guess_linear_recurrence([(0u64, 0u64); 4], mut out, mut work)) == Result.Ok(Option.Some(0u64))
+    let negative = [(0u64, 1u64), (18446744073709551615u64, 18446744073709551614u64), (0u64, 4u64), (18446744073709551615u64, 18446744073709551608u64)]
+    assert (try guess_linear_recurrence(negative, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert out[0u64] == negative[1u64]
+}
+
+test "Guess validation order and scratch boundary" {
+    let seq = [(0u64, 1u64); 4]
+    let out = [(0u64, 99u64); 5]
+    let work = [99u64; 23]
+    assert (try guess_linear_recurrence(seq, mut out[0u64..3u64], mut work[0u64..0u64])) == Result.Err(invalid("out", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out, mut work[0u64..21u64])) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence([], mut out, mut work[0u64..1u64])) == Result.Err(invalid("work", "buffer too short"))
+    assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert (try guess_work_length(3689348814741910323u64)) == Result.Err(invalid("work", "required length is too large"))
+}
+
+test "Guess CRT symmetric boundaries and modular degeneracies" {
+    let p1 = 2305843009213693951u64
+    let p2 = 2147483647u64
+    let inverse = pow_mod(p1 % p2, p2 - 2u64, p2)
+    let half = wide_shr(wide_mul_u64(p1, p2), 1u64)
+    for value in [wide_from_u64(0u64), wide_from_u64(1u64), signed_neg_bits(wide_from_u64(1u64)), half, signed_neg_bits(half)] {
+        assert guess_lift(signed_rem_euclid(value, p1), signed_rem_euclid(value, p2), inverse) == value
+    }
+    let out = [(0u64, 99u64); 4]
+    let work = [0u64; 22]
+    let product = wide_mul_u64(p1, p2)
+    for value in [(0u64, p1), (0u64, p2), (product.hi, product.lo)] {
+        assert (try guess_linear_recurrence([value; 4], mut out, mut work)) == Result.Ok(Option.None)
+    }
+    assert (try guess_linear_recurrence([(9223372036854775808u64, 0u64); 4], mut out, mut work)) == Result.Ok(Option.Some(1u64))
+    assert out[0u64] == (0u64, 1u64)
+}
+
+test "Guess verification checks each product and partial sum before mismatch" {
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    let zero = (0u64, 0u64)
+    let one = (0u64, 1u64)
+    let negative_one = (18446744073709551615u64, 18446744073709551615u64)
+    let error = overflow("recurrence check product or partial sum does not fit i128")
+    assert (try guess_verify([max, zero], [(0u64, 2u64)])) == Result.Err(error.clone())
+    assert (try guess_verify([max, one, max, zero], [one, one, negative_one])) == Result.Err(error)
+    assert (try guess_verify([one, zero, max], [(0u64, 2u64)])) == Result.Ok(false)
+    assert (try guess_verify([], [])) == Result.Ok(true)
+    assert (try guess_work_length(3689348814741910322u64)) == Result.Ok(18446744073709551612u64)
+}
+
+priv fn guess_known_order(coefficients: [Wide]) {
+    for scale in [1u64, 3u64] {
+        let seq = Vec.filled(20u64, (0u64, 0u64))
+        seq[coefficients.len() - 1u64] = (0u64, scale)
+        for i in coefficients.len()..20u64 {
+            let sum = wide_from_u64(0u64)
+            for j in 0u64..coefficients.len() {
+                let term = seq[i - j - 1u64]
+                sum = wide_wrapping_add(sum, wide_wrapping_mul(coefficients[j], wide_new(term.0, term.1)))
+            }
+            seq[i] = (sum.hi, sum.lo)
+        }
+        let out = Vec.filled(20u64, (0u64, 0u64))
+        let work = Vec.filled(102u64, 0u64)
+        assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(coefficients.len()))
+        for j in 0u64..coefficients.len() { assert out[j] == (coefficients[j].hi, coefficients[j].lo) }
+        for size in 0u64..2u64 * coefficients.len() {
+            let found = (try guess_linear_recurrence(seq.slice(0u64, size), mut out, mut work))
+            assert found is .Ok(_)
+            if found is .Ok(length) { if length is .Some(n) { assert n < coefficients.len() } }
+        }
+    }
+}
+
+test "Guess known orders scaling short prefixes and large signed coefficients" {
+    let one = wide_from_u64(1u64)
+    let zero = wide_from_u64(0u64)
+    guess_known_order([signed_neg_bits(wide_from_u64(2u64))])
+    guess_known_order([one, one])
+    guess_known_order([wide_from_u64(2u64), signed_neg_bits(one), one])
+    guess_known_order([one, zero, signed_neg_bits(one), one])
+    let out = [(0u64, 0u64); 4]
+    let work = [0u64; 22]
+    for c in [wide_from_u64(2147483649u64), signed_neg_bits(wide_from_u64(2147483649u64))] {
+        let square = wide_wrapping_mul(c, c)
+        let cube = wide_wrapping_mul(square, c)
+        let seq = [(0u64, 1u64), (c.hi, c.lo), (square.hi, square.lo), (cube.hi, cube.lo)]
+        assert (try guess_linear_recurrence(seq, mut out, mut work)) == Result.Ok(Option.Some(1u64))
+        assert out[0u64] == (c.hi, c.lo)
+    }
+}

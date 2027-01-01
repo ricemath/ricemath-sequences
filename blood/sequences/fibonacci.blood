@@ -1,0 +1,77 @@
+namespace ricemath_sequences
+
+// Checked u128 recurrence, with exactly the Rust stopping rule.
+priv fn fibonacci_term(a0: u64, a1: u64, n: u32) -> Wide fails { Error } {
+    if n == 0u32 { return wide_from_u64(a0) }
+    let a = wide_from_u64(a0)
+    let b = wide_from_u64(a1)
+    for i in 1u32..n {
+        let c = match wide_checked_add(a, b) {
+            .Some(value) => value,
+            .None => fail overflow("the term does not fit the output type"),
+        }
+        a = b
+        b = c
+    }
+    b
+}
+
+pub fn fibonacci(n: u32) -> u64 fails { Error } {
+    fit_u64(fibonacci_term(0u64, 1u64, n)?, "the term does not fit the output type")?
+}
+
+pub fn lucas(n: u32) -> u64 fails { Error } {
+    fit_u64(fibonacci_term(2u64, 1u64, n)?, "the term does not fit the output type")?
+}
+
+pub fn fibonacci_u128(n: u32) -> (u64, u64) fails { Error } {
+    let value = fibonacci_term(0u64, 1u64, n)?
+    (value.hi, value.lo)
+}
+
+pub fn lucas_u128(n: u32) -> (u64, u64) fails { Error } {
+    let value = fibonacci_term(2u64, 1u64, n)?
+    (value.hi, value.lo)
+}
+
+pub fn fibonacci_into(mut out: [u64]) fails { Error } {
+    let a = Option.Some(wide_from_u64(0u64))
+    let b = Option.Some(wide_from_u64(1u64))
+    for i in 0u64..out.len() {
+        let value = match a { .Some(value) => value, .None => fail overflow("the term does not fit the output type") }
+        out[i] = fit_u64(value, "the term does not fit the output type")?
+        let c: Option<Wide> = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
+        a = b
+        b = c
+    }
+}
+
+pub fn fibonacci_into_u128(mut out: [(u64, u64)]) fails { Error } {
+    let a = Option.Some(wide_from_u64(0u64))
+    let b = Option.Some(wide_from_u64(1u64))
+    for i in 0u64..out.len() {
+        let value = match a { .Some(value) => value, .None => fail overflow("the term does not fit the output type") }
+        out[i] = (value.hi, value.lo)
+        let c: Option<Wide> = match b { .Some(next) => wide_checked_add(value, next), .None => Option.None }
+        a = b
+        b = c
+    }
+}
+
+pub fn fibonacci_index(x: (u64, u64)) -> Option<u32> {
+    let value = wide_new(x.0, x.1)
+    let a = wide_from_u64(0u64)
+    let b = wide_from_u64(1u64)
+    let n = 0u32
+    loop {
+        if a == value { return Option.Some(n) }
+        if wide_lt(value, a) { return Option.None }
+        let c = wide_checked_add(a, b)
+        a = b
+        n = n + 1u32
+        match c {
+            .Some(next) => b = next,
+            .None => return if a == value { Option.Some(n) } else { Option.None },
+        }
+    }
+}
