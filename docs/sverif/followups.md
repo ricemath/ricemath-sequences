@@ -1,32 +1,18 @@
-KEY_TAIL: SVERIF-FIX-R4-1-PYTHON-SIGNATURES-LIMITS
-TITLE: Sequences SVERIF fix R4 1: Python runtime signatures and limits
+KEY_TAIL: SVERIF-FIX-REMAINING-BOUNDARY-COVERAGE
+TITLE: Complete the four-surface overflow-boundary evidence
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D5.20 and D5.21, Python part; no ignored test). Read `inspect.signature` or the docstring of each of the 38 Python functions against the Rust argument names, and sweep the first Overflow index of the one-argument families (D3.1, D3.5, D3.9, D3.10) through Python against the Rust limits. Files it may change: python/tests/test_sverif_fresh.py, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: F2 remains grade B. D5.5 and D5.21 are independently confirmed, as are the wasm binomial and Stirling repair sweeps. D5.20 remains SKIPPED because the supplied C, Go and Python boundary tests do not cover every family in D3.5 and D3.10. Add verification tests without changing the implementation or the criteria. Use independent exact recurrences, not typed fixture values. No forbidden source is needed.
 CRITERIA:
-1. Given the 38 functions of the Python module, when their runtime parameter names are read, then they equal the Rust names in the Rust order for the Python-visible arguments (D5.21).
-2. Given fibonacci, lucas, catalan, bell, factorial, double_factorial and subfactorial, when Python finds the last n without Overflow, then it equals the Rust limit and n + 1 raises the overflow error (D5.20).
-3. Given docs/sverif/report.md, when D5.20 and D5.21 are read, then each is yes with the test name, or SKIPPED with the reason.
+1. Given C and Go binomial, stirling1 and stirling2, when each width supported by the surface is swept against independent exact rows, then the last fitting row equals the oracle and an overflowing entry in the next row reports Overflow. Evidence: capi/tests/replay.rs and go/sverif_fresh_test.go, new boundary tests.
+2. Given the Python ctypes surface, when binomial, stirling1, stirling2 and both partition prefixes are swept, then the last fitting row or prefix equals the independent exact oracle and one step past the limit reports Overflow. Evidence: python/tests/test_sverif_fresh.py, new boundary tests.
+3. Given the completed checks, when D5.20 is reassessed, then report.md records the results for each surface and its final grade equals the lowest remaining open finding. Evidence: tests/sverif.rs::report_grade_equals_lowest_open_finding.
 
-KEY_TAIL: SVERIF-FIX-R4-2-WASM-BINOMIAL-LIMITS
-TITLE: Sequences SVERIF fix R4 2: sweep binomial and stirling limits in wasm
-SIZE: m
+KEY_TAIL: SVERIF-RECONCILE-EXPANDED-SCOPE-CRITERIA
+TITLE: Reconcile the original scope criteria with the approved expanded base
+SIZE: s
 DEPENDS_ON: none
-TEXT: Finding F2 (D5.20, wasm part of D3.5; no ignored test). Extend `checkBoundaries` of wasm/tests/fresh-replay.mjs with a BigInt sweep of the binomial and Stirling Overflow boundary. Files it may change: wasm/tests/fresh-replay.mjs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: F5 is grade B. D1.15 excludes named sequences and prime counting now present in src/; D1.20 prohibits the shared num_core dependency now approved by AGENTS.md 1.5. Reconcile the verification criteria with those accepted design changes without changing implementation code or task plans.
 CRITERIA:
-1. Given binomial and stirling in wasm, when the largest argument without Overflow is searched with BigInt, then the result equals the Rust limit.
-2. Given one argument past that limit, when it is called in wasm, then the call reports Overflow.
-
-KEY_TAIL: SVERIF-FIX-R4-3-C-WIDE-STRUCTS
-TITLE: Sequences SVERIF fix R4 3: decide the 128-bit C types of D5.5
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F2 (D5.5 is no; no ignored test). The header uses native `__int128` typedefs, not structs. Either correct the criterion text of D5.5 in docs/sverif/dod.md or record the type form as the accepted design with the test that round-trips the values. Files it may change: docs/sverif/dod.md, docs/sverif/report.md. Limits: documents only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given docs/sverif/dod.md, when D5.5 is read, then it states the type form of the 128-bit C values that the header has.
-2. Given `capi/tests/replay.rs::wide_integers_round_trip`, when it runs, then it passes and D5.5 is yes in the report.
-
-STATUS (fix row SEQ-SVERIF-FIX-OPEN-FINDINGS):
-- SVERIF-FIX-R4-1-PYTHON-SIGNATURES-LIMITS: repaired. Proof: `python3 -m pytest python/tests/test_sverif_fresh.py` (test_runtime_parameter_names_equal_rust_names_in_rust_order, test_python_overflow_limit_equals_exact_limit); D5.20 and D5.21 are yes in report.md.
-- SVERIF-FIX-R4-2-WASM-BINOMIAL-LIMITS: repaired. Proof: `node wasm/tests/fresh-replay.mjs <wasm>` runs the BigInt sweep of binomial, stirling2 and stirling1 in `checkBoundaries`.
-- SVERIF-FIX-R4-3-C-WIDE-STRUCTS: repaired. Proof: the native `__int128` typedef form is the accepted design, stated in dod.md D5.5; `capi/tests/replay.rs::wide_integers_round_trip` passes and D5.5 is yes in report.md.
+1. Given the approved scope and dependency rules, when D1.15 and D1.20 are read against src/, Cargo.toml and AGENTS.md, then their wording accurately describes the current assessed release and the report records the corresponding evidence. Evidence: tests/sverif.rs::report_covers_each_statement_and_names_grade and a new criterion consistency test in tests/sverif.rs.
+2. Given the reconciled criteria, when the report-grade test runs, then every remaining no or SKIPPED statement retains an open finding and the footer gives the lowest remaining grade. Evidence: tests/sverif.rs::report_grade_equals_lowest_open_finding.
