@@ -1,4 +1,6 @@
-"""Check the native rules of the Blood workspace: python3 -I tools/blood/check_sources.py [ROOT] | --self-test.
+"""Check the native rules of the Blood workspace.
+
+Use: python3 -I tools/blood/check_sources.py [ROOT] | --self-test.
 
 Prints the count of `test "` lines on success. Every fault names its file.
 """
@@ -42,9 +44,28 @@ def code(text: str) -> str:
     """Return the text without `//` comments and without string contents."""
     lines = []
     for line in text.splitlines():
-        line = re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
-        lines.append(line.split("//", 1)[0])
+        plain = re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
+        lines.append(plain.split("//", 1)[0])
     return "\n".join(lines)
+
+
+def file_faults(root: Path, path: Path, faults: list[str]) -> int:
+    """Append the faults of one file of blood/; return its count of tests."""
+    name = str(path.relative_to(root))
+    if path.name == "package.blood" and re.search(r"\bffi\b", code(path.read_text())):
+        faults.append(f"{name}: ffi entry")
+    if path.suffix != ".blood":
+        return 0
+    body = code(path.read_text())
+    if re.search(r"\bextern\b", body):
+        faults.append(f"{name}: extern")
+    if path.parent == root / "blood" / "sequences":
+        if "std.sys." in body and not path.stem.endswith("_tests"):
+            faults.append(f"{name}: std.sys. in a non-test file")
+        faults.extend(
+            f"{name}: forbidden standard-library math call {hit}" for hit in CALL.findall(body)
+        )
+    return len(re.findall(r'^\s*test "', path.read_text(), re.MULTILINE))
 
 
 def check(root: Path, cargo: Path) -> tuple[list[str], int]:
@@ -66,24 +87,8 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
         faults.append(f"{lib.relative_to(root)}: the library has deps or test_deps")
     tests = 0
     for path in sorted(blood.rglob("*")):
-        if ".blood" in path.parts or not path.is_file():
-            continue
-        name = str(path.relative_to(root))
-        if path.name == "package.blood" and re.search(r"\bffi\b", code(path.read_text())):
-            faults.append(f"{name}: ffi entry")
-        if path.suffix != ".blood":
-            continue
-        body = code(path.read_text())
-        tests += len(re.findall(r'^\s*test "', path.read_text(), re.MULTILINE))
-        if re.search(r"\bextern\b", body):
-            faults.append(f"{name}: extern")
-        if path.parent != blood / "sequences":
-            continue
-        if "std.sys." in body and not path.stem.endswith("_tests"):
-            faults.append(f"{name}: std.sys. in a non-test file")
-        faults.extend(
-            f"{name}: forbidden standard-library math call {hit}" for hit in CALL.findall(body)
-        )
+        if ".blood" not in path.parts and path.is_file():
+            tests += file_faults(root, path, faults)
     return faults, tests
 
 
