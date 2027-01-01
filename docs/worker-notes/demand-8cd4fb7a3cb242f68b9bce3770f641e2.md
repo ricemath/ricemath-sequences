@@ -7,3 +7,4 @@ Rust SVERIF passed all 49 tests. Current scope has grown to 47 specified functio
 Focused C replay and arithmetic helper tests are running; mpmath import works. Checking whether current mutation probes reproduce the historical evidence.
 Focused Go checks passed; mw-test selected zero Python tests, so use the existing Python gate command after building the C library. Five scoped mutation probes and wasm replay are running.
 Python: 24 passed; wasm: 272 fresh rows and 13 limits passed; C: 13 passed. D5.20 still overclaims complete boundary coverage in C, Go and Python; keep a B finding for the missing checks.
+The new grade invariant first failed against the stale report. Updated the report and followups to retain B for incomplete D5.20. Mutation sample caught three probes and timed out on two; isolate from factorization to verify assertion failures.

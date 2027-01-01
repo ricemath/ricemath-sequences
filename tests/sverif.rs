@@ -739,7 +739,10 @@ fn report_grade_equals_lowest_open_finding() {
     assert_eq!(footer[1], grades[worst]);
     for line in report.lines().filter(|line| line.starts_with("| D")) {
         if line.contains("| no |") || line.contains("| SKIPPED |") {
-            assert!(worst > 0, "unchecked statement without an open finding: {line}");
+            assert!(
+                worst > 0,
+                "unchecked statement without an open finding: {line}"
+            );
         }
     }
 }
