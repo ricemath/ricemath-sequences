@@ -1,0 +1,99 @@
+namespace ricemath_sequences
+
+// Binomial and Moebius transforms of a signed i128 sequence. Signed buffers hold
+// (high word, low word) two's-complement pairs. Every term and every partial sum is
+// a checked i128 step; the first step that does not fit gives Overflow.
+
+priv fn transform_checked(value: Option<Wide>) -> Wide fails { Error } {
+    match value { .Some(v) => v, .None => fail overflow("a term or a partial sum does not fit i128") }
+}
+
+priv fn transform_gcd(a: u64, b: u64) -> u64 {
+    let x = a
+    let y = b
+    while y != 0u64 {
+        let t = x % y
+        x = y
+        y = t
+    }
+    x
+}
+
+// C(n, k + 1) = C(n, k) * (n - k) / (k + 1), exact; the cofactor of the gcd keeps the
+// product inside 128 bits whenever the result fits.
+priv fn transform_next_binomial(coeff: Wide, n: u64, k: u64) -> Wide fails { Error } {
+    let numer = n - k
+    let denom = k + 1u64
+    let rem = match wide_div_rem(coeff, wide_from_u64(denom)) { .Some(pair) => pair.1.lo, .None => 0u64 }
+    let g = transform_gcd(denom, rem)
+    let reduced = match wide_div_rem(coeff, wide_from_u64(g)) { .Some(pair) => pair.0, .None => coeff }
+    let quotient = (numer / (denom / g))
+    transform_checked(wide_checked_mul(reduced, wide_from_u64(quotient)))?
+}
+
+// sum + C * value, and the negation of the product when negate is set.
+priv fn transform_add_term(sum: Wide, coeff: Wide, value: Wide, negate: bool) -> Wide fails { Error } {
+    if signed_negative(coeff) { fail overflow("a term or a partial sum does not fit i128") }
+    let term = transform_checked(signed_checked_mul(coeff, value))?
+    let signed = if negate { transform_checked(signed_checked_neg(term))? } else { term }
+    transform_checked(signed_checked_add(sum, signed))?
+}
+
+// Add value for sign 1, its negation for sign -1, nothing for 0.
+priv fn transform_add_mu(sum: Wide, value: Wide, sign: i8) -> Wide fails { Error } {
+    if sign == 0i8 { return sum }
+    let term = if sign < 0i8 { transform_checked(signed_checked_neg(value))? } else { value }
+    transform_checked(signed_checked_add(sum, term))?
+}
+
+priv fn transform_write_binomial(a: [(u64, u64)], mut out: [(u64, u64)], negate_odd: bool) fails { Error } {
+    if a.len() > 128u64 { fail invalid("a", "more than 128 terms") }
+    check_len("out", out.len(), a.len())?
+    for n in 0u64..a.len() {
+        let sum = wide_from_u64(0u64)
+        let coeff = wide_from_u64(1u64)
+        for k in 0u64..n + 1u64 {
+            let negate = negate_odd && (n - k) % 2u64 == 1u64
+            sum = transform_add_term(sum, coeff, euler_value(a[k]), negate)?
+            if k < n { coeff = transform_next_binomial(coeff, n, k)? }
+        }
+        out[n] = (sum.hi, sum.lo)
+    }
+}
+
+// inverse is false for the Moebius transform and true for the divisor sum.
+priv fn transform_write_divisors(a: [(u64, u64)], mut out: [(u64, u64)], inverse: bool) fails { Error } {
+    check_len("out", out.len(), a.len())?
+    for index in 0u64..a.len() {
+        let n = index + 1u64
+        let sum = wide_from_u64(0u64)
+        for offset in 0u64..n {
+            let d = offset + 1u64
+            if n % d == 0u64 {
+                let value = euler_value(a[offset])
+                if inverse {
+                    sum = transform_checked(signed_checked_add(sum, value))?
+                } else {
+                    sum = transform_add_mu(sum, value, euler_mu(n / d))?
+                }
+            }
+        }
+        out[index] = (sum.hi, sum.lo)
+    }
+}
+
+pub fn binomial_transform(a: [(u64, u64)], mut out: [(u64, u64)]) fails { Error } {
+    transform_write_binomial(a, mut out, false)?
+}
+
+pub fn inverse_binomial_transform(a: [(u64, u64)], mut out: [(u64, u64)]) fails { Error } {
+    transform_write_binomial(a, mut out, true)?
+}
+
+pub fn mobius_transform(a: [(u64, u64)], mut out: [(u64, u64)]) fails { Error } {
+    transform_write_divisors(a, mut out, false)?
+}
+
+pub fn inverse_mobius_transform(a: [(u64, u64)], mut out: [(u64, u64)]) fails { Error } {
+    transform_write_divisors(a, mut out, true)?
+}

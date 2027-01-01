@@ -33,7 +33,7 @@ const fixtures = resolve('tests/fixtures/values.tsv');
 if (existsSync(fixtures)) {
   for (const row of readFileSync(fixtures, 'utf8').split('\n')) {
     const [name, args] = row.split('\t');
-    if (['berlekamp_massey', 'guess_linear_recurrence', 'euler_transform', 'inverse_euler_transform', 'linear_recurrence_nth', 'linear_recurrence_nth_mod'].includes(name)) {
+    if (['berlekamp_massey', 'guess_linear_recurrence', 'euler_transform', 'inverse_euler_transform', 'linear_recurrence_nth', 'linear_recurrence_nth_mod', 'binomial_transform', 'inverse_binomial_transform', 'mobius_transform', 'inverse_mobius_transform'].includes(name)) {
       assert(identities.has(`${name}\t${args.split(';').join('\t')}`), `missing fixture input ${args}`);
     } else if (name === 'partitions_into' || name === 'distinct_partitions_into' || name === 'fibonacci' || name === 'lucas' || name === 'fibonacci_into') {
       for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args}`));

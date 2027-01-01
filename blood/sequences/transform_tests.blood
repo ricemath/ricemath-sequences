@@ -1,0 +1,78 @@
+namespace ricemath_sequences
+
+test "binomial transform normal, inverse and empty" {
+    let one = (0u64, 1u64)
+    let out = [(0u64, 99u64); 5]
+    assert (try binomial_transform([one; 4], mut out)) == Result.Ok(())
+    assert out == [(0u64, 1u64), (0u64, 2u64), (0u64, 4u64), (0u64, 8u64), (0u64, 99u64)]
+    let back = [(0u64, 0u64); 4]
+    assert (try inverse_binomial_transform(out[0u64..4u64], mut back)) == Result.Ok(())
+    assert back == [one; 4]
+    assert (try binomial_transform([], mut out)) == Result.Ok(())
+    assert (try inverse_binomial_transform([], mut out)) == Result.Ok(())
+}
+
+test "binomial transform checks length of a first then out" {
+    let big = [(0u64, 1u64); 129]
+    let out = [(0u64, 0u64); 129]
+    assert (try binomial_transform(big, mut out[0u64..0u64])) == Result.Err(invalid("a", "more than 128 terms"))
+    assert (try inverse_binomial_transform(big, mut out)) == Result.Err(invalid("a", "more than 128 terms"))
+    let small = [(0u64, 1u64); 3]
+    assert (try binomial_transform(small, mut out[0u64..2u64])) == Result.Err(invalid("out", "buffer too short"))
+    assert (try inverse_binomial_transform(small, mut out[0u64..2u64])) == Result.Err(invalid("out", "buffer too short"))
+}
+
+test "binomial transform of 128 terms and overflow" {
+    let a = [(0u64, 1u64); 127]
+    let out = [(0u64, 0u64); 128]
+    assert (try binomial_transform(a, mut out)) == Result.Ok(())
+    assert out[126u64] == (4611686018427387904u64, 0u64)
+    // the 128th place is 2^127: it does not fit i128
+    assert (try binomial_transform([(0u64, 1u64); 128], mut out)) == Result.Err(overflow("a term or a partial sum does not fit i128"))
+    let huge = [(4611686018427387904u64, 0u64); 3]
+    let o3 = [(0u64, 0u64); 3]
+    assert (try binomial_transform(huge, mut o3)) == Result.Err(overflow("a term or a partial sum does not fit i128"))
+    let half = [(0u64, 1u64), (4611686018427387904u64, 0u64)]
+    assert (try binomial_transform(half, mut o3)) == Result.Ok(())
+}
+
+test "inverse binomial multiplies before the sign change" {
+    let min = (9223372036854775808u64, 0u64)
+    let out = [(0u64, 0u64); 2]
+    assert (try inverse_binomial_transform([min], mut out)) == Result.Ok(())
+    assert out[0u64] == min
+    assert (try inverse_binomial_transform([min, (0u64, 0u64)], mut out)) == Result.Err(overflow("a term or a partial sum does not fit i128"))
+}
+
+test "mobius transform normal and inverse divisor sums" {
+    let one = (0u64, 1u64)
+    let out = [(0u64, 0u64); 6]
+    assert (try inverse_mobius_transform([one; 6], mut out)) == Result.Ok(())
+    assert out == [(0u64, 1u64), (0u64, 2u64), (0u64, 2u64), (0u64, 3u64), (0u64, 2u64), (0u64, 4u64)]
+    let back = [(0u64, 0u64); 6]
+    assert (try mobius_transform(out, mut back)) == Result.Ok(())
+    assert back == [one; 6]
+    assert (try mobius_transform([], mut out)) == Result.Ok(())
+    assert (try inverse_mobius_transform([], mut out)) == Result.Ok(())
+}
+
+test "mobius transforms check out length and overflow" {
+    let out = [(0u64, 0u64); 3]
+    assert (try mobius_transform([(0u64, 1u64); 3], mut out[0u64..2u64])) == Result.Err(invalid("out", "buffer too short"))
+    assert (try inverse_mobius_transform([(0u64, 1u64); 3], mut out[0u64..2u64])) == Result.Err(invalid("out", "buffer too short"))
+    let min = (9223372036854775808u64, 0u64)
+    let max = (9223372036854775807u64, 18446744073709551615u64)
+    // mu(2) = -1 negates a_1 = i128::MIN
+    assert (try mobius_transform([min, (0u64, 0u64)], mut out)) == Result.Err(overflow("a term or a partial sum does not fit i128"))
+    assert (try inverse_mobius_transform([max, (0u64, 1u64)], mut out)) == Result.Err(overflow("a term or a partial sum does not fit i128"))
+    assert (try mobius_transform([(0u64, 1u64), (0u64, 2u64), (0u64, 3u64)], mut out)) == Result.Ok(())
+    assert out == [(0u64, 1u64), (0u64, 1u64), (0u64, 2u64)]
+}
+
+test "mobius function square free rule through the transform" {
+    // a = all ones: b_n = sum over d | n of mu(n / d) = [n == 1]
+    let out = [(0u64, 9u64); 30]
+    assert (try mobius_transform([(0u64, 1u64); 30], mut out)) == Result.Ok(())
+    assert out[0u64] == (0u64, 1u64)
+    for i in 1u64..30u64 { assert out[i] == (0u64, 0u64) }
+}
