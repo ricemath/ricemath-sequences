@@ -174,3 +174,32 @@ priv fn signed_rem_euclid(a: Wide, prime: u64) -> u64 {
     }
     if signed_negative(a) && remainder != 0u64 { prime - remainder } else { remainder }
 }
+
+priv fn signed_checked_sub(a: Wide, b: Wide) -> Option<Wide> {
+    let value = wide_wrapping_sub(a, b)
+    if signed_negative(a) != signed_negative(b) && signed_negative(value) != signed_negative(a) { Option.None } else { Option.Some(value) }
+}
+
+priv fn signed_checked_neg(a: Wide) -> Option<Wide> {
+    if a == wide_new(9223372036854775808u64, 0u64) { Option.None } else { Option.Some(signed_neg_bits(a)) }
+}
+
+// Truncating signed division by the positive one-based sequence index.
+priv fn signed_div_index(a: Wide, n: u64) -> Wide requires n > 0u64 {
+    let quotient = match wide_div_rem(signed_abs(a), wide_from_u64(n)) { .Some(pair) => pair.0, .None => wide_from_u64(0u64) }
+    if signed_negative(a) { signed_neg_bits(quotient) } else { quotient }
+}
+
+priv fn wide_checked_pow(a: Wide, exponent: u32) -> Option<Wide> {
+    let base = a
+    let result = wide_from_u64(1u64)
+    let k = exponent
+    while k > 0u32 {
+        if k % 2u32 != 0u32 {
+            result = match wide_checked_mul(result, base) { .Some(v) => v, .None => return Option.None }
+        }
+        k = k / 2u32
+        if k > 0u32 { base = match wide_checked_mul(base, base) { .Some(v) => v, .None => return Option.None } }
+    }
+    Option.Some(result)
+}

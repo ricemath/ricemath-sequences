@@ -1,0 +1,176 @@
+namespace ricemath_sequences
+
+// Factorization uses the same small trial divisors, primality test, square split
+// and Brent rho batches as the Rust helper. Factors are sorted before evaluation.
+priv fn arithmetic_gcd(a: u64, b: u64) -> u64 {
+    let x = a
+    let y = b
+    while y != 0u64 { let r = x % y; x = y; y = r }
+    x
+}
+
+priv fn arithmetic_difference(a: u64, b: u64) -> u64 { if a >= b { a - b } else { b - a } }
+
+priv fn arithmetic_rho_step(x: u64, c: u64, n: u64) -> u64 {
+    let square = mul_mod(x, x, n)
+    // The modular sum is widened so it cannot trap near u64::MAX.
+    match wide_div_rem(wide_wrapping_add(wide_from_u64(square), wide_from_u64(c)), wide_from_u64(n)) { .Some(pair) => pair.1.lo, .None => 0u64 }
+}
+
+priv fn arithmetic_rho(n: u64) -> u64 {
+    let c = 1u64
+    loop {
+        let y = 2u64
+        let r = 1u64
+        let q = 1u64
+        let g = 1u64
+        let x = y
+        let ys = y
+        while g == 1u64 {
+            x = y
+            for i in 0u64..r { y = arithmetic_rho_step(y, c, n) }
+            let k = 0u64
+            while k < r && g == 1u64 {
+                ys = y
+                let batch = if r - k < 128u64 { r - k } else { 128u64 }
+                for i in 0u64..batch {
+                    y = arithmetic_rho_step(y, c, n)
+                    q = mul_mod(q, arithmetic_difference(x, y), n)
+                }
+                g = arithmetic_gcd(q, n)
+                k = k + 128u64
+            }
+            r = r * 2u64
+        }
+        if g == n {
+            loop {
+                ys = arithmetic_rho_step(ys, c, n)
+                g = arithmetic_gcd(arithmetic_difference(x, ys), n)
+                if g > 1u64 { break }
+            }
+        }
+        if g != n { return g }
+        c = c + 1u64
+    }
+}
+
+priv fn arithmetic_sqrt(n: u64) -> u64 {
+    let lo = 0u64
+    let hi = 4294967296u64
+    while hi - lo > 1u64 {
+        let mid = lo + (hi - lo) / 2u64
+        if mid <= n / mid { lo = mid } else { hi = mid }
+    }
+    lo
+}
+
+priv fn arithmetic_push(mut out: [(u64, u32)], length: u64, p: u64, e: u32) -> u64 {
+    let i = 0u64
+    while i < length {
+        if out[i].0 == p { out[i] = (p, out[i].1 + e); return length }
+        if out[i].0 > p { break }
+        i = i + 1u64
+    }
+    let j = length
+    while j > i { out[j] = out[j - 1u64]; j = j - 1u64 }
+    out[i] = (p, e)
+    length + 1u64
+}
+
+priv fn arithmetic_factors(n: u64) -> [(u64, u32); 15] fails { Error } {
+    if n == 0u64 { fail invalid("n", "must be positive") }
+    let out = [(0u64, 0u32); 15]
+    let length = 0u64
+    let remaining = n
+    let d = 2u64
+    while d < 1000u64 && d <= remaining / d {
+        let e = 0u32
+        while remaining % d == 0u64 { remaining = remaining / d; e = e + 1u32 }
+        if e != 0u32 { length = arithmetic_push(mut out, length, d, e) }
+        d = if d == 2u64 { 3u64 } else { d + 2u64 }
+    }
+    let stack = [0u64; 8]
+    stack[0u64] = remaining
+    let top = 1u64
+    while top > 0u64 {
+        top = top - 1u64
+        let m = stack[top]
+        if m == 1u64 { continue }
+        if is_prime(m) { length = arithmetic_push(mut out, length, m, 1u32); continue }
+        let root = arithmetic_sqrt(m)
+        let g = if root * root == m { root } else { arithmetic_rho(m) }
+        stack[top] = g
+        stack[top + 1u64] = m / g
+        top = top + 2u64
+    }
+    out
+}
+
+pub fn totient(n: u64) -> u64 fails { Error } {
+    let result = 1u64
+    for entry in arithmetic_factors(n)? {
+        if entry.1 != 0u32 {
+            let power = 1u64
+            for i in 1u32..entry.1 { power = power * entry.0 }
+            result = result * (power * (entry.0 - 1u64))
+        }
+    }
+    result
+}
+
+pub fn mobius(n: u64) -> i8 fails { Error } {
+    let result = 1i8
+    for entry in arithmetic_factors(n)? {
+        if entry.1 > 1u32 { return 0i8 }
+        if entry.1 != 0u32 { result = -result }
+    }
+    result
+}
+
+pub fn divisor_count(n: u64) -> u64 fails { Error } {
+    let result = 1u64
+    for entry in arithmetic_factors(n)? { if entry.1 != 0u32 { result = result * (entry.1.to_u64() + 1u64) } }
+    result
+}
+
+priv fn divisor_checked(value: Option<Wide>) -> Wide fails { Error } {
+    match value { .Some(v) => v, .None => fail overflow("the divisor sum does not fit the output type") }
+}
+
+priv fn divisor_sum(k: u32, n: u64) -> Wide fails { Error } {
+    let result = wide_from_u64(1u64)
+    for entry in arithmetic_factors(n)? {
+        if entry.1 != 0u32 {
+            let power = divisor_checked(wide_checked_pow(wide_from_u64(entry.0), k))?
+            let term = wide_from_u64(1u64)
+            let sum = wide_from_u64(1u64)
+            for i in 0u32..entry.1 {
+                term = divisor_checked(wide_checked_mul(term, power))?
+                sum = divisor_checked(wide_checked_add(sum, term))?
+            }
+            result = divisor_checked(wide_checked_mul(result, sum))?
+        }
+    }
+    result
+}
+
+pub fn divisor_sigma(k: u32, n: u64) -> u64 fails { Error } {
+    fit_u64(divisor_sum(k, n)?, "the divisor sum does not fit the output type")?
+}
+
+pub fn divisor_sigma_u128(k: u32, n: u64) -> (u64, u64) fails { Error } {
+    let value = divisor_sum(k, n)?
+    (value.hi, value.lo)
+}
+
+pub fn omega(n: u64) -> u32 fails { Error } {
+    let result = 0u32
+    for entry in arithmetic_factors(n)? { if entry.1 != 0u32 { result = result + 1u32 } }
+    result
+}
+
+pub fn big_omega(n: u64) -> u32 fails { Error } {
+    let result = 0u32
+    for entry in arithmetic_factors(n)? { result = result + entry.1 }
+    result
+}

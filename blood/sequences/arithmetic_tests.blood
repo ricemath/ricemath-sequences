@@ -1,0 +1,61 @@
+namespace ricemath_sequences
+
+test "Arithmetic normal identity square parity and zero errors" {
+    assert (try totient(12u64)) == Result.Ok(4u64)
+    assert (try mobius(6u64)) == Result.Ok(1i8)
+    assert (try mobius(30u64)) == Result.Ok(-1i8)
+    assert (try mobius(49u64)) == Result.Ok(0i8)
+    assert (try divisor_count(12u64)) == Result.Ok(6u64)
+    assert (try divisor_sigma(1u32, 12u64)) == Result.Ok(28u64)
+    assert (try divisor_sigma_u128(1u32, 12u64)) == Result.Ok((0u64, 28u64))
+    assert (try omega(12u64)) == Result.Ok(2u32)
+    assert (try big_omega(12u64)) == Result.Ok(3u32)
+    assert (try totient(1u64)) == Result.Ok(1u64)
+    assert (try mobius(1u64)) == Result.Ok(1i8)
+    assert (try divisor_count(1u64)) == Result.Ok(1u64)
+    assert (try divisor_sigma(4294967295u32, 1u64)) == Result.Ok(1u64)
+    assert (try omega(1u64)) == Result.Ok(0u32)
+    assert (try big_omega(1u64)) == Result.Ok(0u32)
+    let error = invalid("n", "must be positive")
+    assert (try totient(0u64)) == Result.Err(error.clone())
+    assert (try mobius(0u64)) == Result.Err(error.clone())
+    assert (try divisor_count(0u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma(0u32, 0u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma_u128(4294967295u32, 0u64)) == Result.Err(error.clone())
+    assert (try omega(0u64)) == Result.Err(error.clone())
+    assert (try big_omega(0u64)) == Result.Err(error)
+}
+
+test "Arithmetic wide overflow and largest inputs" {
+    let error = overflow("the divisor sum does not fit the output type")
+    assert (try divisor_sigma(64u32, 2u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma_u128(128u32, 2u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma_u128(127u32, 2u64)) == Result.Ok((9223372036854775808u64, 1u64))
+    assert (try divisor_sigma_u128(1u32, 18446744073709551557u64)) == Result.Ok((0u64, 18446744073709551558u64))
+    assert (try divisor_sigma_u128(2u32, 18446744073709551557u64)) is .Ok(_)
+    assert (try divisor_sigma_u128(3u32, 18446744073709551557u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma_u128(2u32, 9223372036854775808u64)) is .Ok(_)
+    assert (try divisor_sigma_u128(128u32, 4u64)) == Result.Err(error)
+    assert (try omega(614889782588491410u64)) == Result.Ok(15u32)
+    assert (try big_omega(9223372036854775808u64)) == Result.Ok(63u32)
+    assert (try divisor_count(18446744073709551615u64)) == Result.Ok(128u64)
+}
+
+test "Arithmetic independent divisor identities and sorted factors" {
+    assert (try arithmetic_factors(12u64)) is .Ok(_)
+    let factors = arithmetic_factors(12u64) catch { Error.InvalidInput { .. } => return, Error.Overflow { .. } => return, Error.NoValue { .. } => return }
+    assert factors[0u64] == (2u64, 2u32) && factors[1u64] == (3u64, 1u32)
+    for n in 1u64..100u64 {
+        let count = 0u64
+        let phi = 0u64
+        let sum = 0u64
+        for d in 1u64..n + 1u64 {
+            if n % d == 0u64 { count = count + 1u64; sum = sum + d }
+            if arithmetic_gcd(n, d) == 1u64 { phi = phi + 1u64 }
+        }
+        assert (try divisor_count(n)) == Result.Ok(count)
+        assert (try divisor_sigma(0u32, n)) == Result.Ok(count)
+        assert (try divisor_sigma(1u32, n)) == Result.Ok(sum)
+        assert (try totient(n)) == Result.Ok(phi)
+    }
+}

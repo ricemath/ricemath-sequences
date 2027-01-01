@@ -48,6 +48,7 @@ priv fn wide_list(values: [(u64, u64)]) -> str {
 
 priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     let name = fields[0u64]
+    if name == "euler_transform" || name == "inverse_euler_transform" || name == "totient" || name == "mobius" || name == "divisor_count" || name == "divisor_sigma" || name == "divisor_sigma_u128" || name == "omega" || name == "big_omega" { return transform_evaluate(fields)? }
     if name == "error" {
         if fields.len() != 3u64 { fail ReplayError.Mismatch }
         let error = match fields[1u64] {
@@ -89,6 +90,8 @@ priv fn replay(text: str) -> u64 fails { ReplayError } {
     let expected = case_identities()
     let seen: Vec<str> = Vec.new()
     let lines = text.split("\n")
+    let count = if text.ends_with("\n") { lines.len() - 1u64 } else { lines.len() }
+    if count != expected.len() { fail ReplayError.Mismatch }
     for i in 0u64..lines.len() {
         let line = lines[i]
         if i + 1u64 == lines.len() && line == "" { break }
@@ -96,14 +99,19 @@ priv fn replay(text: str) -> u64 fails { ReplayError } {
         if fields.len() < 3u64 { fail ReplayError.Mismatch }
         let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
         if !expected.contains(identity) || seen.contains(identity) { fail ReplayError.Difference { actual: identity.clone(), expected: "unique known identity" } }
+        seen.push(identity.clone())
+    }
+    if seen.len() != expected.len() { fail ReplayError.Mismatch }
+    for line in lines {
+        if line == "" { continue }
+        let fields = line.split("\t")
+        let identity = std.text.join(fields.slice(0u64, fields.len() - 1u64), "\t")
         let actual = evaluate(fields) catch {
             ReplayError.Mismatch => fail ReplayError.Difference { actual: "evaluation refused", expected: identity.clone() },
             ReplayError.Difference { actual, expected } => fail ReplayError.Difference { actual: actual.clone(), expected: expected.clone() },
         }
         if actual != fields[fields.len() - 1u64] { fail ReplayError.Difference { actual: "${identity}: ${actual}", expected: fields[fields.len() - 1u64].clone() } }
-        seen.push(identity.clone())
     }
-    if seen.len() != expected.len() { fail ReplayError.Mismatch }
     seen.len()
 }
 

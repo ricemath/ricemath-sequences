@@ -33,10 +33,14 @@ const fixtures = resolve('tests/fixtures/values.tsv');
 if (existsSync(fixtures)) {
   for (const row of readFileSync(fixtures, 'utf8').split('\n')) {
     const [name, args] = row.split('\t');
-    if (name === 'berlekamp_massey' || name === 'guess_linear_recurrence') {
+    if (['berlekamp_massey', 'guess_linear_recurrence', 'euler_transform', 'inverse_euler_transform'].includes(name)) {
       assert(identities.has(`${name}\t${args.split(';').join('\t')}`), `missing fixture input ${args}`);
     } else if (name === 'partitions_into' || name === 'distinct_partitions_into' || name === 'fibonacci' || name === 'lucas' || name === 'fibonacci_into') {
       for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args}`));
+    } else if (['totient', 'mobius', 'divisor_count', 'omega', 'big_omega'].includes(name)) {
+      assert(identities.has(`${name}\t${args}`), `missing fixture input ${name} ${args}`);
+    } else if (name === 'divisor_sigma') {
+      for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args.split(';').join('\t')}`));
     } else if (name === 'fibonacci_index') {
       assert(identities.has(`${name}\t${args}`));
     }

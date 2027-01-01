@@ -114,3 +114,23 @@ test "division full width divisors and quotient reconstruction" {
         }
     }
 }
+
+test "signed subtraction negation division and powers boundaries" {
+    let min = wide_new(9223372036854775808u64, 0u64)
+    let max = wide_new(9223372036854775807u64, 18446744073709551615u64)
+    let one = wide_from_u64(1u64)
+    assert signed_checked_neg(min) is .None
+    assert signed_checked_neg(max) == Option.Some(signed_neg_bits(max))
+    assert signed_checked_sub(min, one) is .None
+    assert signed_checked_sub(max, signed_neg_bits(one)) is .None
+    assert signed_checked_sub(min, min) == Option.Some(wide_from_u64(0u64))
+    assert signed_checked_sub(min, signed_neg_bits(one)) == Option.Some(wide_new(9223372036854775808u64, 1u64))
+    assert signed_div_index(min, 1u64) == min
+    assert signed_div_index(min, 2u64) == signed_neg_bits(wide_new(4611686018427387904u64, 0u64))
+    assert signed_div_index(signed_neg_bits(wide_from_u64(7u64)), 2u64) == signed_neg_bits(wide_from_u64(3u64))
+    assert wide_checked_pow(wide_from_u64(2u64), 127u32) == Option.Some(min)
+    assert wide_checked_pow(wide_from_u64(2u64), 128u32) is .None
+    assert wide_checked_pow(wide_max(), 1u32) == Option.Some(wide_max())
+    assert wide_checked_pow(wide_max(), 0u32) == Option.Some(one)
+    assert wide_checked_pow(wide_max(), 2u32) is .None
+}

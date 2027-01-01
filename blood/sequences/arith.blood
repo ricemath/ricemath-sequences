@@ -1,8 +1,8 @@
 namespace ricemath_sequences
 
 // Crate-internal integer helpers: mul_mod, pow_mod and is_prime, with the Montgomery form
-// they need. Not ported: gcd, isqrt, factor, checked_mul_div: the first public modules
-// (berlekamp_massey, partitions) do not call them.
+// they need. Arithmetic-specific gcd, square root and factorization are in arithmetic.blood.
+// The general checked_mul_div helper is not needed by these modules.
 
 // The prime numbers below 50.
 priv fn small_primes() -> [u64; 15] {
