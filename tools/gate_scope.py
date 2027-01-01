@@ -258,6 +258,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    short, left_out = shorten(text, {CORE_MARK})
+    if any(CORE.match(title) for title in left_out) or not any(language(t) for t in left_out):
+        errors.append("tests only: the Rust steps must stay and the language steps go")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
