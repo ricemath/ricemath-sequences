@@ -53,10 +53,10 @@ priv fn mont_mul(c: Mont, a: u64, b: u64) -> u64 { mont_reduce(c, wide_mul_u64(a
 // b^e mod m for an odd m > 1, computed in the Montgomery form.
 priv fn pow_mod_odd(b: u64, e: u64, m: u64) -> u64 {
     let c = mont_new(m)
-    loop (e: u64 = e, base: u64 = mont_to_form(c, b % m), r: u64 = mont_to_form(c, 1u64)) {
-        if e == 0u64 { break mont_reduce(c, wide_from_u64(r)) }
-        let r2 = if (e & 1u64) == 1u64 { mont_mul(c, r, base) } else { r }
-        continue(e >> 1u64, mont_mul(c, base, base), r2)
+    loop (k: u64 = e, base: u64 = mont_to_form(c, b % m), r: u64 = mont_to_form(c, 1u64)) {
+        if k == 0u64 { break mont_reduce(c, wide_from_u64(r)) }
+        let r2 = if (k & 1u64) == 1u64 { mont_mul(c, r, base) } else { r }
+        continue(k >> 1u64, mont_mul(c, base, base), r2)
     }
 }
 
@@ -65,10 +65,10 @@ priv fn pow_mod(b: u64, e: u64, m: u64) -> u64
     requires m > 0u64
 {
     if m > 1u64 && m % 2u64 == 1u64 { return pow_mod_odd(b, e, m) }
-    loop (e: u64 = e, base: u64 = b % m, r: u64 = 1u64 % m) {
-        if e == 0u64 { break r }
-        let r2 = if (e & 1u64) == 1u64 { mul_mod(r, base, m) } else { r }
-        continue(e >> 1u64, mul_mod(base, base, m), r2)
+    loop (k: u64 = e, base: u64 = b % m, r: u64 = 1u64 % m) {
+        if k == 0u64 { break r }
+        let r2 = if (k & 1u64) == 1u64 { mul_mod(r, base, m) } else { r }
+        continue(k >> 1u64, mul_mod(base, base, m), r2)
     }
 }
 
