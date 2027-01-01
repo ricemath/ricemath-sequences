@@ -1,7 +1,7 @@
 // Exercise the compiled replay against runtime Rust results and corrupted copies.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
@@ -44,6 +44,16 @@ if (existsSync(fixtures)) {
 }
 for (const name of ['berlekamp_massey', 'partitions_into', 'distinct_partitions_into', 'partitions_into_u128', 'distinct_partitions_into_u128', 'fibonacci', 'fibonacci_u128', 'lucas', 'lucas_u128', 'fibonacci_into', 'fibonacci_into_u128', 'fibonacci_index', 'guess_linear_recurrence']) {
   assert(lines.filter(line => line.startsWith(`${name}\t`)).length >= 3, name);
+}
+// Given each public native function, require runtime cases; a new function cannot
+// silently escape comparison when the manually maintained identities omit it.
+for (const file of readdirSync('blood/sequences')) {
+  if (!file.endsWith('.blood') || file.endsWith('_tests.blood')) continue;
+  const source = readFileSync(join('blood/sequences', file), 'utf8');
+  for (const match of source.matchAll(/^pub fn (\w+)\(/gm)) {
+    const name = match[1] === 'error_message' ? 'error' : match[1];
+    assert(lines.filter(line => line.startsWith(`${name}\t`)).length >= 3, `public function lacks cases: ${name}`);
+  }
 }
 run('exact runtime table', `${lines.join('\n')}\n`, true);
 run('reordered complete table', [...lines].reverse().join('\n'), true);

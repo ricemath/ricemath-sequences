@@ -22,7 +22,7 @@ PY
 want=$(python3 -I tools/blood/check_sources.py)
 case "$want" in '' | *[!0-9]*) echo "Blood: bad test count: $want" >&2; exit 1 ;; esac
 [ "$want" -gt 0 ] || { echo "Blood: no test found" >&2; exit 1; }
-cargo run --offline --locked --quiet --example blood_table > target/blood/table.tsv
+nice -n 10 cargo run --offline --locked --quiet -j 2 --example blood_table > target/blood/table.tsv
 blood_run() { (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood "$@"); }
 blood_run check
 summary=$(blood_run test 2>&1) || { printf '%s\n' "$summary" >&2; exit 1; }
