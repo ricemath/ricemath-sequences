@@ -211,11 +211,11 @@ sub radical {
 }
 
 sub abc_quality {
-    my ( $left, $right, $c ) = @_;
-    $left = _arg( $left, 64, 'a', 1 );
-    $right = _arg( $right, 64, 'b', 1 );
-    $c = _arg( $c, 64, 'c', 0 );
-    my $sum = $U64->fit( $left->copy->badd($right), 'a + b does not fit a u64' );
+    my ( $summand_a, $summand_b, $c ) = @_;
+    $summand_a = _arg( $summand_a, 64, 'a', 1 );
+    $summand_b = _arg( $summand_b, 64, 'b', 1 );
+    $c         = _arg( $c,         64, 'c', 0 );
+    my $sum = $U64->fit( $summand_a->copy->badd($summand_b), 'a + b does not fit a u64' );
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
         name   => 'c',
         reason => 'c must equal a + b'
@@ -223,8 +223,10 @@ sub abc_quality {
     Math::RiceMath::Sequences::Error::InvalidInput->throw(
         name   => 'b',
         reason => 'a and b must be coprime'
-    ) if !Math::BigInt::bgcd( $left, $right )->is_one;
-    return log( $c->numify ) / ( log( radical($left) ) + log( radical($right) ) + log( radical($c) ) );
+    ) if !Math::BigInt::bgcd( $summand_a, $summand_b )->is_one;
+    return
+        log( $c->numify )
+        / ( log( radical($summand_a) ) + log( radical($summand_b) ) + log( radical($c) ) );
 }
 
 1;
