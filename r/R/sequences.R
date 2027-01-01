@@ -285,6 +285,12 @@ nth_prime <- function(n) .one("nth_prime", n)
 #' @export
 totient <- function(n) .one("totient", n)
 
+#' Radical: the product of the different primes that divide n
+#' @param n A positive whole number.
+#' @return The radical, as a decimal string.
+#' @export
+radical <- function(n) .one("radical", n)
+
 #' Moebius function
 #' @param n A positive whole number.
 #' @return -1, 0 or 1, as an integer.

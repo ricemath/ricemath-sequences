@@ -998,19 +998,15 @@ Console.WriteLine(Sequences.LinearRecurrenceNthMod(new ulong[] { 1, 1 }, new ulo
 
 `Sequences` has the Motzkin, Schroeder, zigzag, Bernoulli and Genocchi numbers: `Motzkin`, `SchroederLarge`, `SchroederSmall`, `Zigzag` (each with a `U128` form that returns a `UInt128`, except `Zigzag` which has `ZigzagU128`), `ZigzagWorkLen`, `Bernoulli` and `Genocchi`. The methods make the work buffer for you. `Bernoulli` returns a tuple of a numerator (`Int128`) and a denominator (`UInt128`). A result that does not fit throws `SequencesException` with the kind `Overflow`.
 
-## Functions not offered yet
+## Prime counting, factoring and the abc quality
 
-The C library has the prime count. This package does not wrap it yet, because it needs a caller work buffer. Use the C library for it: `rm_sequences_prime_count`, `rm_sequences_prime_count_work_len`.
+`Sequences.PrimeCount(ulong x)` gives the number of primes at most x; it makes the work buffer for you. `Sequences.PrimeCountWorkLen(ulong x)` gives the number of work entries the C function needs. `Sequences.Factor(ulong n)` gives the prime factors of n (at least 1) in ascending order as an array of `(ulong Prime, uint Exponent)`. `Sequences.Radical(ulong n)` gives the product of the distinct primes of n. `Sequences.AbcQuality(ulong a, ulong b, ulong c)` gives ln(c) / ln(radical(a b c)) as a `double`. An input that is not valid, or a result that does not fit, throws `SequencesException`.
 
-Not in this language: `prime_count`, `prime_count_work_len`.
-
-The C library also has the factor and wide-prime functions. This package does not wrap them yet, because their results are 128-bit values, lists of prime and exponent pairs, or a ratio that needs a three-input call. Use the C library for them: `rm_sequences_is_prime_u128`, `rm_sequences_factor`, `rm_sequences_factor_u128`, `rm_sequences_radical`, `rm_sequences_abc_quality`.
+Not in this language: `is_prime_u128` and `factor_u128`. Their C argument is a 128-bit integer passed by value. The .NET runtime does not marshal `UInt128` by value, and the layout differs between ABIs. Use the C library for them: `rm_sequences_is_prime_u128`, `rm_sequences_factor_u128`. The reason is also in docs/language-coverage.md.
 
 ## Errors
 
 Every error is a `SequencesException`. Read `Kind` for the `ErrorKind`: `InvalidInput`, `Overflow`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`. `Reason` and `Field` give the detail.
-
-Not in this language: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality`.
 
 ## Release notes
 

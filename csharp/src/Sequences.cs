@@ -376,6 +376,53 @@ public static unsafe class Sequences
         return o != 0;
     }
 
+    /// <summary>The number of ulong work entries that PrimeCount needs for x.</summary>
+    public static int PrimeCountWorkLen(ulong x)
+    {
+        Detail d = default;
+        nuint o;
+        Check(Native.PrimeCountWorkLen(x, &o, &d), &d);
+        return checked((int)o);
+    }
+
+    /// <summary>The number of primes at most x. The method makes the work buffer.</summary>
+    public static ulong PrimeCount(ulong x)
+    {
+        using var w = new Buf<ulong>(x < 2 ? 0 : PrimeCountWorkLen(x));
+        Detail d = default;
+        ulong o;
+        Check(Native.PrimeCount(x, w.P, (nuint)w.Length, &o, &d), &d);
+        return o;
+    }
+
+    /// <summary>The prime factors of n (at least 1) in ascending order, each with its exponent.</summary>
+    public static (ulong Prime, uint Exponent)[] Factor(ulong n)
+    {
+        using var p = new Buf<ulong>(15);
+        using var e = new Buf<uint>(15);
+        Detail d = default;
+        nuint w;
+        Check(Native.Factor(n, p.P, e.P, 15, &w, &d), &d);
+        var r = new (ulong, uint)[(int)w];
+        for (int i = 0; i < r.Length; i++)
+        {
+            r[i] = (p.P[i], e.P[i]);
+        }
+        return r;
+    }
+
+    /// <summary>The radical of n (at least 1): the product of its distinct primes.</summary>
+    public static ulong Radical(ulong n) => U64(&Native.Radical, n);
+
+    /// <summary>The quality of the abc triple: ln(c) / ln(radical(a b c)).</summary>
+    public static double AbcQuality(ulong a, ulong b, ulong c)
+    {
+        Detail d = default;
+        double o;
+        Check(Native.AbcQuality(a, b, c, &o, &d), &d);
+        return o;
+    }
+
     /// <summary>The smallest prime above n.</summary>
     public static ulong NextPrime(ulong n) => U64(&Native.NextPrime, n);
 

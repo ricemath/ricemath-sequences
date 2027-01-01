@@ -266,6 +266,7 @@ public final class ReplayTest {
         }
         Check.isTrue(rows > 1500, "too few replayed rows: " + rows);
         System.out.println("replayed " + rows + " rows, " + skipped + " beyond the C argument types");
+        FactorReplayTest.run();
         Check.finish("ReplayTest", rows);
     }
 }
