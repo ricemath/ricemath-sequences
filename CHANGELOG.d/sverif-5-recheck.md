@@ -1,0 +1,1 @@
+- Independently rechecked the final SVERIF repairs; confirmed C wide integers, binding signatures, Python scalar limits and wasm row limits, retaining grade B for incomplete four-surface boundary evidence.
