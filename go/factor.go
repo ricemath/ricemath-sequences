@@ -424,8 +424,17 @@ func AbcQuality(a, b, c uint64) (float64, error) {
 	if gcd64(a, b) != 1 {
 		return 0, &InvalidInputError{Name: "b", Reason: "a and b must be coprime"}
 	}
-	ra, _ := Radical(a)
-	rb, _ := Radical(b)
-	rc, _ := Radical(c)
+	ra, err := Radical(a)
+	if err != nil {
+		return 0, err
+	}
+	rb, err := Radical(b)
+	if err != nil {
+		return 0, err
+	}
+	rc, err := Radical(c)
+	if err != nil {
+		return 0, err
+	}
 	return lnU64(c) / (lnU64(ra) + lnU64(rb) + lnU64(rc)), nil
 }

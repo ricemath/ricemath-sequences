@@ -66,3 +66,17 @@ test_that("bad input to the named numbers gives an error that tryCatch can read"
   expect_s3_class(err, "ricemath_error")
   expect_identical(motzkin(3), "4")
 })
+
+test_that("radical agrees with the replay data of the repository", {
+  path <- file.path(test_path(), "..", "..", "..", "tests", "data", "plain_api.tsv")
+  skip_if(!file.exists(path), "the repository data is not next to this package")
+  rows <- grep("^radical\\(", readLines(path, warn = FALSE), value = TRUE)
+  expect_gt(length(rows), 0L)
+  for (row in rows) {
+    cells <- strsplit(row, "\t", fixed = TRUE)[[1L]]
+    arg <- gsub("_", "", sub("^radical\\((.*)\\)$", "\\1", cells[[1L]]))
+    parts <- as.numeric(strsplit(arg, " * ", fixed = TRUE)[[1L]])
+    expected <- sub("^Ok\\((.*)\\)$", "\\1", cells[[2L]])
+    expect_identical(radical(format(prod(parts), scientific = FALSE)), expected)
+  }
+})

@@ -1,0 +1,1 @@
+- C#: add PrimeCount, PrimeCountWorkLen, Factor, Radical and AbcQuality; document why IsPrimeU128 and FactorU128 are not wrapped.

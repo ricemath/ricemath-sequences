@@ -1,8 +1,0 @@
-# Functions of the C header that this language does not have yet. Write them; add no line.
-abc_quality
-factor
-factor_u128
-is_prime_u128
-prime_count
-prime_count_work_len
-radical

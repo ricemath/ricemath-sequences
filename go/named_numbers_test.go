@@ -126,7 +126,8 @@ func TestBernoulliGenocchiMatchReference(t *testing.T) {
 	if good < 30 {
 		t.Fatalf("bernoulli largest index %d", good)
 	}
-	if got, _ := Bernoulli(16, work); signedBig(got.Numerator).Int64() != -3617 || got.Denominator.Lo != 510 {
+	got, err := Bernoulli(16, work)
+	if err != nil || signedBig(got.Numerator).Int64() != -3617 || got.Denominator.Lo != 510 {
 		t.Fatalf("B_16 = %v", got)
 	}
 }

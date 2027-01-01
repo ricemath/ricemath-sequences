@@ -25,7 +25,7 @@ typedef struct { const char *name; enum Shape shape; void *fn; } Entry;
 #define E(n, s) { #n, s, (void *)rm_sequences_##n }
 static const Entry TABLE[] = {
   E(totient, S_U64_U64), E(divisor_count, S_U64_U64), E(next_prime, S_U64_U64),
-  E(prev_prime, S_U64_U64),
+  E(prev_prime, S_U64_U64), E(radical, S_U64_U64),
   E(catalan, S_U32_U64), E(bell, S_U32_U64), E(factorial, S_U32_U64),
   E(double_factorial, S_U32_U64), E(subfactorial, S_U32_U64), E(fibonacci, S_U32_U64),
   E(lucas, S_U32_U64), E(nth_prime, S_U32_U64),

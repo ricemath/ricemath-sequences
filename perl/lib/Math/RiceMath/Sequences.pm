@@ -12,7 +12,8 @@ our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod
     partitions_into distinct_partitions_into is_prime next_prime prev_prime primes_into nth_prime
     binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform
-    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
+    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi
+    is_prime_u128 factor_u128 radical abc_quality prime_count prime_count_work_len);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -30,8 +31,10 @@ use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_
 
 use Math::RiceMath::Sequences::NamedNumbers
     qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
+use Math::RiceMath::Sequences::Factor     qw(is_prime_u128 factor_u128 radical abc_quality);
 use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
-use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime);
+use Math::RiceMath::Sequences::Primes
+    qw(is_prime next_prime prev_prime primes_into nth_prime prime_count prime_count_work_len);
 use Math::RiceMath::Sequences::Transform
     qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 
@@ -59,8 +62,8 @@ Version v0.1.2.
 =head1 DESCRIPTION
 
 This library calculates integer sequences, counting functions and prime numbers. It also
-transforms sequences and finds or evaluates linear recurrences. Every successful result is
-exact. Results have fixed integer ranges. The library is pure Perl. It has no runtime dependency
+transforms sequences and finds or evaluates linear recurrences. Integer and fraction results are
+exact; C<abc_quality> returns a floating point logarithm ratio. Results have fixed integer ranges. The library is pure Perl. It has no runtime dependency
 outside the Perl core.
 
 =head1 INSTALLATION
@@ -989,6 +992,102 @@ Use p >= 2, L >= 1, residues below p, init length L, and work length >= 4*L.
 
 Output: C<< 99 >>.
 
+=head2 is_prime_u128
+
+Classifies a u128 integer as composite, prime or probable prime.
+
+B<Call:> C<< Math::RiceMath::Sequences::is_prime_u128(n) >>.
+
+B<Inputs:> n is an unsigned integer below 2^128.
+
+B<Result:> Composite, Prime below 2^64, or ProbablePrime above that range; the latter is not a proof.
+
+B<Errors:> InvalidInput names n outside the u128 range.
+
+    print Math::RiceMath::Sequences::is_prime_u128(97), "\n";
+
+Output: C<< Prime >>.
+
+=head2 factor_u128
+
+Finds prime factors within a fixed search budget.
+
+B<Call:> C<< Math::RiceMath::Sequences::factor_u128(n, max_steps) >>.
+
+B<Inputs:> n is positive u128; max_steps is a u64 count.
+
+B<Result:> A hash reference with factors (ascending [prime string, exponent] pairs), count, and rest (the unsplit composite part, 1 when complete). Wide factors are probable primes.
+
+B<Errors:> InvalidInput names n or max_steps when outside its domain.
+
+    print Math::RiceMath::Sequences::factor_u128(360, 1000)->{count}, "\n";
+
+Output: C<< 3 >>.
+
+=head2 radical
+
+Multiplies the distinct primes of a positive number.
+
+B<Call:> C<< Math::RiceMath::Sequences::radical(n) >>.
+
+B<Inputs:> n is a positive u64 integer.
+
+B<Result:> An exact decimal string containing the product of distinct primes.
+
+B<Errors:> InvalidInput names n when it is not a positive u64.
+
+    print Math::RiceMath::Sequences::radical(735134400), "\n";
+
+Output: C<< 510510 >>.
+
+=head2 abc_quality
+
+Measures the logarithm ratio of a coprime abc triple.
+
+B<Call:> C<< Math::RiceMath::Sequences::abc_quality(a, b, c) >>.
+
+B<Inputs:> a and b are positive u64 integers, c is u64, a+b=c, and gcd(a,b)=1.
+
+B<Result:> A floating point number: log(c)/(log(rad(a))+log(rad(b))+log(rad(c))).
+
+B<Errors:> InvalidInput names a, b or c for an invalid argument or triple; Overflow if a+b exceeds u64.
+
+    printf "%.6f\n", Math::RiceMath::Sequences::abc_quality(1, 8, 9);
+
+Output: C<< 1.226294 >>.
+
+=head2 prime_count
+
+Counts primes at most x.
+
+B<Call:> C<< Math::RiceMath::Sequences::prime_count(x) >>.
+
+B<Inputs:> x is a u64 integer. Workspace grows with sqrt(x); choose x to fit available memory and time.
+
+B<Result:> An exact decimal string containing the number of primes at most x.
+
+B<Errors:> InvalidInput names x when it is outside u64.
+
+    print Math::RiceMath::Sequences::prime_count(1234567), "\n";
+
+Output: C<< 95360 >>.
+
+=head2 prime_count_work_len
+
+Reports the number of quotient-sieve count entries.
+
+B<Call:> C<< Math::RiceMath::Sequences::prime_count_work_len(x) >>.
+
+B<Inputs:> x is a u64 integer.
+
+B<Result:> An exact decimal string: 2*(floor(sqrt(x))+1). The Perl count function manages its own memory.
+
+B<Errors:> InvalidInput names x when it is outside u64.
+
+    print Math::RiceMath::Sequences::prime_count_work_len(1234567), "\n";
+
+Output: C<< 2224 >>.
+
 =head1 ERRORS
 
 Calls throw objects derived from L<Math::RiceMath::Sequences::Error>.
@@ -1032,8 +1131,8 @@ C<u32>, C<u64> and C<u128> are unsigned integers below C<2**32>, C<2**64> and C<
 is C<-2**127> through C<2**127-1>. Unsigned sequence results use u128. Prime results use u64.
 Quote large input integers as decimal strings to prevent rounding by Perl. Keep large results as
 decimal strings. Use core L<Math::BigInt> for later arithmetic. Results are bounded integers.
-They are not unbounded big integers. No function uses floating point. There are no float
-precision variants.
+They are not unbounded big integers. C<abc_quality> uses native floating point
+logarithms. There are no float precision variants.
 
 Arrays are references. Allocate output and scratch lengths before the call. Keep input, output
 and scratch arrays separate. Empty prefix arrays are valid. Fills return no value. Transforms
@@ -1045,7 +1144,9 @@ C<2*L E<lt>= N>. An integer guess must pass this length check and match all term
 transforms start at index zero. Moebius and Euler transforms start at mathematical index one,
 stored at offset zero. Euler division truncates toward zero.
 
-Every successful result is exact. There is no rounding tolerance. Products and partial sums have
+Integer and fraction results are exact. C<abc_quality> tests allow a relative
+rounding error of 1e-14. C<ProbablePrime> above 2^64 reports a passed
+Baillie-PSW test rather than a proof of primality. Products and partial sums have
 range checks. An intermediate step can overflow before cancellation, even when the final
 mathematical result would fit. Tests compare exact values, identities, inverse pairs, membership
 and boundary errors.
@@ -1057,7 +1158,7 @@ L<Math::RiceMath::Sequences::Combinatorial>; L<Math::RiceMath::Sequences::Elemen
 L<Math::RiceMath::Sequences::Error::InvalidInput>; L<Math::RiceMath::Sequences::Error::NoValue>;
 L<Math::RiceMath::Sequences::Error::Overflow>; L<Math::RiceMath::Sequences::Error>;
 L<Math::RiceMath::Sequences::EulerTransform>; L<Math::RiceMath::Sequences::Fibonacci>;
-L<Math::RiceMath::Sequences::Guess>; L<Math::RiceMath::Sequences::LinearRecurrence>;
+L<Math::RiceMath::Sequences::Factor>; L<Math::RiceMath::Sequences::Guess>; L<Math::RiceMath::Sequences::LinearRecurrence>;
 L<Math::RiceMath::Sequences::Partitions>; L<Math::RiceMath::Sequences::Primes>;
 L<Math::RiceMath::Sequences::Transform>; L<Math::RiceMath::Sequences::Uint>.
 
