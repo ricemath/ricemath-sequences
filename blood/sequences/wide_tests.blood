@@ -1,0 +1,8 @@
+namespace ricemath_sequences
+
+test "wide add carries" {
+    let s = wide_wrapping_add(wide_from_u64(18446744073709551615u64), wide_from_u64(1u64))
+    assert s == wide_new(1u64, 0u64)
+    assert wide_checked_add(wide_max(), wide_from_u64(1u64)) is .None
+    assert wide_saturating_add(wide_max(), wide_from_u64(1u64)) == wide_max()
+}
