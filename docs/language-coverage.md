@@ -12,8 +12,10 @@ can never have is in the table below, with the technical reason.
 | ada | schroeder_large_u128 | the name is Schroeder_Large; its result type is the 128-bit `U128` |
 | ada | schroeder_small_u128 | the name is Schroeder_Small; its result type is the 128-bit `U128` |
 | ada | zigzag_u128 | the name is Zigzag; its result type is the 128-bit `U128` |
-| excel | factor_u128 | the input is a 128-bit integer and the result is a list of primes with exponents and a rest; an Excel cell holds one 53-bit number or one text |
-| excel | is_prime_u128 | the input is a 128-bit integer; an Excel number has 53 bits, so a cell cannot give the value |
+| excel | abc_quality | the add-in calls the WebAssembly interface, which has no operation for the floating-point abc quality result |
+| excel | factor_u128 | the add-in calls the WebAssembly interface, which has no operation for the factor records and unsplit rest |
+| excel | is_prime_u128 | the add-in calls the WebAssembly interface, which has no operation for the composite, prime or probable-prime result |
+| excel | radical | the add-in calls the WebAssembly interface, which has no operation for the radical |
 | go | motzkin_u128 | the name is Motzkin[U128] |
 | go | schroeder_large_u128 | the name is SchroederLarge[U128] |
 | go | schroeder_small_u128 | the name is SchroederSmall[U128] |

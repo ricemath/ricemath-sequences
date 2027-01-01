@@ -1,1 +1,1 @@
-- Close 13 language gaps of the C header: rows with the name or the technical reason in `docs/language-coverage.md` for Ada, Excel, Go and MATLAB, and a `version` section in the COBOL page.
+- Close 15 language gaps of the C header: rows with the name or the technical reason in `docs/language-coverage.md` for Ada, Excel, Go and MATLAB, and a `version` section in the COBOL page.
