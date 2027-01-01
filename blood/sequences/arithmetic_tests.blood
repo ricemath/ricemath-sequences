@@ -1,0 +1,27 @@
+namespace ricemath_sequences
+
+test "Arithmetic normal identity square parity and zero errors" {
+    assert (try totient(12u64)) == Result.Ok(4u64)
+    assert (try mobius(6u64)) == Result.Ok(1i8)
+    assert (try mobius(30u64)) == Result.Ok(-1i8)
+    assert (try mobius(49u64)) == Result.Ok(0i8)
+    assert (try divisor_count(12u64)) == Result.Ok(6u64)
+    assert (try divisor_sigma(1u32, 12u64)) == Result.Ok(28u64)
+    assert (try divisor_sigma_u128(1u32, 12u64)) == Result.Ok((0u64, 28u64))
+    assert (try omega(12u64)) == Result.Ok(2u32)
+    assert (try big_omega(12u64)) == Result.Ok(3u32)
+    assert (try totient(1u64)) == Result.Ok(1u64)
+    assert (try mobius(1u64)) == Result.Ok(1i8)
+    assert (try divisor_count(1u64)) == Result.Ok(1u64)
+    assert (try divisor_sigma(4294967295u32, 1u64)) == Result.Ok(1u64)
+    assert (try omega(1u64)) == Result.Ok(0u32)
+    assert (try big_omega(1u64)) == Result.Ok(0u32)
+    let error = invalid("n", "must be positive")
+    assert (try totient(0u64)) == Result.Err(error.clone())
+    assert (try mobius(0u64)) == Result.Err(error.clone())
+    assert (try divisor_count(0u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma(0u32, 0u64)) == Result.Err(error.clone())
+    assert (try divisor_sigma_u128(4294967295u32, 0u64)) == Result.Err(error.clone())
+    assert (try omega(0u64)) == Result.Err(error.clone())
+    assert (try big_omega(0u64)) == Result.Err(error)
+}

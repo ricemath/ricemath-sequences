@@ -6,7 +6,9 @@ test "Euler normal inverse signed and empty" {
     let work = [(0u64, 99u64); 5]
     assert (try euler_transform([one; 4], mut out, mut work)) == Result.Ok(())
     assert out == [(0u64, 1u64), (0u64, 2u64), (0u64, 3u64), (0u64, 5u64), (0u64, 99u64)]
-    assert (try inverse_euler_transform(out[0u64..4u64], mut work, mut out)) is .Ok(_)
+    let recovered = [(0u64, 0u64); 4]
+    assert (try inverse_euler_transform(out[0u64..4u64], mut recovered, mut work)) == Result.Ok(())
+    assert recovered == [one; 4]
     assert (try euler_transform([], mut out, mut work)) == Result.Ok(())
     assert (try inverse_euler_transform([], mut out, mut work)) == Result.Ok(())
 }
