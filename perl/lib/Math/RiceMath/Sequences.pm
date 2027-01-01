@@ -12,7 +12,8 @@ our @EXPORT_OK = qw(totient mobius divisor_count divisor_sigma omega big_omega
     guess_linear_recurrence linear_recurrence_nth linear_recurrence_nth_mod
     partitions_into distinct_partitions_into is_prime next_prime prev_prime primes_into nth_prime
     binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform
-    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
+    motzkin schroeder_large schroeder_small zigzag bernoulli genocchi
+    is_prime_u128 factor_u128 radical abc_quality prime_count prime_count_work_len);
 
 use Math::RiceMath::Sequences::Error ();
 use Math::RiceMath::Sequences::Uint  ();
@@ -30,8 +31,9 @@ use Math::RiceMath::Sequences::LinearRecurrence qw(linear_recurrence_nth linear_
 
 use Math::RiceMath::Sequences::NamedNumbers
     qw(motzkin schroeder_large schroeder_small zigzag bernoulli genocchi);
+use Math::RiceMath::Sequences::Factor qw(is_prime_u128 factor_u128 radical abc_quality);
 use Math::RiceMath::Sequences::Partitions qw(partitions_into distinct_partitions_into);
-use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime);
+use Math::RiceMath::Sequences::Primes     qw(is_prime next_prime prev_prime primes_into nth_prime prime_count prime_count_work_len);
 use Math::RiceMath::Sequences::Transform
     qw(binomial_transform inverse_binomial_transform mobius_transform inverse_mobius_transform);
 
@@ -77,6 +79,22 @@ To build from a source distribution, run:
     make install
 
 Tests require L<Test2::V0>. Runtime use needs no compiler or native library.
+
+=head1 ADDITIONAL COUNTING AND FACTOR FUNCTIONS
+
+C<prime_count(x)> counts primes at most u64 C<x>, allocating its own work.
+C<prime_count_work_len(x)> returns the number of quotient-sieve work entries.
+C<radical(n)> returns the product of distinct primes of positive u64 C<n>.
+C<abc_quality(a,b,c)> returns a floating point logarithm ratio for positive
+coprime u64 C<a,b> with C<a+b=c>; sum overflow throws C<Error::Overflow>.
+C<is_prime_u128(n)> returns C<Composite>, C<Prime> (below 2^64), or
+C<ProbablePrime> (Baillie-PSW above that range).
+C<factor_u128(n,max_steps)> returns a hash with C<factors> (ascending
+[prime string, exponent] pairs), C<count>, and C<rest> (unsplit composite
+part). Wide factors are probable primes. The u64 budget bounds the Brent
+search; trial division, prime tests, squares and u64 factoring are excluded.
+All integer results are exact decimal strings. Invalid inputs throw
+C<Error::InvalidInput> naming the argument.
 
 =head1 EXPORTS
 

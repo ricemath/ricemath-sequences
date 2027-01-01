@@ -7,7 +7,7 @@ use Math::BigInt;
 use Math::RiceMath::Sequences::Uint  ();
 use Math::RiceMath::Sequences::Error ();
 our $VERSION   = 'v0.1.2';
-our @EXPORT_OK = qw(is_prime next_prime prev_prime primes_into nth_prime);
+our @EXPORT_OK = qw(is_prime next_prime prev_prime primes_into nth_prime prime_count prime_count_work_len);
 
 sub _arg {
     my ( $n, $bits ) = @_;
@@ -94,6 +94,49 @@ sub nth_prime {
     for ( 1 .. $n ) { $p = next_prime($p) }
     return $p;
 }
+sub _count_arg {
+    my ($x) = @_;
+    my $n = defined $x && "$x" =~ /\A\+?[0-9]+\z/xms
+        ? Math::RiceMath::Sequences::Uint->u64->from_u128($x) : undef;
+    Math::RiceMath::Sequences::Error::InvalidInput->throw(
+        name => 'x', reason => 'must be a u64 integer'
+    ) if !defined $n;
+    return $n;
+}
+
+sub prime_count_work_len {
+    my ($x) = @_;
+    return _count_arg($x)->bsqrt->binc->bmul(2)->bstr;
+}
+
+# Quotient sieve: lo[v] = S(v), hi[i] = S(floor(x/i)).
+# BigInt division also keeps the quotient exact above the native integer range.
+sub prime_count {
+    my ($x) = @_;
+    $x = _count_arg($x);
+    return '0' if $x->bcmp(2) < 0;
+    my $r = $x->copy->bsqrt->numify;
+    my @lo = map { Math::BigInt->new( $_ ? $_ - 1 : 0 ) } 0 .. $r;
+    my @hi = ( Math::BigInt->bzero );
+    for my $i ( 1 .. $r ) { push @hi, $x->copy->bdiv($i)->bdec }
+    for my $p ( 2 .. $r ) {
+        my $sp = $lo[ $p - 1 ]->copy;
+        next if $lo[$p]->bcmp($sp) == 0;
+        my $p2 = $p * $p;
+        my $top = $x->copy->bdiv($p2);
+        $top = $top->bcmp($r) < 0 ? $top->numify : $r;
+        for my $i ( 1 .. $top ) {
+            my $ip = $i * $p;
+            my $below = $ip <= $r ? $hi[$ip] : $lo[ $x->copy->bdiv($ip)->numify ];
+            $hi[$i]->bsub( $below->copy->bsub($sp) );
+        }
+        for my $v ( reverse $p2 .. $r ) {
+            $lo[$v]->bsub( $lo[ int( $v / $p ) ]->copy->bsub($sp) );
+        }
+    }
+    return $hi[1]->bstr;
+}
+
 1;
 
 __END__
@@ -120,6 +163,18 @@ C<Overflow> when no greater u64 prime exists and C<NoValue> for n E<lt>= 2.
 C<primes_into(out)> fills an array reference from 2 (empty arrays succeed).
 C<nth_prime(n)> uses a one-based u32 index; zero throws C<InvalidInput>.
 Results are exact decimal strings; invalid unsigned arguments are refused.
+
+=head2 prime_count(x)
+
+Returns the number of primes at most the u64 integer C<x>, as an exact
+ decimal string. The quotient sieve allocates its own workspace, proportional
+ to sqrt(x). Time grows as x^(3/4); choose inputs appropriate for available memory.
+
+=head2 prime_count_work_len(x)
+
+Returns C<2 * (floor(sqrt(x)) + 1)> as an exact decimal string: the number
+of count entries used by the quotient sieve. No caller buffer is required.
+Both functions throw C<InvalidInput> naming C<x> for an invalid u64 input.
 
 =head1 AUTHOR
 

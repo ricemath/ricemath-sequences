@@ -8,6 +8,11 @@ can never have is in the table below, with the technical reason.
 
 | language | function | reason |
 | --- | --- | --- |
+| perl | motzkin_u128 | the name is motzkin (the default output width is 128 bits) |
+| perl | schroeder_large_u128 | the name is schroeder_large (the default output width is 128 bits) |
+| perl | schroeder_small_u128 | the name is schroeder_small (the default output width is 128 bits) |
+| perl | zigzag_u128 | the name is zigzag (the default output width is 128 bits) |
+| perl | zigzag_work_len | Perl allocates its own zigzag workspace; no caller buffer or buffer length is exposed. |
 
 `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`.
