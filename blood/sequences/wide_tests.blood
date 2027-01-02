@@ -156,3 +156,57 @@ test "wide operations used by factor: carry chains, shifts and division at the l
     assert wide_bit(wide_new(1u64, 0u64), 64u64)
     assert !wide_bit(wide_new(1u64, 0u64), 63u64)
 }
+
+priv fn ref_wide_div_rem(a: Wide, b: Wide) -> Option<(Wide, Wide)> {
+    if wide_is_zero(b) { return .None }
+    loop (i: u64 = 128u64, q: Wide = wide_new(0u64, 0u64), r: Wide = wide_new(0u64, 0u64)) {
+        if i == 0u64 { break .Some((q, r)) }
+        let k = i - 1u64
+        let r2 = wide_shl(r, 1u64)
+        let r3 = if wide_bit(a, k) { wide_new(r2.hi, r2.lo | 1u64) } else { r2 }
+        if wide_le(b, r3) {
+            let qb = wide_shl(wide_new(0u64, 1u64), k)
+            continue(k, wide_new(q.hi | qb.hi, q.lo | qb.lo), wide_wrapping_sub(r3, b))
+        } else {
+            continue(k, q, r3)
+        }
+    }
+}
+
+test "wide_div_rem fast paths match 128-step reference across divisor tiers" {
+    let m32 = 4294967295u64
+    let m63 = 9223372036854775808u64
+    let m64 = 18446744073709551615u64
+    let dividends = [
+        wide_from_u64(0u64),
+        wide_from_u64(1u64),
+        wide_from_u64(m64),
+        wide_new(1u64, 0u64),
+        wide_new(1u64, m64),
+        wide_new(m32, m32 + 1u64),
+        wide_new(m63, m63 - 1u64),
+        wide_new(m64 - 1u64, 1234567890123456789u64),
+        wide_max(),
+    ]
+    let divisors = [
+        wide_from_u64(1u64),
+        wide_from_u64(2u64),
+        wide_from_u64(3u64),
+        wide_from_u64(2147483647u64),
+        wide_from_u64(m32),
+        wide_from_u64(m32 + 1u64),
+        wide_from_u64(2305843009213693951u64),
+        wide_from_u64(m63),
+        wide_from_u64(m63 + 13u64),
+        wide_from_u64(m64),
+        wide_new(1u64, 0u64),
+        wide_new(1u64, m64),
+        wide_new(m63, 1u64),
+        wide_max(),
+    ]
+    for a in dividends {
+        for b in divisors {
+            assert wide_div_rem(a, b) == ref_wide_div_rem(a, b)
+        }
+    }
+}
