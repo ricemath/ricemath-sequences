@@ -7,14 +7,18 @@ namespace ricemath_sequences
 
 priv fn comb_reason() -> str { "the number does not fit the output type" }
 
+@inline
 priv fn comb_checked(value: Option<Wide>) -> Wide fails { Error } {
-    match value { .Some(v) => v, .None => fail overflow(comb_reason()) }
+    if value is .Some(v) { v } else { fail overflow(comb_reason()) }
 }
 
+@inline
 priv fn comb_pw(p: (u64, u64)) -> Wide { wide_new(p.0, p.1) }
 
+@inline
 priv fn comb_div(a: Wide, b: Wide) -> Option<Wide> {
-    match wide_div_rem(a, b) { .Some(p) => Option.Some(p.0), .None => Option.None }
+    let pair = wide_div_rem(a, b)?
+    .Some(pair.0)
 }
 
 // The greatest common divisor; gcd(0, 0) = 0.
@@ -22,7 +26,7 @@ priv fn comb_gcd(a: Wide, b: Wide) -> Wide {
     let x = a
     let y = b
     while !wide_is_zero(y) {
-        let r = match wide_div_rem(x, y) { .Some(p) => p.1, .None => wide_new(0u64, 0u64) }
+        let r = if wide_div_rem(x, y) is .Some(p) { p.1 } else { wide_new(0u64, 0u64) }
         x = y
         y = r
     }
@@ -32,10 +36,27 @@ priv fn comb_gcd(a: Wide, b: Wide) -> Wide {
 // a b / c, or None when c is zero or the result does not fit (Rust checked_mul_div).
 priv fn comb_mul_div(a: Wide, b: Wide, c: Wide) -> Option<Wide> {
     let g = comb_gcd(a, c)
-    let a1 = match comb_div(a, g) { .Some(v) => v, .None => return Option.None }
-    let c1 = match comb_div(c, g) { .Some(v) => v, .None => return Option.None }
-    let q = match comb_div(b, c1) { .Some(v) => v, .None => return Option.None }
+    let a1 = comb_div(a, g)?
+    let c1 = comb_div(c, g)?
+    let q = comb_div(b, c1)?
     wide_checked_mul(a1, q)
+}
+
+// Exact a * b / c for single-word b and positive single-word c, identical to comb_mul_div.
+@inline
+priv fn comb_mul_div_u64(a: Wide, b: u64, c: u64) -> Option<Wide> {
+    if c == 0u64 { return .None }
+    if a.hi == 0u64 {
+        let g = arithmetic_gcd(a.lo, c)
+        let a1 = a.lo / g
+        let q = b / (c / g)
+        return .Some(wide_mul_u64(a1, q))
+    }
+    let rem = wide_div_rem(a, wide_from_u64(c))?
+    let g = arithmetic_gcd(c, rem.1.lo)
+    let a1 = if g == 1u64 { a } else { (wide_div_rem(a, wide_from_u64(g))?).0 }
+    let q = b / (c / g)
+    wide_checked_mul(a1, wide_from_u64(q))
 }
 
 priv fn comb_binomial(n: u64, k: u64) -> Wide fails { Error } {
@@ -43,7 +64,7 @@ priv fn comb_binomial(n: u64, k: u64) -> Wide fails { Error } {
     let kk = if k < n - k { k } else { n - k }
     let r = wide_from_u64(1u64)
     for i in 1u64..kk + 1u64 {
-        r = comb_checked(comb_mul_div(r, wide_from_u64(n - kk + i), wide_from_u64(i)))?
+        r = comb_checked(comb_mul_div_u64(r, n - kk + i, i))?
     }
     r
 }
@@ -52,25 +73,25 @@ priv fn comb_catalan(n: u32) -> Wide fails { Error } {
     if n > 1000u32 { fail overflow(comb_reason()) }
     let c = wide_from_u64(1u64)
     for m in 1u64..n.to_u64() + 1u64 {
-        c = comb_checked(comb_mul_div(c, wide_from_u64(4u64 * m - 2u64), wide_from_u64(m + 1u64)))?
+        c = comb_checked(comb_mul_div_u64(c, 4u64 * m - 2u64, m + 1u64))?
     }
     c
 }
 
 priv fn comb_bell(n: u32) -> Wide fails { Error } {
     if n >= 64u32 { fail overflow(comb_reason()) }
-    let row = Vec.filled(64u64, (0u64, 0u64))
-    row[0u64] = (0u64, 1u64)
+    let row = [wide_from_u64(0u64); 64]
+    row[0u64] = wide_from_u64(1u64)
     let last = wide_from_u64(1u64)
     let rows = if n > 0u32 { n.to_u64() - 1u64 } else { 0u64 }
     for m in 0u64..rows {
         let left = last
         for idx in 0u64..m + 1u64 {
             let above = row[idx]
-            row[idx] = (left.hi, left.lo)
-            left = comb_checked(wide_checked_add(left, comb_pw(above)))?
+            row[idx] = left
+            left = comb_checked(wide_checked_add(left, above))?
         }
-        row[m + 1u64] = (left.hi, left.lo)
+        row[m + 1u64] = left
         last = left
     }
     last
@@ -83,15 +104,16 @@ priv fn comb_band(n: u32, k: u32, first: bool) -> Wide fails { Error } {
     if !first && k == 1u32 { return wide_from_u64(1u64) }
     let width = n - k
     if width >= (if first { 35u32 } else { 128u32 }) { fail overflow(comb_reason()) }
-    let work = Vec.filled(128u64, (0u64, 0u64))
+    let work = [wide_from_u64(0u64); 128]
     let result = wide_from_u64(1u64)
+    let w = width.to_u64()
     for j in 1u64..k.to_u64() + 1u64 {
         let previous = wide_from_u64(1u64)
-        for d in 1u64..width.to_u64() + 1u64 {
+        for d in 1u64..w + 1u64 {
             let coefficient = if first { j + d - 1u64 } else { j }
             let term = comb_checked(wide_checked_mul(wide_from_u64(coefficient), previous))?
-            let slot = comb_checked(wide_checked_add(comb_pw(work[d - 1u64]), term))?
-            work[d - 1u64] = (slot.hi, slot.lo)
+            let slot = comb_checked(wide_checked_add(work[d - 1u64], term))?
+            work[d - 1u64] = slot
             previous = slot
         }
         result = previous
@@ -106,10 +128,22 @@ priv fn comb_named_max() -> u32 { 200u32 }
 priv fn comb_sum_wide(n: u32, plus_k: bool, last: u32) -> (Wide, bool) fails { Error } {
     let sum = wide_from_u64(0u64)
     let carries = 0u32
+    let n64 = n.to_u64()
+    let b = wide_from_u64(1u64)
+    let c = wide_from_u64(1u64)
     for k in 0u64..last.to_u64() + 1u64 {
-        let top = if plus_k { n.to_u64() + k } else { n.to_u64() }
-        let b = comb_binomial(top, 2u64 * k)?
-        let c = comb_catalan(k.to_u32())?
+        if k > 0u64 {
+            let top = if plus_k { n64 + k } else { n64 }
+            if top <= 130u64 || 4u64 * k <= top + 1u64 {
+                let num1 = if plus_k { top } else { n64 - 2u64 * k + 2u64 }
+                let num2 = if plus_k { n64 - k + 1u64 } else { n64 - 2u64 * k + 1u64 }
+                let mid = comb_checked(comb_mul_div_u64(b, num1, 2u64 * k - 1u64))?
+                b = comb_checked(comb_mul_div_u64(mid, num2, 2u64 * k))?
+            } else {
+                b = comb_binomial(top, 2u64 * k)?
+            }
+            c = comb_checked(comb_mul_div_u64(c, 4u64 * k - 2u64, k + 1u64))?
+        }
         let term = comb_checked(wide_checked_mul(b, c))?
         let s = wide_wrapping_add(sum, term)
         if wide_lt(s, sum) { carries = carries + 1u32 }
