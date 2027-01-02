@@ -38,10 +38,10 @@ test "catalan and bell normal and overflow cases" {
     assert (try catalan(1001u32)) == Result.Err(overflow(comb_reason()))
     assert (try catalan_u128(1001u32)) == Result.Err(overflow(comb_reason()))
     assert (try catalan(4294967295u32)) == Result.Err(overflow(comb_reason()))
-    assert (try catalan_u128(130u32)).is_ok()
-    assert (try catalan_u128(131u32)) == Result.Err(overflow(comb_reason()))
-    assert (try catalan(35u32)).is_ok()
-    assert (try catalan(36u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan_u128(69u32)).is_ok()
+    assert (try catalan_u128(70u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan(36u32)).is_ok()
+    assert (try catalan(37u32)) == Result.Err(overflow(comb_reason()))
     assert (try bell(0u32)) == Result.Ok(1u64)
     assert (try bell(1u32)) == Result.Ok(1u64)
     assert (try bell(3u32)) == Result.Ok(5u64)
@@ -49,7 +49,7 @@ test "catalan and bell normal and overflow cases" {
     assert (try bell(25u32)) == Result.Ok(4638590332229999353u64)
     assert (try bell(26u32)) == Result.Err(overflow(comb_reason()))
     assert (try bell_u128(26u32)).is_ok()
-    assert (try bell_u128(63u32)).is_ok()
+    assert (try bell_u128(63u32)) == Result.Err(overflow(comb_reason()))
     assert (try bell_u128(64u32)) == Result.Err(overflow(comb_reason()))
     assert (try bell_u128(4294967295u32)) == Result.Err(overflow(comb_reason()))
 }
@@ -77,8 +77,8 @@ test "stirling numbers: values, k edges, domain and overflow order" {
     assert (try stirling2_u128(129u32, 2u32)).is_ok()
     assert (try stirling2(100u32, 2u32)) == Result.Err(overflow(comb_reason()))
     // The domain check comes before the k = 0 and k > n cases.
-    assert comb_band(65536u32, 0u32, false) == Result.Err(bad.clone())
-    assert comb_band(65535u32, 1u32, false) == Result.Ok(wide_from_u64(1u64))
+    assert (try comb_band(65536u32, 0u32, false)) == Result.Err(bad.clone())
+    assert (try comb_band(65535u32, 1u32, false)) == Result.Ok(wide_from_u64(1u64))
 }
 
 test "motzkin and schroeder numbers: values and overflow" {
@@ -124,7 +124,7 @@ test "zigzag, bernoulli and genocchi: work buffer, values and overflow" {
     let w2 = Vec.filled(6u64, (0u64, 0u64))
     assert (try bernoulli(2u32, mut w2)) == Result.Ok(((0u64, 1u64), (0u64, 6u64)))
     let w4 = Vec.filled(10u64, (0u64, 0u64))
-    assert (try bernoulli(4u32, mut w4)) == Result.Ok(((18446744073709551615u64, 18446744073709551615u64 - 29u64), (0u64, 30u64)))
+    assert (try bernoulli(4u32, mut w4)) == Result.Ok(((18446744073709551615u64, 18446744073709551615u64), (0u64, 30u64)))
     assert (try bernoulli(4u32, mut e)) == Result.Err(invalid("work", "work needs 2 (n + 1) entries"))
     assert (try bernoulli(64u32, mut big)) == Result.Err(overflow(comb_reason()))
     // genocchi: G2 = -1, G4 = 1, G6 = -3, G1 = 1, odd n > 1 = 0
