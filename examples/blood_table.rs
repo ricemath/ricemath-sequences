@@ -218,6 +218,7 @@ fn main() -> io::Result<()> {
     recurrence_rows(&mut output)?;
     transform_rows(&mut output)?;
     primes_rows(&mut output)?;
+    factor_rows(&mut output)?;
     output.flush()
 }
 
@@ -2527,6 +2528,125 @@ fn primes_rows(output: &mut impl Write) -> io::Result<()> {
             };
             writeln!(output, "prime_count\t{x}\t{len}\t{text}")?;
         }
+    }
+    Ok(())
+}
+
+const WIDE_PRIME_CASES: &[u128] = &[
+    0,
+    1,
+    2,
+    97,
+    u128::MAX,
+    (1 << 127) - 1,
+    (1 << 127) - 3,
+    18_446_744_073_709_551_557,
+    18_446_744_073_709_551_629,
+    4_294_967_311 * 4_294_967_311,
+    18_446_744_073_709_551_557 * 4_294_967_311,
+    1 << 64,
+];
+
+const FACTOR_CASES: &[(u64, usize)] = &[
+    (0, 15),
+    (1, 15),
+    (2, 15),
+    (97, 15),
+    (360, 15),
+    (360, 2),
+    (6, 1),
+    (6, 0),
+    (9_223_372_036_854_775_808, 15),
+    (614_889_782_588_491_410, 15),
+    (614_889_782_588_491_410, 14),
+    (u64::MAX, 15),
+];
+
+const FACTOR_WIDE_CASES: &[(u128, u64, usize)] = &[
+    (1 << 100, 1000, 26),
+    (0, 10, 26),
+    (1, 10, 26),
+    (30, 10, 2),
+    (360, 0, 26),
+    (u128::MAX, 1000, 26),
+    ((1 << 127) - 1, 10, 26),
+    (18_446_744_073_709_551_557 * 4_294_967_311 * 6, 1_000_000, 26),
+    (4_294_967_311 * 4_294_967_357 * 3, 0, 26),
+    (4_294_967_311 * 4_294_967_311, 5, 26),
+];
+
+const RADICAL_CASES: &[u64] = &[0, 1, 2, 360, 9_223_372_036_854_775_808, u64::MAX];
+
+const ABC_CASES: &[(u64, u64, u64)] = &[
+    (1, 1, 2),
+    (2, 6_436_341, 6_436_343),
+    (1, 80, 81),
+    (3, 125, 128),
+    (0, 1, 1),
+    (1, 0, 1),
+    (2, 4, 6),
+    (1, 2, 4),
+    (u64::MAX, 2, 1),
+];
+
+fn factor_rows(output: &mut impl Write) -> io::Result<()> {
+    for &n in WIDE_PRIME_CASES {
+        writeln!(
+            output,
+            "is_prime_u128\t{n}\t{:?}",
+            ricemath_sequences::factor::is_prime_u128(n)
+        )?;
+    }
+    for &(n, len) in FACTOR_CASES {
+        let mut out = vec![(0_u64, 0_u32); len];
+        let text = match ricemath_sequences::factor::factor(n, &mut out) {
+            Ok(count) => format!(
+                "{count};[{}]",
+                out.iter()
+                    .take(count)
+                    .map(|(p, e)| format!("{p}:{e}"))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            Err(error) => error.to_string(),
+        };
+        writeln!(output, "factor\t{n}\t{len}\t{text}")?;
+    }
+    for &(n, steps, len) in FACTOR_WIDE_CASES {
+        let mut out = vec![(0_u128, 0_u32); len];
+        let text = match ricemath_sequences::factor::factor_u128(n, steps, &mut out) {
+            Ok(done) => format!(
+                "{};{};[{}]",
+                done.count,
+                done.rest,
+                out.iter()
+                    .take(done.count)
+                    .map(|(p, e)| format!("{p}:{e}"))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            Err(error) => error.to_string(),
+        };
+        writeln!(output, "factor_u128\t{n}\t{steps}\t{len}\t{text}")?;
+    }
+    for &n in RADICAL_CASES {
+        let text = match ricemath_sequences::factor::radical(n) {
+            Ok(value) => value.to_string(),
+            Err(error) => error.to_string(),
+        };
+        writeln!(output, "radical\t{n}\t{text}")?;
+    }
+    for &(a, b, c) in ABC_CASES {
+        let text = match ricemath_sequences::factor::abc_quality(a, b, c) {
+            Ok(value) => format!("{:016x}", value.to_bits()),
+            Err(error) => error.to_string(),
+        };
+        writeln!(output, "abc_quality\t{a}\t{b}\t{c}\t{text}")?;
+        let text = match ricemath_sequences::factor::abc_quality_f32(a, b, c) {
+            Ok(value) => format!("{:08x}", value.to_bits()),
+            Err(error) => error.to_string(),
+        };
+        writeln!(output, "abc_quality_f32\t{a}\t{b}\t{c}\t{text}")?;
     }
     Ok(())
 }
