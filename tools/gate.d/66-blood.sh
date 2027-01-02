@@ -1,6 +1,7 @@
 # Step: Blood offline verification, native package rules and missing-tool failure (tools/blood/).
 step "Blood: native package rules, offline check, test, lint, build and table replay"
 python3 -I tools/blood/check_sources.py --self-test
+python3 -I tools/blood/check_page.py --self-test
 bash tools/blood/run.sh
 # Without the compiler the step fails and names it; a PATH of symlinks holds only what the script needs first.
 bd_bin="$PWD/target/blood-missing/bin"

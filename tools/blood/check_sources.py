@@ -37,7 +37,7 @@ MATH = [
     "erfc",
 ]
 CALL = re.compile(r"\b(?:std\.)?(?:\w+\.)*(" + "|".join(MATH) + r")\s*\(")
-WORKSPACE = 'Workspace { members: ["sequences", "check"], toolchain: "0.0.25" }'
+WORKSPACE = 'Workspace { members: ["sequences", "check", "example"], toolchain: "0.0.25" }'
 
 
 def code(text: str) -> str:
