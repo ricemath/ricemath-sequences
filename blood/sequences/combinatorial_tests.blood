@@ -1,0 +1,139 @@
+namespace ricemath_sequences
+
+test "Combinatorial wide helpers: gcd, mul_div and division edges" {
+    let max = wide_max()
+    assert comb_gcd(wide_from_u64(12u64), wide_from_u64(18u64)) == wide_from_u64(6u64)
+    assert comb_gcd(wide_from_u64(0u64), wide_from_u64(0u64)) == wide_from_u64(0u64)
+    assert comb_gcd(wide_from_u64(0u64), wide_from_u64(7u64)) == wide_from_u64(7u64)
+    assert comb_gcd(max, max) == max
+    assert comb_mul_div(wide_from_u64(5u64), wide_from_u64(5u64), wide_from_u64(0u64)) == Option.None
+    assert comb_mul_div(wide_from_u64(6u64), wide_from_u64(4u64), wide_from_u64(3u64)) == Option.Some(wide_from_u64(8u64))
+    assert comb_mul_div(max, wide_from_u64(2u64), wide_from_u64(2u64)) == Option.Some(max)
+    assert comb_mul_div(max, wide_from_u64(2u64), wide_from_u64(1u64)) == Option.None
+    assert comb_mul_div(wide_new(1u64, 0u64), wide_from_u64(3u64), wide_from_u64(3u64)) == Option.Some(wide_new(1u64, 0u64))
+}
+
+test "binomial normal, zero, swap and overflow cases" {
+    assert (try binomial(5u64, 2u64)) == Result.Ok(10u64)
+    assert (try binomial(0u64, 0u64)) == Result.Ok(1u64)
+    assert (try binomial(1u64, 2u64)) == Result.Ok(0u64)
+    assert (try binomial(10u64, 10u64)) == Result.Ok(1u64)
+    assert (try binomial(10u64, 3u64)) == Result.Ok(120u64)
+    assert (try binomial(10u64, 18446744073709551615u64)) == Result.Ok(0u64)
+    assert (try binomial(18446744073709551615u64, 0u64)) == Result.Ok(1u64)
+    assert (try binomial(18446744073709551615u64, 1u64)) == Result.Ok(18446744073709551615u64)
+    assert (try binomial(18446744073709551615u64, 18446744073709551615u64)) == Result.Ok(1u64)
+    assert (try binomial(18446744073709551615u64, 18446744073709551614u64)) == Result.Ok(18446744073709551615u64)
+    assert (try binomial(68u64, 34u64)) == Result.Err(overflow(comb_reason()))
+    assert (try binomial_u128(68u64, 34u64)).is_ok()
+    assert (try binomial_u128(1000u64, 500u64)) == Result.Err(overflow(comb_reason()))
+    assert (try binomial_u128(18446744073709551615u64, 3u64)) == Result.Err(overflow(comb_reason()))
+    assert (try binomial_u128(18446744073709551615u64, 2u64)).is_ok()
+}
+
+test "catalan and bell normal and overflow cases" {
+    assert (try catalan(0u32)) == Result.Ok(1u64)
+    assert (try catalan(3u32)) == Result.Ok(5u64)
+    assert (try catalan(10u32)) == Result.Ok(16796u64)
+    assert (try catalan(1001u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan_u128(1001u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan(4294967295u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan_u128(130u32)).is_ok()
+    assert (try catalan_u128(131u32)) == Result.Err(overflow(comb_reason()))
+    assert (try catalan(35u32)).is_ok()
+    assert (try catalan(36u32)) == Result.Err(overflow(comb_reason()))
+    assert (try bell(0u32)) == Result.Ok(1u64)
+    assert (try bell(1u32)) == Result.Ok(1u64)
+    assert (try bell(3u32)) == Result.Ok(5u64)
+    assert (try bell(10u32)) == Result.Ok(115975u64)
+    assert (try bell(25u32)) == Result.Ok(4638590332229999353u64)
+    assert (try bell(26u32)) == Result.Err(overflow(comb_reason()))
+    assert (try bell_u128(26u32)).is_ok()
+    assert (try bell_u128(63u32)).is_ok()
+    assert (try bell_u128(64u32)) == Result.Err(overflow(comb_reason()))
+    assert (try bell_u128(4294967295u32)) == Result.Err(overflow(comb_reason()))
+}
+
+test "stirling numbers: values, k edges, domain and overflow order" {
+    assert (try stirling2(3u32, 2u32)) == Result.Ok(3u64)
+    assert (try stirling1(3u32, 2u32)) == Result.Ok(3u64)
+    assert (try stirling2(10u32, 3u32)) == Result.Ok(9330u64)
+    assert (try stirling1(10u32, 3u32)) == Result.Ok(1172700u64)
+    assert (try stirling2(0u32, 0u32)) == Result.Ok(1u64)
+    assert (try stirling1(0u32, 0u32)) == Result.Ok(1u64)
+    assert (try stirling2(5u32, 0u32)) == Result.Ok(0u64)
+    assert (try stirling2(5u32, 6u32)) == Result.Ok(0u64)
+    assert (try stirling2(65535u32, 1u32)) == Result.Ok(1u64)
+    assert (try stirling2(65535u32, 65535u32)) == Result.Ok(1u64)
+    assert (try stirling1(65535u32, 65535u32)) == Result.Ok(1u64)
+    let bad = invalid("n", "must be at most 65535")
+    assert (try stirling2(65536u32, 0u32)) == Result.Err(bad.clone())
+    assert (try stirling1(65536u32, 1u32)) == Result.Err(bad.clone())
+    assert (try stirling2_u128(4294967295u32, 1u32)) == Result.Err(bad.clone())
+    assert (try stirling1_u128(37u32, 2u32)) == Result.Err(overflow(comb_reason()))
+    assert (try stirling1_u128(36u32, 2u32)) == Result.Err(overflow(comb_reason()))
+    assert (try stirling1_u128(34u32, 2u32)).is_ok()
+    assert (try stirling2_u128(130u32, 2u32)) == Result.Err(overflow(comb_reason()))
+    assert (try stirling2_u128(129u32, 2u32)).is_ok()
+    assert (try stirling2(100u32, 2u32)) == Result.Err(overflow(comb_reason()))
+    // The domain check comes before the k = 0 and k > n cases.
+    assert comb_band(65536u32, 0u32, false) == Result.Err(bad.clone())
+    assert comb_band(65535u32, 1u32, false) == Result.Ok(wide_from_u64(1u64))
+}
+
+test "motzkin and schroeder numbers: values and overflow" {
+    assert (try motzkin(0u32)) == Result.Ok(1u64)
+    assert (try motzkin(1u32)) == Result.Ok(1u64)
+    assert (try motzkin(4u32)) == Result.Ok(9u64)
+    assert (try motzkin(10u32)) == Result.Ok(2188u64)
+    assert (try schroeder_large(0u32)) == Result.Ok(1u64)
+    assert (try schroeder_large(3u32)) == Result.Ok(22u64)
+    assert (try schroeder_small(0u32)) == Result.Ok(1u64)
+    assert (try schroeder_small(1u32)) == Result.Ok(1u64)
+    assert (try schroeder_small(3u32)) == Result.Ok(11u64)
+    assert (try motzkin(201u32)) == Result.Err(overflow(comb_reason()))
+    assert (try schroeder_large_u128(4294967295u32)) == Result.Err(overflow(comb_reason()))
+    assert (try schroeder_small_u128(201u32)) == Result.Err(overflow(comb_reason()))
+    assert (try motzkin_u128(200u32)) == Result.Err(overflow(comb_reason()))
+    assert (try motzkin(60u32)) == Result.Err(overflow(comb_reason()))
+    assert (try motzkin_u128(60u32)).is_ok()
+    assert (try schroeder_small_u128(40u32)).is_ok()
+}
+
+test "zigzag, bernoulli and genocchi: work buffer, values and overflow" {
+    assert zigzag_work_len(0u32) == 2u64
+    assert zigzag_work_len(5u32) == 12u64
+    assert zigzag_work_len(4294967295u32) == 8589934592u64
+    let w = Vec.filled(12u64, (0u64, 0u64))
+    assert (try zigzag(5u32, mut w)) == Result.Ok(16u64)
+    let w0 = Vec.filled(2u64, (0u64, 0u64))
+    assert (try zigzag(0u32, mut w0)) == Result.Ok(1u64)
+    let w6 = Vec.filled(14u64, (0u64, 0u64))
+    assert (try zigzag(6u32, mut w6)) == Result.Ok(61u64)
+    let short = Vec.filled(11u64, (0u64, 0u64))
+    assert (try zigzag(5u32, mut short)) == Result.Err(invalid("work", "work needs 2 (n + 1) entries"))
+    let big = Vec.filled(500u64, (0u64, 0u64))
+    assert (try zigzag(201u32, mut big)) == Result.Err(overflow(comb_reason()))
+    assert (try zigzag(200u32, mut big)) == Result.Err(overflow(comb_reason()))
+    assert (try zigzag_u128(30u32, mut big)).is_ok()
+    // bernoulli: B0 = 1, B1 = -1/2, odd = 0, B2 = 1/6, B4 = -1/30
+    let e = Vec.filled(0u64, (0u64, 0u64))
+    assert (try bernoulli(0u32, mut e)) == Result.Ok(((0u64, 1u64), (0u64, 1u64)))
+    assert (try bernoulli(1u32, mut e)) == Result.Ok(((18446744073709551615u64, 18446744073709551615u64), (0u64, 2u64)))
+    assert (try bernoulli(7u32, mut e)) == Result.Ok(((0u64, 0u64), (0u64, 1u64)))
+    let w2 = Vec.filled(6u64, (0u64, 0u64))
+    assert (try bernoulli(2u32, mut w2)) == Result.Ok(((0u64, 1u64), (0u64, 6u64)))
+    let w4 = Vec.filled(10u64, (0u64, 0u64))
+    assert (try bernoulli(4u32, mut w4)) == Result.Ok(((18446744073709551615u64, 18446744073709551615u64 - 29u64), (0u64, 30u64)))
+    assert (try bernoulli(4u32, mut e)) == Result.Err(invalid("work", "work needs 2 (n + 1) entries"))
+    assert (try bernoulli(64u32, mut big)) == Result.Err(overflow(comb_reason()))
+    // genocchi: G2 = -1, G4 = 1, G6 = -3, G1 = 1, odd n > 1 = 0
+    assert (try genocchi(0u32, mut e)) == Result.Ok((0u64, 0u64))
+    assert (try genocchi(1u32, mut e)) == Result.Ok((0u64, 1u64))
+    assert (try genocchi(9u32, mut e)) == Result.Ok((0u64, 0u64))
+    assert (try genocchi(2u32, mut w2)) == Result.Ok((18446744073709551615u64, 18446744073709551615u64))
+    assert (try genocchi(4u32, mut w4)) == Result.Ok((0u64, 1u64))
+    assert (try genocchi(6u32, mut big)) == Result.Ok((18446744073709551615u64, 18446744073709551613u64))
+    assert (try genocchi(4u32, mut e)) == Result.Err(invalid("work", "work needs 2 (n + 1) entries"))
+    assert (try genocchi(4294967294u32, mut big)) == Result.Err(overflow(comb_reason()))
+}
