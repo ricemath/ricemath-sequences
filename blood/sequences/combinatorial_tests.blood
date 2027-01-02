@@ -137,3 +137,29 @@ test "zigzag, bernoulli and genocchi: work buffer, values and overflow" {
     assert (try genocchi(4u32, mut e)) == Result.Err(invalid("work", "work needs 2 (n + 1) entries"))
     assert (try genocchi(4294967294u32, mut big)) == Result.Err(overflow(comb_reason()))
 }
+
+@budget(max_heap_allocs: 0)
+priv fn comb_no_alloc_check() -> u64 fails { Error } {
+    let a = bell(20u32)?
+    let b = stirling2(20u32, 8u32)?
+    let c = stirling1(20u32, 8u32)?
+    let d = motzkin(30u32)?
+    let e = schroeder_large(20u32)?
+    let f = schroeder_small(20u32)?
+    a ^ b ^ c ^ d ^ e ^ f
+}
+
+test "combinatorial functions allocate no heap memory and match boundaries" {
+    assert comb_no_alloc_check()? != 0u64
+    // Exact u128 overflow edges for motzkin (n=81 fits, n=82 overflows) and schroeder_small (n=50 fits, n=51 overflows).
+    for n in 79u32..85u32 {
+        let res = try motzkin_u128(n)
+        if n <= 81u32 { assert res.is_ok() } else { assert res == Result.Err(overflow(comb_reason())) }
+    }
+    for n in 49u32..54u32 {
+        let lg = try schroeder_large_u128(n)
+        let sm = try schroeder_small_u128(n)
+        if n <= 49u32 { assert lg.is_ok() } else { assert lg == Result.Err(overflow(comb_reason())) }
+        if n <= 50u32 { assert sm.is_ok() } else { assert sm == Result.Err(overflow(comb_reason())) }
+    }
+}
