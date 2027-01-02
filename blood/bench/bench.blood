@@ -342,6 +342,24 @@ pub fn bench_catalan_u128(mut b: std.perf.Bencher) -> u64 {
     acc
 }
 
+pub fn bench_lucas_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.lucas_u128(150u32) catch { ricemath_sequences.Error.InvalidInput { name, reason } => (0u64, 0u64), ricemath_sequences.Error.Overflow { reason } => (0u64, 0u64), ricemath_sequences.Error.NoValue { reason } => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
+
+pub fn bench_stirling2_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.stirling2_u128(40u32, 10u32) catch { ricemath_sequences.Error.InvalidInput { name, reason } => (0u64, 0u64), ricemath_sequences.Error.Overflow { reason } => (0u64, 0u64), ricemath_sequences.Error.NoValue { reason } => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
+
 pub fn bench_factorial_u128(mut b: std.perf.Bencher) -> u64 {
     let acc: u64 = 0u64
     while b.step() {

@@ -37,7 +37,7 @@ MATH = [
     "erfc",
 ]
 CALL = re.compile(r"\b(?:std\.)?(?:\w+\.)*(" + "|".join(MATH) + r")\s*\(")
-WORKSPACE = 'Workspace { members: ["sequences", "check", "example"], toolchain: "0.0.25" }'
+WORKSPACE = 'Workspace { members: ["sequences", "check", "example", "bench"], toolchain: "0.0.25" }'
 
 
 def code(text: str) -> str:
@@ -85,6 +85,12 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
         faults.append(f"{lib.relative_to(root)}: caps must be empty")
     if re.search(r"\b(deps|test_deps)\b", text):
         faults.append(f"{lib.relative_to(root)}: the library has deps or test_deps")
+    bench = blood / "bench" / "package.blood"
+    btext = code(bench.read_text()) if bench.is_file() else ""
+    if not re.search(r"caps:\s*\[\s*\]", btext):
+        faults.append(f"{bench.relative_to(root)}: missing, or caps not empty")
+    if re.findall(r"Dep \{ name: \"([^\"]*)\"", bench.read_text() if bench.is_file() else "") != ["ricemath_sequences"]:
+        faults.append(f"{bench.relative_to(root)}: deps must be only ricemath_sequences")
     tests = 0
     for path in sorted(blood.rglob("*")):
         if ".blood" not in path.parts and path.is_file():
@@ -93,7 +99,7 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
 
 
 def self_test(root: Path) -> int:
-    """Copy the workspace, break it in 8 ways and require each fault to name its file."""
+    """Copy the workspace, break it in several ways and require each fault to name its file."""
     cargo = root / "Cargo.toml"
     cases = {
         "sequences/package.blood": [
@@ -102,7 +108,13 @@ def self_test(root: Path) -> int:
             'Package { name: "ricemath_sequences", version: "0.1.2", caps: [.Fs] }',
             'Package { name: "ricemath_sequences", version: "0.1.2", caps: [], deps: [] }',
         ],
+        "bench/package.blood": [
+            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [Dep { name: "ricemath_sequences" }], caps: [], ffi: [] }',
+            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [Dep { name: "ricemath_sequences" }], caps: [.Fs] }',
+            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [], caps: [] }',
+        ],
         "workspace.blood": ['Workspace { members: ["sequences", "check"] }'],
+        "bench/bench.blood": ["extern fn f()\n"],
         "sequences/uint.blood": [
             "extern fn f()\n",
             "fn g() { std.sys.Fs.x() }\n",
@@ -121,7 +133,7 @@ def self_test(root: Path) -> int:
                 shutil.copytree(base, copy)
                 target = copy / "blood" / rel
                 target.write_text(
-                    text if rel != "sequences/uint.blood" else target.read_text() + text
+                    text if rel.endswith("package.blood") or rel == "workspace.blood" else target.read_text() + text
                 )
                 faults = check(copy, cargo)[0]
                 if not any(f"blood/{rel}" in fault for fault in faults):
