@@ -11,3 +11,342 @@ pub fn bench_fibonacci(mut b: std.perf.Bencher) -> u64 {
     }
     acc
 }
+
+pub fn bench_lucas(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.lucas(80u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_totient(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.totient(360u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_mobius(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.mobius(360u64) catch { _ => 0i8 }
+        if v > 0i8 { acc = acc.wrapping_add(1u64) }
+    }
+    acc
+}
+
+pub fn bench_divisor_count(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.divisor_count(360u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_divisor_sigma(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.divisor_sigma(2u32, 360u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_omega(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.omega(360u64) catch { _ => 0u32 }
+        acc = acc.wrapping_add(v.to_u64())
+    }
+    acc
+}
+
+pub fn bench_big_omega(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.big_omega(360u64) catch { _ => 0u32 }
+        acc = acc.wrapping_add(v.to_u64())
+    }
+    acc
+}
+
+pub fn bench_binomial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.binomial(60u64, 30u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_catalan(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.catalan(30u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_bell(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.bell(20u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_stirling2(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.stirling2(20u32, 8u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_stirling1(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.stirling1(20u32, 8u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_motzkin(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.motzkin(30u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_schroeder_large(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.schroeder_large(20u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_schroeder_small(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.schroeder_small(20u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_factorial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.factorial(20u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_double_factorial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.double_factorial(30u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_subfactorial(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.subfactorial(20u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_polygonal(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.polygonal(5u32, 1000u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_pyramidal(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.pyramidal(5u32, 1000u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_is_prime(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        if ricemath_sequences.is_prime(9223372036854775783u64) { acc = acc.wrapping_add(1u64) }
+    }
+    acc
+}
+
+pub fn bench_next_prime(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.next_prime(1000000u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_prev_prime(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.prev_prime(1000000u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_nth_prime(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.nth_prime(1000u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_radical(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.radical(360u64) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_prime_count(mut b: std.perf.Bencher) -> u64 {
+    let work = Vec.filled(ricemath_sequences.prime_count_work_len(100000u64), 0u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.prime_count(100000u64, mut work) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_factor(mut b: std.perf.Bencher) -> u64 {
+    let out: Vec<(u64, u32)> = Vec.filled(15u64, (0u64, 0u32))
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.factor(360u64, mut out) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_fibonacci_into(mut b: std.perf.Bencher) -> u64 {
+    let out = Vec.filled(90u64, 0u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        ricemath_sequences.fibonacci_into(mut out) catch { _ => () }
+        acc = acc.wrapping_add(out[out.len() - 1u64])
+    }
+    acc
+}
+
+pub fn bench_partitions_into(mut b: std.perf.Bencher) -> u64 {
+    let out = Vec.filled(60u64, 0u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        ricemath_sequences.partitions_into(mut out) catch { _ => () }
+        acc = acc.wrapping_add(out[out.len() - 1u64])
+    }
+    acc
+}
+
+pub fn bench_distinct_partitions_into(mut b: std.perf.Bencher) -> u64 {
+    let out = Vec.filled(60u64, 0u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        ricemath_sequences.distinct_partitions_into(mut out) catch { _ => () }
+        acc = acc.wrapping_add(out[out.len() - 1u64])
+    }
+    acc
+}
+
+pub fn bench_zigzag(mut b: std.perf.Bencher) -> u64 {
+    let work: Vec<(u64, u64)> = Vec.filled(ricemath_sequences.zigzag_work_len(20u32), (0u64, 0u64))
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.zigzag(20u32, mut work) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
+
+pub fn bench_primes_into(mut b: std.perf.Bencher) -> u64 {
+    let out = Vec.filled(100u64, 0u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        ricemath_sequences.primes_into(mut out)
+        acc = acc.wrapping_add(out[out.len() - 1u64])
+    }
+    acc
+}
+
+pub fn bench_polygonal_index(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v: Option<u64> = ricemath_sequences.polygonal_index(5u32, 35u64) catch { _ => Option.None }
+        acc = acc.wrapping_add(if v is .Some(_) { 1u64 } else { 0u64 })
+    }
+    acc
+}
+
+pub fn bench_fibonacci_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.fibonacci_u128(150u32) catch { _ => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
+
+pub fn bench_binomial_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.binomial_u128(100u64, 50u64) catch { _ => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
+
+pub fn bench_catalan_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.catalan_u128(60u32) catch { _ => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
+
+pub fn bench_factorial_u128(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.factorial_u128(30u32) catch { _ => (0u64, 0u64) }
+        acc = acc.wrapping_add(v.0).wrapping_add(v.1)
+    }
+    acc
+}
