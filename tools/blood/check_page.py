@@ -36,7 +36,9 @@ def blood_names(root: Path) -> set[str]:
     names: set[str] = set()
     for path in sorted((root / "blood/sequences").glob("*.blood")):
         if not path.stem.endswith("_tests"):
-            names.update(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.M))
+            names.update(
+                re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+            )
     return names
 
 
@@ -52,7 +54,9 @@ def name_faults(root: Path) -> list[str]:
             continue
         if any(name.endswith(e) for e in endings):
             continue
-        faults.append(f"Blood: the function {name} is not in blood/sequences/ and not in Not in this language")
+        faults.append(
+            f"Blood: the function {name} is not in blood/sequences/ and not in Not in this language"
+        )
     return faults
 
 
@@ -68,7 +72,9 @@ def example_faults(root: Path, output: str) -> list[str]:
     code = (root / "blood/example/example.blood").read_text(encoding="utf-8")
     faults = []
     if block(page, SOURCE_MARK) != code:
-        faults.append("Blood: the program on blood/README.md differs from blood/example/example.blood")
+        faults.append(
+            "Blood: the program on blood/README.md differs from blood/example/example.blood"
+        )
     if block(page, OUTPUT_MARK) != output:
         faults.append("Blood: the output on blood/README.md differs from the output of the example")
     return faults
