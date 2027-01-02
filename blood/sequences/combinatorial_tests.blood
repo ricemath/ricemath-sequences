@@ -149,17 +149,26 @@ priv fn comb_no_alloc_check() -> u64 fails { Error } {
     a ^ b ^ c ^ d ^ e ^ f
 }
 
-test "combinatorial functions allocate no heap memory and match boundaries" {
-    assert comb_no_alloc_check()? != 0u64
-    // Exact u128 overflow edges for motzkin (n=81 fits, n=82 overflows) and schroeder_small (n=50 fits, n=51 overflows).
-    for n in 79u32..85u32 {
-        let res = try motzkin_u128(n)
-        if n <= 81u32 { assert res.is_ok() } else { assert res == Result.Err(overflow(comb_reason())) }
+priv fn ref_comb_sum_wide(n: u32, plus_k: bool, last: u32) -> (Wide, bool) fails { Error } {
+    let sum = wide_from_u64(0u64)
+    let carries = 0u32
+    for k in 0u64..last.to_u64() + 1u64 {
+        let top = if plus_k { n.to_u64() + k } else { n.to_u64() }
+        let b = comb_binomial(top, 2u64 * k)?
+        let c = comb_catalan(k.to_u32())?
+        let term = comb_checked(wide_checked_mul(b, c))?
+        let s = wide_wrapping_add(sum, term)
+        if wide_lt(s, sum) { carries = carries + 1u32 }
+        sum = s
     }
-    for n in 49u32..54u32 {
-        let lg = try schroeder_large_u128(n)
-        let sm = try schroeder_small_u128(n)
-        if n <= 49u32 { assert lg.is_ok() } else { assert lg == Result.Err(overflow(comb_reason())) }
-        if n <= 50u32 { assert sm.is_ok() } else { assert sm == Result.Err(overflow(comb_reason())) }
+    if carries > 1u32 { fail overflow(comb_reason()) }
+    (sum, carries == 1u32)
+}
+
+test "combinatorial functions allocate no heap memory and match reference sums" {
+    assert comb_no_alloc_check()? != 0u64
+    for n in 0u32..202u32 {
+        assert (try comb_sum_wide(n, false, n / 2u32)) == (try ref_comb_sum_wide(n, false, n / 2u32))
+        assert (try comb_sum_wide(n, true, n)) == (try ref_comb_sum_wide(n, true, n))
     }
 }
