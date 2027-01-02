@@ -47,3 +47,12 @@ Only operations needed by this port are added. Euler now uses checked signed
 subtraction and negation, and truncating division by a positive index. Arithmetic
 uses unsigned checked exponentiation. Both reuse the private two-word foundation.
 No function from these modules was omitted, and neither has floating-point forms.
+
+## factor
+
+`factor.blood` ports all five public functions of `src/factor.rs` and the `abc_quality_f32`
+form of `src/generated/factor.rs`. A Rust `u128` is a `(high, low)` pair in the public forms
+and the private `Wide` inside. `abc_quality` builds `f64::SQRT_2` and `f64::LN_2` from their
+bits with `f64.from_bits` and calls no standard-library math function, so its result is bit
+equal to Rust. `abc_quality_f32` computes in `f64` and rounds once with `to_f32()`. No function
+was left out and no compiler fault was found, so `COMPILER-BUGS.md` is unchanged.

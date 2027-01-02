@@ -7,3 +7,4 @@
 - table rows added to blood_table.rs & table OK; next blood/check/factor.blood + dispatch
 - check/factor.blood + dispatch done, blood check ok; running blood step by hand
 - replay 3918 lines match, node replay tests pass, lint ok. next: wide test, changelog part, fmt/clippy/cargo test, gate name checks
+- all done: blood step, fmt, clippy, lint, pages, factor tests pass. final commit
