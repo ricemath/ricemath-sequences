@@ -1,0 +1,1 @@
+- Ported the twelve public functions of combinatorial (u64 and _u128 forms) to Blood with native tests and replay lines in examples/blood_table.rs.
