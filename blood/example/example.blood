@@ -1,0 +1,29 @@
+namespace example
+
+// One line of the output for totient(n): the value, or the text of the error.
+priv fn totient_line(n: u64) -> str {
+    let value = ricemath_sequences.totient(n) catch {
+        ricemath_sequences.Error.InvalidInput { name, reason } => return "totient(${n}) failed: invalid input ${name}: ${reason}",
+        ricemath_sequences.Error.Overflow { reason } => return "totient(${n}) failed: overflow: ${reason}",
+        ricemath_sequences.Error.NoValue { reason } => return "totient(${n}) failed: no value: ${reason}",
+    }
+    "totient(${n}) = ${value}"
+}
+
+priv fn fibonacci_line(n: u32) -> str {
+    let value = ricemath_sequences.fibonacci(n) catch {
+        ricemath_sequences.Error.InvalidInput { name, reason } => return "fibonacci(${n}) failed: invalid input ${name}: ${reason}",
+        ricemath_sequences.Error.Overflow { reason } => return "fibonacci(${n}) failed: overflow: ${reason}",
+        ricemath_sequences.Error.NoValue { reason } => return "fibonacci(${n}) failed: no value: ${reason}",
+    }
+    "fibonacci(${n}) = ${value}"
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out(std.bytes.of_str("${fibonacci_line(50u32)}\n"))?
+        std.sys.Stdio.write_out(std.bytes.of_str("${totient_line(36u64)}\n"))?
+        std.sys.Stdio.write_out(std.bytes.of_str("${totient_line(0u64)}\n"))?
+        std.sys.Stdio.write_out(std.bytes.of_str("${fibonacci_line(94u32)}\n"))?
+    }
+}

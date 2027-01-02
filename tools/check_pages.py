@@ -17,7 +17,7 @@ Perl=docs/perl.md|Java=java/README.md|Ada=docs/ada.md
 Kotlin=kotlin/README.md|Fortran=fortran/README.md
 MATLAB and Octave=docs/matlab.md|C# and .NET=csharp/README.md|Excel=docs/excel.md
 PHP=php/README.md|Swift=swift/README.md
-Visual Basic=vb/README.md|COBOL=cobol/README.md"""
+Visual Basic=vb/README.md|COBOL=cobol/README.md|Blood=blood/README.md"""
 LINKS = [e.split("=") for e in LINK_TEXT.replace("\n", "|").split("|")]
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})" for label, path in LINKS
@@ -45,7 +45,7 @@ PAGES = re.split(
     r"\s",
     "README.md r/README.md python/README.md wasm/js/README.md "
     "go/README.md csharp/README.md cobol/README.md fortran/README.md java/README.md "
-    "kotlin/README.md php/README.md swift/README.md vb/README.md "
+    "kotlin/README.md php/README.md swift/README.md vb/README.md blood/README.md "
     "docs/*.md docs/pages/*.md",
 )
 

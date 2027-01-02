@@ -37,6 +37,10 @@ if [[ "$line" != *"$exact"* ]] || grep -q 'cached' <<<"$summary"; then
 fi
 blood_run lint
 blood_run build check.main -o ../replay
+blood_run build example.main -o ../example-run
+python3 -I tools/blood/check_page.py names
+target/blood/example-run > target/blood/example.out
+python3 -I tools/blood/check_page.py example target/blood/example.out
 lines=$(grep -c '' target/blood/table.tsv)
 out=$(target/blood/replay target/blood/table.tsv) || { printf '%s\n' "$out" >&2; exit 1; }
 printf '%s\n' "$out"

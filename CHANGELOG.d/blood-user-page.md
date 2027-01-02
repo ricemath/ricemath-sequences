@@ -1,0 +1,1 @@
+- Blood: add the user page `blood/README.md` and the example `blood/example/`; the Blood step of the gate builds and runs the example, compares it with the page, and fails for a public function of `src/` that is neither in `blood/sequences/` nor in the line `Not in this language:`. Every Languages line links to the Blood page.
