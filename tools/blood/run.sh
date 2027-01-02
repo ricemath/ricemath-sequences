@@ -24,7 +24,8 @@ case "$want" in '' | *[!0-9]*) echo "Blood: bad test count: $want" >&2; exit 1 ;
 [ "$want" -gt 0 ] || { echo "Blood: no test found" >&2; exit 1; }
 nice -n 10 cargo run --offline --locked --quiet -j 2 --example blood_table > target/blood/table.tsv
 blood_run() { (cd target/blood/work && ulimit -v 8388608 && BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1 nice -n 10 blood "$@"); }
-blood_run check
+blood_run check # compiles every member, including bench/; no benchmark runs and no time is compared
+[ -f target/blood/work/bench/package.blood ] || { echo "Blood: bench member missing" >&2; exit 1; }
 test_start=$SECONDS
 summary=$(blood_run test 2>&1) || { printf '%s\n' "$summary" >&2; exit 1; }
 printf '%s\n' "$summary"

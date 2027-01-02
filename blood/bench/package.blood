@@ -1,0 +1,6 @@
+Package {
+    name: "bench"
+    entry: "bench.bench_fibonacci"
+    deps: [Dep { name: "ricemath_sequences" }]
+    caps: []
+}
