@@ -1,0 +1,13 @@
+namespace bench
+
+// Each function runs one library call on a fixed input and keeps the result alive through the return value.
+// The inputs are cases of examples/blood_table.rs. A failed call adds nothing.
+
+pub fn bench_fibonacci(mut b: std.perf.Bencher) -> u64 {
+    let acc: u64 = 0u64
+    while b.step() {
+        let v = ricemath_sequences.fibonacci(90u32) catch { _ => 0u64 }
+        acc = acc.wrapping_add(v)
+    }
+    acc
+}
