@@ -2749,14 +2749,15 @@ fn stirling_pairs() -> Vec<(u32, u32)> {
     cases
 }
 
+fn text<T: ToString>(r: Result<T, Error>) -> String {
+    match r {
+        Ok(v) => v.to_string(),
+        Err(e) => e.to_string(),
+    }
+}
+
 fn combinatorial_rows(output: &mut impl Write) -> io::Result<()> {
     use ricemath_sequences::combinatorial as c;
-    fn text<T: ToString>(r: Result<T, Error>) -> String {
-        match r {
-            Ok(v) => v.to_string(),
-            Err(e) => e.to_string(),
-        }
-    }
     for (n, k) in combinatorial_pairs() {
         writeln!(
             output,
@@ -2820,6 +2821,11 @@ fn combinatorial_rows(output: &mut impl Write) -> io::Result<()> {
             text(c::stirling1::<u128>(n, k))
         )?;
     }
+    combinatorial_work_rows(output)
+}
+
+fn combinatorial_work_rows(output: &mut impl Write) -> io::Result<()> {
+    use ricemath_sequences::combinatorial as c;
     let mut work_cases: Vec<(u32, usize)> = Vec::new();
     for n in (0..=70_u32).chain([100, 199, 200, 201, 202, 1000, u32::MAX - 1, u32::MAX]) {
         work_cases.push((n, c::zigzag_work_len(n.min(300))));
