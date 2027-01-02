@@ -71,7 +71,7 @@ priv fn wide_saturating_sub(a: Wide, b: Wide) -> Wide {
 }
 
 // The full product of two u64 as a Wide (cannot overflow).
-@inline
+@inline(always)
 @overflow(wrap)
 priv fn wide_mul_u64(a: u64, b: u64) -> Wide {
     let mask = 4294967295u64
