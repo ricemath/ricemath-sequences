@@ -53,6 +53,7 @@ priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     if name == "euler_transform" || name == "inverse_euler_transform" || name == "totient" || name == "mobius" || name == "divisor_count" || name == "divisor_sigma" || name == "divisor_sigma_u128" || name == "omega" || name == "big_omega" { return transform_evaluate(fields)? }
     if name.ends_with("factorial") || name.ends_with("factorial_u128") || name.starts_with("polygonal") || name.starts_with("pyramidal") { return elementary_evaluate(fields)? }
     if name == "is_prime" || name == "next_prime" || name == "prev_prime" || name == "primes_into" || name == "nth_prime" || name == "prime_count_work_len" || name == "prime_count" { return primes_evaluate(fields)? }
+    if name == "is_prime_u128" || name == "factor" || name == "factor_u128" || name == "radical" || name == "abc_quality" || name == "abc_quality_f32" { return factor_evaluate(fields)? }
     if name == "error" {
         if fields.len() != 3u64 { fail ReplayError.Mismatch }
         let error = match fields[1u64] {

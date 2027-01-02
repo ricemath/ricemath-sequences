@@ -222,5 +222,6 @@ priv fn foundation_identities(mut cases: Vec<str>) {
     for identity in transform_case_identities() { cases.push(identity.clone()) }
     for identity in elementary_case_identities() { cases.push(identity.clone()) }
     for identity in primes_case_identities() { cases.push(identity.clone()) }
+    for identity in factor_case_identities() { cases.push(identity.clone()) }
     cases.push("guess_linear_recurrence\t[0,0,0,3,3,3,0,0,0,3,3,3,0,0,0,3,3,3,0,0]\t20\t102")
 }

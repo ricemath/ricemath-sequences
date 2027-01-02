@@ -1,0 +1,116 @@
+namespace ricemath_sequences
+
+test "is_prime_u128 normal and edge values" {
+    let m64 = 18446744073709551615u64
+    assert is_prime_u128((0u64, 0u64)) == PrimeTest.Composite
+    assert is_prime_u128((0u64, 1u64)) == PrimeTest.Composite
+    assert is_prime_u128((0u64, 2u64)) == PrimeTest.Prime
+    assert is_prime_u128((0u64, 97u64)) == PrimeTest.Prime
+    assert is_prime_u128((m64, m64)) == PrimeTest.Composite
+    // 2^127 - 1 is a prime
+    assert is_prime_u128((9223372036854775807u64, m64)) == PrimeTest.ProbablePrime
+    // 2^64 - 59 is the largest prime below 2^64: exact
+    assert is_prime_u128((0u64, 18446744073709551557u64)) == PrimeTest.Prime
+    // 2^64 + 13 is a prime above 2^64 (probable)
+    assert is_prime_u128((1u64, 13u64)) == PrimeTest.ProbablePrime
+    // squares and products above 2^64
+    assert is_prime_u128(wide_pair_of(wide_mul_u64(4294967311u64, 4294967311u64))) == PrimeTest.Composite
+    assert is_prime_u128(wide_pair_of(wide_mul_u64(18446744073709551557u64, 4294967311u64))) == PrimeTest.Composite
+}
+
+priv fn wide_pair_of(a: Wide) -> (u64, u64) { (a.hi, a.lo) }
+
+test "factor normal, edge and error cases" {
+    let out = [(0u64, 0u32); 15]
+    assert (try factor(360u64, mut out)) == Result.Ok(3u64)
+    assert out[0u64] == (2u64, 3u32)
+    assert out[1u64] == (3u64, 2u32)
+    assert out[2u64] == (5u64, 1u32)
+    assert (try factor(1u64, mut out)) == Result.Ok(0u64)
+    assert (try factor(97u64, mut out)) == Result.Ok(1u64)
+    assert (try factor(0u64, mut out)) == Result.Err(invalid("n", "n must be at least 1"))
+    let short = [(0u64, 0u32); 1]
+    assert (try factor(6u64, mut short)) == Result.Err(invalid("out", "out is shorter than the number of primes"))
+    // the product of the first 15 primes has 15 different primes
+    assert (try factor(614889782588491410u64, mut out)) == Result.Ok(15u64)
+    assert out[14u64] == (47u64, 1u32)
+    // u64::MAX = 3 5 17 257 641 65537 6700417
+    assert (try factor(18446744073709551615u64, mut out)) == Result.Ok(7u64)
+    assert out[6u64] == (6700417u64, 1u32)
+    // n = 0 is refused before the buffer is looked at
+    let none: Vec<(u64, u32)> = Vec.new()
+    assert (try factor(0u64, mut none)) == Result.Err(invalid("n", "n must be at least 1"))
+}
+
+test "factor_u128 complete, limited and error cases" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    // 2^100
+    let r = try factor_u128((68719476736u64, 0u64), 1000u64, mut out)
+    assert r == Result.Ok(Factored { count: 1u64, rest: (0u64, 1u64) })
+    assert out[0u64] == ((0u64, 2u64), 100u32)
+    assert (try factor_u128((0u64, 1u64), 10u64, mut out)) == Result.Ok(Factored { count: 0u64, rest: (0u64, 1u64) })
+    assert (try factor_u128((0u64, 0u64), 10u64, mut out)) == Result.Err(invalid("n", "n must be at least 1"))
+    let short = Vec.filled(2u64, ((0u64, 0u64), 0u32))
+    assert (try factor_u128((0u64, 30u64), 10u64, mut short)) == Result.Err(invalid("out", "out is shorter than the number of primes"))
+    // a number below 2^64 is split by the exact u64 code
+    assert (try factor_u128((0u64, 360u64), 0u64, mut out)) == Result.Ok(Factored { count: 3u64, rest: (0u64, 1u64) })
+    assert out[1u64] == ((0u64, 3u64), 2u32)
+}
+
+test "factor_u128 splits a product of a 64-bit prime and a 32-bit prime" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    let p = 18446744073709551557u64
+    let q = 4294967311u64
+    let n = wide_wrapping_mul(wide_mul_u64(p, q), wide_from_u64(6u64))
+    let r = try factor_u128((n.hi, n.lo), 1000000u64, mut out)
+    assert r == Result.Ok(Factored { count: 4u64, rest: (0u64, 1u64) })
+    assert out[0u64] == ((0u64, 2u64), 1u32)
+    assert out[1u64] == ((0u64, 3u64), 1u32)
+    assert out[2u64] == ((0u64, q), 1u32)
+    assert out[3u64] == ((0u64, p), 1u32)
+}
+
+test "factor_u128 with no steps leaves a composite unsplit" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    let m = wide_mul_u64(4294967311u64, 4294967357u64)
+    let n = wide_wrapping_mul(m, wide_from_u64(3u64))
+    let r = try factor_u128((n.hi, n.lo), 0u64, mut out)
+    assert r == Result.Ok(Factored { count: 1u64, rest: (m.hi, m.lo) })
+    assert out[0u64] == ((0u64, 3u64), 1u32)
+}
+
+test "radical normal and error cases" {
+    assert (try radical(1u64)) == Result.Ok(1u64)
+    assert (try radical(360u64)) == Result.Ok(30u64)
+    assert (try radical(18446744073709551615u64)) == Result.Ok(18446744073709551615u64)
+    assert (try radical(9223372036854775808u64)) == Result.Ok(2u64)
+    assert (try radical(0u64)) == Result.Err(invalid("n", "n must be at least 1"))
+}
+
+test "abc_quality values and errors" {
+    // 1 + 1 = 2: ln 2 / (ln 1 + ln 1 + ln 2) = 1 exactly
+    assert (try abc_quality(1u64, 1u64, 2u64)) == Result.Ok(1.0f64)
+    // the triple (2, 3^10 109, 23^5): quality 1.62991168413...
+    let q = try abc_quality(2u64, 6436341u64, 6436343u64)
+    match q {
+        .Ok(v) => { assert v > 1.6299116841f64 && v < 1.6299116842f64 },
+        .Err(_) => { assert false },
+    }
+    assert (try abc_quality(0u64, 1u64, 1u64)) == Result.Err(invalid("a", "a must be at least 1"))
+    assert (try abc_quality(1u64, 0u64, 1u64)) == Result.Err(invalid("b", "b must be at least 1"))
+    assert (try abc_quality(2u64, 4u64, 6u64)) == Result.Err(invalid("b", "a and b must be coprime"))
+    assert (try abc_quality(1u64, 2u64, 4u64)) == Result.Err(invalid("c", "c must equal a + b"))
+    assert (try abc_quality(18446744073709551615u64, 2u64, 1u64)) == Result.Err(overflow("a + b does not fit a u64"))
+}
+
+test "abc_quality_f32 rounds the f64 result once" {
+    let f = try abc_quality_f32(2u64, 6436341u64, 6436343u64)
+    let d = try abc_quality(2u64, 6436341u64, 6436343u64)
+    match f {
+        .Ok(v) => {
+            match d { .Ok(x) => { assert v.to_bits() == x.to_f32().to_bits() }, .Err(_) => { assert false } }
+        },
+        .Err(_) => { assert false },
+    }
+    assert (try abc_quality_f32(0u64, 1u64, 1u64)) == Result.Err(invalid("a", "a must be at least 1"))
+}
