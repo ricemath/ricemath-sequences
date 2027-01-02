@@ -37,6 +37,7 @@ priv fn mont_new(m: u64) -> Mont {
 }
 
 // t R^-1 mod m for t < m R.
+@inline
 @overflow(wrap)
 priv fn mont_reduce(c: Mont, t: Wide) -> u64 {
     let q = t.lo * c.inv
@@ -45,9 +46,11 @@ priv fn mont_reduce(c: Mont, t: Wide) -> u64 {
 }
 
 // The Montgomery form x R mod m of x < m.
+@inline
 priv fn mont_to_form(c: Mont, x: u64) -> u64 { mont_reduce(c, wide_mul_u64(x, c.r2)) }
 
 // The product of two values in the form.
+@inline
 priv fn mont_mul(c: Mont, a: u64, b: u64) -> u64 { mont_reduce(c, wide_mul_u64(a, b)) }
 
 // b^e mod m for an odd m > 1, computed in the Montgomery form.
@@ -56,7 +59,9 @@ priv fn pow_mod_odd(b: u64, e: u64, m: u64) -> u64 {
     loop (k: u64 = e, base: u64 = mont_to_form(c, b % m), r: u64 = mont_to_form(c, 1u64)) {
         if k == 0u64 { break mont_reduce(c, wide_from_u64(r)) }
         let r2 = if (k & 1u64) == 1u64 { mont_mul(c, r, base) } else { r }
-        continue(k >> 1u64, mont_mul(c, base, base), r2)
+        let k2 = k >> 1u64
+        let b2 = if k2 != 0u64 { mont_mul(c, base, base) } else { base }
+        continue(k2, b2, r2)
     }
 }
 
@@ -72,17 +77,21 @@ priv fn pow_mod(b: u64, e: u64, m: u64) -> u64
     }
 }
 
-// The strong probable-prime test of the odd n > 2 to the base a.
-priv fn strong_probable_prime(n: u64, a: u64) -> bool {
-    let d0 = n - 1u64
-    let s = trailing_zeros_u64(d0)
-    let d = d0 >> s
-    let x0 = pow_mod(a, d, n)
-    if x0 == 1u64 || x0 == n - 1u64 { return true }
+// The strong probable-prime test of the odd c.m > 2 to the base a, sharing c across bases.
+priv fn strong_probable_prime_mont(c: Mont, d: u64, s: u64, one: u64, nm1: u64, a: u64) -> bool {
+    let a_rem = if a < c.m { a } else { a % c.m }
+    let x0 = loop (k: u64 = d, base: u64 = mont_to_form(c, a_rem), r: u64 = one) {
+        if k == 0u64 { break r }
+        let r2 = if (k & 1u64) == 1u64 { mont_mul(c, r, base) } else { r }
+        let k2 = k >> 1u64
+        let b2 = if k2 != 0u64 { mont_mul(c, base, base) } else { base }
+        continue(k2, b2, r2)
+    }
+    if x0 == one || x0 == nm1 { return true }
     loop (i: u64 = 1u64, x: u64 = x0) {
         if i >= s { break false }
-        let y = mul_mod(x, x, n)
-        if y == n - 1u64 { break true }
+        let y = mont_mul(c, x, x)
+        if y == nm1 { break true }
         continue(i + 1u64, y)
     }
 }
@@ -106,9 +115,15 @@ priv fn arith_is_prime(n: u64) -> bool {
         if n % p == 0u64 { return false }
     }
     if n < 2401u64 { return true }
+    let c = mont_new(n)
+    let d0 = n - 1u64
+    let s = trailing_zeros_u64(d0)
+    let d = d0 >> s
+    let one = mont_to_form(c, 1u64)
+    let nm1 = mont_to_form(c, d0)
     loop (i: u64 = 0u64) {
         if i == 12u64 { break true }
-        if !strong_probable_prime(n, sp[i]) { break false }
+        if !strong_probable_prime_mont(c, d, s, one, nm1, sp[i]) { break false }
         continue(i + 1u64)
     }
 }

@@ -60,3 +60,27 @@ test "prime_count and work length" {
     let empty: Vec<u64> = Vec.new()
     assert (try prime_count(0u64, mut empty)) == Result.Ok(0u64)
 }
+
+@budget(max_heap_allocs: 0)
+priv fn primes_no_alloc_check(mut out: [u64], mut work: [u64]) -> u64 fails { Error } {
+    primes_into(mut out)
+    let p = nth_prime(500u32)?
+    let np = next_prime(1000000u64)?
+    let pp = prev_prime(1000000u64)?
+    let pc = prime_count(10000u64, mut work)?
+    out[out.len() - 1u64] ^ p ^ np ^ pp ^ pc
+}
+
+test "prime functions allocate no heap memory and handle multi-segment boundaries" {
+    let out = Vec.filled(100u64, 0u64)
+    let work = Vec.filled(prime_count_work_len(10000u64), 0u64)
+    assert primes_no_alloc_check(mut out, mut work)? != 0u64
+    // Cross the 2048 threshold so both first-segment sizing and multi-segment continuation run.
+    assert (try nth_prime(2048u32)) == Result.Ok(17863u64)
+    assert (try nth_prime(2049u32)) == Result.Ok(17881u64)
+    assert (try nth_prime(5000u32)) == Result.Ok(48611u64)
+    assert (try next_prime(1u64)) == Result.Ok(2u64)
+    assert (try next_prime(2u64)) == Result.Ok(3u64)
+    assert (try prev_prime(4u64)) == Result.Ok(3u64)
+    assert (try next_prime(18446744073709551614u64)) == Result.Err(overflow("no greater prime fits u64"))
+}

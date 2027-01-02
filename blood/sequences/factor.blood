@@ -53,14 +53,13 @@ priv fn factor_gcd(a: Wide, b: Wide) -> Wide {
 // The number of trailing zero bits of a (128 for zero).
 priv fn factor_trailing_zeros(a: Wide) -> u64 {
     if wide_is_zero(a) { return 128u64 }
-    let k = 0u64
-    while !wide_bit(a, k) { k = k + 1u64 }
-    k
+    if a.lo != 0u64 { return trailing_zeros_u64(a.lo) }
+    64u64 + trailing_zeros_u64(a.hi)
 }
 
 // floor(log2 a) for a > 0.
 priv fn factor_ilog2(a: Wide) -> u64 {
-    let k = 127u64
+    let k = if a.hi == 0u64 { 63u64 } else { 127u64 }
     while !wide_bit(a, k) { k = k - 1u64 }
     k
 }
@@ -316,7 +315,7 @@ pub fn factor_u128(n: (u64, u64), max_steps: u64, mut out: [((u64, u64), u32)]) 
     let len = 0u64
     let rest = factor_one()
     let steps = max_steps
-    let stack = Vec.filled(130u64, factor_zero())
+    let stack = [factor_zero(); 130]
     let top = 1u64
     stack[0u64] = nw
     while top > 0u64 {
