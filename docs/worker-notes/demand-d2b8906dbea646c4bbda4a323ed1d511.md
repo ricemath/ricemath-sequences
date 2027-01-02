@@ -5,3 +5,4 @@
 - factor.blood written, blood check ok. next: verify consts, factor_tests.blood, table rows, check/factor.blood
 - factor_tests.blood pass (75 total). next: table rows in examples/blood_table.rs, blood/check/factor.blood + cases, wide tests, feature file
 - table rows added to blood_table.rs & table OK; next blood/check/factor.blood + dispatch
+- check/factor.blood + dispatch done, blood check ok; running blood step by hand
