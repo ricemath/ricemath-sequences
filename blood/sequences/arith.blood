@@ -98,7 +98,7 @@ priv fn trailing_zeros_u64(n: u64) -> u64 {
 
 // True when n is a prime number (deterministic for every u64): trial division by the
 // primes below 50, then the strong test to the 12 prime bases 2 to 37.
-priv fn is_prime(n: u64) -> bool {
+priv fn arith_is_prime(n: u64) -> bool {
     if n < 2u64 { return false }
     let sp = small_primes()
     for p in sp {

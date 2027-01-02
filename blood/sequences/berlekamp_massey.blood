@@ -2,7 +2,7 @@ namespace ricemath_sequences
 
 // The shortest recurrence over GF(p), with the Rust argument and validation order.
 pub fn berlekamp_massey(seq: [u64], p: u64, mut out: [u64], mut work: [u64]) -> u64 fails { Error } {
-    if !is_prime(p) { fail invalid("p", "must be prime") }
+    if !arith_is_prime(p) { fail invalid("p", "must be prime") }
     for value in seq {
         if value >= p { fail invalid("seq", "elements must be below p") }
     }
