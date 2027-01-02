@@ -1,0 +1,91 @@
+namespace check
+
+// Complete identities of the factor rows, independent of the runtime reference results.
+// u128 inputs are decimal text.
+priv fn factor_case_identities() -> Vec<str> {
+    let cases: Vec<str> = Vec.new()
+    for n in ["0", "1", "2", "97", "340282366920938463463374607431768211455", "170141183460469231731687303715884105727", "170141183460469231731687303715884105725", "18446744073709551557", "18446744073709551629", "18446744202558570721", "79228162790965498445784153227", "18446744073709551616"] {
+        cases.push("is_prime_u128\t${n}")
+    }
+    for pair in [("0", "15"), ("1", "15"), ("2", "15"), ("97", "15"), ("360", "15"), ("360", "2"), ("6", "1"), ("6", "0"), ("9223372036854775808", "15"), ("614889782588491410", "15"), ("614889782588491410", "14"), ("18446744073709551615", "15")] {
+        cases.push("factor\t${pair.0}\t${pair.1}")
+    }
+    for triple in [("1267650600228229401496703205376", "1000", "26"), ("0", "10", "26"), ("1", "10", "26"), ("30", "10", "2"), ("360", "0", "26"), ("340282366920938463463374607431768211455", "1000", "26"), ("170141183460469231731687303715884105727", "10", "26"), ("475368976745792990674704919362", "1000000", "26"), ("55340233200381201081", "0", "26"), ("18446744202558570721", "5", "26")] {
+        cases.push("factor_u128\t${triple.0}\t${triple.1}\t${triple.2}")
+    }
+    for n in ["0", "1", "2", "360", "9223372036854775808", "18446744073709551615"] { cases.push("radical\t${n}") }
+    for abc in [("1", "1", "2"), ("2", "6436341", "6436343"), ("1", "80", "81"), ("3", "125", "128"), ("0", "1", "1"), ("1", "0", "1"), ("2", "4", "6"), ("1", "2", "4"), ("18446744073709551615", "2", "1")] {
+        cases.push("abc_quality\t${abc.0}\t${abc.1}\t${abc.2}")
+        cases.push("abc_quality_f32\t${abc.0}\t${abc.1}\t${abc.2}")
+    }
+    cases
+}
+
+priv fn hex_text(value: u64, digits: u64) -> str {
+    let parts: Vec<str> = Vec.new()
+    let letters = "0123456789abcdef"
+    for i in 0u64..digits {
+        let shift = (digits - 1u64 - i) * 4u64
+        let d = (value >> shift) & 15u64
+        parts.push(letters[d..d + 1u64].clone())
+    }
+    std.text.join(parts, "")
+}
+
+priv fn factor_pairs_text(count: u64, pairs: [(u64, u32)]) -> str {
+    let parts: Vec<str> = Vec.new()
+    for i in 0u64..count { parts.push("${pairs[i].0}:${pairs[i].1}") }
+    "[${std.text.join(parts, ",")}]"
+}
+
+priv fn factor_evaluate(fields: Vec<str>) -> str fails { ReplayError } {
+    let name = fields[0u64]
+    if name == "factor" {
+        if fields.len() != 4u64 { fail ReplayError.Mismatch }
+        let out = Vec.filled(number(fields[2u64])?, (0u64, 0u32))
+        return match (try ricemath_sequences.factor(number(fields[1u64])?, mut out)) {
+            .Ok(count) => "${count};${factor_pairs_text(count, out)}",
+            .Err(error) => ricemath_sequences.error_message(error),
+        }
+    }
+    if name == "factor_u128" {
+        if fields.len() != 5u64 { fail ReplayError.Mismatch }
+        let out = Vec.filled(number(fields[3u64])?, ((0u64, 0u64), 0u32))
+        return match (try ricemath_sequences.factor_u128(pair_number(fields[1u64])?, number(fields[2u64])?, mut out)) {
+            .Ok(done) => {
+                let parts: Vec<str> = Vec.new()
+                for i in 0u64..done.count { parts.push("${pair_text(out[i].0)}:${out[i].1}") }
+                "${done.count};${pair_text(done.rest)};[${std.text.join(parts, ",")}]"
+            },
+            .Err(error) => ricemath_sequences.error_message(error),
+        }
+    }
+    if name == "abc_quality" || name == "abc_quality_f32" {
+        if fields.len() != 5u64 { fail ReplayError.Mismatch }
+        let a = number(fields[1u64])?
+        let b = number(fields[2u64])?
+        let c = number(fields[3u64])?
+        if name == "abc_quality" {
+            return match (try ricemath_sequences.abc_quality(a, b, c)) {
+                .Ok(value) => hex_text(value.to_bits(), 16u64),
+                .Err(error) => ricemath_sequences.error_message(error),
+            }
+        }
+        return match (try ricemath_sequences.abc_quality_f32(a, b, c)) {
+            .Ok(value) => hex_text(value.to_bits().to_u64(), 8u64),
+            .Err(error) => ricemath_sequences.error_message(error),
+        }
+    }
+    if fields.len() != 3u64 { fail ReplayError.Mismatch }
+    if name == "is_prime_u128" {
+        return match ricemath_sequences.is_prime_u128(pair_number(fields[1u64])?) {
+            .Composite => "Composite",
+            .Prime => "Prime",
+            .ProbablePrime => "ProbablePrime",
+        }
+    }
+    if name == "radical" {
+        return match (try ricemath_sequences.radical(number(fields[1u64])?)) { .Ok(value) => "${value}", .Err(error) => ricemath_sequences.error_message(error) }
+    }
+    fail ReplayError.Mismatch
+}
