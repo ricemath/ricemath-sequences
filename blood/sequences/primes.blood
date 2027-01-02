@@ -130,7 +130,6 @@ pub fn prime_count(x: u64, mut work: [u64]) -> u64 fails { Error } {
     for p in 2u64..r + 1u64 {
         let sp = work[p - 1u64]
         if work[p] != sp {
-            let p2 = p * p
             let xp = x / p
             let xp2 = xp / p
             let top = if xp2 < r { xp2 } else { r }
