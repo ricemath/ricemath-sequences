@@ -2,14 +2,14 @@ namespace ricemath_sequences
 
 test "fit refuses a value above u64" {
     let top = wide_from_u64(18446744073709551615u64)
-    assert fit_u64(top, "r") == Result.Ok(18446744073709551615u64)
-    assert fit_u64(wide_wrapping_add(top, wide_from_u64(1u64)), "r") == Result.Err(overflow("r"))
-    assert fit_u64(wide_new(1u64, 0u64), "x") == Result.Err(overflow("x"))
-    assert fit_u64(wide_from_u64(0u64), "r") == Result.Ok(0u64)
+    assert (try fit_u64(top, "r")) == Result.Ok(18446744073709551615u64)
+    assert (try fit_u64(wide_wrapping_add(top, wide_from_u64(1u64)), "r")) == Result.Err(overflow("r"))
+    assert (try fit_u64(wide_new(1u64, 0u64), "x")) == Result.Err(overflow("x"))
+    assert (try fit_u64(wide_from_u64(0u64), "r")) == Result.Ok(0u64)
 }
 
 test "fit u128 keeps the maximum" {
-    assert fit_u128(wide_max(), "r") == Result.Ok(wide_max())
+    assert (try fit_u128(wide_max(), "r")) == Result.Ok(wide_max())
 }
 
 test "type constants" {

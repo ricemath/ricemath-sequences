@@ -114,3 +114,15 @@ test "abc_quality_f32 rounds the f64 result once" {
     }
     assert (try abc_quality_f32(0u64, 1u64, 1u64)) == Result.Err(invalid("a", "a must be at least 1"))
 }
+
+@budget(max_heap_allocs: 0)
+priv fn factor_no_alloc_check(mut out: [((u64, u64), u32)]) -> u64 fails { Error } {
+    let res = factor_u128((1u64, 0u64), 10000u64, mut out)?
+    let r = radical(360u64)?
+    res.count ^ r
+}
+
+test "factor_u128 and radical allocate no heap memory" {
+    let out = Vec.filled(8u64, ((0u64, 0u64), 0u32))
+    assert factor_no_alloc_check(mut out)? != 0u64
+}

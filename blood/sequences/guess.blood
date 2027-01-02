@@ -10,16 +10,16 @@ pub fn guess_linear_recurrence(seq: [(u64, u64)], mut out: [(u64, u64)], mut wor
     let end = 4u64 * size + 2u64
     guess_reduce(seq, 2305843009213693951u64, mut work[0u64..size])
     let length = guess_massey(mut work, size, 2305843009213693951u64)
-    if length > size / 2u64 { return Option.None }
+    if length > size / 2u64 { return .None }
     for i in 0u64..length { work[end + i] = work[size + i] }
     guess_reduce(seq, 2147483647u64, mut work[0u64..size])
-    if guess_massey(mut work, size, 2147483647u64) != length { return Option.None }
+    if guess_massey(mut work, size, 2147483647u64) != length { return .None }
     let inverse = pow_mod(2305843009213693951u64 % 2147483647u64, 2147483645u64, 2147483647u64)
     for i in 0u64..length {
         let value = guess_lift(work[end + i], work[size + i], inverse)
         out[i] = (value.hi, value.lo)
     }
-    if guess_verify(seq, out[0u64..length])? { Option.Some(length) } else { Option.None }
+    if guess_verify(seq, out[0u64..length])? { .Some(length) } else { .None }
 }
 
 priv fn guess_work_length(size: u64) -> u64 fails { Error } {
@@ -43,20 +43,19 @@ priv fn guess_lift(r1: u64, r2: u64, inverse: u64) -> Wide {
     if wide_lt(wide_shr(modulus, 1u64), value) { wide_wrapping_sub(value, modulus) } else { value }
 }
 
+@inline
+priv fn guess_checked(value: Option<Wide>) -> Wide fails { Error } {
+    if value is .Some(v) { v } else { fail overflow("recurrence check product or partial sum does not fit i128") }
+}
+
 priv fn guess_verify(seq: [(u64, u64)], coefficients: [(u64, u64)]) -> bool fails { Error } {
     for i in coefficients.len()..seq.len() {
         let sum = wide_from_u64(0u64)
         for j in 0u64..coefficients.len() {
             let coefficient = coefficients[j]
             let term = seq[i - j - 1u64]
-            let product = match signed_checked_mul(wide_new(coefficient.0, coefficient.1), wide_new(term.0, term.1)) {
-                .Some(value) => value,
-                .None => fail overflow("recurrence check product or partial sum does not fit i128"),
-            }
-            sum = match signed_checked_add(sum, product) {
-                .Some(value) => value,
-                .None => fail overflow("recurrence check product or partial sum does not fit i128"),
-            }
+            let product = guess_checked(signed_checked_mul(wide_new(coefficient.0, coefficient.1), wide_new(term.0, term.1)))?
+            sum = guess_checked(signed_checked_add(sum, product))?
         }
         let value = seq[i]
         if sum != wide_new(value.0, value.1) { return false }

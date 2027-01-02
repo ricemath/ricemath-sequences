@@ -3,58 +3,73 @@ namespace ricemath_sequences
 pub fn is_prime(n: u64) -> bool { arith_is_prime(n) }
 
 pub fn next_prime(n: u64) -> u64 fails { Error } {
-    let m = n
+    if n < 2u64 { return 2u64 }
+    if n >= 18446744073709551614u64 { fail overflow("no greater prime fits u64") }
+    let m = if n % 2u64 == 0u64 { n + 1u64 } else { n + 2u64 }
     loop {
-        if m == 18446744073709551615u64 { fail overflow("no greater prime fits u64") }
-        m = m + 1u64
         if is_prime(m) { return m }
+        if m >= 18446744073709551614u64 { fail overflow("no greater prime fits u64") }
+        m = m + 2u64
     }
 }
 
 pub fn prev_prime(n: u64) -> u64 fails { Error } {
     if n <= 2u64 { fail no_value("no prime below n") }
-    let m = n
+    if n == 3u64 { return 2u64 }
+    let m = if n % 2u64 == 0u64 { n - 1u64 } else { n - 2u64 }
     loop {
-        m = m - 1u64
         if is_prime(m) { return m }
+        m = m - 2u64
     }
 }
 
-// Walks the primes in order with a segmented sieve of 16,384 odd candidates per segment.
+// Walks the primes in order with a segmented sieve of up to 16,384 odd candidates per segment.
 // The first out.len() primes are stored in out; the result is the n-th prime (one-based),
 // or None when n primes do not fit u64.
 priv fn prime_walk(n: u64, mut out: [u64]) -> Option<u64> {
-    let count = 0u64
-    if n == 0u64 { return Option.None }
-    count = 1u64
+    if n == 0u64 { return .None }
+    let count = 1u64
     if out.len() > 0u64 { out[0u64] = 2u64 }
-    if n == 1u64 { return Option.Some(2u64) }
-    let segment = Vec.filled(16384u64, false)
+    if n == 1u64 { return .Some(2u64) }
+    let segment = [false; 16384]
     let low = 3u64
     loop {
-        let high = if low > 18446744073709551615u64 - 32766u64 { 18446744073709551615u64 } else { low + 32766u64 }
+        let cap = if low == 3u64 && n <= 2048u64 {
+            if n < 8u64 { 64u64 } else { n * 8u64 }
+        } else {
+            16384u64
+        }
+        let span = 2u64 * (cap - 1u64)
+        let high = if low > 18446744073709551615u64 - span { 18446744073709551615u64 } else { low + span }
         let length = (high - low) / 2u64 + 1u64
-        for i in 0u64..16384u64 { segment[i] = i < length }
+        for i in 0u64..length { segment[i] = true }
         let p = 3u64
-        while p <= high / p {
-            if is_prime(p) { prime_strike(mut segment, low, high, p) }
-            p = p + 2u64
+        if low == 3u64 {
+            while p * p <= high {
+                if segment[(p - 3u64) / 2u64] { prime_strike(mut segment, length, low, high, p) }
+                p = p + 2u64
+            }
+        } else {
+            while p <= high / p {
+                if is_prime(p) { prime_strike(mut segment, length, low, high, p) }
+                p = p + 2u64
+            }
         }
         for i in 0u64..length {
             if segment[i] {
                 let value = low + 2u64 * i
                 if count < out.len() { out[count] = value }
                 count = count + 1u64
-                if count == n { return Option.Some(value) }
+                if count == n { return .Some(value) }
             }
         }
-        if high == 18446744073709551615u64 { return Option.None }
+        if high == 18446744073709551615u64 { return .None }
         low = high + 2u64
     }
 }
 
 // Clears the odd multiples of p from p squared on. p <= high / p, so its square fits.
-priv fn prime_strike(mut segment: [bool], low: u64, high: u64, p: u64) {
+priv fn prime_strike(mut segment: [bool], length: u64, low: u64, high: u64, p: u64) {
     let remainder = low % p
     let distance = if remainder == 0u64 { 0u64 } else { p - remainder }
     if distance > 18446744073709551615u64 - low { return }
@@ -67,7 +82,7 @@ priv fn prime_strike(mut segment: [bool], low: u64, high: u64, p: u64) {
     }
     if first > high { return }
     let index = (first - low) / 2u64
-    while index < 16384u64 {
+    while index < length {
         segment[index] = false
         index = index + p
     }
@@ -80,9 +95,10 @@ pub fn primes_into(mut out: [u64]) {
 pub fn nth_prime(n: u32) -> u64 fails { Error } {
     if n == 0u32 { fail invalid("n", "prime indices start at 1") }
     let empty: Vec<u64> = Vec.new()
-    match prime_walk(n.to_u64(), mut empty) {
-        .Some(p) => p,
-        .None => fail overflow("the requested prime does not fit u64"),
+    if prime_walk(n.to_u64(), mut empty) is .Some(p) {
+        p
+    } else {
+        fail overflow("the requested prime does not fit u64")
     }
 }
 
@@ -107,22 +123,35 @@ pub fn prime_count(x: u64, mut work: [u64]) -> u64 fails { Error } {
     let width = r + 1u64
     if work.len() < 2u64 * width { fail invalid("work", "work needs prime_count_work_len(x) entries") }
     // work[v] = S(v) for v <= r; work[width + i] = S(floor(x / i)) for i <= r.
-    for v in 0u64..width { work[v] = if v == 0u64 { 0u64 } else { v - 1u64 } }
-    for i in 0u64..width { work[width + i] = if i == 0u64 { 0u64 } else { x / i - 1u64 } }
+    work[0u64] = 0u64
+    for v in 1u64..width { work[v] = v - 1u64 }
+    work[width] = 0u64
+    for i in 1u64..width { work[width + i] = x / i - 1u64 }
     for p in 2u64..r + 1u64 {
         let sp = work[p - 1u64]
         if work[p] != sp {
-            let p2 = p * p
-            let top = if x / p2 < r { x / p2 } else { r }
-            for i in 1u64..top + 1u64 {
-                let ip = i * p
-                let below = if ip <= r { work[width + ip] } else { work[x / ip] }
-                work[width + i] = work[width + i] - (below - sp)
+            let xp = x / p
+            let xp2 = xp / p
+            let top = if xp2 < r { xp2 } else { r }
+            let rp = r / p
+            let mid = if rp < top { rp } else { top }
+            let ip = p
+            for i in 1u64..mid + 1u64 {
+                work[width + i] = work[width + i] - (work[width + ip] - sp)
+                ip = ip + p
             }
-            let v = r
-            while v >= p2 {
-                work[v] = work[v] - (work[v / p] - sp)
-                v = v - 1u64
+            for i in mid + 1u64..top + 1u64 {
+                work[width + i] = work[width + i] - (work[xp / i] - sp)
+            }
+            let q = rp
+            while q >= p {
+                let delta = work[q] - sp
+                let base = q * p
+                let hi = if base + p <= r { base + p } else { r + 1u64 }
+                for v in base..hi {
+                    work[v] = work[v] - delta
+                }
+                q = q - 1u64
             }
         }
     }

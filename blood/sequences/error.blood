@@ -22,13 +22,17 @@ pub fn error_message(e: Error) -> str {
     }
 }
 
-priv fn invalid(move name: str, move reason: str) -> Error { Error.InvalidInput { name: name, reason: reason } }
+@cold
+priv fn invalid(move name: str, move reason: str) -> Error { .InvalidInput { name: name, reason: reason } }
 
-priv fn overflow(move reason: str) -> Error { Error.Overflow { reason: reason } }
+@cold
+priv fn overflow(move reason: str) -> Error { .Overflow { reason: reason } }
 
-priv fn no_value(move reason: str) -> Error { Error.NoValue { reason: reason } }
+@cold
+priv fn no_value(move reason: str) -> Error { .NoValue { reason: reason } }
 
 // Refuses a buffer name shorter than need.
-priv fn check_len(name: str, len: u64, need: u64) -> Result<(), Error> {
-    if len < need { Result.Err(invalid(name.clone(), "buffer too short")) } else { Result.Ok(()) }
+@inline
+priv fn check_len(move name: str, len: u64, need: u64) fails { Error } {
+    if len < need { fail invalid(move name, "buffer too short") }
 }

@@ -4,8 +4,9 @@ namespace ricemath_sequences
 // (high word, low word) two's-complement pairs. Every term and every partial sum is
 // a checked i128 step; the first step that does not fit gives Overflow.
 
+@inline
 priv fn transform_checked(value: Option<Wide>) -> Wide fails { Error } {
-    match value { .Some(v) => v, .None => fail overflow("a term or a partial sum does not fit i128") }
+    if value is .Some(v) { v } else { fail overflow("a term or a partial sum does not fit i128") }
 }
 
 priv fn transform_gcd(a: u64, b: u64) -> u64 {
@@ -24,10 +25,10 @@ priv fn transform_gcd(a: u64, b: u64) -> u64 {
 priv fn transform_next_binomial(coeff: Wide, n: u64, k: u64) -> Wide fails { Error } {
     let numer = n - k
     let denom = k + 1u64
-    let rem = match wide_div_rem(coeff, wide_from_u64(denom)) { .Some(pair) => pair.1.lo, .None => 0u64 }
+    let rem = if wide_div_rem(coeff, wide_from_u64(denom)) is .Some(pair) { pair.1.lo } else { 0u64 }
     let g = transform_gcd(denom, rem)
-    let reduced = match wide_div_rem(coeff, wide_from_u64(g)) { .Some(pair) => pair.0, .None => coeff }
-    let quotient = (numer / (denom / g))
+    let reduced = if wide_div_rem(coeff, wide_from_u64(g)) is .Some(pair) { pair.0 } else { coeff }
+    let quotient = numer / (denom / g)
     transform_checked(wide_checked_mul(reduced, wide_from_u64(quotient)))?
 }
 
