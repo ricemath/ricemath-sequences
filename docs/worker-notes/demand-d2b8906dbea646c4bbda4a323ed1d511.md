@@ -3,3 +3,4 @@
 - blood float ops ok (to_bits/from_bits/to_f64/to_f32). writing factor.blood (wide-based u128 helpers)
 - 2027-01-02T00:03:34Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-d2b8906dbea646c4bbda4a323ed1d511.md.
 - factor.blood written, blood check ok. next: verify consts, factor_tests.blood, table rows, check/factor.blood
+- factor_tests.blood pass (75 total). next: table rows in examples/blood_table.rs, blood/check/factor.blood + cases, wide tests, feature file

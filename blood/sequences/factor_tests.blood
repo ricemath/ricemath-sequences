@@ -38,13 +38,79 @@ test "factor normal, edge and error cases" {
     assert (try factor(18446744073709551615u64, mut out)) == Result.Ok(7u64)
     assert out[6u64] == (6700417u64, 1u32)
     // n = 0 is refused before the buffer is looked at
-    let none = [(0u64, 0u32); 0]
+    let none: Vec<(u64, u32)> = Vec.new()
     assert (try factor(0u64, mut none)) == Result.Err(invalid("n", "n must be at least 1"))
 }
 
 test "factor_u128 complete, limited and error cases" {
     let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
     // 2^100
-    let r = factor_u128((68719476736u64, 0u64), 1000u64, mut out)
-    assert r == Result.Ok(Factored { count: 1u64, rest: (0u64, 1u64) }) ?? false
+    let r = try factor_u128((68719476736u64, 0u64), 1000u64, mut out)
+    assert r == Result.Ok(Factored { count: 1u64, rest: (0u64, 1u64) })
+    assert out[0u64] == ((0u64, 2u64), 100u32)
+    assert (try factor_u128((0u64, 1u64), 10u64, mut out)) == Result.Ok(Factored { count: 0u64, rest: (0u64, 1u64) })
+    assert (try factor_u128((0u64, 0u64), 10u64, mut out)) == Result.Err(invalid("n", "n must be at least 1"))
+    let short = Vec.filled(2u64, ((0u64, 0u64), 0u32))
+    assert (try factor_u128((0u64, 30u64), 10u64, mut short)) == Result.Err(invalid("out", "out is shorter than the number of primes"))
+    // a number below 2^64 is split by the exact u64 code
+    assert (try factor_u128((0u64, 360u64), 0u64, mut out)) == Result.Ok(Factored { count: 3u64, rest: (0u64, 1u64) })
+    assert out[1u64] == ((0u64, 3u64), 2u32)
+}
+
+test "factor_u128 splits a product of a 64-bit prime and a 32-bit prime" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    let p = 18446744073709551557u64
+    let q = 4294967311u64
+    let n = wide_wrapping_mul(wide_mul_u64(p, q), wide_from_u64(6u64))
+    let r = try factor_u128((n.hi, n.lo), 1000000u64, mut out)
+    assert r == Result.Ok(Factored { count: 4u64, rest: (0u64, 1u64) })
+    assert out[0u64] == ((0u64, 2u64), 1u32)
+    assert out[1u64] == ((0u64, 3u64), 1u32)
+    assert out[2u64] == ((0u64, q), 1u32)
+    assert out[3u64] == ((0u64, p), 1u32)
+}
+
+test "factor_u128 with no steps leaves a composite unsplit" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    let m = wide_mul_u64(4294967311u64, 4294967357u64)
+    let n = wide_wrapping_mul(m, wide_from_u64(3u64))
+    let r = try factor_u128((n.hi, n.lo), 0u64, mut out)
+    assert r == Result.Ok(Factored { count: 1u64, rest: (m.hi, m.lo) })
+    assert out[0u64] == ((0u64, 3u64), 1u32)
+}
+
+test "radical normal and error cases" {
+    assert (try radical(1u64)) == Result.Ok(1u64)
+    assert (try radical(360u64)) == Result.Ok(30u64)
+    assert (try radical(18446744073709551615u64)) == Result.Ok(18446744073709551615u64)
+    assert (try radical(9223372036854775808u64)) == Result.Ok(2u64)
+    assert (try radical(0u64)) == Result.Err(invalid("n", "n must be at least 1"))
+}
+
+test "abc_quality values and errors" {
+    // 1 + 1 = 2: ln 2 / (ln 1 + ln 1 + ln 2) = 1 exactly
+    assert (try abc_quality(1u64, 1u64, 2u64)) == Result.Ok(1.0f64)
+    // the triple (2, 3^10 109, 23^5): quality 1.62991168413...
+    let q = try abc_quality(2u64, 6436341u64, 6436343u64)
+    match q {
+        .Ok(v) => { assert v > 1.6299116841f64 && v < 1.6299116842f64 },
+        .Err(_) => { assert false },
+    }
+    assert (try abc_quality(0u64, 1u64, 1u64)) == Result.Err(invalid("a", "a must be at least 1"))
+    assert (try abc_quality(1u64, 0u64, 1u64)) == Result.Err(invalid("b", "b must be at least 1"))
+    assert (try abc_quality(2u64, 4u64, 6u64)) == Result.Err(invalid("b", "a and b must be coprime"))
+    assert (try abc_quality(1u64, 2u64, 4u64)) == Result.Err(invalid("c", "c must equal a + b"))
+    assert (try abc_quality(18446744073709551615u64, 2u64, 1u64)) == Result.Err(overflow("a + b does not fit a u64"))
+}
+
+test "abc_quality_f32 rounds the f64 result once" {
+    let f = try abc_quality_f32(2u64, 6436341u64, 6436343u64)
+    let d = try abc_quality(2u64, 6436341u64, 6436343u64)
+    match f {
+        .Ok(v) => {
+            match d { .Ok(x) => { assert v.to_bits() == x.to_f32().to_bits() }, .Err(_) => { assert false } }
+        },
+        .Err(_) => { assert false },
+    }
+    assert (try abc_quality_f32(0u64, 1u64, 1u64)) == Result.Err(invalid("a", "a must be at least 1"))
 }
