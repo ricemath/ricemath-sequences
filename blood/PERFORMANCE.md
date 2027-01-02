@@ -37,6 +37,63 @@ Two `blood bench --save` runs (`before`, `before2`) in `blood/bench/` on one com
 
 Most of the time is in `motzkin`, `schroeder_small`, `schroeder_large`, `primes_into`, `nth_prime`, `prime_count` and `is_prime`. Run-to-run differences of the other functions are below 10 % of the minimum, except `fibonacci` (range written above).
 
+## Comparison before and after
+
+Environment: compiler `blood 0.0.25`, Linux, x86_64, `-O3`. Commands (in `blood/bench/`, with `BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1`, `ulimit -v 8388608`, `nice -n 10`): `blood bench --samples 5 --save before`, then `blood bench --samples 5 --compare before` and `blood bench --samples 5 --save after`. The before files of the earlier task were transient and not available, so the before baseline was recreated from the unchanged head (no library function changed). Values are median ns per call; four runs in all: runs 1 and 2 as before, runs 3 and 4 as after. Where the runs of one side differ by more than 10 %, the range is written.
+
+| Benchmark | Before (runs 1, 2) | After (runs 3, 4) |
+| --- | --- | --- |
+| `bench_bell` | 481.3..815.7 (range) | 511.5..662.3 (range) |
+| `bench_big_omega` | 112.4..227.3 (range) | 88.65..160.5 (range) |
+| `bench_binomial` | 862..1090.4 (range) | 1118.5..2005.5 (range) |
+| `bench_binomial_u128` | 3306.6 | 3315.9 |
+| `bench_catalan` | 761.4..962 (range) | 963.6..1770.3 (range) |
+| `bench_catalan_u128` | 2699.3..3439.2 (range) | 3431.8..6312.9 (range) |
+| `bench_distinct_partitions_into` | 1614.4..2049.8 (range) | 1596.1..2052.5 (range) |
+| `bench_divisor_count` | 89.21..121 (range) | 113.7..192.7 (range) |
+| `bench_divisor_sigma` | 147.6..182.8 (range) | 183..293.4 (range) |
+| `bench_double_factorial` | 196..279.7 (range) | 183.7..280.1 (range) |
+| `bench_factor` | 112.3..131 (range) | 100.5..131.4 (range) |
+| `bench_factorial` | 272.8 | 305.6..357.1 (range) |
+| `bench_factorial_u128` | 119.7..166 (range) | 166 |
+| `bench_fibonacci` | 85.5 | 116.1..133.4 (range) |
+| `bench_fibonacci_into` | 141.7..183.1 (range) | 183.2 |
+| `bench_fibonacci_u128` | 157.8..182.3 (range) | 201.1 |
+| `bench_is_prime` | 7283.5..9207.6 (range) | 9228.7 |
+| `bench_lucas` | 86.55..163.5 (range) | 86.11..109.5 (range) |
+| `bench_lucas_u128` | 157.6..200.9 (range) | 200.8 |
+| `bench_mobius` | 100.8..300.8 (range) | 94.99..131.1 (range) |
+| `bench_motzkin` | 2021.2..2324.5 (range) | 2321.5..4397.1 (range) |
+| `bench_next_prime` | 2226.8 | 2834.9 |
+| `bench_nth_prime` | 11552 | 14746 |
+| `bench_omega` | 126.4..183.5 (range) | 158.6..206.5 (range) |
+| `bench_partitions_into` | 1582.4 | 2022.9..3174.1 (range) |
+| `bench_polygonal` | 14.73 | 15.08..18.77 (range) |
+| `bench_polygonal_index` | 186.8..345.4 (range) | 237.7 |
+| `bench_prev_prime` | 2335.9..2983 (range) | 2341.2..2979.8 (range) |
+| `bench_prime_count` | 21932 | 22325..27976 (range) |
+| `bench_primes_into` | 1165.5..2728.2 (range) | 1487.5..2163.8 (range) |
+| `bench_pyramidal` | 37.17..88.06 (range) | 48.14 |
+| `bench_radical` | 110.3 | 110.2..140.8 (range) |
+| `bench_schroeder_large` | 3009.5..3328.9 (range) | 2580.9 |
+| `bench_schroeder_small` | 2330.2..2632.1 (range) | 2971.2 |
+| `bench_stirling1` | 459.6..576.2 (range) | 582.8 |
+| `bench_stirling2` | 576.2..1059.2 (range) | 576..847.7 (range) |
+| `bench_stirling2_u128` | 1469.3..2002.6 (range) | 2443.4..3605.7 (range) |
+| `bench_subfactorial` | 92.43..116.4 (range) | 150.8..214.2 (range) |
+| `bench_totient` | 126.3 | 125.7 |
+| `bench_zigzag` | 416 | 416.4..543.9 (range) |
+
+Because no library code changed between the two sides, every difference in the table is noise of the computer (shared machine, no pinned frequency), not a gain or a loss. `--compare` also printed `CHECKSUM_MISMATCH` for some benchmarks: the tool picks the iteration count at each run, so the returned checksum differs between runs. It is not a change of a result.
+
+## Changes, gains and tried changes
+
+- Gain: none. No function is faster after a change, because no change was made. The variation of single runs (for example `bench_motzkin`, `bench_nth_prime`, `bench_zigzag`) is larger than 10 %, so a gain below that noise is not claimed.
+- Tried and no gain: none was tried in this task; no change was made for a gain below the noise of the tool.
+- Slower for clearer code: none.
+- Omitted under the 40-benchmark cap: the functions listed above under "Functions without a benchmark".
+- Modules left unchanged: all modules under `blood/sequences/`.
+
 ## Tuning status
 
 No library function was changed in this step. No speed change is retained, and no attempt is recorded yet. The candidates are the functions in the table above. Each change needs `blood bench --compare before`, `blood test` and the replay, with bit-exact float order kept. The modules that stay untouched are all modules under `blood/sequences/`.
