@@ -154,15 +154,15 @@ priv fn elementary_isqrt(d: Wide) -> u64 {
 
 pub fn polygonal_index(s: u32, x: u64) -> Option<u64> fails { Error } {
     elementary_check_sides(s)?
-    if x == 0u64 { return Option.Some(0u64) }
+    if x == 0u64 { return .Some(0u64) }
     // d = (s - 4)^2 + 8 (s - 2) x < 2^100; for s = 3 the term s - 4 is -1.
     let offset = if s == 3u32 { 1u64 } else { (s - 4u32).to_u64() }
     let k = (s - 2u32).to_u64()
     let d = wide_wrapping_add(wide_from_u64(offset * offset), wide_mul_u64(8u64 * k, x))
     let root = elementary_isqrt(d)
-    if wide_lt(wide_from_u64(0u64), wide_wrapping_sub(d, wide_mul_u64(root, root))) { return Option.None }
+    if wide_mul_u64(root, root) != d { return .None }
     let numerator = if s == 3u32 { root - 1u64 } else { root + offset }
     let denominator = 2u64 * k
-    if numerator % denominator != 0u64 { return Option.None }
-    Option.Some(numerator / denominator)
+    if numerator % denominator != 0u64 { return .None }
+    .Some(numerator / denominator)
 }

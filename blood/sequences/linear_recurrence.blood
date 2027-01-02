@@ -1,8 +1,9 @@
 namespace ricemath_sequences
 
 // Signed values use two's-complement (high word, low word) pairs.
+@inline
 priv fn recurrence_checked(value: Option<Wide>) -> Wide fails { Error } {
-    match value { .Some(v) => v, .None => fail overflow("a product or a partial sum does not fit i128") }
+    if value is .Some(v) { v } else { fail overflow("a product or a partial sum does not fit i128") }
 }
 
 priv fn recurrence_step(coeffs: [(u64, u64)], window: [(u64, u64)], start: u64) -> Wide fails { Error } {

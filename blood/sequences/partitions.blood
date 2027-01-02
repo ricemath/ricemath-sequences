@@ -3,14 +3,14 @@ namespace ricemath_sequences
 // Blood has no arithmetic over generic types. The unsuffixed forms specialize u64;
 // the u128 forms use (high word, low word) pairs and the existing private Wide helpers.
 pub fn partitions_into(mut out: [u64]) fails { Error } {
-    partition_initialize_u64(mut out)?
+    partition_initialize_u64(mut out)
     for k in 1u64..out.len() {
         for i in k..out.len() { partition_add_u64(mut out, i, k)? }
     }
 }
 
 pub fn distinct_partitions_into(mut out: [u64]) fails { Error } {
-    partition_initialize_u64(mut out)?
+    partition_initialize_u64(mut out)
     for k in 1u64..out.len() {
         let i = out.len()
         while i > k {

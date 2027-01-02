@@ -1,10 +1,12 @@
 namespace ricemath_sequences
 
 // Signed buffers use two's-complement (high word, low word) pairs.
+@inline
 priv fn euler_value(pair: (u64, u64)) -> Wide { wide_new(pair.0, pair.1) }
 
+@inline
 priv fn euler_checked(value: Option<Wide>) -> Wide fails { Error } {
-    match value { .Some(v) => v, .None => fail overflow("Euler transform intermediate does not fit i128") }
+    if value is .Some(v) { v } else { fail overflow("Euler transform intermediate does not fit i128") }
 }
 
 priv fn euler_mu(value: u64) -> i8 {
