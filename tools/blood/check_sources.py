@@ -38,6 +38,7 @@ MATH = [
 ]
 CALL = re.compile(r"\b(?:std\.)?(?:\w+\.)*(" + "|".join(MATH) + r")\s*\(")
 WORKSPACE = 'Workspace { members: ["sequences", "check", "example", "bench"], toolchain: "0.0.25" }'
+BENCH_HEAD = 'Package { name: "bench", entry: "bench.bench_fibonacci", '
 
 
 def code(text: str) -> str:
@@ -89,7 +90,8 @@ def check(root: Path, cargo: Path) -> tuple[list[str], int]:
     btext = code(bench.read_text()) if bench.is_file() else ""
     if not re.search(r"caps:\s*\[\s*\]", btext):
         faults.append(f"{bench.relative_to(root)}: missing, or caps not empty")
-    if re.findall(r"Dep \{ name: \"([^\"]*)\"", bench.read_text() if bench.is_file() else "") != ["ricemath_sequences"]:
+    bench_src = bench.read_text() if bench.is_file() else ""
+    if re.findall(r"Dep \{ name: \"([^\"]*)\"", bench_src) != ["ricemath_sequences"]:
         faults.append(f"{bench.relative_to(root)}: deps must be only ricemath_sequences")
     tests = 0
     for path in sorted(blood.rglob("*")):
@@ -109,9 +111,9 @@ def self_test(root: Path) -> int:
             'Package { name: "ricemath_sequences", version: "0.1.2", caps: [], deps: [] }',
         ],
         "bench/package.blood": [
-            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [Dep { name: "ricemath_sequences" }], caps: [], ffi: [] }',
-            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [Dep { name: "ricemath_sequences" }], caps: [.Fs] }',
-            'Package { name: "bench", entry: "bench.bench_fibonacci", deps: [], caps: [] }',
+            BENCH_HEAD + 'deps: [Dep { name: "ricemath_sequences" }], caps: [], ffi: [] }',
+            BENCH_HEAD + 'deps: [Dep { name: "ricemath_sequences" }], caps: [.Fs] }',
+            BENCH_HEAD + "deps: [], caps: [] }",
         ],
         "workspace.blood": ['Workspace { members: ["sequences", "check"] }'],
         "bench/bench.blood": ["extern fn f()\n"],
@@ -132,9 +134,8 @@ def self_test(root: Path) -> int:
                 copy = Path(tmp) / "copy"
                 shutil.copytree(base, copy)
                 target = copy / "blood" / rel
-                target.write_text(
-                    text if rel.endswith("package.blood") or rel == "workspace.blood" else target.read_text() + text
-                )
+                whole = rel.endswith("package.blood") or rel == "workspace.blood"
+                target.write_text(text if whole else target.read_text() + text)
                 faults = check(copy, cargo)[0]
                 if not any(f"blood/{rel}" in fault for fault in faults):
                     bad.append(f"{rel}: not caught: {text.strip()[:30]}")
