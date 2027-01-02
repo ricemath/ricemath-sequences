@@ -2659,7 +2659,7 @@ fn factor_rows(output: &mut impl Write) -> io::Result<()> {
 fn combinatorial_pairs() -> Vec<(u64, u64)> {
     let mut cases = Vec::new();
     for n in 0..=12_u64 {
-        for k in 0..=n + 1 {
+        for k in 0..=n + 2 {
             cases.push((n, k));
         }
     }
