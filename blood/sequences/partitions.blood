@@ -20,25 +20,27 @@ pub fn distinct_partitions_into(mut out: [u64]) fails { Error } {
     }
 }
 
-priv fn partition_initialize_u64(mut out: [u64]) fails { Error } {
+priv fn partition_initialize_u64(mut out: [u64]) {
     for i in 0u64..out.len() { out[i] = 0u64 }
-    if out.len() > 0u64 { out[0u64] = fit_u64(wide_from_u64(1u64), "partition seed")? }
+    if out.len() > 0u64 { out[0u64] = 1u64 }
 }
 
+@inline
 priv fn partition_add_u64(mut out: [u64], i: u64, k: u64) fails { Error } {
-    let sum = match wide_checked_add(wide_from_u64(out[i]), wide_from_u64(out[i - k])) {
-        .Some(value) => value,
-        .None => fail overflow("partition sum"),
-    }
-    out[i] = fit_u64(sum, "partition term")?
+    let a = out[i]
+    let b = out[i - k]
+    if a > 18446744073709551615u64 - b { fail overflow("partition term") }
+    out[i] = a + b
 }
 
+@inline
 priv fn partition_add_u128(mut out: [(u64, u64)], i: u64, k: u64) fails { Error } {
     let a = out[i]
     let b = out[i - k]
-    let sum = match wide_checked_add(wide_new(a.0, a.1), wide_new(b.0, b.1)) {
-        .Some(value) => value,
-        .None => fail overflow("partition sum"),
+    let sum = if wide_checked_add(wide_new(a.0, a.1), wide_new(b.0, b.1)) is .Some(value) {
+        value
+    } else {
+        fail overflow("partition sum")
     }
     let value = fit_u128(sum, "partition term")?
     out[i] = (value.hi, value.lo)

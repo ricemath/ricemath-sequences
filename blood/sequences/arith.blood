@@ -37,7 +37,7 @@ priv fn mont_new(m: u64) -> Mont {
 }
 
 // t R^-1 mod m for t < m R.
-@inline(always)
+@inline
 @overflow(wrap)
 priv fn mont_reduce(c: Mont, t: Wide) -> u64 {
     let q = t.lo * c.inv
@@ -46,11 +46,11 @@ priv fn mont_reduce(c: Mont, t: Wide) -> u64 {
 }
 
 // The Montgomery form x R mod m of x < m.
-@inline(always)
+@inline
 priv fn mont_to_form(c: Mont, x: u64) -> u64 { mont_reduce(c, wide_mul_u64(x, c.r2)) }
 
 // The product of two values in the form.
-@inline(always)
+@inline
 priv fn mont_mul(c: Mont, a: u64, b: u64) -> u64 { mont_reduce(c, wide_mul_u64(a, b)) }
 
 // b^e mod m for an odd m > 1, computed in the Montgomery form.
