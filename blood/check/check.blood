@@ -54,6 +54,7 @@ priv fn evaluate(fields: Vec<str>) -> str fails { ReplayError } {
     if name.ends_with("factorial") || name.ends_with("factorial_u128") || name.starts_with("polygonal") || name.starts_with("pyramidal") { return elementary_evaluate(fields)? }
     if name == "is_prime" || name == "next_prime" || name == "prev_prime" || name == "primes_into" || name == "nth_prime" || name == "prime_count_work_len" || name == "prime_count" { return primes_evaluate(fields)? }
     if name == "is_prime_u128" || name == "factor" || name == "factor_u128" || name == "radical" || name == "abc_quality" || name == "abc_quality_f32" { return factor_evaluate(fields)? }
+    if name == "binomial" || name == "binomial_u128" || name == "catalan" || name == "catalan_u128" || name == "bell" || name == "bell_u128" || name.starts_with("stirling") || name.starts_with("motzkin") || name.starts_with("schroeder") || name.starts_with("zigzag") || name == "bernoulli" || name == "genocchi" { return combinatorial_evaluate(fields)? }
     if name == "error" {
         if fields.len() != 3u64 { fail ReplayError.Mismatch }
         let error = match fields[1u64] {

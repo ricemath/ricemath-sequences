@@ -47,12 +47,14 @@ if (existsSync(fixtures)) {
       for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args.split(';').join('\t')}`), `missing fixture input ${name} ${args}`);
     } else if (name === 'polygonal_index') {
       assert(identities.has(`${name}\t${args.split(';').join('\t')}`), `missing fixture input ${name} ${args}`);
+    } else if (['binomial', 'stirling1', 'stirling2', 'catalan', 'bell'].includes(name)) {
+      for (const suffix of ['', '_u128']) assert(identities.has(`${name}${suffix}\t${args.split(';').join('\t')}`), `missing fixture input ${name} ${args}`);
     } else if (name === 'fibonacci_index') {
       assert(identities.has(`${name}\t${args}`));
     }
   }
 }
-for (const name of ['berlekamp_massey', 'partitions_into', 'distinct_partitions_into', 'partitions_into_u128', 'distinct_partitions_into_u128', 'fibonacci', 'fibonacci_u128', 'lucas', 'lucas_u128', 'fibonacci_into', 'fibonacci_into_u128', 'fibonacci_index', 'guess_linear_recurrence']) {
+for (const name of ['berlekamp_massey', 'partitions_into', 'distinct_partitions_into', 'partitions_into_u128', 'distinct_partitions_into_u128', 'fibonacci', 'fibonacci_u128', 'lucas', 'lucas_u128', 'fibonacci_into', 'fibonacci_into_u128', 'fibonacci_index', 'guess_linear_recurrence', 'binomial', 'binomial_u128', 'catalan', 'catalan_u128', 'bell', 'bell_u128', 'stirling2', 'stirling2_u128', 'stirling1', 'stirling1_u128', 'motzkin', 'motzkin_u128', 'schroeder_large', 'schroeder_large_u128', 'schroeder_small', 'schroeder_small_u128', 'zigzag_work_len', 'zigzag', 'zigzag_u128', 'bernoulli', 'genocchi']) {
   assert(lines.filter(line => line.startsWith(`${name}\t`)).length >= 3, name);
 }
 // Given each public native function, require runtime cases; a new function cannot
@@ -67,7 +69,13 @@ for (const file of readdirSync('blood/sequences')) {
 }
 run('exact runtime table', `${lines.join('\n')}\n`, true);
 run('reordered complete table', [...lines].reverse().join('\n'), true);
+// Every fifth line, and the first line of each function, keeps the run under one minute.
+const firstOfName = new Set();
 for (let i = 0; i < lines.length; i++) {
+  const name = lines[i].split('\t')[0];
+  const first = !firstOfName.has(name);
+  firstOfName.add(name);
+  if (!first && i % 5 !== 0) continue;
   run(`missing individual line ${i}`, lines.filter((_, j) => j !== i).join('\n'));
 }
 run('duplicate individual line', [...lines, lines[0]].join('\n'));

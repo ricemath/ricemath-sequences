@@ -219,6 +219,7 @@ fn main() -> io::Result<()> {
     transform_rows(&mut output)?;
     primes_rows(&mut output)?;
     factor_rows(&mut output)?;
+    combinatorial_rows(&mut output)?;
     output.flush()
 }
 
@@ -2651,6 +2652,210 @@ fn factor_rows(output: &mut impl Write) -> io::Result<()> {
             Err(error) => error.to_string(),
         };
         writeln!(output, "abc_quality_f32\t{a}\t{b}\t{c}\t{text}")?;
+    }
+    Ok(())
+}
+
+fn combinatorial_pairs() -> Vec<(u64, u64)> {
+    let mut cases = Vec::new();
+    for n in 0..=12_u64 {
+        for k in 0..=n + 2 {
+            cases.push((n, k));
+        }
+    }
+    cases.extend([
+        (20, 10),
+        (34, 17),
+        (62, 31),
+        (64, 32),
+        (66, 33),
+        (67, 33),
+        (68, 34),
+        (100, 50),
+        (127, 63),
+        (128, 64),
+        (130, 65),
+        (131, 65),
+        (132, 66),
+        (200, 20),
+        (1000, 3),
+        (1000, 500),
+        (1000, 997),
+        (4_294_967_296, 4),
+        (1_099_511_627_776, 3),
+        (1_000_000_000_000_000_000, 2),
+        (10, u64::MAX),
+        (u64::MAX, 0),
+        (u64::MAX, 1),
+        (u64::MAX, 2),
+        (u64::MAX, 3),
+        (u64::MAX, u64::MAX),
+        (u64::MAX, u64::MAX - 1),
+        (u64::MAX, u64::MAX / 2),
+    ]);
+    cases
+}
+
+fn combinatorial_indices() -> Vec<u32> {
+    let mut cases: Vec<u32> = (0..=82).collect();
+    cases.extend([100, 130, 131, 199, 200, 201, 1000, 1001, u32::MAX]);
+    cases
+}
+
+fn stirling_pairs() -> Vec<(u32, u32)> {
+    let mut cases = Vec::new();
+    for n in 0..=12_u32 {
+        for k in 0..=n + 1 {
+            cases.push((n, k));
+        }
+    }
+    cases.extend([
+        (25, 24),
+        (30, 10),
+        (34, 1),
+        (34, 2),
+        (35, 1),
+        (35, 2),
+        (36, 1),
+        (37, 2),
+        (40, 5),
+        (50, 25),
+        (60, 30),
+        (100, 1),
+        (100, 2),
+        (100, 97),
+        (100, 98),
+        (100, 99),
+        (129, 2),
+        (130, 2),
+        (130, 3),
+        (150, 130),
+        (200, 190),
+        (200, 199),
+        (258, 130),
+        (300, 298),
+        (1000, 990),
+        (1000, 998),
+        (1000, 999),
+        (65_535, 0),
+        (65_535, 1),
+        (65_535, 2),
+        (65_535, 65_534),
+        (65_535, 65_535),
+        (65_536, 0),
+        (65_536, 1),
+        (u32::MAX, 1),
+    ]);
+    cases
+}
+
+fn text<T: ToString>(r: Result<T, Error>) -> String {
+    match r {
+        Ok(v) => v.to_string(),
+        Err(e) => e.to_string(),
+    }
+}
+
+fn combinatorial_rows(output: &mut impl Write) -> io::Result<()> {
+    use ricemath_sequences::combinatorial as c;
+    for (n, k) in combinatorial_pairs() {
+        writeln!(
+            output,
+            "binomial\t{n}\t{k}\t{}",
+            text(c::binomial::<u64>(n, k))
+        )?;
+        writeln!(
+            output,
+            "binomial_u128\t{n}\t{k}\t{}",
+            text(c::binomial::<u128>(n, k))
+        )?;
+    }
+    for n in combinatorial_indices() {
+        writeln!(output, "catalan\t{n}\t{}", text(c::catalan::<u64>(n)))?;
+        writeln!(output, "catalan_u128\t{n}\t{}", text(c::catalan::<u128>(n)))?;
+        writeln!(output, "bell\t{n}\t{}", text(c::bell::<u64>(n)))?;
+        writeln!(output, "bell_u128\t{n}\t{}", text(c::bell::<u128>(n)))?;
+        writeln!(output, "motzkin\t{n}\t{}", text(c::motzkin::<u64>(n)))?;
+        writeln!(output, "motzkin_u128\t{n}\t{}", text(c::motzkin::<u128>(n)))?;
+        writeln!(
+            output,
+            "schroeder_large\t{n}\t{}",
+            text(c::schroeder_large::<u64>(n))
+        )?;
+        writeln!(
+            output,
+            "schroeder_large_u128\t{n}\t{}",
+            text(c::schroeder_large::<u128>(n))
+        )?;
+        writeln!(
+            output,
+            "schroeder_small\t{n}\t{}",
+            text(c::schroeder_small::<u64>(n))
+        )?;
+        writeln!(
+            output,
+            "schroeder_small_u128\t{n}\t{}",
+            text(c::schroeder_small::<u128>(n))
+        )?;
+        writeln!(output, "zigzag_work_len\t{n}\t{}", c::zigzag_work_len(n))?;
+    }
+    for (n, k) in stirling_pairs() {
+        writeln!(
+            output,
+            "stirling2\t{n}\t{k}\t{}",
+            text(c::stirling2::<u64>(n, k))
+        )?;
+        writeln!(
+            output,
+            "stirling2_u128\t{n}\t{k}\t{}",
+            text(c::stirling2::<u128>(n, k))
+        )?;
+        writeln!(
+            output,
+            "stirling1\t{n}\t{k}\t{}",
+            text(c::stirling1::<u64>(n, k))
+        )?;
+        writeln!(
+            output,
+            "stirling1_u128\t{n}\t{k}\t{}",
+            text(c::stirling1::<u128>(n, k))
+        )?;
+    }
+    combinatorial_work_rows(output)
+}
+
+fn combinatorial_work_rows(output: &mut impl Write) -> io::Result<()> {
+    use ricemath_sequences::combinatorial as c;
+    let mut work_cases: Vec<(u32, usize)> = Vec::new();
+    for n in (0..=70_u32).chain([100, 199, 200, 201, 202, 1000, u32::MAX - 1, u32::MAX]) {
+        work_cases.push((n, c::zigzag_work_len(n.min(300))));
+    }
+    work_cases.extend([(0, 0), (0, 1), (4, 0), (5, 9), (5, 11), (6, 13), (2, 5)]);
+    for (n, len) in work_cases {
+        let mut work = vec![0_u128; len];
+        writeln!(
+            output,
+            "zigzag\t{n}\t{len}\t{}",
+            text(c::zigzag::<u64>(n, &mut work))
+        )?;
+        let mut work = vec![0_u128; len];
+        writeln!(
+            output,
+            "zigzag_u128\t{n}\t{len}\t{}",
+            text(c::zigzag::<u128>(n, &mut work))
+        )?;
+        let mut work = vec![0_u128; len];
+        let b = match c::bernoulli(n, &mut work) {
+            Ok((num, den)) => format!("{num}/{den}"),
+            Err(e) => e.to_string(),
+        };
+        writeln!(output, "bernoulli\t{n}\t{len}\t{b}")?;
+        let mut work = vec![0_u128; len];
+        writeln!(
+            output,
+            "genocchi\t{n}\t{len}\t{}",
+            text(c::genocchi(n, &mut work))
+        )?;
     }
     Ok(())
 }
