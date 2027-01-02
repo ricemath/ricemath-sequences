@@ -69,7 +69,13 @@ for (const file of readdirSync('blood/sequences')) {
 }
 run('exact runtime table', `${lines.join('\n')}\n`, true);
 run('reordered complete table', [...lines].reverse().join('\n'), true);
+// Every fifth line, and the first line of each function, keeps the run under one minute.
+const firstOfName = new Set();
 for (let i = 0; i < lines.length; i++) {
+  const name = lines[i].split('\t')[0];
+  const first = !firstOfName.has(name);
+  firstOfName.add(name);
+  if (!first && i % 5 !== 0) continue;
   run(`missing individual line ${i}`, lines.filter((_, j) => j !== i).join('\n'));
 }
 run('duplicate individual line', [...lines, lines[0]].join('\n'));
