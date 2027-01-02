@@ -6,7 +6,7 @@ namespace ricemath_sequences
 // The _f32 form of abc_quality is ported with the module: it computes in f64 and rounds once.
 
 // The result of is_prime_u128.
-@derive(Eq, Show)
+@derive(Copy, Eq, Show)
 pub enum PrimeTest { Composite, Prime, ProbablePrime }
 
 // The outcome of factor_u128: the number of entries written and the part of n not split
