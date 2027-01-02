@@ -1,0 +1,1 @@
+- plan: read AGENTS.md, src/factor.rs, blood/sequences existing; port factor + wide to Blood; add table lines, tests.
