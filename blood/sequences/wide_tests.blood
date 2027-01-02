@@ -134,3 +134,25 @@ test "signed subtraction negation division and powers boundaries" {
     assert wide_checked_pow(wide_max(), 0u32) == Option.Some(one)
     assert wide_checked_pow(wide_max(), 2u32) is .None
 }
+
+test "wide operations used by factor: carry chains, shifts and division at the limits" {
+    let m64 = 18446744073709551615u64
+    // the largest value divided by itself, by one and by a word
+    assert wide_div_rem(wide_max(), wide_max()) == Option.Some((wide_from_u64(1u64), wide_new(0u64, 0u64)))
+    assert wide_div_rem(wide_max(), wide_from_u64(1u64)) == Option.Some((wide_max(), wide_new(0u64, 0u64)))
+    // 2^128 - 1 = (2^64 - 1)(2^64 + 1)
+    assert wide_div_rem(wide_max(), wide_from_u64(m64)) == Option.Some((wide_new(1u64, 1u64), wide_new(0u64, 0u64)))
+    assert wide_div_rem(wide_from_u64(5u64), wide_new(1u64, 0u64)) == Option.Some((wide_new(0u64, 0u64), wide_from_u64(5u64)))
+    assert wide_div_rem(wide_max(), wide_new(0u64, 0u64)) is .None
+    // a carry chain across both words, and the matching borrow
+    let s = wide_wrapping_add(wide_new(0u64, m64), wide_from_u64(1u64))
+    assert s == wide_new(1u64, 0u64)
+    assert wide_wrapping_sub(s, wide_from_u64(1u64)) == wide_new(0u64, m64)
+    // shifts by 63, 64 and 127 bits
+    assert wide_shl(wide_from_u64(1u64), 127u64) == wide_new(9223372036854775808u64, 0u64)
+    assert wide_shr(wide_max(), 127u64) == wide_from_u64(1u64)
+    assert wide_shr(wide_new(1u64, 0u64), 64u64) == wide_from_u64(1u64)
+    assert wide_shl(wide_from_u64(m64), 63u64) == wide_new(9223372036854775807u64, 9223372036854775808u64)
+    assert wide_bit(wide_new(1u64, 0u64), 64u64)
+    assert !wide_bit(wide_new(1u64, 0u64), 63u64)
+}

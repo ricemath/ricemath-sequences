@@ -6,3 +6,4 @@
 - factor_tests.blood pass (75 total). next: table rows in examples/blood_table.rs, blood/check/factor.blood + cases, wide tests, feature file
 - table rows added to blood_table.rs & table OK; next blood/check/factor.blood + dispatch
 - check/factor.blood + dispatch done, blood check ok; running blood step by hand
+- replay 3918 lines match, node replay tests pass, lint ok. next: wide test, changelog part, fmt/clippy/cargo test, gate name checks
