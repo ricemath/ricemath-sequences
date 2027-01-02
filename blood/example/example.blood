@@ -1,0 +1,14 @@
+namespace example
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let fib = ricemath_sequences.fibonacci(50u32) catch { e => 0u64 }
+        std.sys.Stdio.write_out(std.bytes.of_str("fibonacci(50) = ${fib}\n"))?
+        let phi = ricemath_sequences.totient(36u64) catch { e => 0u64 }
+        std.sys.Stdio.write_out(std.bytes.of_str("totient(36) = ${phi}\n"))?
+        let bad = ricemath_sequences.totient(0u64) catch { e => {
+            std.sys.Stdio.write_out(std.bytes.of_str("totient(0) failed: ${ricemath_sequences.error_message(e)}\n"))?
+            0u64
+        } }
+    }
+}
