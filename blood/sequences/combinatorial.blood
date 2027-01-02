@@ -1,0 +1,286 @@
+namespace ricemath_sequences
+
+// Port of src/combinatorial.rs. Every method works in the private two-word Wide with checked
+// operations, as the Rust code works in u128. Each generic Rust function has a u64 form and a
+// _u128 form (a pair of words); u128 work buffers are [(u64, u64)] pairs.
+// The Rust helpers checked_mul_div and gcd are ported here because only this module needs them.
+
+priv fn comb_reason() -> str { "the number does not fit the output type" }
+
+priv fn comb_checked(value: Option<Wide>) -> Wide fails { Error } {
+    match value { .Some(v) => v, .None => fail overflow(comb_reason()) }
+}
+
+priv fn comb_pw(p: (u64, u64)) -> Wide { wide_new(p.0, p.1) }
+
+priv fn comb_div(a: Wide, b: Wide) -> Option<Wide> {
+    match wide_div_rem(a, b) { .Some(p) => Option.Some(p.0), .None => Option.None }
+}
+
+// The greatest common divisor; gcd(0, 0) = 0.
+priv fn comb_gcd(a: Wide, b: Wide) -> Wide {
+    let x = a
+    let y = b
+    while !wide_is_zero(y) {
+        let r = match wide_div_rem(x, y) { .Some(p) => p.1, .None => wide_new(0u64, 0u64) }
+        x = y
+        y = r
+    }
+    x
+}
+
+// a b / c, or None when c is zero or the result does not fit (Rust checked_mul_div).
+priv fn comb_mul_div(a: Wide, b: Wide, c: Wide) -> Option<Wide> {
+    let g = comb_gcd(a, c)
+    let a1 = match comb_div(a, g) { .Some(v) => v, .None => return Option.None }
+    let c1 = match comb_div(c, g) { .Some(v) => v, .None => return Option.None }
+    let q = match comb_div(b, c1) { .Some(v) => v, .None => return Option.None }
+    wide_checked_mul(a1, q)
+}
+
+priv fn comb_binomial(n: u64, k: u64) -> Wide fails { Error } {
+    if k > n { return wide_from_u64(0u64) }
+    let kk = if k < n - k { k } else { n - k }
+    let r = wide_from_u64(1u64)
+    for i in 1u64..kk + 1u64 {
+        r = comb_checked(comb_mul_div(r, wide_from_u64(n - kk + i), wide_from_u64(i)))?
+    }
+    r
+}
+
+priv fn comb_catalan(n: u32) -> Wide fails { Error } {
+    if n > 1000u32 { fail overflow(comb_reason()) }
+    let c = wide_from_u64(1u64)
+    for m in 1u64..n.to_u64() + 1u64 {
+        c = comb_checked(comb_mul_div(c, wide_from_u64(4u64 * m - 2u64), wide_from_u64(m + 1u64)))?
+    }
+    c
+}
+
+priv fn comb_bell(n: u32) -> Wide fails { Error } {
+    if n >= 64u32 { fail overflow(comb_reason()) }
+    let row = Vec.filled(64u64, (0u64, 0u64))
+    row[0u64] = (0u64, 1u64)
+    let last = wide_from_u64(1u64)
+    let rows = if n > 0u32 { n.to_u64() - 1u64 } else { 0u64 }
+    for m in 0u64..rows {
+        let left = last
+        for idx in 0u64..m + 1u64 {
+            let above = row[idx]
+            row[idx] = (left.hi, left.lo)
+            left = comb_checked(wide_checked_add(left, comb_pw(above)))?
+        }
+        row[m + 1u64] = (left.hi, left.lo)
+        last = left
+    }
+    last
+}
+
+priv fn comb_band(n: u32, k: u32, first: bool) -> Wide fails { Error } {
+    if n > 65535u32 { fail invalid("n", "must be at most 65535") }
+    if k > n { return wide_from_u64(0u64) }
+    if k == 0u32 { return wide_from_u64(if n == 0u32 { 1u64 } else { 0u64 }) }
+    if !first && k == 1u32 { return wide_from_u64(1u64) }
+    let width = n - k
+    if width >= (if first { 35u32 } else { 128u32 }) { fail overflow(comb_reason()) }
+    let work = Vec.filled(128u64, (0u64, 0u64))
+    let result = wide_from_u64(1u64)
+    for j in 1u64..k.to_u64() + 1u64 {
+        let previous = wide_from_u64(1u64)
+        for d in 1u64..width.to_u64() + 1u64 {
+            let coefficient = if first { j + d - 1u64 } else { j }
+            let term = comb_checked(wide_checked_mul(wide_from_u64(coefficient), previous))?
+            let slot = comb_checked(wide_checked_add(comb_pw(work[d - 1u64]), term))?
+            work[d - 1u64] = (slot.hi, slot.lo)
+            previous = slot
+        }
+        result = previous
+    }
+    result
+}
+
+// Largest index that the named-number functions try.
+priv fn comb_named_max() -> u32 { 200u32 }
+
+// The sum of binomial(top(k), 2 k) C_k for k = 0..=last with a 129th bit: (low 128 bits, carry).
+priv fn comb_sum_wide(n: u32, plus_k: bool, last: u32) -> (Wide, bool) fails { Error } {
+    let sum = wide_from_u64(0u64)
+    let carries = 0u32
+    for k in 0u64..last.to_u64() + 1u64 {
+        let top = if plus_k { n.to_u64() + k } else { n.to_u64() }
+        let b = comb_binomial(top, 2u64 * k)?
+        let c = comb_catalan(k.to_u32())?
+        let term = comb_checked(wide_checked_mul(b, c))?
+        let s = wide_wrapping_add(sum, term)
+        if wide_lt(s, sum) { carries = carries + 1u32 }
+        sum = s
+    }
+    if carries > 1u32 { fail overflow(comb_reason()) }
+    (sum, carries == 1u32)
+}
+
+priv fn comb_sum(n: u32, plus_k: bool, last: u32) -> Wide fails { Error } {
+    let r = comb_sum_wide(n, plus_k, last)?
+    if r.1 { fail overflow(comb_reason()) }
+    r.0
+}
+
+priv fn comb_motzkin(n: u32) -> Wide fails { Error } {
+    if n > comb_named_max() { fail overflow(comb_reason()) }
+    comb_sum(n, false, n / 2u32)?
+}
+
+priv fn comb_schroeder_large(n: u32) -> Wide fails { Error } {
+    if n > comb_named_max() { fail overflow(comb_reason()) }
+    comb_sum(n, true, n)?
+}
+
+priv fn comb_schroeder_small(n: u32) -> Wide fails { Error } {
+    if n > comb_named_max() { fail overflow(comb_reason()) }
+    if n == 0u32 { return wide_from_u64(1u64) }
+    let r = comb_sum_wide(n, true, n)?
+    let half = wide_shr(r.0, 1u64)
+    if r.1 { wide_new(half.hi | 9223372036854775808u64, half.lo) } else { half }
+}
+
+priv fn comb_zigzag(n: u32, mut work: [(u64, u64)]) -> Wide fails { Error } {
+    if n > comb_named_max() { fail overflow(comb_reason()) }
+    let width = n.to_u64() + 1u64
+    if work.len() < 2u64 * width { fail invalid("work", "work needs 2 (n + 1) entries") }
+    let prev = 0u64
+    let cur = width
+    work[prev] = (0u64, 1u64)
+    for m in 1u64..width {
+        let sum = wide_from_u64(0u64)
+        work[cur] = (0u64, 0u64)
+        for t in 0u64..m {
+            sum = comb_checked(wide_checked_add(sum, comb_pw(work[prev + m - 1u64 - t])))?
+            work[cur + 1u64 + t] = (sum.hi, sum.lo)
+        }
+        let tmp = prev
+        prev = cur
+        cur = tmp
+    }
+    comb_pw(work[prev + width - 1u64])
+}
+
+priv fn comb_is_odd(n: u32) -> bool { n % 2u32 == 1u32 }
+
+// The number as a signed two-word value, refused when it does not fit an i128.
+priv fn comb_signed(v: Wide) -> Wide fails { Error } {
+    if signed_negative(v) { fail overflow(comb_reason()) }
+    v
+}
+
+pub fn binomial(n: u64, k: u64) -> u64 fails { Error } {
+    fit_u64(comb_binomial(n, k)?, comb_reason())?
+}
+
+pub fn binomial_u128(n: u64, k: u64) -> (u64, u64) fails { Error } {
+    let v = comb_binomial(n, k)?
+    (v.hi, v.lo)
+}
+
+pub fn catalan(n: u32) -> u64 fails { Error } {
+    fit_u64(comb_catalan(n)?, comb_reason())?
+}
+
+pub fn catalan_u128(n: u32) -> (u64, u64) fails { Error } {
+    let v = comb_catalan(n)?
+    (v.hi, v.lo)
+}
+
+pub fn bell(n: u32) -> u64 fails { Error } {
+    fit_u64(comb_bell(n)?, comb_reason())?
+}
+
+pub fn bell_u128(n: u32) -> (u64, u64) fails { Error } {
+    let v = comb_bell(n)?
+    (v.hi, v.lo)
+}
+
+pub fn stirling2(n: u32, k: u32) -> u64 fails { Error } {
+    fit_u64(comb_band(n, k, false)?, comb_reason())?
+}
+
+pub fn stirling2_u128(n: u32, k: u32) -> (u64, u64) fails { Error } {
+    let v = comb_band(n, k, false)?
+    (v.hi, v.lo)
+}
+
+pub fn stirling1(n: u32, k: u32) -> u64 fails { Error } {
+    fit_u64(comb_band(n, k, true)?, comb_reason())?
+}
+
+pub fn stirling1_u128(n: u32, k: u32) -> (u64, u64) fails { Error } {
+    let v = comb_band(n, k, true)?
+    (v.hi, v.lo)
+}
+
+pub fn motzkin(n: u32) -> u64 fails { Error } {
+    fit_u64(comb_motzkin(n)?, comb_reason())?
+}
+
+pub fn motzkin_u128(n: u32) -> (u64, u64) fails { Error } {
+    let v = comb_motzkin(n)?
+    (v.hi, v.lo)
+}
+
+pub fn schroeder_large(n: u32) -> u64 fails { Error } {
+    fit_u64(comb_schroeder_large(n)?, comb_reason())?
+}
+
+pub fn schroeder_large_u128(n: u32) -> (u64, u64) fails { Error } {
+    let v = comb_schroeder_large(n)?
+    (v.hi, v.lo)
+}
+
+pub fn schroeder_small(n: u32) -> u64 fails { Error } {
+    fit_u64(comb_schroeder_small(n)?, comb_reason())?
+}
+
+pub fn schroeder_small_u128(n: u32) -> (u64, u64) fails { Error } {
+    let v = comb_schroeder_small(n)?
+    (v.hi, v.lo)
+}
+
+pub fn zigzag_work_len(n: u32) -> u64 { (n.to_u64() + 1u64) * 2u64 }
+
+pub fn zigzag(n: u32, mut work: [(u64, u64)]) -> u64 fails { Error } {
+    fit_u64(comb_zigzag(n, mut work)?, comb_reason())?
+}
+
+pub fn zigzag_u128(n: u32, mut work: [(u64, u64)]) -> (u64, u64) fails { Error } {
+    let v = comb_zigzag(n, mut work)?
+    (v.hi, v.lo)
+}
+
+// (numerator as signed i128 words, denominator as u128 words).
+pub fn bernoulli(n: u32, mut work: [(u64, u64)]) -> ((u64, u64), (u64, u64)) fails { Error } {
+    if n == 0u32 { return ((0u64, 1u64), (0u64, 1u64)) }
+    if n == 1u32 { return ((18446744073709551615u64, 18446744073709551615u64), (0u64, 2u64)) }
+    if comb_is_odd(n) { return ((0u64, 0u64), (0u64, 1u64)) }
+    if n >= 64u32 { fail overflow(comb_reason()) }
+    let z = comb_zigzag(n - 1u32, mut work)?
+    let num = comb_checked(wide_checked_mul(z, wide_from_u64(n.to_u64())))?
+    let p = wide_shl(wide_from_u64(1u64), n.to_u64())
+    let den = comb_checked(wide_checked_mul(p, wide_wrapping_sub(p, wide_from_u64(1u64))))?
+    let g = comb_gcd(num, den)
+    let num2 = comb_checked(comb_div(num, g))?
+    let den2 = comb_checked(comb_div(den, g))?
+    let signed = comb_signed(num2)?
+    let out = if (n / 2u32) % 2u32 == 1u32 { signed } else { signed_neg_bits(signed) }
+    ((out.hi, out.lo), (den2.hi, den2.lo))
+}
+
+pub fn genocchi(n: u32, mut work: [(u64, u64)]) -> (u64, u64) fails { Error } {
+    if n == 0u32 { return (0u64, 0u64) }
+    if n == 1u32 { return (0u64, 1u64) }
+    if comb_is_odd(n) { return (0u64, 0u64) }
+    let z = comb_zigzag(n - 1u32, mut work)?
+    let num = comb_checked(wide_checked_mul(z, wide_from_u64(n.to_u64())))?
+    let mag = wide_shr(num, (n - 1u32).to_u64())
+    let signed = comb_signed(mag)?
+    let out = if (n / 2u32) % 2u32 == 1u32 { signed_neg_bits(signed) } else { signed }
+    (out.hi, out.lo)
+}
