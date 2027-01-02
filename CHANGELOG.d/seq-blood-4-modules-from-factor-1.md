@@ -1,0 +1,1 @@
+- Blood port of `factor`: `is_prime_u128`, `factor`, `factor_u128`, `radical`, `abc_quality` and `abc_quality_f32` in `blood/sequences/factor.blood`, with native tests and Rust table replay.
