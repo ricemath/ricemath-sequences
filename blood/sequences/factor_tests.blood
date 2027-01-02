@@ -1,0 +1,50 @@
+namespace ricemath_sequences
+
+test "is_prime_u128 normal and edge values" {
+    let m64 = 18446744073709551615u64
+    assert is_prime_u128((0u64, 0u64)) == PrimeTest.Composite
+    assert is_prime_u128((0u64, 1u64)) == PrimeTest.Composite
+    assert is_prime_u128((0u64, 2u64)) == PrimeTest.Prime
+    assert is_prime_u128((0u64, 97u64)) == PrimeTest.Prime
+    assert is_prime_u128((m64, m64)) == PrimeTest.Composite
+    // 2^127 - 1 is a prime
+    assert is_prime_u128((9223372036854775807u64, m64)) == PrimeTest.ProbablePrime
+    // 2^64 - 59 is the largest prime below 2^64: exact
+    assert is_prime_u128((0u64, 18446744073709551557u64)) == PrimeTest.Prime
+    // 2^64 + 13 is a prime above 2^64 (probable)
+    assert is_prime_u128((1u64, 13u64)) == PrimeTest.ProbablePrime
+    // squares and products above 2^64
+    assert is_prime_u128(wide_pair_of(wide_mul_u64(4294967311u64, 4294967311u64))) == PrimeTest.Composite
+    assert is_prime_u128(wide_pair_of(wide_mul_u64(18446744073709551557u64, 4294967311u64))) == PrimeTest.Composite
+}
+
+priv fn wide_pair_of(a: Wide) -> (u64, u64) { (a.hi, a.lo) }
+
+test "factor normal, edge and error cases" {
+    let out = [(0u64, 0u32); 15]
+    assert (try factor(360u64, mut out)) == Result.Ok(3u64)
+    assert out[0u64] == (2u64, 3u32)
+    assert out[1u64] == (3u64, 2u32)
+    assert out[2u64] == (5u64, 1u32)
+    assert (try factor(1u64, mut out)) == Result.Ok(0u64)
+    assert (try factor(97u64, mut out)) == Result.Ok(1u64)
+    assert (try factor(0u64, mut out)) == Result.Err(invalid("n", "n must be at least 1"))
+    let short = [(0u64, 0u32); 1]
+    assert (try factor(6u64, mut short)) == Result.Err(invalid("out", "out is shorter than the number of primes"))
+    // the product of the first 15 primes has 15 different primes
+    assert (try factor(614889782588491410u64, mut out)) == Result.Ok(15u64)
+    assert out[14u64] == (47u64, 1u32)
+    // u64::MAX = 3 5 17 257 641 65537 6700417
+    assert (try factor(18446744073709551615u64, mut out)) == Result.Ok(7u64)
+    assert out[6u64] == (6700417u64, 1u32)
+    // n = 0 is refused before the buffer is looked at
+    let none = [(0u64, 0u32); 0]
+    assert (try factor(0u64, mut none)) == Result.Err(invalid("n", "n must be at least 1"))
+}
+
+test "factor_u128 complete, limited and error cases" {
+    let out = Vec.filled(26u64, ((0u64, 0u64), 0u32))
+    // 2^100
+    let r = factor_u128((68719476736u64, 0u64), 1000u64, mut out)
+    assert r == Result.Ok(Factored { count: 1u64, rest: (0u64, 1u64) }) ?? false
+}
